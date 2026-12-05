@@ -1,0 +1,746 @@
+#!/usr/bin/env python3
+"""
+src/data/dataset.json（単一ソース）から、AI・外部ツール向けの静的配信層を一括生成する。
+
+生成物（public/ 配下 → Astro build 時に dist/ 直下へそのまま配信）:
+  - public/api/v1/index.json          APIメタ・利用規約・エンドポイント一覧
+  - public/api/v1/themes.json         全政策テーマ一覧
+  - public/api/v1/councils.json       会議体グループ・全会議体一覧
+  - public/api/v1/meetings.json       全会議の構造化インデックス
+  - public/api/v1/meetings/<id>.json  個別会議の完全詳細JSON
+  - public/api/v1/actions.json        全部署横断の確認実務・デッドライン一覧
+  - public/llms.txt                   llmstxt.org 準拠のAI案内インデックス
+  - public/llms-full.txt              全テーマ＋詳細要約付き全会議を凝縮した単一Markdown
+  - public/md/themes/<slug>.md        テーマ別クリーンMarkdown
+  - public/md/meetings/<id>.md        会議別クリーンMarkdown
+
+原則:
+  - 原本PDFは再配布せず、文部科学省・国会の公式URLのみを保持する。
+  - 全出力に「出典・政府標準利用規約準拠・AI要約と公式一次情報の区別」を明示する。
+  - 既存データの後方互換を守るため、v1スキーマは追加のみ・既存キー非削除を原則とする。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
+REGULATORY_RAW_PATH = ROOT / "data" / "raw" / "regulatory_raw.json"
+PUBLIC_DIR = ROOT / "public"
+API_V1_DIR = PUBLIC_DIR / "api" / "v1"
+API_MEETINGS_DIR = API_V1_DIR / "meetings"
+API_COUNCILS_DIR = API_V1_DIR / "councils"
+MD_DIR = PUBLIC_DIR / "md"
+MD_THEMES_DIR = MD_DIR / "themes"
+MD_MEETINGS_DIR = MD_DIR / "meetings"
+
+SCHEMA_VERSION = "1.0.0"
+
+ATTRIBUTION = {
+    "service": "あらまし（非公式）",
+    "creator": "森木銀河 (gmoriki)",
+    "creatorUrl": "https://gmoriki.com/",
+    "termsUrl": "https://aramashi.app/terms/",
+    "officialAffiliation": "文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。",
+    "licenseBasis": "文部科学省・内閣府・内閣官房・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。",
+    "originalPdfRedistribution": False,
+    "rssUsed": False,
+    "youtubeTranscribed": False,
+    "usageNotice": "要約・前回からの変化・確認実務は編集・AI補助による二次整理です。引用・学内判断の際は必ず同梱の公式URL（materialsUrl / minutesUrl / documents[].url）で一次資料を確認してください。",
+}
+
+
+def join_base(base_path: str, rel: str) -> str:
+    b = base_path or "/"
+    if not b.endswith("/"):
+        b += "/"
+    return f"{b}{rel.lstrip('/')}"
+
+
+def abs_url(site_origin: str, base_path: str, rel: str) -> str:
+    return f"{site_origin.rstrip('/')}{join_base(base_path, rel)}"
+
+
+def source_archive_label_ja(source_archive: str | None) -> str:
+    if source_archive == "ndl-warp":
+        return "国立国会図書館 Webアーカイブ（WARP）"
+    if source_archive == "ndl-kokkai":
+        return "国会会議録検索システム API"
+    return "各府省・公式ページ"
+
+
+def primary_official_url(m: dict) -> str:
+    return m.get("materialsUrl") or m.get("minutesUrl") or m.get("noticeUrl") or m.get("sourceIndexUrl") or ""
+
+
+def session_label(m: dict) -> str:
+    if m.get("councilId") == "diet-mext":
+        return f"第{m.get('sessionNumber', 222)}回国会"
+    if m.get("councilId") == "zaisei-shingi":
+        return "分科会"
+    term = m.get("termLabel")
+    if term:
+        return f"{term} 第{m.get('sessionNumber')}回"
+    return f"第{m.get('sessionNumber')}回"
+
+
+def status_label_ja(m: dict) -> str:
+    st = m.get("minutesStatus")
+    if st == "published":
+        return m.get("minutesType") or "議事録公開済"
+    if st == "scheduled":
+        return "開催予定"
+    if st == "materials_only":
+        return "資料のみ収録（議事録未収録）"
+    return "資料公開（議事録前）"
+
+
+def write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin: str, base_path: str) -> str:
+    is_detailed = bool(m.get("hasDetailedSummary"))
+    theme_titles = [theme_by_slug[s]["title"] for s in m.get("themes", []) if s in theme_by_slug]
+    lines: list[str] = [
+        f"# {m['councilFullName']} {session_label(m)}（{m.get('date') or '日付未記載'}）",
+        "",
+        f"> 見出し: {m.get('headline', '')}",
+        "",
+        "## 基本情報（公式メタデータ）",
+        f"- 会議ID: `{m['id']}`",
+        f"- 会議体: {m['councilFullName']}（`{m['councilId']}`）",
+        f"- 開催日: {m.get('date') or '日付未記載'}",
+        f"- 公開状態: {status_label_ja(m)}",
+        f"- 出典アーカイブ: {source_archive_label_ja(m.get('sourceArchive'))}",
+        f"- 政策テーマ: {' / '.join(theme_titles) if theme_titles else '未分類'}",
+        f"- 編集上の局面目安: {m.get('phase') or '過去アーカイブ（局面付与なし）'}",
+        f"- 編集要約の有無: {'あり（AI補助・一次資料確認済みの二次整理）' if is_detailed else 'なし（公式議題と配付資料リンクのみ）'}",
+    ]
+    if m.get("departments"):
+        lines.append(f"- 関連部署目安: {', '.join(m['departments'])}")
+    mid = m["id"]
+    lines.extend([
+        f"- JSON API: {abs_url(site_origin, base_path, f'api/v1/meetings/{mid}.json')}",
+        "",
+        "## 公式リンク（一次資料）",
+    ])
+    if m.get("materialsUrl"):
+        lines.append(f"- 配付資料ページ: {m['materialsUrl']}")
+    if m.get("minutesUrl"):
+        lines.append(f"- {m.get('minutesType') or '議事録'}ページ: {m['minutesUrl']}")
+    if m.get("noticeUrl"):
+        lines.append(f"- 開催案内ページ: {m['noticeUrl']}")
+    if m.get("sourceIndexUrl"):
+        lines.append(f"- 会議体一覧ページ: {m['sourceIndexUrl']}")
+
+    if m.get("agenda"):
+        lines.extend(["", "## 公式議題"])
+        for a in m["agenda"]:
+            lines.append(f"- {a}")
+
+    if is_detailed and m.get("summary"):
+        lines.extend(["", "## 要点（二次整理）"])
+        for s in m["summary"]:
+            lines.append(f"- {s}")
+
+    diff = m.get("diffFromPrevious") or {}
+    if diff.get("hasDiff") and diff.get("points"):
+        prev_ref = f"（比較対象: {diff['previousRef']}）" if diff.get("previousRef") else ""
+        lines.extend(["", f"## 前回からの変化{prev_ref}（二次整理）"])
+        for p in diff["points"]:
+            lines.append(f"- {p}")
+
+    if m.get("minutesHighlights"):
+        lines.extend(["", "## 議事録・要旨の主な指摘（二次整理）"])
+        for h in m["minutesHighlights"]:
+            lines.append(f"- {h}")
+
+    if m.get("actionItems"):
+        lines.extend(["", "## 大学現場で確認しておきたい実務（二次整理）"])
+        for item in m["actionItems"]:
+            dept = item.get("dept", "")
+            deadline = item.get("deadline", "")
+            action = item.get("action", "")
+            lines.append(f"- [{dept} / 目安: {deadline}] {action}")
+
+    if m.get("documents"):
+        lines.extend(["", f"## 公式配付資料一覧（{len(m['documents'])}件・原本直リンク）"])
+        for d in m["documents"]:
+            size_part = f" ({d['size']})" if d.get("size") else ""
+            note_part = f" — {d['note']}" if d.get("note") else ""
+            lines.append(f"- [{d['title']}]({d['url']}){size_part}{note_part}")
+
+    if m.get("referenceLinks"):
+        lines.extend(["", "## 参考リンク（民間・非公式）"])
+        for r in m["referenceLinks"]:
+            note_part = f" — {r['note']}" if r.get("note") else ""
+            lines.append(f"- [{r['title']}]({r['url']}){note_part}")
+
+    lines.extend([
+        "",
+        "---",
+        f"出典・利用条件: {ATTRIBUTION['licenseBasis']} {ATTRIBUTION['usageNotice']}",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_theme_markdown(theme: dict, meetings: list[dict], site_origin: str, base_path: str) -> str:
+    nm = theme.get("nextMilestone") or {}
+    lines: list[str] = [
+        f"# {theme['title']}",
+        "",
+        theme.get("description", ""),
+        "",
+        "## テーマ概要",
+        f"- スラッグ: `{theme['slug']}`",
+        f"- 主な関連部署: {', '.join(theme.get('departments', []))}",
+        f"- 収録会議数: {theme.get('meetingCount', 0)}回（{theme.get('earliestDate') or '-'} 〜 {theme.get('latestDate') or '-'}）",
+    ]
+    if nm.get("date") or nm.get("label"):
+        lines.append(f"- 今後の主な節目: {nm.get('date', '')} {nm.get('label', '')}".strip())
+
+    detailed = [m for m in meetings if m.get("hasDetailedSummary")]
+    if detailed:
+        lines.extend(["", f"## 直近の主な動き（詳細整理付き {len(detailed)}回）"])
+        for m in detailed:
+            url = primary_official_url(m)
+            md_url = abs_url(site_origin, base_path, f"md/meetings/{m['id']}.md")
+            lines.append(f"### {m.get('date') or '日付未記載'} | {m['councilName']} {session_label(m)} — {m.get('headline', '')}")
+            for s in m.get("summary", []):
+                lines.append(f"- {s}")
+            diff = m.get("diffFromPrevious") or {}
+            if diff.get("hasDiff") and diff.get("points"):
+                for p in diff["points"]:
+                    lines.append(f"- 前回からの変化: {p}")
+            if m.get("actionItems"):
+                for a in m["actionItems"]:
+                    lines.append(f"- 確認実務（{a.get('dept', '')} / {a.get('deadline', '')}）: {a.get('action', '')}")
+            lines.append(f"- 詳細Markdown: {md_url} / 公式URL: {url}")
+            lines.append("")
+
+    archive = [m for m in meetings if not m.get("hasDetailedSummary")]
+    if archive:
+        lines.extend([f"## 過去回次アーカイブ（{len(archive)}回）"])
+        for m in archive:
+            url = primary_official_url(m)
+            lines.append(f"- {m.get('date') or '日付未記載'} | {m['councilName']} {session_label(m)} | {m.get('headline', '')} | {url}")
+
+    lines.extend([
+        "",
+        "---",
+        f"出典・利用条件: {ATTRIBUTION['licenseBasis']} {ATTRIBUTION['usageNotice']}",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_regulatory_markdown(reg: dict, site_origin: str, base_path: str) -> str:
+    stats = reg.get("stats", {})
+    lines: list[str] = [
+        "# 法令改正・パブリックコメント（制度化・介入窓アーカイブ）",
+        "",
+        f"- 収集日時: {reg.get('collectedAt', '')}",
+        f"- パブリック・コメント蓄積: {stats.get('publicCommentCount', 0)}件（募集中 {stats.get('openPublicCommentCount', 0)}件 / 結果公示 {stats.get('resultPublicCommentCount', 0)}件）",
+        f"- 監視対象の大学関連法令: {stats.get('lawCount', 0)}法令（直近改正履歴 {stats.get('totalRevisionsCaptured', 0)}件）",
+        f"- JSON API: {abs_url(site_origin, base_path, 'api/v1/regulatory.json')}",
+        "",
+        "## 1. パブリック・コメント（e-Gov RSS 日次蓄積）",
+    ]
+    pcms = reg.get("publicComments", [])
+    if not pcms:
+        lines.append("- 現在蓄積されている高等教育関連案件はありません。")
+    else:
+        for p in pcms:
+            st = "意見募集中" if p.get("status") == "open" else "結果公示"
+            dt = (p.get("publishedAt") or p.get("firstSeenAt") or "")[:10]
+            lines.append(f"- [{st} / {dt}] [{p.get('title', '')}]({p.get('url', '')})")
+
+    lines.extend(["", "## 2. 大学運営に関わる主要法令の改正履歴（e-Gov 法令API v2）"])
+    for law in reg.get("laws", []):
+        lines.append(
+            f"### {law.get('title', '')}（法令ID: `{law.get('lawId', '')}` / 最新施行: {law.get('latestEnforcementDate') or '-'}）"
+        )
+        lines.append(f"- e-Gov公式ページ: {law.get('officialUrl', '')}")
+        for rv in law.get("revisions", [])[:5]:
+            enf = rv.get("enforcementDate") or "-"
+            st = rv.get("status") or ""
+            title = rv.get("amendmentLawTitle") or "(改正名未記載)"
+            lines.append(f"- 施行 `{enf}` [{st}]: {title}")
+        lines.append("")
+
+    attr = reg.get("attribution", {})
+    lines.extend([
+        "---",
+        f"出典・利用条件: {attr.get('licenseBasis', '')} {attr.get('note', '')}".strip(),
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulatory: bool = False) -> str:
+    stats = dataset["stats"]
+    site = dataset["site"]
+    group_count = len(dataset.get("councilGroups", []))
+    lines: list[str] = [
+        f"# {site['title']}",
+        "",
+        f"> {site['subtitle']}。文部科学省・内閣府（CSTI）・内閣官房・財務省（財政審）の審議会・検討会、国立国会図書館 Webアーカイブ（WARP）、および国会審議の構造化オープンデータ（{group_count}グループ・{stats['councilCount']}会議体・{stats['meetingCount']}会議・公式配付資料{stats['documentCount']}件、{stats.get('minDate', '')}〜{stats.get('maxDate', '')}）です。",
+        "",
+        "## 利用時の注意（一次情報と二次整理の境界）",
+        f"- 制作・運営: {ATTRIBUTION['creator']}（{ATTRIBUTION['creatorUrl']}） / 利用規約・プライバシー: {ATTRIBUTION['termsUrl']}",
+        "- リポジトリ・MCPサーバー案内: https://github.com/gmoriki/aramashi （MCP設定: https://github.com/gmoriki/aramashi/tree/main/mcp ）",
+        f"- {ATTRIBUTION['officialAffiliation']}",
+        f"- {ATTRIBUTION['licenseBasis']}",
+        f"- {ATTRIBUTION['usageNotice']}",
+        f"- 最終収集日時: {dataset.get('collectedAt', '')} / 最終生成日時: {dataset.get('generatedAt', '')}",
+        "",
+        "## 構造化API・一括テキスト",
+        f"- [APIインデックス (JSON)]({abs_url(site_origin, base_path, 'api/v1/index.json')}): 全エンドポイント・統計・利用条件",
+        f"- [全会議インデックス (JSON)]({abs_url(site_origin, base_path, 'api/v1/meetings.json')}): 全{stats['meetingCount']}会議のメタデータ・出典アーカイブ・要点・公式URL",
+        f"- [政策テーマ一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/themes.json')}): 全{len(dataset['themes'])}テーマの局面と今後の節目",
+        f"- [対象会議体一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/councils.json')}): {group_count}グループ・{stats['councilCount']}会議体と公式URL",
+        f"- [確認実務・期限一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/actions.json')}): 部署別の確認実務と対応目安",
+    ]
+    if has_regulatory:
+        lines.append(
+            f"- [法令改正・パブコメ (JSON / Markdown)]({abs_url(site_origin, base_path, 'api/v1/regulatory.json')}): "
+            f"e-Gov パブコメ日次蓄積・主要6法令改正履歴（Markdown版: {abs_url(site_origin, base_path, 'md/regulatory.md')}）"
+        )
+    lines.extend([
+        f"- [直近まとめ全文 (llms-full.txt)]({abs_url(site_origin, base_path, 'llms-full.txt')}): 全テーマと詳細整理付き{stats['detailedCount']}会議を1本に凝縮",
+        "",
+        "## 政策テーマ別 Markdown",
+    ])
+    for t in dataset["themes"]:
+        slug = t["slug"]
+        nm = t.get("nextMilestone") or {}
+        nm_txt = f" / 次回節目: {nm.get('date', '')} {nm.get('label', '')}" if nm.get("label") else ""
+        lines.append(
+            f"- [{t['title']}]({abs_url(site_origin, base_path, f'md/themes/{slug}.md')}): "
+            f"{t.get('meetingCount', 0)}回、最新 {t.get('latestDate', '')}{nm_txt}"
+        )
+
+    lines.extend(["", "## 直近の主要会議（最新15回）"])
+    for m in dataset["meetings"][:15]:
+        mid = m["id"]
+        lines.append(
+            f"- [{m.get('date') or '日付未記載'} {m['councilName']} {session_label(m)}: {m.get('headline', '')}]"
+            f"({abs_url(site_origin, base_path, f'md/meetings/{mid}.md')}): "
+            f"{status_label_ja(m)} / 資料{len(m.get('documents', []))}件"
+        )
+
+    lines.extend(["", "## 対象会議体と公式ページ"])
+    for c in dataset["councils"]:
+        lines.append(f"- [{c['fullName']}]({c['indexUrl']}): {c['meetingCount']}回収録（最新 {c.get('latestDate') or '-'}）")
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_llms_full_txt(dataset: dict, site_origin: str, base_path: str) -> str:
+    stats = dataset["stats"]
+    site = dataset["site"]
+    lines: list[str] = [
+        f"# {site['title']} — 政策動向ダイジェスト（AI参照用フルテキスト）",
+        "",
+        f"- 対象範囲: {stats['councilCount']}会議体 / 全{stats['meetingCount']}会議のうち詳細整理付き{stats['detailedCount']}会議（全過去回次は {abs_url(site_origin, base_path, 'api/v1/meetings.json')} を参照）",
+        f"- 最終収集: {dataset.get('collectedAt', '')}",
+        f"- 出典・境界: {ATTRIBUTION['licenseBasis']} {ATTRIBUTION['usageNotice']}",
+        "",
+        "## 1. 政策テーマ別の現在地と今後の節目",
+    ]
+    for t in dataset["themes"]:
+        nm = t.get("nextMilestone") or {}
+        lines.append(f"### {t['title']}（`{t['slug']}`）")
+        lines.append(f"- 部署: {', '.join(t.get('departments', []))} / 収録: {t.get('meetingCount', 0)}回（{t.get('earliestDate') or '-'}〜{t.get('latestDate') or '-'}）")
+        if nm.get("date") or nm.get("label"):
+            lines.append(f"- 今後の節目: {nm.get('date', '')} {nm.get('label', '')}".strip())
+        lines.append(f"- 概要: {t.get('description', '')}")
+        lines.append("")
+
+    lines.append("## 2. 詳細整理付きの直近会議（新しい順）")
+    detailed = [m for m in dataset["meetings"] if m.get("hasDetailedSummary")]
+    for m in detailed:
+        url = primary_official_url(m)
+        lines.append(f"### {m.get('date') or '日付未記載'} | {m['councilFullName']} {session_label(m)}（`{m['id']}`）")
+        lines.append(f"- 見出し: {m.get('headline', '')}")
+        lines.append(f"- 状態: {status_label_ja(m)} / 局面: {m.get('phase') or '-'} / 部署: {', '.join(m.get('departments', [])) or '-'}")
+        lines.append(f"- 公式URL: {url}")
+        if m.get("summary"):
+            lines.append("- 要点:")
+            for s in m["summary"]:
+                lines.append(f"  - {s}")
+        diff = m.get("diffFromPrevious") or {}
+        if diff.get("hasDiff") and diff.get("points"):
+            lines.append(f"- 前回からの変化（{diff.get('previousRef') or '前回比'}）:")
+            for p in diff["points"]:
+                lines.append(f"  - {p}")
+        if m.get("actionItems"):
+            lines.append("- 確認実務:")
+            for a in m["actionItems"]:
+                lines.append(f"  - [{a.get('dept', '')} / {a.get('deadline', '')}] {a.get('action', '')}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def main() -> None:
+    if not DATASET_PATH.exists():
+        print(f"[error] {DATASET_PATH} not found. Run build_dataset.py first.", file=sys.stderr)
+        sys.exit(1)
+
+    site_origin = (os.environ.get("SITE_URL") or "https://aramashi.app").rstrip("/")
+    base_path = os.environ.get("BASE_PATH", "/")
+    dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+
+    # 古い生成物をクリーンアップして削除済みIDの残留を防ぐ
+    for target in (API_V1_DIR, MD_DIR):
+        if target.exists():
+            shutil.rmtree(target)
+
+    API_MEETINGS_DIR.mkdir(parents=True, exist_ok=True)
+    API_COUNCILS_DIR.mkdir(parents=True, exist_ok=True)
+    MD_THEMES_DIR.mkdir(parents=True, exist_ok=True)
+    MD_MEETINGS_DIR.mkdir(parents=True, exist_ok=True)
+
+    generated_at = dataset.get("generatedAt", "")
+    collected_at = dataset.get("collectedAt", "")
+    theme_by_slug = {t["slug"]: t for t in dataset["themes"]}
+
+    regulatory_data: dict | None = None
+    if REGULATORY_RAW_PATH.exists():
+        try:
+            regulatory_data = json.loads(REGULATORY_RAW_PATH.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"[warn] failed to parse {REGULATORY_RAW_PATH}, skipping regulatory export: {exc}", file=sys.stderr)
+
+    endpoints = {
+        "index": join_base(base_path, "api/v1/index.json"),
+        "themes": join_base(base_path, "api/v1/themes.json"),
+        "councils": join_base(base_path, "api/v1/councils.json"),
+        "councilSessionsTemplate": join_base(base_path, "api/v1/councils/{id}/sessions.json"),
+        "meetings": join_base(base_path, "api/v1/meetings.json"),
+        "meetingDetailTemplate": join_base(base_path, "api/v1/meetings/{id}.json"),
+        "actions": join_base(base_path, "api/v1/actions.json"),
+        "llmsTxt": join_base(base_path, "llms.txt"),
+        "llmsFullTxt": join_base(base_path, "llms-full.txt"),
+        "themeMarkdownTemplate": join_base(base_path, "md/themes/{slug}.md"),
+        "meetingMarkdownTemplate": join_base(base_path, "md/meetings/{id}.md"),
+    }
+    if regulatory_data is not None:
+        endpoints["regulatory"] = join_base(base_path, "api/v1/regulatory.json")
+        endpoints["regulatoryMarkdown"] = join_base(base_path, "md/regulatory.md")
+
+    # 1. api/v1/index.json
+    write_json(
+        API_V1_DIR / "index.json",
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "site": dataset["site"],
+            "generatedAt": generated_at,
+            "collectedAt": collected_at,
+            "stats": dataset["stats"],
+            "attribution": ATTRIBUTION,
+            "endpoints": endpoints,
+        },
+    )
+
+    # 2. api/v1/themes.json
+    write_json(
+        API_V1_DIR / "themes.json",
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "generatedAt": generated_at,
+            "collectedAt": collected_at,
+            "attribution": ATTRIBUTION,
+            "phases": dataset["phases"],
+            "departments": dataset["departments"],
+            "themes": [
+                {
+                    **t,
+                    "markdownPath": join_base(base_path, f"md/themes/{t['slug']}.md"),
+                }
+                for t in dataset["themes"]
+            ],
+        },
+    )
+
+    # 3. api/v1/councils.json
+    write_json(
+        API_V1_DIR / "councils.json",
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "generatedAt": generated_at,
+            "collectedAt": collected_at,
+            "attribution": ATTRIBUTION,
+            "councilGroups": dataset["councilGroups"],
+            "councils": dataset["councils"],
+        },
+    )
+
+    # 3b. api/v1/councils/<id>/sessions.json (compact session index per council for lazy scrubber popovers)
+    by_council_sessions: dict[str, list[dict]] = {c["id"]: [] for c in dataset["councils"]}
+    for m in dataset["meetings"]:
+        cid = m["councilId"]
+        if cid in by_council_sessions:
+            by_council_sessions[cid].append(
+                {
+                    "id": m["id"],
+                    "councilId": cid,
+                    "sessionNumber": m["sessionNumber"],
+                    "termLabel": m.get("termLabel") or None,
+                    "date": m.get("date", ""),
+                    "headline": m.get("headline", ""),
+                    "minutesStatus": m.get("minutesStatus", "pending"),
+                }
+            )
+    for cid, sess_list in by_council_sessions.items():
+        sess_sorted = sorted(
+            sess_list,
+            key=lambda x: (x.get("date") or "0000-00-00", x.get("sessionNumber") or 0),
+            reverse=True,
+        )
+        write_json(
+            API_COUNCILS_DIR / cid / "sessions.json",
+            {
+                "schemaVersion": SCHEMA_VERSION,
+                "councilId": cid,
+                "count": len(sess_sorted),
+                "sessions": sess_sorted,
+            },
+        )
+
+    # 4. api/v1/meetings.json & api/v1/meetings/<id>.json & public/md/meetings/<id>.md & actions.json
+    meetings_index: list[dict] = []
+    actions_flat: list[dict] = []
+
+    for m in dataset["meetings"]:
+        mid = m["id"]
+        is_ai_summary = bool(m.get("hasDetailedSummary"))
+        detail_api_path = join_base(base_path, f"api/v1/meetings/{mid}.json")
+        md_path = join_base(base_path, f"md/meetings/{mid}.md")
+        official_url = primary_official_url(m)
+
+        meetings_index.append(
+            {
+                "id": mid,
+                "councilId": m["councilId"],
+                "councilName": m["councilName"],
+                "councilFullName": m["councilFullName"],
+                "councilCategory": m["councilCategory"],
+                "sessionNumber": m["sessionNumber"],
+                "termLabel": m.get("termLabel"),
+                "date": m.get("date", ""),
+                "headline": m.get("headline", ""),
+                "sourceArchive": m.get("sourceArchive"),
+                "hasDetailedSummary": is_ai_summary,
+                "isAiSummary": is_ai_summary,
+                "phase": m.get("phase", ""),
+                "themes": m.get("themes", []),
+                "departments": m.get("departments", []),
+                "minutesStatus": m.get("minutesStatus", "pending"),
+                "minutesType": m.get("minutesType"),
+                "agenda": m.get("agenda", []),
+                "summary": m.get("summary", []),
+                "diffFromPrevious": m.get("diffFromPrevious") or {"hasDiff": False, "previousRef": "", "points": []},
+                "actionCount": len(m.get("actionItems", [])),
+                "documentCount": len(m.get("documents", [])),
+                "officialUrl": official_url,
+                "materialsUrl": m.get("materialsUrl"),
+                "minutesUrl": m.get("minutesUrl"),
+                "noticeUrl": m.get("noticeUrl"),
+                "sourceIndexUrl": m.get("sourceIndexUrl"),
+                "detailApiPath": detail_api_path,
+                "markdownPath": md_path,
+            }
+        )
+
+        # 個別詳細JSON
+        write_json(
+            API_MEETINGS_DIR / f"{mid}.json",
+            {
+                "schemaVersion": SCHEMA_VERSION,
+                "generatedAt": generated_at,
+                "collectedAt": collected_at,
+                "attribution": ATTRIBUTION,
+                "isAiSummary": is_ai_summary,
+                "officialUrl": official_url,
+                "markdownPath": md_path,
+                "meeting": m,
+            },
+        )
+
+        # 個別Markdown
+        (MD_MEETINGS_DIR / f"{mid}.md").write_text(
+            render_meeting_markdown(m, theme_by_slug, site_origin, base_path),
+            encoding="utf-8",
+        )
+
+        # 横断アクションアイテム抽出
+        for idx, act in enumerate(m.get("actionItems", [])):
+            actions_flat.append(
+                {
+                    "id": f"{mid}#action-{idx + 1}",
+                    "dept": act.get("dept", ""),
+                    "deadline": act.get("deadline", ""),
+                    "action": act.get("action", ""),
+                    "meetingId": mid,
+                    "meetingDate": m.get("date", ""),
+                    "councilId": m["councilId"],
+                    "councilName": m["councilName"],
+                    "sessionNumber": m["sessionNumber"],
+                    "headline": m.get("headline", ""),
+                    "themes": m.get("themes", []),
+                    "officialUrl": official_url,
+                    "detailApiPath": detail_api_path,
+                    "markdownPath": md_path,
+                    "isAiSummary": True,
+                }
+            )
+
+    write_json(
+        API_V1_DIR / "meetings.json",
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "generatedAt": generated_at,
+            "collectedAt": collected_at,
+            "attribution": ATTRIBUTION,
+            "count": len(meetings_index),
+            "meetings": meetings_index,
+        },
+    )
+
+    # 2段静的ロード用の過去アーカイブ軽量JSON（2024年以前のみ・最小化JSON）
+    archive_cutoff = "2025-01-01"
+    archive_slim = []
+    for m in dataset["meetings"]:
+        if (m.get("date") or "") >= archive_cutoff:
+            continue
+        first_summary = (m.get("summary") or [""])[0] if m.get("summary") else ""
+        diff = m.get("diffFromPrevious") or {}
+        first_diff = (diff.get("points") or [""])[0] if diff.get("hasDiff") and diff.get("points") else ""
+        short_agenda = [] if m.get("hasDetailedSummary") else (m.get("agenda") or [])[:3]
+        archive_slim.append(
+            {
+                "id": m["id"],
+                "councilId": m["councilId"],
+                "councilName": m["councilName"],
+                "councilFullName": m["councilFullName"],
+                "sessionNumber": m["sessionNumber"],
+                "termLabel": m.get("termLabel") or None,
+                "date": m["date"],
+                "headline": m["headline"],
+                "hasDetailedSummary": bool(m.get("hasDetailedSummary")),
+                "phase": m.get("phase") or "",
+                "themes": m.get("themes") or [],
+                "minutesStatus": m.get("minutesStatus") or "materials_only",
+                "minutesType": m.get("minutesType"),
+                "docCount": len(m.get("documents") or []),
+                "agenda": short_agenda,
+                "summary": [first_summary] if first_summary else [],
+                "diffFromPrevious": (
+                    {"hasDiff": True, "previousRef": diff.get("previousRef") or "", "points": [first_diff]}
+                    if first_diff
+                    else {"hasDiff": False, "previousRef": "", "points": []}
+                ),
+            }
+        )
+    (API_V1_DIR / "archive-slim.json").write_text(
+        json.dumps({"cutoff": archive_cutoff, "count": len(archive_slim), "meetings": archive_slim}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    write_json(
+        API_V1_DIR / "actions.json",
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "generatedAt": generated_at,
+            "collectedAt": collected_at,
+            "attribution": ATTRIBUTION,
+            "count": len(actions_flat),
+            "departments": dataset["departments"],
+            "actions": actions_flat,
+        },
+    )
+
+    # 5. テーマ別Markdown
+    meetings_by_theme: dict[str, list[dict]] = {t["slug"]: [] for t in dataset["themes"]}
+    for m in dataset["meetings"]:
+        for slug in m.get("themes", []):
+            if slug in meetings_by_theme:
+                meetings_by_theme[slug].append(m)
+    for t in dataset["themes"]:
+        (MD_THEMES_DIR / f"{t['slug']}.md").write_text(
+            render_theme_markdown(t, meetings_by_theme[t["slug"]], site_origin, base_path),
+            encoding="utf-8",
+        )
+
+    # 5b. 疎結合: ルート1（e-Gov パブコメ・法令改正履歴）が存在すれば併設出力
+    if regulatory_data is not None:
+        write_json(
+            API_V1_DIR / "regulatory.json",
+            {
+                "schemaVersion": SCHEMA_VERSION,
+                "generatedAt": generated_at,
+                "collectedAt": regulatory_data.get("collectedAt", ""),
+                "attribution": regulatory_data.get("attribution", ATTRIBUTION),
+                "stats": regulatory_data.get("stats", {}),
+                "publicComments": regulatory_data.get("publicComments", []),
+                "laws": regulatory_data.get("laws", []),
+            },
+        )
+        (MD_DIR / "regulatory.md").write_text(
+            render_regulatory_markdown(regulatory_data, site_origin, base_path),
+            encoding="utf-8",
+        )
+
+    # 6. llms.txt & llms-full.txt & sitemap.xml
+    llms_txt = render_llms_txt(dataset, site_origin, base_path, has_regulatory=regulatory_data is not None)
+    llms_full_txt = render_llms_full_txt(dataset, site_origin, base_path)
+    (PUBLIC_DIR / "llms.txt").write_text(llms_txt, encoding="utf-8")
+    (PUBLIC_DIR / "llms-full.txt").write_text(llms_full_txt, encoding="utf-8")
+
+    today_mod = (collected_at[:10] if collected_at else "") or "2026-12-05"
+    url_entries: list[tuple[str, str, str]] = [
+        (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
+        (f"{site_origin}{join_base(base_path, 'console/')}", today_mod, "0.9"),
+        (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
+        (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
+        (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),
+    ]
+    for t in dataset["themes"]:
+        slug = t["slug"]
+        url_entries.append((f"{site_origin}{join_base(base_path, f'themes/{slug}/')}", t.get("latestDate") or today_mod, "0.8"))
+    for m in dataset["meetings"]:
+        mid = m["id"]
+        url_entries.append((f"{site_origin}{join_base(base_path, f'meetings/{mid}/')}", m.get("date") or today_mod, "0.6"))
+
+    sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lastmod, prio in url_entries:
+        sitemap_lines.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>")
+    sitemap_lines.append("</urlset>\n")
+    (PUBLIC_DIR / "sitemap.xml").write_text("\n".join(sitemap_lines), encoding="utf-8")
+
+    reg_note = (
+        f", regulatory (pcm={regulatory_data.get('stats', {}).get('publicCommentCount', 0)}, "
+        f"laws={regulatory_data.get('stats', {}).get('lawCount', 0)})"
+        if regulatory_data is not None
+        else ""
+    )
+    print(
+        f"[ai-exports] Generated api/v1 ({len(meetings_index)} meetings, {len(actions_flat)} actions), "
+        f"md ({len(dataset['themes'])} themes, {len(meetings_index)} meetings), "
+        f"llms.txt ({len(llms_txt)} chars), llms-full.txt ({len(llms_full_txt)} chars){reg_note}"
+    )
+
+
+if __name__ == "__main__":
+    main()

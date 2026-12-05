@@ -1,0 +1,1571 @@
+{
+  "site": {
+    "title": "あらまし",
+    "subtitle": "大学関係者のための高等教育政策ログ",
+    "disclaimer": "文部科学省・内閣府・内閣官房・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
+  },
+  "councilGroups": [
+    {
+      "id": "chukyo",
+      "parent": "中央教育審議会",
+      "name": "中教審",
+      "description": "中央教育審議会の総会、教育振興基本計画部会、大学分科会・配下部会・運営委・WG、および大学関連の初等中等教育分科会（教員養成部会・デジタル学習基盤特別委員会）。",
+      "officialUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/index.htm",
+      "councilIds": [
+        "chukyo-soukai",
+        "chukyo-kihonkeikaku",
+        "daigaku-bunkakai",
+        "koutou-arikata",
+        "shitsu-hosho",
+        "arata-hyoka-wg",
+        "daigakuin",
+        "tokurei-seido",
+        "ninsho-shinsa",
+        "kyoin-yosei",
+        "digital-kiban"
+      ]
+    },
+    {
+      "id": "mext-panels",
+      "parent": "文部科学省 高等教育局",
+      "name": "文科省 検討会",
+      "description": "文部科学省の高等教育局・研究振興局・科学技術学術政策局・文教施設企画部が設置する大学横断の有識者会議・検討会（入試・IR・DX・財務会計・ガバナンス・国際卓越研究大学・AI for Science 等）。",
+      "officialUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/index.htm",
+      "councilIds": [
+        "chiiki-daigaku",
+        "kosen-kinou",
+        "kokuritsu-koufukin",
+        "kokuritsu-kinou",
+        "shidai-2040",
+        "daigaku-byoin",
+        "nyushi-kyogikai",
+        "gakusei-chosa",
+        "digital-jinzai",
+        "shisan-unyo",
+        "kokuritsu-kaikei",
+        "governance-code",
+        "gakkou-kaikei",
+        "gakkou-kaikei-wg",
+        "shigaku-kyosai",
+        "hakase-katsuyaku",
+        "job-intern",
+        "takuetsu-daigaku",
+        "ai-for-science",
+        "digital-library",
+        "kagaku-saiko",
+        "kokuritsu-shisetu",
+        "senshu-shitsu",
+        "jinzai-ikusei"
+      ]
+    },
+    {
+      "id": "statutory",
+      "parent": "科学技術・学術審議会 / 国立大学法人評価委員会",
+      "name": "科技審・評価委",
+      "description": "中教審とは別系統の法定審議会・独立評価機関（国立大学法人評価委員会・各分科会/WG、科学技術・学術審議会 学術分科会・研究費部会・研究環境基盤部会・人文学社会科学特別委員会）。",
+      "officialUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/index.htm",
+      "councilIds": [
+        "kokuritsu-hyoka",
+        "kokuritsu-5ki-wg",
+        "kokuritsu-soshiki-wg",
+        "kokuritsu-bunkakai",
+        "gakujutsu-bunkakai",
+        "kenkyuhi",
+        "kenkyu-kankyo",
+        "kyodou-kyoten",
+        "jinbun-shakai"
+      ]
+    },
+    {
+      "id": "cabinet",
+      "parent": "内閣府・内閣官房・財務省",
+      "name": "他府省・内閣",
+      "description": "文部科学省の外側で大学の予算・研究ファンド・教育DXを動かす上位会議（内閣府CSTI本会議、内閣官房 教育未来創造会議・デジタル行財政改革会議、財務省 財政制度等審議会 財政制度分科会）。",
+      "officialUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "councilIds": [
+        "csti-plenary",
+        "kyouiku-mirai",
+        "digital-gyozai",
+        "zaisei-shingi"
+      ]
+    },
+    {
+      "id": "diet",
+      "parent": "国会",
+      "name": "国会",
+      "description": "衆議院文部科学委員会・参議院文教科学委員会における大学・高等教育関連の質疑・法案審議。",
+      "officialUrl": "https://kokkai.ndl.go.jp/",
+      "councilIds": [
+        "diet-mext"
+      ]
+    }
+  ],
+  "councils": [
+    {
+      "id": "daigaku-bunkakai",
+      "groupId": "chukyo",
+      "role": "本会",
+      "shortLabel": "大学分科会",
+      "name": "大学分科会",
+      "fullName": "中央教育審議会 大学分科会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "高等教育・総括",
+      "summary": "大学・高専の制度改正の諮問・答申、各部会の取りまとめを審議する本会"
+    },
+    {
+      "id": "shitsu-hosho",
+      "groupId": "chukyo",
+      "role": "部会",
+      "shortLabel": "質保証部会",
+      "name": "質向上・質保証システム部会",
+      "fullName": "大学分科会 質向上・質保証システム部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/055/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/055/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance"
+      ],
+      "category": "認証評価・質保証",
+      "summary": "設置基準・認証評価・教学マネジメント・大学情報の公表基盤を審議"
+    },
+    {
+      "id": "arata-hyoka-wg",
+      "groupId": "chukyo",
+      "role": "WG",
+      "shortLabel": "評価WG",
+      "name": "新たな評価の在り方WG",
+      "fullName": "教育・学習の質向上に向けた新たな評価の在り方ワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/056/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/056/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance"
+      ],
+      "category": "認証評価・質保証",
+      "summary": "学部・大学院の新たな段階別評価（要是正・★1〜★3）の具体設計を検討"
+    },
+    {
+      "id": "daigakuin",
+      "groupId": "chukyo",
+      "role": "部会",
+      "shortLabel": "大学院部会",
+      "name": "大学院部会",
+      "fullName": "大学分科会 大学院部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/004/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/004/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "大学院・研究",
+      "summary": "博士人材育成、研究科評価、大学院教育改革・概算要求を審議"
+    },
+    {
+      "id": "chiiki-daigaku",
+      "groupId": "mext-panels",
+      "role": "有識者会議",
+      "shortLabel": "地域大学",
+      "name": "地域大学振興有識者会議",
+      "fullName": "地域大学振興に関する有識者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/133/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/133/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "地域連携・経営",
+      "summary": "地域の大学・短大・高専の連携再編や地域中核人材の育成支援を検討"
+    },
+    {
+      "id": "kosen-kinou",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "高専強化",
+      "name": "高専機能強化検討会",
+      "fullName": "高等専門学校の機能強化に関する検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/136/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/136/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "高専・実践教育",
+      "summary": "高等専門学校の教育研究高度化、専攻科・PBL・地域産業連携を検討"
+    },
+    {
+      "id": "kokuritsu-koufukin",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "運営費交付金",
+      "name": "国立大運営費交付金検討会",
+      "fullName": "第5期中期目標期間における国立大学法人運営費交付金の在り方に関する検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/135/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/135/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・財政",
+      "summary": "第5期中期目標期間（令和10年度〜）に向けた運営費交付金の配分と基盤的経費を設計"
+    },
+    {
+      "id": "kokuritsu-hyoka",
+      "groupId": "statutory",
+      "role": "評価委",
+      "shortLabel": "国立大評価委",
+      "name": "国立大学法人評価委員会",
+      "fullName": "文部科学省 国立大学法人評価委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/giji_list/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・評価",
+      "summary": "国立大学法人の中期目標・中期計画の評価、年度実績確認、ガバナンス点検を実施"
+    },
+    {
+      "id": "shidai-2040",
+      "groupId": "mext-panels",
+      "role": "検討会議",
+      "shortLabel": "私大2040",
+      "name": "私立大学の在り方検討会議",
+      "fullName": "2040年を見据えて社会とともに歩む私立大学の在り方検討会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/132/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/132/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "私学・経営",
+      "summary": "18歳人口減少下における私立大学の機能強化・経営基盤・私学助成の方向性を議論"
+    },
+    {
+      "id": "daigaku-byoin",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "大学病院",
+      "name": "大学病院運営の構造転換検討会",
+      "fullName": "大学病院運営の構造転換に向けた方策に関する検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/137/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/137/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "医学部・大学病院",
+      "summary": "大学病院の収支改善・医師の働き方改革・教育研究機能の維持に向けた方策を審議"
+    },
+    {
+      "id": "chukyo-soukai",
+      "groupId": "chukyo",
+      "role": "総会",
+      "shortLabel": "中教審総会",
+      "name": "中央教育審議会 総会",
+      "fullName": "中央教育審議会 総会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [],
+      "category": "答申・基本計画",
+      "summary": "各分科会からの答申採択および教育振興基本計画を審議"
+    },
+    {
+      "id": "digital-kiban",
+      "groupId": "chukyo",
+      "role": "特別委",
+      "shortLabel": "デジタル基盤",
+      "name": "デジタル学習基盤特別委員会",
+      "fullName": "中央教育審議会 初等中等教育分科会 デジタル学習基盤特別委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/093/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/093/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai"
+      ],
+      "category": "生成AI・教育DX",
+      "summary": "初等中等教育段階の生成AI利活用ガイドライン改定、AIセーフティ、情報活用能力・校務DXを検討（高大接続・大学DXの前提基盤）"
+    },
+    {
+      "id": "kyoin-yosei",
+      "groupId": "chukyo",
+      "role": "部会",
+      "shortLabel": "教員養成部会",
+      "name": "中教審 教員養成部会",
+      "fullName": "中央教育審議会 初等中等教育分科会 教員養成部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/002/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/002/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "faculty-staff-sd"
+      ],
+      "category": "教職課程・教員養成",
+      "summary": "教職課程の標準化・CBT導入・大学院短期教職課程・多様な教職員集団の形成を審議"
+    },
+    {
+      "id": "kenkyuhi",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "研究費部会",
+      "name": "科技審 研究費部会",
+      "fullName": "科学技術・学術審議会 学術分科会 研究費部会（第11〜13期）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/053/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/053/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "科研費・研究支援",
+      "summary": "科学研究費助成事業（科研費）の制度見直し、若手・挑戦的研究支援と審査運用を議論",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/051/giji_list/index.htm",
+          "term": "第12期"
+        },
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/050/giji_list/index.htm",
+          "term": "第11期"
+        }
+      ],
+      "primaryTerm": "第13期"
+    },
+    {
+      "id": "diet-mext",
+      "groupId": "diet",
+      "role": "国会",
+      "shortLabel": "国会文科",
+      "name": "国会 文科・文教委員会",
+      "fullName": "国会 衆議院文部科学委員会・参議院文教科学委員会",
+      "indexUrl": "https://kokkai.ndl.go.jp/",
+      "limit": 0,
+      "defaultThemes": [],
+      "category": "国会審議",
+      "summary": "大学の地方配置・規模適正化・科研費・国立大運営費・AI教育に関する大臣答弁を追跡"
+    },
+    {
+      "id": "chukyo-kihonkeikaku",
+      "groupId": "chukyo",
+      "role": "部会",
+      "shortLabel": "基本計画部会",
+      "name": "教育振興基本計画部会",
+      "fullName": "中央教育審議会 教育振興基本計画部会（第13期〜）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo18/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo18/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "答申・基本計画",
+      "summary": "第5期教育振興基本計画の策定に向けた全体方針・高等教育の位置づけを審議"
+    },
+    {
+      "id": "koutou-arikata",
+      "groupId": "chukyo",
+      "role": "特別部会",
+      "shortLabel": "高等教育特部",
+      "name": "高等教育の在り方特別部会",
+      "fullName": "中央教育審議会 大学分科会 高等教育の在り方に関する特別部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/053/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/053/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "高等教育・総括",
+      "summary": "「知の総和」答申を起草し、2040年の大学規模適正化・質向上・アクセス確保を審議"
+    },
+    {
+      "id": "tokurei-seido",
+      "groupId": "chukyo",
+      "role": "運営委",
+      "shortLabel": "特例制度委",
+      "name": "教育課程等特例制度運営委",
+      "fullName": "大学分科会 教育課程等特例制度運営委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/054/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/054/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "category": "認証評価・質保証",
+      "summary": "大学・高専における大学設置基準等の先導的な教育課程特例認定を審査"
+    },
+    {
+      "id": "ninsho-shinsa",
+      "groupId": "chukyo",
+      "role": "審査委",
+      "shortLabel": "認証審査委",
+      "name": "認証評価機関審査委員会",
+      "fullName": "大学分科会 認証評価機関の認証に関する審査委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/013/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/013/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance"
+      ],
+      "category": "認証評価・質保証",
+      "summary": "大学・専門職大学院等の認証評価機関の認証・更新審査を実施"
+    },
+    {
+      "id": "nyushi-kyogikai",
+      "groupId": "mext-panels",
+      "role": "協議会",
+      "shortLabel": "入試協議会",
+      "name": "大学入学者選抜協議会",
+      "fullName": "大学入学者選抜協議会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/112/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/112/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "入試・高大接続",
+      "summary": "大学入学者選抜実施要項、大学入学共通テスト、多面的評価・入試改革の運用を協議"
+    },
+    {
+      "id": "gakusei-chosa",
+      "groupId": "mext-panels",
+      "role": "有識者会議",
+      "shortLabel": "全国学生調査",
+      "name": "全国学生調査有識者会議",
+      "fullName": "「全国学生調査」に関する有識者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/107/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/107/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance"
+      ],
+      "category": "IR・教学評価",
+      "summary": "全国学生調査の本格実施・設問設計・大学への結果還元とIR活用を審議"
+    },
+    {
+      "id": "digital-jinzai",
+      "groupId": "mext-panels",
+      "role": "協議会",
+      "shortLabel": "デジタル人材",
+      "name": "デジタル人材育成推進協議会",
+      "fullName": "デジタル人材育成推進協議会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/122/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/122/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai"
+      ],
+      "category": "生成AI・教育DX",
+      "summary": "大学・高専の数理・データサイエンス・AI教育（MDASH）とデジタル人材育成を推進"
+    },
+    {
+      "id": "shisan-unyo",
+      "groupId": "mext-panels",
+      "role": "研究会",
+      "shortLabel": "大学資産運用",
+      "name": "大学資産運用研究会",
+      "fullName": "大学の資産運用の在り方に関する研究会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/134/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/134/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "大学経営・財務",
+      "summary": "大学基金の構築・資産運用の高度化・ガバナンス体制の整備を検討"
+    },
+    {
+      "id": "kokuritsu-kaikei",
+      "groupId": "mext-panels",
+      "role": "検討会議",
+      "shortLabel": "国立大会計",
+      "name": "国立大法人会計基準検討会議",
+      "fullName": "令和8年度国立大学法人会計基準等検討会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/138/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/138/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・財政",
+      "summary": "国立大学法人会計基準および財務報告・監査実務の見直しを検討"
+    },
+    {
+      "id": "governance-code",
+      "groupId": "mext-panels",
+      "role": "協力者会議",
+      "shortLabel": "ガバナンス",
+      "name": "国立大ガバナンス・コード会議",
+      "fullName": "「国立大学法人ガバナンス・コード」に関する協力者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/111/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/111/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・経営",
+      "summary": "国立大学法人ガバナンス・コードの改定と適合状況の公表・運用点検を検討"
+    },
+    {
+      "id": "kokuritsu-kinou",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "国立大機能強化",
+      "name": "国立大法人等機能強化検討会",
+      "fullName": "国立大学法人等の機能強化に向けた検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/128/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/128/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・財政",
+      "summary": "第5期中期目標期間に向けた国立大学法人の機能強化と財務基盤の方向性を整理"
+    },
+    {
+      "id": "gakkou-kaikei",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "私学会計基準",
+      "name": "学校法人会計基準の在り方検討会",
+      "fullName": "学校法人会計基準の在り方に関する検討会（令和5・6年度）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/129/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/129/giji_list/index.htm",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/126/giji_list/index.htm",
+          "term": "R5"
+        }
+      ],
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "私学・会計",
+      "summary": "改正私立学校法に伴う新たな学校法人会計基準の制度設計・計算書類体系を検討",
+      "primaryTerm": "R6"
+    },
+    {
+      "id": "gakkou-kaikei-wg",
+      "groupId": "mext-panels",
+      "role": "WG",
+      "shortLabel": "私学会計WG",
+      "name": "学校法人会計基準諸課題WG",
+      "fullName": "学校法人会計基準の諸課題に関する検討ワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/127/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/127/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "私学・会計",
+      "summary": "新学校法人会計基準の運用上の実務論点・注記・監査対応を詳細検討"
+    },
+    {
+      "id": "shigaku-kyosai",
+      "groupId": "mext-panels",
+      "role": "協力者会議",
+      "shortLabel": "私学共済",
+      "name": "私学共済制度協力者会議",
+      "fullName": "私学共済制度の在り方等に関する調査研究協力者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/066/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/066/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "faculty-staff-sd",
+        "university-finance"
+      ],
+      "category": "私学・人事労務",
+      "summary": "私立学校教職員共済の財政検証・掛金・給付制度の見直しを継続審議"
+    },
+    {
+      "id": "hakase-katsuyaku",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "博士民間活躍",
+      "name": "博士人材民間活躍促進検討会",
+      "fullName": "博士人材の民間企業における活躍促進に向けた検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/130/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/130/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "大学院・研究",
+      "summary": "博士課程学生の民間企業キャリアパス拡大・産学連携人材育成策を検討"
+    },
+    {
+      "id": "job-intern",
+      "groupId": "mext-panels",
+      "role": "推進委",
+      "shortLabel": "研究インターン",
+      "name": "ジョブ型研究インターン推進委",
+      "fullName": "ジョブ型研究インターンシップ推進委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/109/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/109/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "大学院・研究",
+      "summary": "博士後期課程等のジョブ型研究インターンシップ制度の普及と単位化・評価を推進"
+    },
+    {
+      "id": "takuetsu-daigaku",
+      "groupId": "mext-panels",
+      "role": "有識者会議",
+      "shortLabel": "国際卓越大",
+      "name": "国際卓越研究大学AB",
+      "fullName": "国際卓越研究大学の認定等に関する有識者会議（アドバイザリーボード）（第1・2期）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/075/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/075/giji_list/index.htm",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/070/giji_list/index.htm",
+          "term": "第1期"
+        }
+      ],
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "研究大学・ファンド",
+      "summary": "10兆円大学ファンドに基づく国際卓越研究大学の公募・認定審査と体制強化計画の評価を実施",
+      "primaryTerm": "第2期"
+    },
+    {
+      "id": "ai-for-science",
+      "groupId": "mext-panels",
+      "role": "推進委",
+      "shortLabel": "AI×科学",
+      "name": "AI for Science推進委員会",
+      "fullName": "AI for Science推進委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai",
+        "graduate-kosen"
+      ],
+      "category": "生成AI・研究DX",
+      "summary": "生成AI・科学基盤モデルを活用した大学研究DX、研究データ・計算基盤の整備を推進"
+    },
+    {
+      "id": "digital-library",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "デジタル図書館",
+      "name": "2030デジタル・ライブラリー検討会",
+      "fullName": "「2030デジタル・ライブラリー」推進に関する検討会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/071/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/071/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai",
+        "graduate-kosen"
+      ],
+      "category": "大学図書館・OA",
+      "summary": "大学図書館のデジタル変革、オープンアクセス（即時OA）、学術情報基盤の将来像を検討"
+    },
+    {
+      "id": "kagaku-saiko",
+      "groupId": "mext-panels",
+      "role": "有識者会議",
+      "shortLabel": "科学の再興",
+      "name": "「科学の再興」有識者会議",
+      "fullName": "「科学の再興」に関する有識者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/042/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/042/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "科学技術・研究力",
+      "summary": "日本の基礎研究力・大学研究環境を立て直すための科学技術・学術政策の刷新を提言"
+    },
+    {
+      "id": "kokuritsu-shisetu",
+      "groupId": "mext-panels",
+      "role": "検討会",
+      "shortLabel": "国立大施設",
+      "name": "国立大学法人等施設整備検討会",
+      "fullName": "国立大学法人等施設整備に関する検討会（令和6〜8年度）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/077/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/077/giji_list/index.htm",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/075/giji_list/index.htm",
+          "term": "R7"
+        },
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/072/giji_list/index.htm",
+          "term": "R6"
+        }
+      ],
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・施設",
+      "summary": "国立大学キャンパス施設の老朽化対策・カーボンニュートラル・整備計画を審議",
+      "primaryTerm": "R8"
+    },
+    {
+      "id": "kokuritsu-5ki-wg",
+      "groupId": "statutory",
+      "role": "評価委WG",
+      "shortLabel": "第5期評価WG",
+      "name": "国立大 第5期中期目標・評価WG",
+      "fullName": "国立大学法人評価委員会 国立大学法人等の第5期中期目標・中期計画及び評価等に関するワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/009/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/009/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance",
+        "quality-assurance"
+      ],
+      "category": "国立大・評価",
+      "summary": "第5期中期目標期間（令和10年度〜）の中期目標・中期計画および評価制度の枠組みを検討"
+    },
+    {
+      "id": "kokuritsu-soshiki-wg",
+      "groupId": "statutory",
+      "role": "評価委WG",
+      "shortLabel": "組織見直しWG",
+      "name": "国立大 組織・業務全般見直しWG",
+      "fullName": "国立大学法人評価委員会 国立大学法人等の組織及び業務全般の見直し等に関するワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/008/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/008/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・評価",
+      "summary": "中期目標期間終了時の組織及び業務全般の見直しに関する審議・確認を実施"
+    },
+    {
+      "id": "kokuritsu-bunkakai",
+      "groupId": "statutory",
+      "role": "分科会",
+      "shortLabel": "国立大分科会",
+      "name": "国立大評価委 国立大学法人分科会",
+      "fullName": "国立大学法人評価委員会 国立大学法人分科会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "国立大・評価",
+      "summary": "各国立大学法人の業務実績評価・財務内容・中期目標達成状況を審議"
+    },
+    {
+      "id": "gakujutsu-bunkakai",
+      "groupId": "statutory",
+      "role": "分科会",
+      "shortLabel": "学術分科会",
+      "name": "科技審 学術分科会",
+      "fullName": "科学技術・学術審議会 学術分科会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "学術・研究振興",
+      "summary": "大学における学術研究の振興方策、科研費・共同利用拠点・人文学社会科学の全体方針を審議"
+    },
+    {
+      "id": "kenkyu-kankyo",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "研究環境部会",
+      "name": "科技審 研究環境基盤部会",
+      "fullName": "科学技術・学術審議会 学術分科会 研究環境基盤部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/010/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/010/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "学術・研究基盤",
+      "summary": "学術情報基盤・オープンサイエンス・研究設備・共同利用拠点の環境整備を審議"
+    },
+    {
+      "id": "kyodou-kyoten",
+      "groupId": "statutory",
+      "role": "作業部会",
+      "shortLabel": "共同利用拠点",
+      "name": "科技審 共同利用・共同研究拠点WG",
+      "fullName": "科学技術・学術審議会 学術分科会 研究環境基盤部会 共同利用・共同研究拠点等に関する作業部会（第13期）",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/054/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/054/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "学術・研究基盤",
+      "summary": "全国共同利用・共同研究拠点の認定・期末評価・ネットワーク化を審議"
+    },
+    {
+      "id": "jinbun-shakai",
+      "groupId": "statutory",
+      "role": "特別委",
+      "shortLabel": "人社特別委",
+      "name": "科技審 人文学・社会科学特別委",
+      "fullName": "科学技術・学術審議会 学術分科会 人文学・社会科学特別委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/048/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/048/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "学術・人社振興",
+      "summary": "人文学・社会科学の研究振興、総合知の創出、デジタル・ヒューマニティーズを推進"
+    },
+    {
+      "id": "senshu-shitsu",
+      "groupId": "mext-panels",
+      "role": "協力者会議",
+      "shortLabel": "専修学校質保証",
+      "name": "専修学校の質保証・向上会議",
+      "fullName": "専修学校の質の保証・向上に関する調査研究協力者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shougai/027/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shougai/027/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance"
+      ],
+      "category": "専修学校・質保証",
+      "summary": "専門学校・専修学校の設置基準・自己評価・第三者評価および高等教育機関としての質保証を審議"
+    },
+    {
+      "id": "jinzai-ikusei",
+      "groupId": "mext-panels",
+      "role": "分科会",
+      "shortLabel": "人材育成分科",
+      "name": "日本成長戦略会議人材育成分科会",
+      "fullName": "日本成長戦略会議人材育成分科会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/005/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/005/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa",
+        "ax-generative-ai"
+      ],
+      "category": "人材育成・成長戦略",
+      "summary": "成長戦略に直結する高等教育・リスキリング・デジタル・理系人材育成の方策を審議"
+    },
+    {
+      "id": "csti-plenary",
+      "groupId": "cabinet",
+      "role": "本会議",
+      "shortLabel": "CSTI本会議",
+      "name": "内閣府 CSTI 本会議",
+      "fullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "indexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "gijiListUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "limit": 0,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "内閣府・科学技術",
+      "summary": "科学技術・イノベーション基本計画、国際卓越研究大学の認定・認可、統合イノベーション戦略を決定する司令塔"
+    },
+    {
+      "id": "kyouiku-mirai",
+      "groupId": "cabinet",
+      "role": "内閣官房",
+      "shortLabel": "教育未来創造",
+      "name": "内閣官房 教育未来創造会議",
+      "fullName": "内閣官房 教育未来創造会議",
+      "indexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "gijiListUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "limit": 0,
+      "defaultThemes": [
+        "chi-no-sowa",
+        "university-finance"
+      ],
+      "category": "内閣官房・高等教育戦略",
+      "summary": "大学・高専の理系転換、留学生拡大、修学支援・出世払い型奨学金など高等教育改革の政府提言を策定"
+    },
+    {
+      "id": "digital-gyozai",
+      "groupId": "cabinet",
+      "role": "内閣官房",
+      "shortLabel": "デジタル行財",
+      "name": "内閣官房 デジタル行財政改革会議",
+      "fullName": "内閣官房 デジタル行財政改革会議",
+      "indexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "gijiListUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "ax-generative-ai"
+      ],
+      "category": "内閣官房・教育DX",
+      "summary": "教育DX・AI利活用・データ連携・学校／大学行政のデジタル改革を横断推進"
+    },
+    {
+      "id": "zaisei-shingi",
+      "groupId": "cabinet",
+      "role": "財務省審議会",
+      "shortLabel": "財務省財政審",
+      "name": "財務省 財政制度分科会",
+      "fullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "indexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "gijiListUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "university-finance"
+      ],
+      "category": "財務省・予算建議",
+      "summary": "毎春・毎秋の建議および文教・科学技術審議を通じて、国立大運営費交付金・私学助成・無償化の財政方針を提言"
+    }
+  ],
+  "themes": [
+    {
+      "slug": "quality-assurance",
+      "title": "認証評価・質保証と新たな評価制度",
+      "shortTitle": "認証評価・質保証",
+      "stage": "答申・制度改正",
+      "description": "学部・大学院の段階別評価（要是正・★1〜★3）、学校教育法施行規則改正によるDP評価の法令明記、認証評価機関の認証答申をまとめています。",
+      "departments": [
+        "IR・評価",
+        "教務",
+        "法人・経営"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2028年4月",
+        "label": "学校教育法施行規則改正 施行予定（令和10年4月）"
+      }
+    },
+    {
+      "slug": "university-finance",
+      "title": "大学経営・運営費交付金・地域連携",
+      "shortTitle": "大学経営・交付金・地域",
+      "stage": "中間まとめ・素案",
+      "description": "第5期国立大運営費交付金、国立大学法人評価、地域大学振興、2040年に向けた私立大学経営、大学病院の構造転換の議論を束ねています。",
+      "departments": [
+        "法人・経営",
+        "IR・評価"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2028年4月",
+        "label": "第5期中期目標期間 開始（令和10年度）"
+      }
+    },
+    {
+      "slug": "chi-no-sowa",
+      "title": "高等教育の将来像・大学制度改革（知の総和など）",
+      "shortTitle": "将来像・大学制度改革",
+      "stage": "進捗フォロー・審査",
+      "description": "2001年以降の大学制度改革・将来構想から、2025年「知の総和」答申のフォローアップ、第5期教育振興基本計画、量的規模の適正化や特例認定までを通史で追います。",
+      "departments": [
+        "法人・経営",
+        "教務",
+        "IR・評価"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2027年4月",
+        "label": "令和9年度 医学部臨時定員延長・特例適用開始"
+      }
+    },
+    {
+      "slug": "ax-generative-ai",
+      "title": "生成AIガイドラインと教育・大学DX",
+      "shortTitle": "生成AI・教育DX",
+      "stage": "論点整理・検討",
+      "description": "生成AI普及下の人材像や大学DXの論点に加え、高大接続の前提となる初等中等教育分科会デジタル学習基盤特別委員会での生成AIガイドライン改定・情報活用能力の議論を追います。",
+      "departments": [
+        "情報・AI",
+        "教務",
+        "FD・SD"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2027年3月",
+        "label": "生成AIガイドライン改定・次期学習指導要領へ接続"
+      }
+    },
+    {
+      "slug": "graduate-kosen",
+      "title": "大学院・高専機能強化・科研費改革",
+      "shortTitle": "大学院・高専・科研費",
+      "stage": "中間まとめ・素案",
+      "description": "大学院教育の質転換事業、高専機能強化の中間整理、教育課程等特例認定、科学研究費助成事業（科研費）の制度見直しをまとめています。",
+      "departments": [
+        "研究支援",
+        "教務",
+        "法人・経営"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2027年4月",
+        "label": "東京高専PBL特例（83単位）実施・令和9年度予算執行"
+      }
+    },
+    {
+      "slug": "faculty-staff-sd",
+      "title": "教職員集団の形成・教職課程・FD/SD",
+      "shortTitle": "教職員・教職課程",
+      "stage": "中間まとめ・素案",
+      "description": "多様な専門性を持つ教職員集団の形成、教員養成部会・教職課程の標準化やCBT導入、大学院短期教職課程と研究支援人材の育成をまとめています。",
+      "departments": [
+        "FD・SD",
+        "研究支援",
+        "教務"
+      ],
+      "dietLink": "https://kokkai.ndl.go.jp/",
+      "nextMilestone": {
+        "date": "2027年春",
+        "label": "教員養成部会「答申案」の本答申・制度具体化（第166回で審議済）"
+      }
+    }
+  ],
+  "phases": [
+    "論点整理・検討",
+    "中間まとめ・素案",
+    "答申・制度改正",
+    "進捗フォロー・審査"
+  ],
+  "departments": [
+    "教務",
+    "入試",
+    "IR・評価",
+    "FD・SD",
+    "情報・AI",
+    "研究支援",
+    "法人・経営"
+  ],
+  "universeMonitor": {
+    "policySummary": "文部科学省の高等教育・大学研究・法人経営に関わる公式親一覧（10系統）を日次照合して大学横断の現役会議を収録し、加えて内閣府CSTI・内閣官房・財務省財政審の主要4会議、国会会議録検索システムAPI（2001年〜）、および国立国会図書館WARP過去アーカイブを統合しています。特定専門職・非公開審査・初等中等／大型物理施設案件は理由付き除外リストで明示管理し、未分類の新設会議が出た場合は自動警告します。",
+    "parentIndexes": [
+      {
+        "id": "chukyo0",
+        "name": "中央教育審議会（総会・分科会・特別部会）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chukyo/chukyo\\d+/index\\.html?$"
+      },
+      {
+        "id": "chukyo4",
+        "name": "中教審 大学分科会（配下部会・運営委・WG）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chukyo/chukyo4/\\d+/index\\.html?$"
+      },
+      {
+        "id": "chousa-koutou",
+        "name": "文科省 有識者会議等（高等教育）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chousa/koutou/\\d+/index\\.html?$"
+      },
+      {
+        "id": "kokuritu",
+        "name": "国立大学法人評価委員会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/index.htm",
+        "childPathRegex": "^/b_menu/shingi/kokuritu/\\d+/index\\.html?$"
+      },
+      {
+        "id": "daigaku",
+        "name": "大学設置・学校法人審議会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/daigaku/index.htm",
+        "childPathRegex": "^/b_menu/shingi/daigaku/\\d+/index\\.html?$"
+      },
+      {
+        "id": "gijyutu4",
+        "name": "科学技術・学術審議会 学術分科会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/index.htm",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu4/\\d+/index\\.html?$"
+      },
+      {
+        "id": "chousa-shinkou",
+        "name": "文科省 有識者会議等（研究振興）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chousa/shinkou/\\d+/index\\.html?$"
+      },
+      {
+        "id": "chousa-gijyutu",
+        "name": "文科省 有識者会議等（科学技術・学術政策）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chousa/gijyutu/\\d+/index\\.html?$"
+      },
+      {
+        "id": "chousa-shisetu",
+        "name": "文科省 有識者会議等（文教施設）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chousa/shisetu/\\d+/index\\.html?$"
+      },
+      {
+        "id": "chousa-sonota",
+        "name": "文科省 有識者会議等（その他）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/index.htm",
+        "childPathRegex": "^/b_menu/shingi/chousa/sonota/\\d+/index\\.html?$"
+      }
+    ],
+    "pendingLaunch": [
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo4/057/",
+        "name": "連続課程特例制度運営委員会",
+        "reason": "新設済み・第1回開催待ち（開催実績が公開され次第、自動検知して収録対象へ追加）"
+      }
+    ],
+    "excludedCouncils": [
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo16/",
+        "name": "「令和の日本型学校教育」を担う教師の在り方特別部会",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "主に小中高の教師政策。大学教職課程は教員養成部会で追跡"
+      },
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo17/",
+        "name": "教育振興基本計画部会（第11期～）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "第4期計画策定で終了済み（現行の第13期部会を収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo2/",
+        "name": "生涯学習分科会",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "社会教育・生涯学習が主対象"
+      },
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo3/",
+        "name": "初等中等教育分科会",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "小中高本体は対象外（大学接続に関わる教員養成部会・デジタル学習基盤特別委のみ個別収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo4/041/",
+        "name": "法科大学院等特別委員会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "法科大学院特化のため対象外（大学横断方針は大学分科会・大学院部会で把握）"
+      },
+      {
+        "path": "/b_menu/shingi/chukyo/chukyo4/051/",
+        "name": "大学振興部会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2023年1月で審議終了（後続の高等教育の在り方特別部会等を収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/124/",
+        "name": "今後の医学教育の在り方に関する検討会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "医学教育・卒前卒後カリキュラム特化（大学病院の経営構造転換は137で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/116/",
+        "name": "モデル・コア・カリキュラム改訂に関する連絡調整委員会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "医・歯学モデル・コア・カリキュラム特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/125/",
+        "name": "看護学教育モデル・コア・カリキュラム改訂連絡調整委員会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "看護学教育カリキュラム特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/45/",
+        "name": "新薬剤師養成問題懇談会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学・薬剤師養成特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/058/",
+        "name": "薬学実務実習に関する連絡会議",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学実務実習特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/041/",
+        "name": "薬学部教育の質保証専門小委員会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学部教育特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/117/",
+        "name": "薬学教育モデル・コアカリキュラム専門研究委員会（R3～）",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学教育カリキュラム特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/040/",
+        "name": "薬学系人材養成の在り方に関する検討会（R3～）",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学系人材養成特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/071/",
+        "name": "法曹養成制度改革連絡協議会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "法曹養成・司法試験制度特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/035/",
+        "name": "歯学教育の改善・充実に関する調査研究協力者会議",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "歯学教育特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/043/",
+        "name": "今後の医学部入学定員の在り方等に関する検討会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "医学部定員特化（大学全体の定員・規模は大学分科会で把握）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/47/",
+        "name": "薬学教育モデル・コアカリキュラム専門研究委員会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学教育特化（過去期）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/039/",
+        "name": "薬学系人材養成の在り方に関する検討会",
+        "category": "特定専門職教育（医・歯・看護・薬・法曹）",
+        "reason": "薬学系特化（過去期）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/118/",
+        "name": "新型コロナウイルスに対応した大学入試WG",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "コロナ禍対応で2022年12月終了（現行入試は大学入学者選抜協議会112で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/119/",
+        "name": "大学入学者選抜における試験運営に関するWG",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2022年5月で審議終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/120/",
+        "name": "大学院段階の学生支援のための新たな制度に関する検討会議",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "授業料後払い制度創設で2022年12月終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/123/",
+        "name": "障害のある学生の修学支援に関する検討会（令和5年度）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "合理的配慮義務化対応の取りまとめで2024年3月終了"
+      },
+      {
+        "path": "/b_menu/shingi/kokuritu/003/",
+        "name": "大学共同利用機関法人分科会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "4大学共同利用機関法人特化（全体方針は国立大評価委本会・第5期WGで収録）"
+      },
+      {
+        "path": "/b_menu/shingi/kokuritu/007/",
+        "name": "官民イノベーションプログラム部会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "特定出資事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/daigaku/003/",
+        "name": "大学設置分科会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別学部・学科の新設認可審査が主務で、開催ごとの配付資料・議事録一覧（giji_list）が非公開"
+      },
+      {
+        "path": "/b_menu/shingi/daigaku/004/",
+        "name": "学校法人分科会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別学校法人の認可審査が主務で、開催ごとの配付資料・議事録一覧（giji_list）が非公開"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu4/021/",
+        "name": "学術研究の大型プロジェクトに関する作業部会",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "大型研究施設ロードマップ特化"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu4/042/",
+        "name": "特色ある共同利用・共同研究拠点専門委員会（第9期）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "第9期で終了（現行の第13期共同利用拠点WGを収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu4/052/",
+        "name": "大強度陽子加速器施設評価作業部会（第12期）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "J-PARC個別施設評価"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/069/",
+        "name": "助成資金運用基本指針検証有識者会議",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "JST大学ファンド資金運用の金融実務検証特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/068/",
+        "name": "JST助成資金の運用手法の在り方検討会議",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "JST資産運用手法特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/020/",
+        "name": "HPCI計画推進委員会",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "スパコン富岳・HPCI基盤特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/076/",
+        "name": "次世代HPCI環境検討WG",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "次世代スパコン基盤特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/073/",
+        "name": "次世代計算基盤を見据えた今後のHPCI運営WG",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "スパコン運営特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/063/",
+        "name": "次世代計算基盤システム検討WG",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "スパコンシステム特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/050/",
+        "name": "ポスト「京」システム検討WG（H30）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2018年終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/048/",
+        "name": "ポスト「京」システム検討WG",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2018年終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/067/",
+        "name": "次世代計算基盤調査研究評価委員会",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "スパコン事業評価"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/034/",
+        "name": "ジャーナル問題に関する検討会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2014年終了（現行の学術情報・OAは2030デジタル・ライブラリー検討会で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/017/",
+        "name": "次期学術情報ネットワーク検討会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2010年終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/074/",
+        "name": "次世代医療実現のための基盤形成検討会議",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "ライフサイエンス・医療研究事業特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/046/",
+        "name": "長崎大学高度安全実験施設監理委員会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別機関のBSL-4施設監理"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/061/",
+        "name": "再生・細胞医療・遺伝子治療研究検討会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "特定医療研究分野特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/015/",
+        "name": "遺伝子組換え生物第一種使用規程意見聴取会合",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "カルタヘナ法個別申請審査"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/030/",
+        "name": "がん研究の今後の在り方に関する検討会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "がん研究分野特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/072/",
+        "name": "EIC計画・原子核物理学有識者会議",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "原子核物理学国際計画特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shinkou/055/",
+        "name": "大学保管アイヌ遺骨返還第三者委員会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別返還案件の第三者委"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/041/",
+        "name": "戦略的調査分析機能に関する有識者懇談会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "NISTEP等の政策調査分析機能特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/025/",
+        "name": "政策のための科学アドバイザリー委員会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "SciREX事業運営特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/038/",
+        "name": "大学等フルタイム換算データ調査検討会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "FTE統計調査票設計特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/020/",
+        "name": "新たな研究開発法人制度創設懇談会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2013年終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/043/",
+        "name": "産業・科学革新人材事業（INSIGHT）ガバニングボード",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別プログラム運営特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/040/",
+        "name": "IPD懇談会",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "個別人材事業懇談会"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/024/",
+        "name": "公正な研究活動の推進に関する有識者会議",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "研究不正ガイドライン策定の過去期（改定動向が出れば再評価）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/037/",
+        "name": "NanoTerasu利活用の在り方有識者会議",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "次世代放射光施設個別案件"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/034/",
+        "name": "日本学術振興会の評価等に関する有識者会合",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "JSPS個別法人評価"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/gijyutu/029/",
+        "name": "日本学術振興会の評価等に関する有識者会議",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "JSPS個別法人評価"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/080/",
+        "name": "学校施設の在り方に関する調査研究協力者会議（R8～）",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "主に小中学校校舎・公立学校施設対象"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/074/",
+        "name": "学校施設の在り方に関する調査研究協力者会議（R6～）",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "主に公立学校施設対象"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/066/",
+        "name": "学校施設の在り方に関する調査研究協力者会議（R4～）",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "主に公立学校施設対象"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/073/",
+        "name": "木造校舎の構造設計標準検討会",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "学校建築構造標準特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/068/",
+        "name": "国立大学法人等施設整備検討会（R5）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "令和6〜8年度を統合収録（過去年度は対象外）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/065/",
+        "name": "国立大学法人等施設整備検討会（R4）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "令和6〜8年度を統合収録（過去年度は対象外）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/078/",
+        "name": "PFI検討会（R8）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "個別PFI事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/076/",
+        "name": "PFI検討会（R7）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "個別PFI事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/071/",
+        "name": "PFI検討会（R6）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "個別PFI事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/067/",
+        "name": "PFI検討会（R5）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "個別PFI事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/064/",
+        "name": "PFI検討会（R4）",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "個別PFI事業審査特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/062/",
+        "name": "国立大学法人等施設整備推進協力者会議（～R5.9）",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "令和5年9月終了"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/070/",
+        "name": "今後の国立大学法人等施設の整備充実に関する協力者会議",
+        "category": "大型研究施設・スパコン・PFI実務",
+        "reason": "年度別の整備動向は国立大学法人等施設整備検討会（R6〜8）で追跡"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/069/",
+        "name": "建築構造設計指針に関する協力者会議",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "建築技術指針特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/079/",
+        "name": "今後の国立大学附属病院施設の在り方協力者会議",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "大学病院建築・設備特化（病院経営構造転換は137で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/081/",
+        "name": "今後の国立大学附属病院施設の在り方WG",
+        "category": "個別設置認可・非公開審査・個別機関案件",
+        "reason": "大学病院建築・設備特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/shisetu/063/",
+        "name": "学校施設等の防災・減災対策推進協力者会議",
+        "category": "初等中等教育・生涯学習・公立学校施設",
+        "reason": "学校防災建築特化"
+      }
+    ]
+  }
+}

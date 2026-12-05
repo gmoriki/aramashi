@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""
+ルート1（制度化・介入窓）の疎結合データコレクター。
+いまの「あらまし」の審議会データ（meetings_raw.json / dataset.json）や画面UIには
+一切干渉せず、独立した data/raw/regulatory_raw.json のみを生成・日次蓄積する。
+
+収集対象（いずれも認証不要・政府標準利用規約2.0準拠の公式ソース）:
+  1. e-Gov パブリック・コメント RSS
+     - 意見募集中: https://public-comment.e-gov.go.jp/rss/pcm_list.xml
+     - 結果公示  : https://public-comment.e-gov.go.jp/rss/pcm_result.xml
+     ※ RSSは直近数日分のみ配信されるため、既存の regulatory_raw.json へ重複排除して日次蓄積する。
+  2. e-Gov 法令API v2（https://laws.e-gov.go.jp/api/2/）
+     - 大学運営に直結する主要6法令の改正履歴・施行日・改正省令名・公式URLを取得する。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+import unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_PATH = ROOT / "data" / "raw" / "regulatory_raw.json"
+
+JST = timezone(timedelta(hours=9))
+USER_AGENT = "AramashiRegulatoryCollector/0.1 (+https://github.com/daigaku-watch)"
+
+EGOV_PCM_FEEDS = {
+    "open": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
+    "result": "https://public-comment.e-gov.go.jp/rss/pcm_result.xml",
+}
+
+# 高等教育・大学関連パブコメ抽出用キーワード（初等中等・文化庁・スポーツ庁案件の誤混入を防ぐ）
+HIGHER_ED_KEYWORDS = (
+    "大学",
+    "短期大学",
+    "高等専門学校",
+    "高専",
+    "大学院",
+    "学校教育法施行規則",
+    "私立学校",
+    "学位",
+    "認証評価",
+    "設置基準",
+    "科学研究費",
+    "科研費",
+    "教職課程",
+    "教育職員免許",
+    "教員養成",
+    "大学病院",
+    "学術",
+    "高等教育",
+    "修学支援",
+)
+
+WATCHED_LAWS = [
+    {
+        "lawId": "331M50000080028",
+        "title": "大学設置基準",
+        "category": "設置基準",
+        "themes": ["quality-assurance", "chi-no-sowa"],
+    },
+    {
+        "lawId": "349M50000080028",
+        "title": "大学院設置基準",
+        "category": "設置基準",
+        "themes": ["graduate-kosen", "quality-assurance"],
+    },
+    {
+        "lawId": "350M50000080021",
+        "title": "短期大学設置基準",
+        "category": "設置基準",
+        "themes": ["quality-assurance"],
+    },
+    {
+        "lawId": "336M50000080023",
+        "title": "高等専門学校設置基準",
+        "category": "設置基準",
+        "themes": ["graduate-kosen"],
+    },
+    {
+        "lawId": "322M40000080011",
+        "title": "学校教育法施行規則",
+        "category": "施行規則",
+        "themes": ["quality-assurance", "faculty-staff-sd"],
+    },
+    {
+        "lawId": "325M50000080012",
+        "title": "私立学校法施行規則",
+        "category": "施行規則",
+        "themes": ["university-finance"],
+    },
+]
+
+THEME_MATCH_RULES: dict[str, tuple[str, ...]] = {
+    "quality-assurance": ("認証評価", "設置基準", "質保証", "自己点検", "学位", "学校教育法施行規則"),
+    "university-finance": ("私立学校", "国立大学法人", "運営費交付金", "修学支援", "大学病院"),
+    "chi-no-sowa": ("大学設置", "規模", "特例", "高等教育", "教育振興"),
+    "ax-generative-ai": ("生成AI", "デジタル", "AI", "情報活用", "DX"),
+    "graduate-kosen": ("大学院", "博士", "高等専門学校", "高専", "科研費", "科学研究費", "学術"),
+    "faculty-staff-sd": ("教職", "教育職員免許", "教員養成", "教師"),
+}
+
+
+def norm(s: str) -> str:
+    return unicodedata.normalize("NFKC", s or "").strip()
+
+
+def fetch_text(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def infer_themes(text: str, fallback: list[str] | None = None) -> list[str]:
+    t = norm(text)
+    matched = [slug for slug, kws in THEME_MATCH_RULES.items() if any(kw in t for kw in kws)]
+    if matched:
+        return matched[:2]
+    return list(fallback or [])
+
+
+def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dict]:
+    by_url: dict[str, dict] = {it["url"]: dict(it) for it in existing_items if it.get("url")}
+    meta = {"openFeedCount": 0, "resultFeedCount": 0, "newMatched": 0, "errors": []}
+    now_iso = datetime.now(JST).isoformat(timespec="seconds")
+
+    ns = {
+        "rss": "http://purl.org/rss/1.0/",
+        "dc": "http://purl.org/dc/elements/1.1/",
+    }
+
+    for status_key, feed_url in EGOV_PCM_FEEDS.items():
+        try:
+            xml_text = fetch_text(feed_url)
+            root = ET.fromstring(xml_text)
+            items = root.findall("rss:item", ns)
+            meta[f"{status_key}FeedCount"] = len(items)
+        except Exception as exc:
+            msg = f"{status_key} RSS fetch failed: {exc}"
+            print(f"  [warn] {msg}", file=sys.stderr)
+            meta["errors"].append(msg)
+            continue
+
+        for it in items:
+            title = norm(it.findtext("rss:title", "", ns))
+            link = (it.findtext("rss:link", "", ns) or "").strip()
+            desc = norm(it.findtext("rss:description", "", ns))
+            dc_date = (it.findtext("dc:date", "", ns) or "").strip()
+            creator = norm(it.findtext("dc:creator", "", ns))
+            if not link or not title:
+                continue
+
+            haystack = f"{title} {desc} {creator}"
+            matched_kws = [kw for kw in HIGHER_ED_KEYWORDS if kw in haystack]
+            if not matched_kws:
+                continue
+
+            prev = by_url.get(link)
+            is_new = prev is None
+            if is_new:
+                meta["newMatched"] += 1
+
+            by_url[link] = {
+                "url": link,
+                "title": title,
+                "description": desc,
+                "creator": creator,
+                "status": status_key,  # "open" | "result"
+                "publishedAt": dc_date,
+                "firstSeenAt": prev.get("firstSeenAt", now_iso) if prev else now_iso,
+                "lastSeenAt": now_iso,
+                "matchedKeywords": matched_kws,
+                "themes": infer_themes(haystack),
+            }
+
+    merged = sorted(
+        by_url.values(),
+        key=lambda x: (x.get("publishedAt") or x.get("firstSeenAt") or "", x.get("url") or ""),
+        reverse=True,
+    )
+    return merged, meta
+
+
+def collect_law_revisions(existing_laws: list[dict], max_revs: int = 8) -> tuple[list[dict], list[str]]:
+    prev_by_id = {l["lawId"]: l for l in existing_laws if l.get("lawId")}
+    out: list[dict] = []
+    errors: list[str] = []
+
+    for spec in WATCHED_LAWS:
+        lid = spec["lawId"]
+        api_url = f"https://laws.e-gov.go.jp/api/2/law_revisions/{lid}"
+        try:
+            payload = json.loads(fetch_text(api_url))
+            revs_raw = payload.get("revisions", [])[:max_revs]
+            revisions = []
+            for rv in revs_raw:
+                revisions.append(
+                    {
+                        "revisionId": rv.get("law_revision_id", ""),
+                        "enforcementDate": rv.get("amendment_enforcement_date") or "",
+                        "promulgateDate": rv.get("amendment_promulgate_date") or "",
+                        "amendmentLawNum": rv.get("amendment_law_num") or "",
+                        "amendmentLawTitle": rv.get("amendment_law_title") or "",
+                        "status": rv.get("current_revision_status") or "",
+                        "repealStatus": rv.get("repeal_status") or "",
+                    }
+                )
+            latest_enforced = next(
+                (r["enforcementDate"] for r in revisions if r.get("status") == "CurrentEnforced"),
+                revisions[0]["enforcementDate"] if revisions else "",
+            )
+            out.append(
+                {
+                    "lawId": lid,
+                    "title": spec["title"],
+                    "category": spec["category"],
+                    "themes": spec["themes"],
+                    "officialUrl": f"https://laws.e-gov.go.jp/law/{lid}",
+                    "apiUrl": api_url,
+                    "latestEnforcementDate": latest_enforced,
+                    "revisionCountCaptured": len(revisions),
+                    "revisions": revisions,
+                }
+            )
+            time.sleep(0.15)
+        except Exception as exc:
+            msg = f"law {lid} ({spec['title']}) fetch failed: {exc}"
+            print(f"  [warn] {msg}", file=sys.stderr)
+            errors.append(msg)
+            if lid in prev_by_id:
+                out.append(prev_by_id[lid])
+
+    return out, errors
+
+
+def main() -> None:
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    existing: dict = {}
+    if OUT_PATH.exists():
+        try:
+            existing = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            existing = {}
+
+    print("[regulatory] Collecting e-Gov public comment RSS (open & result)...")
+    pcm_items, pcm_meta = collect_public_comments(existing.get("publicComments", []))
+
+    print("[regulatory] Collecting e-Gov Laws API v2 revisions (6 core university laws)...")
+    laws, law_errors = collect_law_revisions(existing.get("laws", []))
+
+    now_iso = datetime.now(JST).isoformat(timespec="seconds")
+    payload = {
+        "schemaVersion": "1.0.0",
+        "collectedAt": now_iso,
+        "attribution": {
+            "sources": [
+                "e-Gov パブリック・コメント（デジタル庁）",
+                "e-Gov 法令検索・法令API Version 2（デジタル庁）",
+            ],
+            "licenseBasis": "政府標準利用規約（第2.0版）・公共データ利用規約に準拠し、公式URLへ直リンクしています。",
+            "note": "パブリック・コメントRSSは直近新着のみ配信されるため、日次収集による蓄積データです。最新・網羅確認は必ずe-Gov公式ページをご確認ください。",
+        },
+        "stats": {
+            "publicCommentCount": len(pcm_items),
+            "openPublicCommentCount": sum(1 for x in pcm_items if x.get("status") == "open"),
+            "resultPublicCommentCount": sum(1 for x in pcm_items if x.get("status") == "result"),
+            "lawCount": len(laws),
+            "totalRevisionsCaptured": sum(len(l.get("revisions", [])) for l in laws),
+        },
+        "collectMeta": {
+            "publicComments": pcm_meta,
+            "lawErrors": law_errors,
+        },
+        "publicComments": pcm_items,
+        "laws": laws,
+    }
+
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"[regulatory] Saved {OUT_PATH} "
+        f"(publicComments={len(pcm_items)}, laws={len(laws)}, "
+        f"revisions={payload['stats']['totalRevisionsCaptured']}, "
+        f"errors={len(pcm_meta['errors']) + len(law_errors)})"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""
+あらまし（daigaku-watch）の自動保守・健全性チェッカー。
+
+普段は無音で動かし、異常・劣化を検知したときだけ CI（GitHub Actions）が
+Issue を自動起票できるように、構造化レポート（JSON + Markdown）と終了コードを返す。
+
+検査項目:
+  1. dataset.json の存在・規模（急減・0件会議体の検知）
+  2. 全会議の必須項目・公式URL妥当性
+  3. 収集レポート（collect_report.json）・要約レポート（summarize_report.json）の失敗検知
+  4. 静的AI配信層（public/api/v1/*, public/llms.txt, public/llms-full.txt, public/md/*）の整合性
+  5. 禁止表現チェック（↗ 0件、ユーザー向け生成物内「コンソール」0件）
+  6. 鮮度チェック（最新会議日・最終収集日からの長期停滞警告）
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES_PATH = ROOT / "pipeline" / "sources.json"
+DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
+COLLECT_REPORT_PATH = ROOT / "data" / "raw" / "collect_report.json"
+SUMMARIZE_REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
+UNIVERSE_REPORT_PATH = ROOT / "data" / "raw" / "universe_report.json"
+PUBLIC_DIR = ROOT / "public"
+DIST_DIR = ROOT / "dist"
+OUT_JSON = ROOT / "data" / "health_report.json"
+OUT_MD = ROOT / "data" / "health_report.md"
+
+JST = timezone(timedelta(hours=9))
+
+MIN_MEETINGS = 700
+MIN_DETAILED = 35
+MIN_DOCUMENTS = 7000
+STALE_COLLECT_DAYS = 7
+STALE_LATEST_MEETING_DAYS = 45
+
+
+def is_valid_http_url(url: object) -> bool:
+    return isinstance(url, str) and (url.startswith("https://") or url.startswith("http://"))
+
+
+def scan_forbidden_text(paths: list[Path], needle: str) -> list[str]:
+    hits: list[str] = []
+    for p in paths:
+        if not p.is_file():
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        if needle in text:
+            hits.append(str(p.relative_to(ROOT)))
+    return hits
+
+
+def main() -> None:
+    strict = "--strict" in sys.argv
+    check_dist = "--check-dist" in sys.argv
+    errors: list[str] = []
+    warnings: list[str] = []
+    checks: dict[str, object] = {}
+
+    if not DATASET_PATH.exists():
+        errors.append(f"dataset.json が見つかりません: {DATASET_PATH}")
+        finish(errors, warnings, checks, strict)
+        return
+
+    sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+    dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+    stats = dataset.get("stats", {})
+    meetings = dataset.get("meetings", [])
+
+    # 1. 規模チェック
+    m_count = stats.get("meetingCount", 0)
+    d_count = stats.get("detailedCount", 0)
+    doc_count = stats.get("documentCount", 0)
+    checks["stats"] = {
+        "meetingCount": m_count,
+        "detailedCount": d_count,
+        "documentCount": doc_count,
+        "councilCount": stats.get("councilCount", 0),
+        "collectedAt": dataset.get("collectedAt", ""),
+        "maxDate": stats.get("maxDate", ""),
+    }
+
+    if m_count != len(meetings):
+        errors.append(f"stats.meetingCount ({m_count}) と meetings 配列長 ({len(meetings)}) が不一致です")
+    if m_count < MIN_MEETINGS:
+        errors.append(f"収録会議数が下限 ({MIN_MEETINGS}) を下回っています: {m_count}")
+    if d_count < MIN_DETAILED:
+        errors.append(f"詳細整理付き会議数が下限 ({MIN_DETAILED}) を下回っています: {d_count}")
+    if doc_count < MIN_DOCUMENTS:
+        errors.append(f"公式配付資料数が下限 ({MIN_DOCUMENTS}) を下回っています: {doc_count}")
+
+    # 2. 全会議体カバレッジ
+    counts_by_council: dict[str, int] = {c["id"]: 0 for c in sources["councils"]}
+    for m in meetings:
+        cid = m.get("councilId")
+        if cid in counts_by_council:
+            counts_by_council[cid] += 1
+    zero_councils = [cid for cid, cnt in counts_by_council.items() if cnt == 0]
+    if zero_councils:
+        errors.append(f"収録件数0件の会議体があります: {', '.join(zero_councils)}")
+    checks["zeroCouncils"] = zero_councils
+
+    # 3. 必須フィールドと公式URL検証
+    bad_meetings: list[str] = []
+    undated_meetings: list[str] = []
+    bad_urls: list[str] = []
+    seen_ids: set[str] = set()
+    dup_ids: list[str] = []
+    for m in meetings:
+        mid = m.get("id", "")
+        if not mid or not m.get("headline") or not m.get("councilId"):
+            bad_meetings.append(mid or "(empty-id)")
+        if not m.get("date") and m.get("minutesStatus") != "scheduled":
+            undated_meetings.append(mid)
+        if mid in seen_ids:
+            dup_ids.append(mid)
+        seen_ids.add(mid)
+        for key in ("materialsUrl", "minutesUrl", "noticeUrl", "sourceIndexUrl"):
+            val = m.get(key)
+            if val is not None and not is_valid_http_url(val):
+                bad_urls.append(f"{mid}.{key}={val}")
+        for doc in m.get("documents", []):
+            if not is_valid_http_url(doc.get("url")):
+                bad_urls.append(f"{mid}.doc={doc.get('url')}")
+    if bad_meetings:
+        errors.append(f"必須項目欠損の会議があります ({len(bad_meetings)}件): {', '.join(bad_meetings[:5])}")
+    if undated_meetings:
+        errors.append(f"開催日が欠落している会議があります ({len(undated_meetings)}件): {', '.join(undated_meetings[:5])}")
+    if dup_ids:
+        errors.append(f"重複会議IDがあります: {', '.join(dup_ids[:5])}")
+    if bad_urls:
+        errors.append(f"不正な公式URLがあります ({len(bad_urls)}件): {', '.join(bad_urls[:5])}")
+
+    # 4. 収集・要約レポートの異常確認（直近実行がある場合）
+    if COLLECT_REPORT_PATH.exists():
+        cr = json.loads(COLLECT_REPORT_PATH.read_text(encoding="utf-8"))
+        checks["collectReport"] = {
+            "collectedAt": cr.get("collectedAt"),
+            "failedCouncils": len(cr.get("failedCouncils", [])),
+            "emptyCouncils": cr.get("emptyCouncils", []),
+            "fallbackPreservedCount": cr.get("fallbackPreservedCount", 0),
+        }
+        if cr.get("failedCouncils"):
+            names = [f"{x.get('councilId')}({x.get('error')})" for x in cr["failedCouncils"]]
+            warnings.append(f"collect.py で取得失敗した会議体があります（既存データ保全済）: {', '.join(names)}")
+        if cr.get("emptyCouncils"):
+            warnings.append(f"collect.py で0件解析となった会議体があります（HTML構造変化の疑い）: {', '.join(cr['emptyCouncils'])}")
+
+    if SUMMARIZE_REPORT_PATH.exists():
+        sr = json.loads(SUMMARIZE_REPORT_PATH.read_text(encoding="utf-8"))
+        checks["summarizeReport"] = {
+            "ranAt": sr.get("ranAt"),
+            "succeeded": len(sr.get("succeededIds", [])),
+            "failed": len(sr.get("failed", [])),
+            "deferred": sr.get("deferredCount", 0),
+        }
+        if sr.get("failed"):
+            fids = [f"{x.get('id')}({x.get('reason')})" for x in sr["failed"]]
+            warnings.append(f"summarize.py で要約失敗またはスキーマ不正がありました: {', '.join(fids[:5])}")
+
+    if UNIVERSE_REPORT_PATH.exists():
+        ur = json.loads(UNIVERSE_REPORT_PATH.read_text(encoding="utf-8"))
+        uc = ur.get("counts", {})
+        checks["universeReport"] = {
+            "checkedAt": ur.get("checkedAt"),
+            "parentCount": ur.get("parentCount", 0),
+            "totalActiveChildren": uc.get("totalActiveChildren", 0),
+            "tracked": uc.get("tracked", 0),
+            "pending": uc.get("pending", 0),
+            "excluded": uc.get("excluded", 0),
+            "unclassified": uc.get("unclassified", 0),
+            "launchedPending": uc.get("launchedPending", 0),
+            "fetchErrors": len(ur.get("fetchErrors", [])),
+        }
+        if ur.get("unclassified"):
+            names = [f"{x.get('name')} ({x.get('url')})" for x in ur["unclassified"][:5]]
+            warnings.append(
+                f"文科省の公式親一覧に未分類の新設・未判定会議があります ({len(ur['unclassified'])}件): {', '.join(names)}"
+            )
+        if ur.get("launchedPending"):
+            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["launchedPending"][:5]]
+            warnings.append(
+                f"開催待ち会議に第1回が公開されました（sources.councils への昇格候補）: {', '.join(names)}"
+            )
+        if ur.get("fetchErrors"):
+            pids = [f"{x.get('parentId')}({x.get('error')})" for x in ur["fetchErrors"]]
+            warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(pids)}")
+
+    # 5. 静的AI配信層（ルート4）の整合性確認
+    required_exports = [
+        PUBLIC_DIR / "llms.txt",
+        PUBLIC_DIR / "llms-full.txt",
+        PUBLIC_DIR / "api" / "v1" / "index.json",
+        PUBLIC_DIR / "api" / "v1" / "themes.json",
+        PUBLIC_DIR / "api" / "v1" / "councils.json",
+        PUBLIC_DIR / "api" / "v1" / "meetings.json",
+        PUBLIC_DIR / "api" / "v1" / "actions.json",
+    ]
+    missing_exports = [str(p.relative_to(ROOT)) for p in required_exports if not p.exists()]
+    if missing_exports:
+        errors.append(f"AI配信ファイルが欠損しています: {', '.join(missing_exports)}")
+    else:
+        api_meetings = json.loads((PUBLIC_DIR / "api" / "v1" / "meetings.json").read_text(encoding="utf-8"))
+        if api_meetings.get("count") != m_count:
+            errors.append(f"api/v1/meetings.json 件数 ({api_meetings.get('count')}) と dataset.json ({m_count}) が不一致です")
+        detail_files = list((PUBLIC_DIR / "api" / "v1" / "meetings").glob("*.json"))
+        md_meeting_files = list((PUBLIC_DIR / "md" / "meetings").glob("*.md"))
+        md_theme_files = list((PUBLIC_DIR / "md" / "themes").glob("*.md"))
+        checks["aiExports"] = {
+            "apiMeetingFiles": len(detail_files),
+            "mdMeetingFiles": len(md_meeting_files),
+            "mdThemeFiles": len(md_theme_files),
+            "llmsTxtBytes": (PUBLIC_DIR / "llms.txt").stat().st_size,
+            "llmsFullTxtBytes": (PUBLIC_DIR / "llms-full.txt").stat().st_size,
+        }
+        if len(detail_files) != m_count:
+            errors.append(f"api/v1/meetings/*.json 件数 ({len(detail_files)}) != {m_count}")
+        if len(md_meeting_files) != m_count:
+            errors.append(f"md/meetings/*.md 件数 ({len(md_meeting_files)}) != {m_count}")
+        if len(md_theme_files) != len(dataset.get("themes", [])):
+            errors.append(f"md/themes/*.md 件数 ({len(md_theme_files)}) != {len(dataset.get('themes', []))}")
+
+        # sourceArchive 引き継ぎ・llms.txt 絶対URL/グループ数・UTF-8 _headers・sitemap の整合検証
+        api_meeting_list = api_meetings.get("meetings", [])
+        warp_count = sum(1 for m in api_meeting_list if m.get("sourceArchive") == "ndl-warp")
+        kokkai_count = sum(1 for m in api_meeting_list if m.get("sourceArchive") == "ndl-kokkai")
+        checks["aiExports"]["warpArchiveCount"] = warp_count
+        checks["aiExports"]["kokkaiArchiveCount"] = kokkai_count
+        if warp_count == 0 or kokkai_count == 0:
+            errors.append(f"api/v1/meetings.json に sourceArchive が引き継がれていません (warp={warp_count}, kokkai={kokkai_count})")
+
+        llms_text = (PUBLIC_DIR / "llms.txt").read_text(encoding="utf-8")
+        if "4グループ" in llms_text:
+            errors.append("public/llms.txt に旧表記 '4グループ' が残っています")
+        if "https://aramashi.app/api/v1/index.json" not in llms_text:
+            errors.append("public/llms.txt のエンドポイントが絶対URL (https://aramashi.app/...) になっていません")
+
+        headers_path = PUBLIC_DIR / "_headers"
+        if not headers_path.exists():
+            errors.append("public/_headers が存在しません")
+        else:
+            headers_text = headers_path.read_text(encoding="utf-8")
+            if "text/plain; charset=utf-8" not in headers_text:
+                errors.append("public/_headers に 'text/plain; charset=utf-8' の指定がありません")
+
+        sitemap_path = PUBLIC_DIR / "sitemap.xml"
+        if sitemap_path.exists() and "/design-system/" in sitemap_path.read_text(encoding="utf-8"):
+            errors.append("public/sitemap.xml に除外済みの '/design-system/' が含まれています")
+
+    # 6. 禁止文字列チェック
+    export_text_files = [
+        PUBLIC_DIR / "llms.txt",
+        PUBLIC_DIR / "llms-full.txt",
+        *(PUBLIC_DIR / "md" / "themes").glob("*.md"),
+        *(PUBLIC_DIR / "md" / "meetings").glob("*.md"),
+    ]
+    arrow_hits = scan_forbidden_text(export_text_files, "↗")
+    if arrow_hits:
+        errors.append(f"AI配信テキストに禁止記号 '↗' が混入しています: {', '.join(arrow_hits[:5])}")
+
+    if check_dist and DIST_DIR.exists():
+        dist_files = [p for p in DIST_DIR.rglob("*") if p.is_file() and p.suffix in {".html", ".txt", ".md", ".json", ".js", ".css"}]
+        dist_arrows = scan_forbidden_text(dist_files, "↗")
+        dist_console = scan_forbidden_text([p for p in dist_files if p.suffix in {".html", ".txt", ".md"}], "コンソール")
+        if dist_arrows:
+            errors.append(f"dist/ 内に禁止記号 '↗' があります: {', '.join(dist_arrows[:5])}")
+        if dist_console:
+            errors.append(f"dist/ 内に禁止語 'コンソール' があります: {', '.join(dist_console[:5])}")
+        if (DIST_DIR / "design-system").exists():
+            errors.append("dist/design-system/ が生成されています（公開サイトから除外対象）")
+        checks["distVerified"] = True
+
+    # 7. 鮮度チェック
+    now = datetime.now(JST)
+    collected_at = dataset.get("collectedAt", "")
+    if collected_at:
+        try:
+            dt = datetime.fromisoformat(collected_at)
+            age_days = (now - dt).days
+            checks["collectAgeDays"] = age_days
+            if age_days > STALE_COLLECT_DAYS:
+                warnings.append(f"最終収集日時から {age_days} 日経過しています（{collected_at}）")
+        except ValueError:
+            warnings.append(f"collectedAt の形式が不正です: {collected_at}")
+    max_date = stats.get("maxDate", "")
+    if max_date:
+        try:
+            mdt = datetime.strptime(max_date, "%Y-%m-%d").replace(tzinfo=JST)
+            gap_days = (now - mdt).days
+            checks["latestMeetingAgeDays"] = gap_days
+            if gap_days > STALE_LATEST_MEETING_DAYS:
+                warnings.append(f"最新収録会議日 ({max_date}) から {gap_days} 日更新がありません")
+        except ValueError:
+            pass
+
+    finish(errors, warnings, checks, strict)
+
+
+def finish(errors: list[str], warnings: list[str], checks: dict, strict: bool) -> None:
+    status = "error" if errors else ("warning" if warnings else "ok")
+    now_iso = datetime.now(JST).isoformat(timespec="seconds")
+    report = {
+        "checkedAt": now_iso,
+        "status": status,
+        "errors": errors,
+        "warnings": warnings,
+        "checks": checks,
+    }
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    md_lines = [
+        f"# あらまし 健全性チェック結果（`{status.upper()}`）",
+        "",
+        f"- 点検日時: `{now_iso}`",
+    ]
+    st = checks.get("stats") or {}
+    if st:
+        md_lines.append(
+            f"- 収録規模: {st.get('councilCount')}会議体 / {st.get('meetingCount')}会議（詳細整理 {st.get('detailedCount')}回）/ 資料 {st.get('documentCount')}件（最新 {st.get('maxDate')}）"
+        )
+    if errors:
+        md_lines.extend(["", "## エラー（要対応）"])
+        for e in errors:
+            md_lines.append(f"- {e}")
+    if warnings:
+        md_lines.extend(["", "## 警告（確認推奨）"])
+        for w in warnings:
+            md_lines.append(f"- {w}")
+    if not errors and not warnings:
+        md_lines.extend(["", "すべての整合性・規約・鮮度チェックを通過しました。"])
+    OUT_MD.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    print(f"[health] status={status} errors={len(errors)} warnings={len(warnings)} -> {OUT_JSON}")
+    for e in errors:
+        print(f"  [ERROR] {e}", file=sys.stderr)
+    for w in warnings:
+        print(f"  [WARN]  {w}", file=sys.stderr)
+
+    if errors or (strict and warnings):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

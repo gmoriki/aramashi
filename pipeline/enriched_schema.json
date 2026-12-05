@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "properties": {
+    "headline": {
+      "type": "string",
+      "description": "32文字以内で今回の中心論点を表す見出し"
+    },
+    "summary": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "論点整理・検討",
+        "中間まとめ・素案",
+        "答申・制度改正",
+        "進捗フォロー・審査"
+      ]
+    },
+    "departments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "教務",
+          "入試",
+          "IR・評価",
+          "FD・SD",
+          "情報・AI",
+          "研究支援",
+          "法人・経営"
+        ]
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "quality-assurance",
+          "university-finance",
+          "chi-no-sowa",
+          "ax-generative-ai",
+          "graduate-kosen",
+          "faculty-staff-sd"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "diffFromPrevious": {
+      "type": "object",
+      "properties": {
+        "hasDiff": { "type": "boolean" },
+        "previousRef": { "type": "string" },
+        "points": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["hasDiff", "previousRef", "points"]
+    },
+    "targetInstitutions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "targetAttrs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "actionItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dept": { "type": "string" },
+          "action": { "type": "string" },
+          "deadline": { "type": "string" }
+        },
+        "required": ["dept", "action", "deadline"]
+      }
+    },
+    "documentNotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "note": { "type": "string" }
+        },
+        "required": ["title", "url", "note"]
+      }
+    },
+    "minutesHighlights": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "headline",
+    "summary",
+    "phase",
+    "departments",
+    "themes",
+    "diffFromPrevious",
+    "actionItems",
+    "documentNotes",
+    "minutesHighlights"
+  ]
+}
