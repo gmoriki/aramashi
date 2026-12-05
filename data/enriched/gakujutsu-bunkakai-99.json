@@ -1,0 +1,86 @@
+{
+  "headline": "AI時代の学術推進課題案と令和9年度概算要求・卓越大審査結果",
+  "summary": [
+    "第99回学術分科会では、最近の科学技術・学術動向として令和9年度概算要求や京都大学の国際卓越研究大学審査結果の資料が配付され、AI時代の学術の在り方を議題としました。",
+    "AI for Scienceの推進や人文学・社会科学分野の当面の施策方向性、令和9年度概算要求の資料は、大学の研究支援や情報・AI基盤、予算対応の検討に関わります。",
+    "第14期学術分科会での議論に向けた「AI for Science時代における学術研究の新たな推進課題(案)」が示され、今後の議論と議事録公開が注目されます。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "研究支援",
+    "情報・AI",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "graduate-kosen"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "前回（第98回・2026-02-24）",
+    "points": [
+      "国際卓越研究大学について、前回の第2期公募審査の状況報告から、今回は京都大学の審査結果資料が提示された。",
+      "AI for Scienceについて、前回の基本的な戦略方針・方向性(案)から、人文学・社会科学分野の当面の施策方向性や第14期に向けた新たな推進課題(案)へと具体化した。",
+      "予算関連資料が、前回の令和8年度予算(案)のポイントから令和9年度概算要求のポイントへ更新された。"
+    ]
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "令和9年度概算要求と人社系含むAI for Science施策の方向性資料を確認する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "情報・AI",
+      "action": "AI for Science推進資料と新たな推進課題案を確認し研究基盤への影響を把握する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "令和9年度概算要求の学術関係ポイントと国際卓越研究大学審査結果の資料を確認する",
+      "deadline": "次年度準備"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1-1】令和9年度概算要求のポイント(学術関係他)",
+      "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_02.pdf",
+      "note": "令和9年度の学術関係概算要求の重点事項を確認するための資料"
+    },
+    {
+      "title": "【資料1-2】国際卓越研究大学の審査の結果について(京都大学)",
+      "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_03.pdf",
+      "note": "京都大学に対する国際卓越研究大学の審査結果を確認する資料"
+    },
+    {
+      "title": "【資料1-3】AI for Scienceの推進について",
+      "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_04.pdf",
+      "note": "文部科学省のAI for Science推進の全体像を把握する資料"
+    },
+    {
+      "title": "【資料1-4】人文学・社会科学の更なる発展のためのAI for Scienceに関する当面の施策の方向性(概要)",
+      "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_05.pdf",
+      "note": "人文学・社会科学分野でのAI活用施策の方向性概要を確認する資料"
+    },
+    {
+      "title": "【資料2】AI for Science時代における学術研究の新たな推進課題(案)-第14期学術分科会における議論に向けて-",
+      "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_06.pdf",
+      "note": "第14期学術分科会の議論に向けた新たな推進課題案を確認する資料"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "gakujutsu-bunkakai-99",
+  "contentHash": "071a6a43f78e",
+  "enrichedAt": "2026-12-06T00:27:10+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

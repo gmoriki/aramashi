@@ -4,11 +4,11 @@
     "subtitle": "大学関係者のための高等教育政策ログ",
     "disclaimer": "文部科学省・内閣府・内閣官房・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-06T00:03:50+09:00",
-  "collectedAt": "2026-12-06T00:02:48+09:00",
+  "generatedAt": "2026-12-06T00:27:11+09:00",
+  "collectedAt": "2026-12-06T00:24:55+09:00",
   "stats": {
     "meetingCount": 2376,
-    "detailedCount": 43,
+    "detailedCount": 45,
     "pendingMinutesCount": 21,
     "materialsOnlyCount": 39,
     "publishedMinutesCount": 2314,
@@ -2855,7 +2855,6 @@
       "meetingIds": [
         "diet-shu-56561",
         "kyoin-yosei-166",
-        "shigaku-kyosai-11",
         "daigakuin-128",
         "kyoin-yosei-165",
         "daigaku-bunkakai-194",
@@ -3089,7 +3088,7 @@
         "kyoin-yosei-1",
         "chukyo-soukai-5"
       ],
-      "meetingCount": 235,
+      "meetingCount": 234,
       "latestDate": "2026-12-04",
       "earliestDate": "2001-05-09"
     }
@@ -3373,13 +3372,18 @@
       "termLabel": null,
       "date": "2026-12-03",
       "heading": "第11回【開催日時:令和8年12月3日(木曜日) 15時00分~17時00分】",
-      "headline": "令和7年度厚生年金保険給付積立金の管理及び運用の状況についての評価について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "令和7年度積立金運用評価と私学共済制度改正の報告（第11回）",
+      "hasDetailedSummary": true,
+      "summary": [
+        "2026年12月3日開催予定の第11回会議では、令和7年度厚生年金保険給付積立金の管理・運用状況の評価を議題とし、関連報告も予定されています。",
+        "報告事項には厚生年金積立金に関する政府の検討状況と私学共済関連の制度改正が含まれ、私立学校等の法人・人事労務に関わる動向の確認が必要です。",
+        "現時点は開催予定段階で配付資料と議事録は未公開です。開催後に公開される資料で積立金評価の結果や制度改正の具体内容を確認する必要があります。"
+      ],
+      "phase": "進捗フォロー・審査",
+      "departments": [
+        "法人・経営"
+      ],
       "themes": [
-        "faculty-staff-sd",
         "university-finance"
       ],
       "agenda": [
@@ -3395,11 +3399,26 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/066/index.htm",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "前回（第10回・2025-12-05）",
+        "points": [
+          "積立金の管理・運用状況の評価対象が、前回の令和6年度分から令和7年度分へ更新された。",
+          "報告事項として、前回になかった「厚生年金積立金に関する政府の検討状況について」が新たに加えられた。",
+          "前回報告された「私学共済における手続の電子化対応について」は、今回の議題には含まれていない。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "開催後に公開される配付資料で私学共済関連の制度改正内容と実務への影響を確認する",
+          "deadline": "2026.12開催後"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "厚生年金積立金に関する政府の検討状況の報告内容を把握し関係部署へ共有する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [],
       "referenceLinks": [],
       "minutesHighlights": []
@@ -3513,14 +3532,22 @@
       "termLabel": null,
       "date": "2026-11-30",
       "heading": "第99回【開催日時:令和8年11月30日(月曜日)10時00分~12時00分】",
-      "headline": "最近の科学技術・学術の動向について／AI時代における学術の在り方について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "AI時代の学術推進課題案と令和9年度概算要求・卓越大審査結果",
+      "hasDetailedSummary": true,
+      "summary": [
+        "第99回学術分科会では、最近の科学技術・学術動向として令和9年度概算要求や京都大学の国際卓越研究大学審査結果の資料が配付され、AI時代の学術の在り方を議題としました。",
+        "AI for Scienceの推進や人文学・社会科学分野の当面の施策方向性、令和9年度概算要求の資料は、大学の研究支援や情報・AI基盤、予算対応の検討に関わります。",
+        "第14期学術分科会での議論に向けた「AI for Science時代における学術研究の新たな推進課題(案)」が示され、今後の議論と議事録公開が注目されます。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "研究支援",
+        "情報・AI",
+        "法人・経営"
+      ],
       "themes": [
-        "graduate-kosen",
-        "ax-generative-ai"
+        "ax-generative-ai",
+        "graduate-kosen"
       ],
       "agenda": [
         "最近の科学技術・学術の動向について",
@@ -3535,11 +3562,31 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/index.htm",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "前回（第98回・2026-02-24）",
+        "points": [
+          "国際卓越研究大学について、前回の第2期公募審査の状況報告から、今回は京都大学の審査結果資料が提示された。",
+          "AI for Scienceについて、前回の基本的な戦略方針・方向性(案)から、人文学・社会科学分野の当面の施策方向性や第14期に向けた新たな推進課題(案)へと具体化した。",
+          "予算関連資料が、前回の令和8年度予算(案)のポイントから令和9年度概算要求のポイントへ更新された。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "研究支援",
+          "action": "令和9年度概算要求と人社系含むAI for Science施策の方向性資料を確認する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "情報・AI",
+          "action": "AI for Science推進資料と新たな推進課題案を確認し研究基盤への影響を把握する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "令和9年度概算要求の学術関係ポイントと国際卓越研究大学審査結果の資料を確認する",
+          "deadline": "次年度準備"
+        }
+      ],
       "documents": [
         {
           "title": "【議事次第】第99回学術分科会",
@@ -3551,31 +3598,31 @@
           "title": "【資料1-1】令和9年度概算要求のポイント(学術関係他)",
           "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_02.pdf",
           "size": "1.8MB",
-          "note": ""
+          "note": "令和9年度の学術関係概算要求の重点事項を確認するための資料"
         },
         {
           "title": "【資料1-2】国際卓越研究大学の審査の結果について(京都大学)",
           "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_03.pdf",
           "size": "1.2MB",
-          "note": ""
+          "note": "京都大学に対する国際卓越研究大学の審査結果を確認する資料"
         },
         {
           "title": "【資料1-3】AI for Scienceの推進について",
           "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_04.pdf",
           "size": "4.3MB",
-          "note": ""
+          "note": "文部科学省のAI for Science推進の全体像を把握する資料"
         },
         {
           "title": "【資料1-4】人文学・社会科学の更なる発展のためのAI for Scienceに関する当面の施策の方向性(概要)",
           "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_05.pdf",
           "size": "829KB",
-          "note": ""
+          "note": "人文学・社会科学分野でのAI活用施策の方向性概要を確認する資料"
         },
         {
           "title": "【資料2】AI for Science時代における学術研究の新たな推進課題(案)-第14期学術分科会における議論に向けて-",
           "url": "https://www.mext.go.jp/content/20261130-mxt_sinkou02-000052908_06.pdf",
           "size": "163KB",
-          "note": ""
+          "note": "第14期学術分科会の議論に向けた新たな推進課題案を確認する資料"
         },
         {
           "title": "【参考資料1】第98回学術分科会における主な御意見",
