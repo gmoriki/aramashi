@@ -1,0 +1,167 @@
+name: Daily Policy Data Update
+
+on:
+  schedule:
+    # 毎日 07:30 JST (22:30 UTC) に公開情報を確認・更新
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+    inputs:
+      force_resummarize:
+        description: '既存会議も再要約する (--force)'
+        type: boolean
+        required: false
+        default: false
+      skip_summarize:
+        description: 'AI要約をスキップして収集・検証のみ実行する'
+        type: boolean
+        required: false
+        default: false
+      deploy_even_if_unchanged:
+        description: 'データ差分がなくても Cloudflare Workers へ再デプロイする'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-update-aramashi
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      health_status: ${{ steps.health.outputs.status }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install poppler-utils for pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Collect MEXT public HTML & PDF text
+        run: python3 pipeline/collect.py
+
+      - name: Collect Cabinet, CSTI, MOF, and Diet (NDL API) records
+        run: |
+          python3 pipeline/collect_cabinet.py
+          python3 pipeline/collect_diet.py
+
+      - name: Check MEXT parent index universe for newly added councils
+        continue-on-error: true
+        run: python3 pipeline/check_universe.py
+
+      - name: Collect regulatory updates (e-Gov public comments & law revisions, loosely coupled)
+        continue-on-error: true
+        run: python3 pipeline/collect_regulatory.py
+
+      - name: Enrich new/updated meetings via Gemini API
+        if: ${{ inputs.skip_summarize != true }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          SUMMARIZE_BACKEND: gemini-api
+          SUMMARIZE_MIN_DATE: ${{ vars.SUMMARIZE_MIN_DATE || '2026-01-01' }}
+          SUMMARIZE_MAX_PER_RUN: ${{ vars.SUMMARIZE_MAX_PER_RUN || '10' }}
+        run: |
+          if [ "${{ inputs.force_resummarize }}" = "true" ]; then
+            python3 pipeline/summarize.py --backend gemini-api --force
+          else
+            python3 pipeline/summarize.py --backend gemini-api
+          fi
+
+      - name: Build unified dataset
+        run: python3 pipeline/build_dataset.py
+
+      - name: Verify Astro static build & MCP tests
+        env:
+          SITE_URL: https://aramashi.app
+          BASE_PATH: /
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+          npm run test:mcp
+
+      - name: Run automated health check
+        id: health
+        run: |
+          set +e
+          python3 pipeline/health_check.py --check-dist
+          EXIT_CODE=$?
+          STATUS=$(python3 -c "import json; print(json.load(open('data/health_report.json'))['status'])" 2>/dev/null || echo "error")
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          exit $EXIT_CODE
+
+      - name: Commit updated data if changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/meetings_raw.json data/raw/cabinet_archive.json data/raw/diet_archive.json data/raw/regulatory_raw.json data/raw/universe_report.json data/enriched src/data/dataset.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): update policy dataset ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
+            git pull --rebase origin main
+            git push origin main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No data changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify via GitHub Issue only on failure or warning
+        if: failure() || steps.health.outputs.status == 'warning'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const title = '[あらまし自動保守] 日次パイプライン要確認';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            let report = '健全性レポート生成前にステップが失敗しました。Actionsログを確認してください。';
+            if (fs.existsSync('data/health_report.md')) {
+              report = fs.readFileSync('data/health_report.md', 'utf-8');
+            }
+            const body = `${report}\n\n---\n実行ログ: ${runUrl}\n`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.find((i) => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }
+
+  deploy:
+    needs: update
+    if: ${{ needs.update.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_even_if_unchanged == true) }}
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

@@ -1,0 +1,86 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: ['main']
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-workers-aramashi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site and AI exports
+        env:
+          SITE_URL: https://aramashi.app
+          BASE_PATH: /
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm run build
+
+      - name: Run MCP E2E tests
+        run: npm run test:mcp
+
+      - name: Run automated health check (including dist)
+        run: python3 pipeline/health_check.py --check-dist
+
+      - name: Deploy to Cloudflare Workers (aramashi.app)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: deploy
+
+      - name: Smoke-test live endpoints on aramashi.app
+        run: |
+          set -euo pipefail
+          check_live() {
+            local home_code llms_hdr api_code ds_code
+            home_code=$(curl -sS -o /dev/null -w "%{http_code}" https://aramashi.app/)
+            [ "$home_code" = "200" ] || { echo "Expected 200 for /, got $home_code"; return 1; }
+
+            llms_hdr=$(curl -sS -D - -o /dev/null https://aramashi.app/llms.txt)
+            echo "$llms_hdr" | grep -iqE "^HTTP/[0-9.]+ 200" || { echo "Expected 200 for /llms.txt"; return 1; }
+            echo "$llms_hdr" | grep -iq "charset=utf-8" || { echo "Missing charset=utf-8 on /llms.txt"; echo "$llms_hdr"; return 1; }
+
+            api_code=$(curl -sS -o /tmp/aramashi_index.json -w "%{http_code}" https://aramashi.app/api/v1/index.json)
+            [ "$api_code" = "200" ] || { echo "Expected 200 for /api/v1/index.json, got $api_code"; return 1; }
+            python3 -c "import json; d = json.load(open('/tmp/aramashi_index.json')); assert d['stats']['meetingCount'] >= 700"
+
+            ds_code=$(curl -sS -o /dev/null -w "%{http_code}" https://aramashi.app/design-system/)
+            [ "$ds_code" = "404" ] || { echo "Expected 404 for retired /design-system/, got $ds_code"; return 1; }
+          }
+
+          for attempt in 1 2 3; do
+            if check_live; then
+              echo "Live smoke test passed on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Retrying live smoke test (${attempt}/3) in 5s..."
+            sleep 5
+          done
+          exit 1
