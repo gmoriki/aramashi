@@ -67,12 +67,24 @@ function meetingSearchText(m) {
 export class AramashiStore {
   constructor(options = {}) {
     this.apiBase = (options.apiBase ?? process.env.ARAMASHI_API_BASE ?? '').replace(/\/+$/, '');
+    this.basicAuth = (options.basicAuth ?? process.env.ARAMASHI_BASIC_AUTH ?? '').trim();
     this.publicApiDir = options.publicApiDir ?? DEFAULT_PUBLIC_API_DIR;
     this.publicMdDir = options.publicMdDir ?? DEFAULT_PUBLIC_MD_DIR;
     this.datasetPath = options.datasetPath ?? DEFAULT_DATASET_PATH;
     this.regulatoryRawPath = options.regulatoryRawPath ?? DEFAULT_REGULATORY_RAW_PATH;
     this.cacheTtlMs = Number(options.cacheTtlMs ?? process.env.ARAMASHI_CACHE_TTL_MS ?? 15 * 60 * 1000);
     this._cache = new Map();
+  }
+
+  _remoteHeaders(accept) {
+    const headers = {
+      Accept: accept,
+      'User-Agent': 'AramashiMCP/1.0',
+    };
+    if (this.basicAuth) {
+      headers.Authorization = `Basic ${Buffer.from(this.basicAuth, 'utf-8').toString('base64')}`;
+    }
+    return headers;
   }
 
   _siteRootFromApiBase() {
@@ -82,10 +94,7 @@ export class AramashiStore {
 
   async _fetchText(fullUrl) {
     const res = await fetch(fullUrl, {
-      headers: {
-        Accept: 'text/markdown, text/plain, */*',
-        'User-Agent': 'AramashiMCP/1.0',
-      },
+      headers: this._remoteHeaders('text/markdown, text/plain, */*'),
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} fetching ${fullUrl}`);
@@ -107,10 +116,7 @@ export class AramashiStore {
   async _fetchJson(relPath) {
     const url = `${this.apiBase}/${relPath.replace(/^\/+/, '')}`;
     const res = await fetch(url, {
-      headers: {
-        Accept: 'application/json',
-        'User-Agent': 'AramashiMCP/1.0',
-      },
+      headers: this._remoteHeaders('application/json'),
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} fetching ${url}`);

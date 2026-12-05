@@ -34,7 +34,7 @@ ENRICHED_DIR = ROOT / "data" / "enriched"
 REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
 
 JST = timezone(timedelta(hours=9))
-DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-neon")
 DEFAULT_AGY_MODEL = os.environ.get("AGY_MODEL", "gemini-4-carbon-medium")
 DEFAULT_AGY_FALLBACK_MODEL = os.environ.get("AGY_FALLBACK_MODEL", "gemini-4-neon-medium")
 DEFAULT_MIN_DATE = os.environ.get("SUMMARIZE_MIN_DATE", "2026-01-01")
@@ -231,8 +231,19 @@ def call_gemini_api(prompt: str, api_key: str, model: str = DEFAULT_GEMINI_MODEL
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        res = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            body = exc.read().decode("utf-8", errors="ignore")
+            err_obj = json.loads(body).get("error", {})
+            detail = err_obj.get("message") or body[:240]
+        except Exception:
+            detail = str(exc)
+        exc.aramashi_detail = f"HTTP {exc.code}: {detail}".strip()
+        raise
 
     parts = res["candidates"][0]["content"].get("parts", [])
     non_thought = [p.get("text", "") for p in parts if not p.get("thought") and isinstance(p.get("text"), str)]
@@ -444,8 +455,12 @@ def main() -> None:
             else:
                 enriched, meta = call_gemini_api(prompt, api_key, model=opts["gemini_model"])
         except (urllib.error.URLError, KeyError, ValueError, RuntimeError, subprocess.TimeoutExpired, TimeoutError) as exc:
-            print(f"  [error] Summarization failed for {m['id']}: {exc}", file=sys.stderr)
-            report["failed"].append({"id": m["id"], "reason": str(exc)})
+            reason = getattr(exc, "aramashi_detail", str(exc))
+            print(f"  [error] Summarization failed for {m['id']}: {reason}", file=sys.stderr)
+            report["failed"].append({"id": m["id"], "reason": reason})
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 402, 403):
+                print(f"  [abort] Stopping remaining calls due to HTTP {exc.code}.", file=sys.stderr)
+                break
             continue
 
         val_errors = validate_enriched(enriched, sources)

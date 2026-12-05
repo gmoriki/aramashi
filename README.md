@@ -89,8 +89,8 @@ python3 pipeline/health_check.py --check-dist
 
 1. **プッシュ時デプロイ（`.github/workflows/deploy.yml`）**  
    `main` ブランチへのプッシュ時に静的ビルド・MCP テスト・健全性チェックを実行し、通過した場合のみ Cloudflare Workers へ自動デプロイします。
-2. **毎朝 07:30 JST の日次自動更新（`.github/workflows/daily-update.yml`）**  
-   文科省・内閣/他府省・国会・e-Gov の収集、親一覧の母集団監視、新規会議の Gemini API 要約（既定 `gemini-3.8-flash`）、データセット＆AI 配信層の再生成、ビルド・MCP テスト・健全性チェックを実行します。
+2. **毎朝 04:00 JST の日次自動更新（`.github/workflows/daily-update.yml`）**  
+   文科省・内閣/他府省・国会・e-Gov の収集、親一覧の母集団監視、新規会議の Gemini API 要約（既定 `gemini-4-neon`）、データセット＆AI 配信層の再生成、ビルド・MCP テスト・健全性チェックを実行します。
    - データ更新があれば `main` へ自動コミットしたうえで Cloudflare Workers へデプロイします。
    - 正常時は無音で終了し、エラーまたは健全性警告があった日だけ GitHub Issue（`[あらまし自動保守] 日次パイプライン要確認`）へ自動起票・追記します。
 
@@ -101,7 +101,7 @@ python3 pipeline/health_check.py --check-dist
 | Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare Workers デプロイ用 API トークン |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare アカウント ID |
 | Secret | `GEMINI_API_KEY` | 新規会議の差分要約用 Gemini API キー（未設定時は既存要約を保持したまま収集・公開のみ継続） |
-| Variable（任意） | `GEMINI_MODEL` | 要約モデル ID（既定: `gemini-3.8-flash`） |
+| Variable（任意） | `GEMINI_MODEL` | 要約モデル ID（既定: `gemini-4-neon`） |
 | Variable（任意） | `SUMMARIZE_MIN_DATE` | 自動要約の対象下限日（既定: `2026-01-01`） |
 | Variable（任意） | `SUMMARIZE_MAX_PER_RUN` | 1回あたりの要約件数上限（既定: `10`） |
 

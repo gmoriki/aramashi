@@ -2,8 +2,8 @@ name: Daily Policy Data Update
 
 on:
   schedule:
-    # 毎日 07:30 JST (22:30 UTC) に公開情報を確認・更新
-    - cron: '30 22 * * *'
+    # 毎日 04:00 JST (19:00 UTC) に公開情報を確認・更新
+    - cron: '0 19 * * *'
   workflow_dispatch:
     inputs:
       force_resummarize:
@@ -16,6 +16,11 @@ on:
         type: boolean
         required: false
         default: false
+      max_per_run:
+        description: '1回あたりの要約件数上限（空欄なら既定10）'
+        type: string
+        required: false
+        default: ''
       deploy_even_if_unchanged:
         description: 'データ差分がなくても Cloudflare Workers へ再デプロイする'
         type: boolean
@@ -74,10 +79,10 @@ jobs:
         if: ${{ inputs.skip_summarize != true }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-neon' }}
           SUMMARIZE_BACKEND: gemini-api
           SUMMARIZE_MIN_DATE: ${{ vars.SUMMARIZE_MIN_DATE || '2026-01-01' }}
-          SUMMARIZE_MAX_PER_RUN: ${{ vars.SUMMARIZE_MAX_PER_RUN || '10' }}
+          SUMMARIZE_MAX_PER_RUN: ${{ inputs.max_per_run || vars.SUMMARIZE_MAX_PER_RUN || '10' }}
         run: |
           if [ "${{ inputs.force_resummarize }}" = "true" ]; then
             python3 pipeline/summarize.py --backend gemini-api --force
