@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThemeRoadmap from '../../components/ThemeRoadmap.astro';
+import {
+  dataset,
+  formatDateMonthDay,
+  withBase,
+  type Meeting,
+  type PolicyTheme,
+} from '../../lib/data';
+
+export function getStaticPaths() {
+  return dataset.themes.map((theme) => ({
+    params: { slug: theme.slug },
+    props: { theme },
+  }));
+}
+
+interface Props {
+  theme: PolicyTheme;
+}
+
+const { theme } = Astro.props;
+const meetings = dataset.meetings.filter((m) => m.themes.includes(theme.slug));
+
+// Councils involved with counts, ordered by frequency
+const councilCounts = new Map<string, { id: string; name: string; count: number }>();
+for (const m of meetings) {
+  const prev = councilCounts.get(m.councilId);
+  if (prev) {
+    prev.count += 1;
+  } else {
+    councilCounts.set(m.councilId, { id: m.councilId, name: m.councilName, count: 1 });
+  }
+}
+const councilsInvolved = Array.from(councilCounts.values()).sort((a, b) => b.count - a.count);
+
+// Years present in this theme (descending)
+const years = Array.from(
+  new Set(meetings.map((m) => (m.date ? m.date.slice(0, 4) : '')).filter(Boolean))
+).sort((a, b) => b.localeCompare(a));
+
+const minYear = years[years.length - 1] || '';
+const maxYear = years[0] || '';
+const detailedCount = meetings.filter((m) => m.hasDetailedSummary).length;
+
+// Group meetings by year for initial SSR render
+const byYear = new Map<string, Meeting[]>();
+for (const m of meetings) {
+  const y = m.date ? m.date.slice(0, 4) : '日付未記載';
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(m);
+}
+
+function sessLabel(m: Meeting): string {
+  if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
+  if (m.councilId === 'zaisei-shingi') return '分科会';
+  if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
+  return `第${m.sessionNumber}回`;
+}
+---
+
+<BaseLayout
+  title={theme.title}
+  description={theme.description}
+  currentPath={`/themes/${theme.slug}/`}
+>
+  <main class="detail-shell detail-shell-wide">
+    <nav class="crumb" aria-label="現在地">
+      <a href={withBase('/console/')}>年表</a>
+      <span> / </span>
+      <a href={withBase('/themes/')}>テーマ一覧</a>
+      <span> / </span>
+      <span class="crumb-current">{theme.shortTitle}</span>
+    </nav>
+
+    <h1 class="detail-h1">{theme.title}</h1>
+    <p class="detail-lead">{theme.description}</p>
+
+    <div class="prop-grid">
+      {theme.nextMilestone && (
+        <>
+          <div class="prop-key">今後の予定</div>
+          <div class="prop-val tabular">
+            <strong>{theme.nextMilestone.date}</strong>
+            <span>{theme.nextMilestone.label}</span>
+          </div>
+        </>
+      )}
+
+      <div class="prop-key">収録期間</div>
+      <div class="prop-val tabular">
+        {minYear && maxYear ? `${minYear}〜${maxYear}年` : '—'}（全{meetings.length}回・要点あり {detailedCount}回）
+      </div>
+
+      <div class="prop-key">関係する会議体</div>
+      <div class="prop-val">{councilsInvolved.map((c) => `${c.name}（${c.count}）`).join('・')}</div>
+
+      <div class="prop-key">関係分野</div>
+      <div class="prop-val">{theme.departments.join('、')}</div>
+
+      <div class="prop-key">関連する国会審議</div>
+      <div class="prop-val">
+        <a class="text-link" href={theme.dietLink} target="_blank" rel="noopener noreferrer">
+          国会会議録検索システム（国立国会図書館）
+        </a>
+      </div>
+    </div>
+
+    <ThemeRoadmap theme={theme} meetings={meetings} />
+
+    <section class="detail-section">
+      <div class="theme-archive-header">
+        <h2>関連会議の一覧（全{meetings.length}回）</h2>
+        <a href={withBase(`/console/?theme=${theme.slug}#archive`)} class="text-link tabular">
+          全体一覧で絞り込む
+        </a>
+      </div>
+
+      <div class="archive-controls archive-controls-compact">
+        <div class="archive-filter-row archive-filter-row-compact">
+          <select id="theme-council-filter" class="archive-select" aria-label="会議体で絞り込む">
+            <option value="">すべての会議体（{councilsInvolved.length}）</option>
+            {councilsInvolved.map((c) => (
+              <option value={c.id}>{c.name}（{c.count}）</option>
+            ))}
+          </select>
+
+          <select id="theme-status-filter" class="archive-select" aria-label="収録内容で絞り込む">
+            <option value="">すべての回</option>
+            <option value="detailed">要点・変化あり（{detailedCount}）</option>
+            <option value="pending">資料公開中（議事録前）</option>
+            <option value="materials_only">資料のみ収録（議事録未収録）</option>
+            <option value="published">議事録・要旨公開済</option>
+          </select>
+
+          <select id="theme-year-filter" class="archive-select tabular" aria-label="開催年で絞り込む">
+            <option value="">すべての年（{minYear}〜{maxYear}）</option>
+            {years.map((y) => (
+              <option value={y}>{y}年</option>
+            ))}
+          </select>
+
+          <div class="archive-meta-right">
+            <span id="theme-match-count" class="archive-count tabular">全{meetings.length}回</span>
+            <button type="button" id="theme-filter-reset" class="text-btn hidden">条件を戻す</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="theme-archive-list" class="archive-list">
+        {Array.from(byYear.entries()).map(([year, items]) => (
+          <section class="arch-year-section" data-year-section={year}>
+            <div class="arch-year-head">
+              <h3>{year === '日付未記載' ? year : `${year}年`}</h3>
+              <span class="tabular" data-year-count>{items.length}回</span>
+            </div>
+            <div class="arch-year-rows">
+              {items.map((m) => {
+                const extraAgenda = !m.hasDetailedSummary
+                  ? m.agenda.filter(
+                      (a) =>
+                        a &&
+                        !['その他', '開会', '閉会', '連絡事項', '議事'].includes(a.trim()) &&
+                        !m.headline.includes(a.trim())
+                    )
+                  : [];
+                return (
+                  <a
+                    href={withBase(`/meetings/${m.id}/`)}
+                    class="arch-row"
+                    data-year={year}
+                    data-council={m.councilId}
+                    data-status={m.minutesStatus}
+                    data-detailed={m.hasDetailedSummary ? 'true' : 'false'}
+                  >
+                    <span class="arch-date tabular">{formatDateMonthDay(m.date)}</span>
+                    <span class="arch-main">
+                      <span class="arch-meta">
+                        <span class="arch-council">
+                          {m.councilName} {sessLabel(m)}
+                        </span>
+                        {m.minutesStatus === 'published' ? (
+                          <span class="status-quiet">{m.minutesType || '議事録'}</span>
+                        ) : m.minutesStatus === 'scheduled' ? (
+                          <span class="status-scheduled">開催予定</span>
+                        ) : m.minutesStatus === 'materials_only' ? (
+                          <span class="status-quiet">資料収録</span>
+                        ) : (
+                          <span class="status-pending">
+                            <span class="dot-pending"></span>
+                            <span>資料公開</span>
+                          </span>
+                        )}
+                        {m.hasDetailedSummary && <span class="arch-detailed-mark">要点あり</span>}
+                      </span>
+                      <span class="arch-headline">{m.headline}</span>
+                      {m.diffFromPrevious.hasDiff && m.diffFromPrevious.points[0] ? (
+                        <span class="arch-sub">前回からの変化：{m.diffFromPrevious.points[0]}</span>
+                      ) : (
+                        extraAgenda.length > 0 && (
+                          <span class="arch-sub">ほか議題：{extraAgenda.slice(0, 3).join(' ／ ')}</span>
+                        )
+                      )}
+                    </span>
+                    <span class="arch-docs tabular">
+                      {m.documents.length > 0 ? `資料 ${m.documents.length}件` : '—'}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div id="theme-archive-empty" class="empty-state hidden">
+        条件に一致する会議が見つかりませんでした。
+      </div>
+    </section>
+  </main>
+
+  <script define:vars={{ totalCount: meetings.length }}>
+    const councilSelect = document.getElementById('theme-council-filter');
+    const statusSelect = document.getElementById('theme-status-filter');
+    const yearSelect = document.getElementById('theme-year-filter');
+    const countEl = document.getElementById('theme-match-count');
+    const resetBtn = document.getElementById('theme-filter-reset');
+    const listRoot = document.getElementById('theme-archive-list');
+    const emptyEl = document.getElementById('theme-archive-empty');
+
+    function applyFilter() {
+      const council = councilSelect?.value || '';
+      const status = statusSelect?.value || '';
+      const selectedYear = yearSelect?.value || '';
+      const hasFilter = Boolean(council || status || selectedYear);
+
+      let visibleTotal = 0;
+      listRoot?.querySelectorAll('[data-year-section]').forEach((sec) => {
+        let secVisible = 0;
+        sec.querySelectorAll('.arch-row').forEach((row) => {
+          const y = row.getAttribute('data-year') || '';
+          const c = row.getAttribute('data-council') || '';
+          const s = row.getAttribute('data-status') || '';
+          const d = row.getAttribute('data-detailed') === 'true';
+
+          let ok = true;
+          if (selectedYear && y !== selectedYear) ok = false;
+          if (council && c !== council) ok = false;
+          if (status === 'detailed' && !d) ok = false;
+          if (status === 'pending' && s !== 'pending') ok = false;
+          if (status === 'materials_only' && s !== 'materials_only') ok = false;
+          if (status === 'published' && s !== 'published') ok = false;
+
+          row.classList.toggle('hidden', !ok);
+          if (ok) secVisible += 1;
+        });
+
+        sec.classList.toggle('hidden', secVisible === 0);
+        const secCount = sec.querySelector('[data-year-count]');
+        if (secCount) secCount.textContent = `${secVisible}回`;
+        visibleTotal += secVisible;
+      });
+
+      if (countEl) {
+        countEl.textContent = hasFilter ? `${totalCount}回中 ${visibleTotal}回` : `全${totalCount}回`;
+      }
+      resetBtn?.classList.toggle('hidden', !hasFilter);
+      emptyEl?.classList.toggle('hidden', visibleTotal > 0);
+    }
+
+    councilSelect?.addEventListener('change', applyFilter);
+    statusSelect?.addEventListener('change', applyFilter);
+    yearSelect?.addEventListener('change', applyFilter);
+    resetBtn?.addEventListener('click', () => {
+      if (councilSelect) councilSelect.value = '';
+      if (statusSelect) statusSelect.value = '';
+      if (yearSelect) yearSelect.value = '';
+      applyFilter();
+    });
+  </script>
+</BaseLayout>

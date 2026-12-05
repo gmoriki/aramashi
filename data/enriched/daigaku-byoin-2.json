@@ -1,0 +1,89 @@
+{
+  "headline": "大学病院の機能構造・法人形態・基幹教員数と医師処遇速報を審議",
+  "summary": [
+    "大学病院における教育・研究・診療エフォートのバランスと機能構造の考え方（案）（資料2）を提示しました。",
+    "大学病院の組織（法人形態を含む）および大学病院に係る基幹教員数の論点（資料1-2）を整理しました。",
+    "医師の勤務環境・処遇改善に関するアンケート調査の速報値（資料3）と追加現状資料（資料4）が公開されています。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "研究支援",
+    "FD・SD"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "医学部あり"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第1回（2026年10月1日）",
+    "points": [
+      "第1回の現状把握から進み、検討論点（案）・機能構造（案）・医師処遇アンケート速報値が具体資料として提示されました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "大学病院の組織・法人形態および基幹教員数の論点（資料1-2・資料2）を確認する",
+      "deadline": "次回検討会前"
+    },
+    {
+      "dept": "FD・SD",
+      "action": "医師の勤務環境・処遇改善アンケート速報値（資料3）を自院の処遇・エフォート管理と比較する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [],
+  "documentNotes": [
+    {
+      "title": "大学病院運営の構造転換に向けた方策に関する検討会(第2回) 会議次第",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_1.pdf",
+      "note": "公式配付資料（106KB）"
+    },
+    {
+      "title": "資料1-1 第1回検討会における主な意見",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_2.pdf",
+      "note": "公式配付資料（182KB）"
+    },
+    {
+      "title": "資料1-2 大学病院運営の構造転換に向けた方策の検討に当たっての論点(案)",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_3.pdf",
+      "note": "公式配付資料（180KB）"
+    },
+    {
+      "title": "資料2 大学病院における機能構造の考え方(案)",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_4.pdf",
+      "note": "公式配付資料（285KB）"
+    },
+    {
+      "title": "資料3 医師の勤務環境・処遇改善に関するアンケート調査 速報値",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_5.pdf",
+      "note": "公式配付資料（583KB）"
+    },
+    {
+      "title": "資料4 大学病院が果たすべき役割等に関する現状と課題(追加資料)",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_6.pdf",
+      "note": "公式配付資料（1.1MB）"
+    },
+    {
+      "title": "資料5 今後の開催について(案)",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_7.pdf",
+      "note": "公式配付資料（89KB）"
+    },
+    {
+      "title": "参考資料1 大学病院が果たすべき役割等に関する現状と課題",
+      "url": "https://www.mext.go.jp/content/20261120-mxt_igaku-000053463_8.pdf",
+      "note": "公式配付資料（7.7MB）"
+    }
+  ],
+  "contentHash": "e7f7bac72838",
+  "curated": true
+}

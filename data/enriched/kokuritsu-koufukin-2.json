@@ -1,0 +1,71 @@
+{
+  "headline": "運営費交付金算定の論点整理と国大協・国際資金配分ヒアリング",
+  "summary": [
+    "第1回の議論を踏まえた運営費交付金算定方法の論点案（資料1-2）および算定WGの運営案（資料4）を提示しました。",
+    "大学への基盤的資金配分の国際状況（資料2）と国立大学協会からの提言（資料3）をもとに、第5期算定の課題を整理しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [],
+  "minutesHighlights": [
+    "論点整理および国大協ヒアリングの公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第(第2回)",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_1.pdf",
+      "note": "公式配付資料（174KB）"
+    },
+    {
+      "title": "【資料1-1】第1回検討会における主な意見(案)",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_2.pdf",
+      "note": "公式配付資料（219KB）"
+    },
+    {
+      "title": "【資料1-2】第1回の議論を踏まえた運営費交付金算定方法の検討に当たっての論点(案)",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_3.pdf",
+      "note": "公式配付資料（139KB）"
+    },
+    {
+      "title": "【資料2】大学への基盤的資金配分の国際状況",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_4-1.pdf",
+      "note": "公式配付資料（2.9MB）"
+    },
+    {
+      "title": "【資料3】国立大学の機能強化と将来像実現に向けた運営費交付金の在り方について",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_5.pdf",
+      "note": "公式配付資料（8.3MB）"
+    },
+    {
+      "title": "【資料4】運営費交付金の算定に関するワーキング・グループの運営について(案)",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_6.pdf",
+      "note": "公式配付資料（112KB）"
+    },
+    {
+      "title": "【参考資料1】 国立大学法人等のデータ・運営費交付金の算定方法に関する参考資料",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_7.pdf",
+      "note": "公式配付資料（1.7MB）"
+    },
+    {
+      "title": "【参考資料2】国立大学法人等に関する参考資料",
+      "url": "https://www.mext.go.jp/content/20260323-mxt_hojinka-000048418_8.pdf",
+      "note": "公式配付資料（7.0MB）"
+    }
+  ],
+  "contentHash": "d1a4d527eb6e",
+  "curated": true
+}

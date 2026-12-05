@@ -1,0 +1,85 @@
+{
+  "headline": "生成AI時代の教師・学校の役割と社会人入職拡大をヒアリング",
+  "summary": [
+    "東京学芸大学・東京大学大学院・元教育長から「生成AI時代の教師・学校の役割」に関する発表資料（資料1-1〜1-3）を受け議論しました。",
+    "幼稚園・こども園関係団体へのヒアリングおよび社会人等の教師としての入職拡大方策を検討しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "情報・AI",
+    "教務",
+    "FD・SD"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "faculty-staff-sd"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学"
+  ],
+  "targetAttrs": [
+    "教職課程あり"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "情報・AI",
+      "action": "教職課程における生成AI活用・情報モラル教育の最新論点（資料1-1〜1-3）を参照する",
+      "deadline": "次年度シラバス編成前"
+    }
+  ],
+  "minutesHighlights": [
+    "生成AI時代の教師像と社会人入職拡大に関するヒアリング議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第(第164回)",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_0.pdf",
+      "note": "公式配付資料（190KB）"
+    },
+    {
+      "title": "【資料1-1】東京学芸大学副学長・教職大学院教授 堀田 龍也氏 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_1-1.pdf",
+      "note": "公式配付資料（183KB）"
+    },
+    {
+      "title": "【資料1-2】東京大学大学院教育学研究科 研究科長・学部長 勝野正章氏 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_1-2.pdf",
+      "note": "公式配付資料（586KB）"
+    },
+    {
+      "title": "【資料1-3】元埼玉県立高校教諭 元埼玉県教育委員会教育長 関根郁夫氏 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_1-3.pdf",
+      "note": "公式配付資料（412KB）"
+    },
+    {
+      "title": "【資料2-1】全日本私立幼稚園連合会 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_2-1.pdf",
+      "note": "公式配付資料（285KB）"
+    },
+    {
+      "title": "【資料2-2】全国国公立幼稚園・こども園長会 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_2-2.pdf",
+      "note": "公式配付資料（272KB）"
+    },
+    {
+      "title": "【資料2-3】日本教育大学協会 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_2-3.pdf",
+      "note": "公式配付資料（635KB）"
+    },
+    {
+      "title": "【資料2-4】全国私立大学教職課程協会 発表資料",
+      "url": "https://www.mext.go.jp/content/20261022-kyoikushokuin-000052038_2-4.pdf",
+      "note": "公式配付資料（188KB）"
+    }
+  ],
+  "contentHash": "7d00aefb29b2",
+  "curated": true
+}

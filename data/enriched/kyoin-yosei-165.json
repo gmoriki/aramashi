@@ -1,0 +1,76 @@
+{
+  "headline": "教職員集団形成の答申素案とフラッグシップ大学5年目評価を審議",
+  "summary": [
+    "教職員集団形成を加速するための方策について答申素案（資料1-1〜1-3）を提示し、審議のまとめからの修正点を確認しました。",
+    "教員養成フラッグシップ大学の5年目評価結果（資料2）と、関係団体意見書も併せて議論されました。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "教務",
+    "FD・SD",
+    "IR・評価"
+  ],
+  "themes": [
+    "faculty-staff-sd"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学"
+  ],
+  "targetAttrs": [
+    "教職課程あり"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第164回（2026年10月22日）",
+    "points": [
+      "第164回の生成AI・社会人入職の個別ヒアリングを受け、全体を通した答申素案へ統合されました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "答申素案と審議のまとめの差分（資料1-3）を確認し、教職課程への影響を把握する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "答申素案およびフラッグシップ大学5年目評価に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第(第165回)",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_0.pdf",
+      "note": "公式配付資料（186KB）"
+    },
+    {
+      "title": "【資料1-1】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について~学び続ける教師を中核に、多様な強み専門性を持つ教職員集団への転換を図る~(答申素案)",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_1-1.pdf",
+      "note": "公式配付資料（1.4MB）"
+    },
+    {
+      "title": "【資料1-2】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について~学び続ける教師を中核に、多様な強み専門性を持つ教職員集団への転換を図る~(答申素案)【概要】",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_1-2.pdf",
+      "note": "公式配付資料（810KB）"
+    },
+    {
+      "title": "【資料1-3】「多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ)」に関する意見募集の結果について",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_1-3.pdf",
+      "note": "公式配付資料（322KB）"
+    },
+    {
+      "title": "【資料2】事務局資料(教員養成フラッグシップ大学推進委員会について)",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_4.pdf",
+      "note": "公式配付資料（291KB）"
+    },
+    {
+      "title": "【参考資料1】関係団体における意見書",
+      "url": "https://www.mext.go.jp/content/20261117-kyoikushokuin-000052039_3.pdf",
+      "note": "公式配付資料（564KB）"
+    }
+  ],
+  "contentHash": "444713626bfd",
+  "curated": true
+}

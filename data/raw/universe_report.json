@@ -1,0 +1,387 @@
+{
+  "checkedAt": "2026-12-05T22:35:41+09:00",
+  "parentCount": 10,
+  "fetchErrors": [],
+  "counts": {
+    "totalActiveChildren": 121,
+    "tracked": 45,
+    "pending": 1,
+    "excluded": 75,
+    "unclassified": 0,
+    "launchedPending": 0
+  },
+  "unclassified": [],
+  "launchedPending": [],
+  "tracked": [
+    {
+      "parentId": "chukyo0",
+      "parentName": "中央教育審議会（総会・分科会・特別部会）",
+      "path": "/b_menu/shingi/chukyo/chukyo0/",
+      "name": "諮問・答申等",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/index.htm#pageLink2",
+      "councilId": "chukyo-soukai"
+    },
+    {
+      "parentId": "chukyo0",
+      "parentName": "中央教育審議会（総会・分科会・特別部会）",
+      "path": "/b_menu/shingi/chukyo/chukyo18/",
+      "name": "教育振興基本計画部会（第13期～）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo18/index.html",
+      "councilId": "chukyo-kihonkeikaku"
+    },
+    {
+      "parentId": "chukyo0",
+      "parentName": "中央教育審議会（総会・分科会・特別部会）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/",
+      "name": "大学分科会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm",
+      "councilId": "daigaku-bunkakai"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/004/",
+      "name": "大学院部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/004/index.html",
+      "councilId": "daigakuin"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/013/",
+      "name": "認証評価機関の認証に関する審査委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/013/index.htm",
+      "councilId": "ninsho-shinsa"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/053/",
+      "name": "高等教育の在り方に関する特別部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/053/index.html",
+      "councilId": "koutou-arikata"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/054/",
+      "name": "教育課程等特例制度運営委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/054/index.html",
+      "councilId": "tokurei-seido"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/055/",
+      "name": "質向上・質保証システム部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/055/index.html",
+      "councilId": "shitsu-hosho"
+    },
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/056/",
+      "name": "教育・学習の質向上に向けた新たな評価の在り方ワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/056/index.html",
+      "councilId": "arata-hyoka-wg"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/137/",
+      "name": "大学病院運営の構造転換に向けた方策に関する検討会（令和8年度～）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/137/index.html",
+      "councilId": "daigaku-byoin"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/136/",
+      "name": "高等専門学校の機能強化に関する検討会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/136/index.html",
+      "councilId": "kosen-kinou"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/135/",
+      "name": "第5期中期目標期間における国立大学法人運営費交付金の在り方に関する検討会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/135/index.html",
+      "councilId": "kokuritsu-koufukin"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/133/",
+      "name": "地域大学振興に関する有識者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/133/index.html",
+      "councilId": "chiiki-daigaku"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/132/",
+      "name": "2040年を見据えて社会とともに歩む私立大学の在り方検討会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/132/index.html",
+      "councilId": "shidai-2040"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/130/",
+      "name": "博士人材の民間企業における活躍促進に向けた検討会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/130/index.html",
+      "councilId": "hakase-katsuyaku"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/128/",
+      "name": "国立大学法人等の機能強化に向けた検討会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/128/index.html",
+      "councilId": "kokuritsu-kinou"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/111/",
+      "name": "「国立大学法人ガバナンス・コード」に関する協力者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/111/index.html",
+      "councilId": "governance-code"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/138/",
+      "name": "令和8年度国立大学法人会計基準等検討会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/138/index.html",
+      "councilId": "kokuritsu-kaikei"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/112/",
+      "name": "大学入学者選抜協議会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/112/index.html",
+      "councilId": "nyushi-kyogikai"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/129/",
+      "name": "学校法人会計基準の在り方に関する検討会（令和6年度）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/129/index.html",
+      "councilId": "gakkou-kaikei"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/126/",
+      "name": "学校法人会計基準の在り方に関する検討会（令和5年度）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/126/index.html",
+      "councilId": "gakkou-kaikei"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/127/",
+      "name": "学校法人会計基準の諸課題に関する検討ワーキンググループ（令和5年度～）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/127/index.html",
+      "councilId": "gakkou-kaikei-wg"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/066/",
+      "name": "私学共済制度の在り方等に関する調査研究協力者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/066/index.htm",
+      "councilId": "shigaku-kyosai"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/122/",
+      "name": "デジタル人材育成推進協議会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/122/index.html",
+      "councilId": "digital-jinzai"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/109/",
+      "name": "ジョブ型研究インターンシップ推進委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/109/index.html",
+      "councilId": "job-intern"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/107/",
+      "name": "「全国学生調査」に関する有識者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/107/index.html",
+      "councilId": "gakusei-chosa"
+    },
+    {
+      "parentId": "chousa-koutou",
+      "parentName": "文科省 有識者会議等（高等教育）",
+      "path": "/b_menu/shingi/chousa/koutou/134/",
+      "name": "大学の資産運用の在り方に関する研究会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/134/index.html",
+      "councilId": "shisan-unyo"
+    },
+    {
+      "parentId": "kokuritu",
+      "parentName": "国立大学法人評価委員会",
+      "path": "/b_menu/shingi/kokuritu/002/",
+      "name": "国立大学法人分科会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/index.html",
+      "councilId": "kokuritsu-bunkakai"
+    },
+    {
+      "parentId": "kokuritu",
+      "parentName": "国立大学法人評価委員会",
+      "path": "/b_menu/shingi/kokuritu/008/",
+      "name": "国立大学法人等の組織及び業務全般の見直し等に関するワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/008/index.htm",
+      "councilId": "kokuritsu-soshiki-wg"
+    },
+    {
+      "parentId": "kokuritu",
+      "parentName": "国立大学法人評価委員会",
+      "path": "/b_menu/shingi/kokuritu/009/",
+      "name": "国立大学法人等の第5期中期目標・中期計画及び評価等に関するワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/009/index.html",
+      "councilId": "kokuritsu-5ki-wg"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/010/",
+      "name": "研究環境基盤部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/010/index.html",
+      "councilId": "kenkyu-kankyo"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/054/",
+      "name": "研究環境基盤部会 共同利用・共同研究拠点等に関する作業部会（第13期）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/054/index.html",
+      "councilId": "kyodou-kyoten"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/053/",
+      "name": "第13期研究費部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/053/index.html",
+      "councilId": "kenkyuhi"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/051/",
+      "name": "第12期研究費部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/051/index.html",
+      "councilId": "kenkyuhi"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/050/",
+      "name": "第11期研究費部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/050/index.html",
+      "councilId": "kenkyuhi"
+    },
+    {
+      "parentId": "gijyutu4",
+      "parentName": "科学技術・学術審議会 学術分科会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu4/048/",
+      "name": "人文学・社会科学特別委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/048/index.htm",
+      "councilId": "jinbun-shakai"
+    },
+    {
+      "parentId": "chousa-shinkou",
+      "parentName": "文科省 有識者会議等（研究振興）",
+      "path": "/b_menu/shingi/chousa/shinkou/075/",
+      "name": "国際卓越研究大学の認定等に関する有識者会議（アドバイザリーボード）（第2期）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/075/index.html",
+      "councilId": "takuetsu-daigaku"
+    },
+    {
+      "parentId": "chousa-shinkou",
+      "parentName": "文科省 有識者会議等（研究振興）",
+      "path": "/b_menu/shingi/chousa/shinkou/070/",
+      "name": "国際卓越研究大学の認定等に関する有識者会議（アドバイザリーボード）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/070/index.html",
+      "councilId": "takuetsu-daigaku"
+    },
+    {
+      "parentId": "chousa-shinkou",
+      "parentName": "文科省 有識者会議等（研究振興）",
+      "path": "/b_menu/shingi/chousa/shinkou/077/",
+      "name": "AI for Science推進委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/index.html",
+      "councilId": "ai-for-science"
+    },
+    {
+      "parentId": "chousa-shinkou",
+      "parentName": "文科省 有識者会議等（研究振興）",
+      "path": "/b_menu/shingi/chousa/shinkou/071/",
+      "name": "「2030デジタル・ライブラリー」推進に関する検討会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/071/index.html",
+      "councilId": "digital-library"
+    },
+    {
+      "parentId": "chousa-gijyutu",
+      "parentName": "文科省 有識者会議等（科学技術・学術政策）",
+      "path": "/b_menu/shingi/chousa/gijyutu/042/",
+      "name": "「科学の再興」に関する有識者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/042/index.html",
+      "councilId": "kagaku-saiko"
+    },
+    {
+      "parentId": "chousa-shisetu",
+      "parentName": "文科省 有識者会議等（文教施設）",
+      "path": "/b_menu/shingi/chousa/shisetu/077/",
+      "name": "国立大学法人等施設整備に関する検討会（令和8年度）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/077/index.html",
+      "councilId": "kokuritsu-shisetu"
+    },
+    {
+      "parentId": "chousa-shisetu",
+      "parentName": "文科省 有識者会議等（文教施設）",
+      "path": "/b_menu/shingi/chousa/shisetu/075/",
+      "name": "国立大学法人等施設整備に関する検討会（令和7年度）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/075/index.html",
+      "councilId": "kokuritsu-shisetu"
+    },
+    {
+      "parentId": "chousa-shisetu",
+      "parentName": "文科省 有識者会議等（文教施設）",
+      "path": "/b_menu/shingi/chousa/shisetu/072/",
+      "name": "国立大学法人等施設整備に関する検討会（令和6年度）",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shisetu/072/index.html",
+      "councilId": "kokuritsu-shisetu"
+    },
+    {
+      "parentId": "chousa-sonota",
+      "parentName": "文科省 有識者会議等（その他）",
+      "path": "/b_menu/shingi/chousa/sonota/005/",
+      "name": "日本成長戦略会議人材育成分科会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/005/index.htm",
+      "councilId": "jinzai-ikusei"
+    }
+  ],
+  "pending": [
+    {
+      "parentId": "chukyo4",
+      "parentName": "中教審 大学分科会（配下部会・運営委・WG）",
+      "path": "/b_menu/shingi/chukyo/chukyo4/057/",
+      "name": "連続課程特例制度運営委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/057/index.html",
+      "reason": "新設済み・第1回開催待ち（開催実績が公開され次第、自動検知して収録対象へ追加）"
+    }
+  ]
+}

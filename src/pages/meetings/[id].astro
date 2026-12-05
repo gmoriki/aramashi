@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  dataset,
+  getThemeMap,
+  withBase,
+  type Meeting,
+} from '../../lib/data';
+import { renderMeetingBodyMarkup, renderSessionScrubberMarkup } from '../../lib/meetingDetail';
+
+export function getStaticPaths() {
+  return dataset.meetings.map((meeting) => ({
+    params: { id: meeting.id },
+    props: { meeting },
+  }));
+}
+
+interface Props {
+  meeting: Meeting;
+}
+
+const { meeting } = Astro.props;
+const themeMap = getThemeMap();
+const council = dataset.councils.find((c) => c.id === meeting.councilId) || null;
+const group = council ? dataset.councilGroups.find((g) => g.id === council.groupId) : null;
+
+const sameCouncil = dataset.meetings
+  .filter((m) => m.councilId === meeting.councilId)
+  .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+const idx = sameCouncil.findIndex((m) => m.id === meeting.id);
+const prevMeeting = idx > 0 ? sameCouncil[idx - 1] : null;
+const nextMeeting = idx >= 0 && idx < sameCouncil.length - 1 ? sameCouncil[idx + 1] : null;
+
+function sessLabel(m: Meeting): string {
+  if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
+  if (m.councilId === 'zaisei-shingi') return '分科会';
+  if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
+  return `第${m.sessionNumber}回`;
+}
+
+const scrubberHtml = renderSessionScrubberMarkup({
+  siblings: sameCouncil,
+  currentId: meeting.id,
+  mode: 'page',
+  joinBase: withBase,
+  lazyPopover: true,
+});
+
+const bodyHtml = renderMeetingBodyMarkup({
+  meeting,
+  council,
+  phases: dataset.phases,
+  themeBySlug: themeMap,
+  joinBase: withBase,
+  headingTag: 'h1',
+});
+---
+
+<BaseLayout
+  title={`${meeting.councilName} ${sessLabel(meeting)}`}
+  description={meeting.summary[0] || meeting.headline}
+  currentPath={`/meetings/${meeting.id}/`}
+>
+  <main class="detail-shell">
+    <nav class="crumb" aria-label="現在地">
+      <a href={withBase('/console/')}>年表</a>
+      <span> / </span>
+      {group && group.name !== meeting.councilName && (
+        <>
+          <span>{group.name}</span>
+          <span> / </span>
+        </>
+      )}
+      <a href={withBase(`/console/?council=${meeting.councilId}#archive`)}>{meeting.councilName}</a>
+      <span> / </span>
+      <span class="tabular crumb-current">{sessLabel(meeting)}</span>
+    </nav>
+
+    {scrubberHtml && (
+      <div id="detail-scrubber" class="detail-scrubber-wrap" set:html={scrubberHtml} />
+    )}
+
+    <article id="detail-article" class="detail-article" set:html={bodyHtml} />
+
+    <nav class="detail-pager" aria-label="前後の回次">
+      {prevMeeting ? (
+        <a class="text-link" href={withBase(`/meetings/${prevMeeting.id}/`)}>
+          ← {sessLabel(prevMeeting)}（{prevMeeting.date}）
+        </a>
+      ) : (
+        <span></span>
+      )}
+      {nextMeeting && (
+        <a class="text-link" href={withBase(`/meetings/${nextMeeting.id}/`)}>
+          {sessLabel(nextMeeting)}（{nextMeeting.date}） →
+        </a>
+      )}
+    </nav>
+  </main>
+
+  <script>
+    import { renderScrubberPopoverInner } from '../../lib/meetingDetail';
+
+    const scrubber = document.getElementById('detail-scrubber');
+    let popoverLoaded = false;
+
+    if (scrubber) {
+      scrubber.addEventListener('click', async (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const yrBtn = t?.closest('[data-scrub-year]');
+        if (yrBtn) {
+          e.stopPropagation();
+          const targetY = yrBtn.getAttribute('data-scrub-year') || '';
+          scrubber.querySelectorAll('[data-scrub-year]').forEach((b) =>
+            b.setAttribute('aria-pressed', String((b.getAttribute('data-scrub-year') || '') === targetY))
+          );
+          scrubber.querySelectorAll('[data-row-year]').forEach((row) => {
+            const ry = row.getAttribute('data-row-year') || '';
+            row.classList.toggle('hidden', Boolean(targetY && ry !== targetY));
+          });
+          return;
+        }
+        const toggleBtn = t?.closest('[data-scrub-toggle]');
+        if (!toggleBtn) return;
+        e.stopPropagation();
+        const pop = scrubber.querySelector('[data-scrub-popover]') as HTMLElement | null;
+        if (!pop) return;
+        const opening = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !opening);
+        toggleBtn.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+          const lazyCid = pop.getAttribute('data-lazy-council');
+          if (lazyCid && !popoverLoaded) {
+            const curId = pop.getAttribute('data-current-id') || '';
+            const base = pop.getAttribute('data-base') || '/';
+            const normBase = base.endsWith('/') ? base : `${base}/`;
+            try {
+              const res = await fetch(`${normBase}api/v1/councils/${encodeURIComponent(lazyCid)}/sessions.json`);
+              if (res.ok) {
+                const json = await res.json();
+                pop.innerHTML = renderScrubberPopoverInner({
+                  sessionsDesc: json.sessions || [],
+                  currentId: curId,
+                  mode: 'page',
+                  joinBase: (p: string) => `${normBase}${p.replace(/^\//, '')}`,
+                });
+                popoverLoaded = true;
+              } else {
+                pop.innerHTML = '<div class="scrub-pop-loading">一覧の取得に失敗しました。</div>';
+              }
+            } catch {
+              pop.innerHTML = '<div class="scrub-pop-loading">一覧の取得に失敗しました。</div>';
+            }
+          }
+          const cur = pop.querySelector('[aria-current="page"]') as HTMLElement | null;
+          cur?.scrollIntoView({ block: 'center' });
+        }
+      });
+
+      scrubber.addEventListener('mouseover', (e) => {
+        const tick = (e.target instanceof Element ? e.target : null)?.closest('[data-scrub-label]');
+        const readout = scrubber.querySelector('[data-scrub-readout]');
+        if (tick && readout) {
+          readout.textContent = tick.getAttribute('data-scrub-label') || '';
+        }
+      });
+
+      scrubber.addEventListener('mouseleave', () => {
+        const readout = scrubber.querySelector('[data-scrub-readout]');
+        if (readout) readout.textContent = readout.getAttribute('data-default-label') || '';
+      });
+
+      document.addEventListener('click', (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const pop = scrubber.querySelector('[data-scrub-popover]');
+        if (pop && !pop.classList.contains('hidden') && !t?.closest('.scrub-list-wrap')) {
+          pop.classList.add('hidden');
+          scrubber.querySelector('[data-scrub-toggle]')?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const article = document.getElementById('detail-article');
+    article?.addEventListener('click', (e) => {
+      const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-toggle-extra-docs]');
+      if (!btn) return;
+      const extra = btn.previousElementSibling;
+      if (!extra || !extra.hasAttribute('data-extra-docs')) return;
+      const opening = extra.classList.contains('hidden');
+      extra.classList.toggle('hidden', !opening);
+      btn.setAttribute('aria-expanded', String(opening));
+      const cnt = btn.getAttribute('data-extra-count') || '';
+      btn.innerHTML = opening
+        ? '<span>折りたたむ</span><span aria-hidden="true">▴</span>'
+        : `<span>＋ ほか${cnt}件の資料を表示</span><span aria-hidden="true">▾</span>`;
+    });
+  </script>
+</BaseLayout>

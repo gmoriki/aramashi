@@ -1,0 +1,87 @@
+{
+  "headline": "次期学習指導要領と教職員集団形成の「審議のまとめ」を総会報告",
+  "summary": [
+    "中央教育審議会総会にて「次期学習指導要領等に向けた審議まとめ」（資料1-1〜1-2）が提示・確認されました。",
+    "教員養成部会の「多様な専門性を有する質の高い教職員集団の形成を加速するための方策（審議のまとめ）」（資料2-1）も併せて報告されました。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "教務",
+    "入試",
+    "FD・SD"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "faculty-staff-sd",
+    "ax-generative-ai"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第144回（2026年8月21日）",
+    "points": [
+      "第144回の諮問受け入れから、初等中等・教員養成の大きな「審議のまとめ」を総会で確認する節目に到達しました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "入試",
+      "action": "次期学習指導要領の審議まとめ（資料1-1）が今後の高大接続・大学入学者選抜へ与える影響を確認する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "教務",
+      "action": "教職員集団形成の審議まとめ（資料2-1）を教職課程・FD計画と突き合わせる",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "次期学習指導要領審議まとめ・教職員集団形成審議まとめの総会議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1-1】「次期学習指導要領等に向けた審議まとめ」について",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-01.pdf",
+      "note": "公式配付資料（4.8MB）"
+    },
+    {
+      "title": "【資料1-2】次期学習指導要領等に向けた審議まとめ(1)",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-02-1.pdf",
+      "note": "公式配付資料（4.2MB）"
+    },
+    {
+      "title": "【資料1-2】次期学習指導要領等に向けた審議まとめ(2)",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-02-2.pdf",
+      "note": "公式配付資料（9.8MB）"
+    },
+    {
+      "title": "【資料1-2】次期学習指導要領等に向けた審議まとめ(3)",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-02-3.pdf",
+      "note": "公式配付資料（8.2MB）"
+    },
+    {
+      "title": "【資料1-2】次期学習指導要領等に向けた審議まとめ(3)",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-02-4.pdf",
+      "note": "公式配付資料（7.5MB）"
+    },
+    {
+      "title": "【資料2-1】教員養成部会における審議のまとめについて",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-03.pdf",
+      "note": "公式配付資料（1.7MB）"
+    },
+    {
+      "title": "【資料2-2】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ)",
+      "url": "https://www.mext.go.jp/content/20261020-mxt-soseisk01-000052565-04.pdf",
+      "note": "公式配付資料（489KB）"
+    }
+  ],
+  "contentHash": "fe1281469bc2",
+  "curated": true
+}

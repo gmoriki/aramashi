@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { dataset, formatDateShort, withBase } from '../lib/data';
+
+const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-12-05');
+---
+
+<BaseLayout
+  title="利用規約・プライバシー"
+  description="「あらまし（aramashi.app）」の利用規約、免責事項、出典ライセンス、プライバシーポリシー、制作者情報。"
+  currentPath="/terms/"
+>
+  <main class="detail-shell terms-page">
+    <nav class="crumb" aria-label="現在地">
+      <a href={withBase('/console/')}>年表</a>
+      <span> / </span>
+      <span class="crumb-current">利用規約・プライバシー</span>
+    </nav>
+
+    <header class="terms-head">
+      <div class="terms-head-top">
+        <h1 class="detail-h1 terms-h1">利用規約・プライバシー</h1>
+        <span class="terms-date tabular">改定 2026.12.05</span>
+      </div>
+      <p class="detail-lead">
+        森木銀河（gmoriki）が個人制作・公開している非公式アーカイブです。前提と扱いを簡潔にまとめています。
+      </p>
+    </header>
+
+    <!-- Scan-first 4-point key summary -->
+    <div class="terms-summary" aria-label="要点のまとめ">
+      <div class="terms-sum-cell">
+        <div class="terms-sum-k">位置づけ</div>
+        <div class="terms-sum-v">非公式・個人運営（行政機関とは無関係）</div>
+      </div>
+      <div class="terms-sum-cell">
+        <div class="terms-sum-k">原本資料</div>
+        <div class="terms-sum-v">PDF非再配布・公式URLへ直結</div>
+      </div>
+      <div class="terms-sum-cell">
+        <div class="terms-sum-k">AI整理メモ</div>
+        <div class="terms-sum-v">参考情報・判断は一次資料で確認</div>
+      </div>
+      <div class="terms-sum-cell">
+        <div class="terms-sum-k">プライバシー</div>
+        <div class="terms-sum-v">解析・広告・Cookie 不使用</div>
+      </div>
+    </div>
+
+    <!-- Editorial 2-column clauses -->
+    <div class="terms-rows">
+      <section class="terms-row" id="unofficial">
+        <h2 class="terms-row-key">非公式表示</h2>
+        <div class="terms-row-val">
+          <p>
+            本サイトは文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。掲載内容について公的機関へ直接お問い合わせになることはお控えください。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="sources">
+        <h2 class="terms-row-key">出典とライセンス</h2>
+        <div class="terms-row-val">
+          <p>
+            文部科学省・内閣府・内閣官房・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPI・公式審議中継、および e-Gov（パブリック・コメント／法令API v2）の公開情報をもとに構造化しています（最終収集：{updatedShort}）。
+          </p>
+          <p>
+            原本PDFや公式動画の再配布は行わず、すべて公式URLへ直リンクしています。文科省RSS配信の転載およびYouTubeライブ配信の録画・文字起こしは行っていません。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="disclaimer">
+        <h2 class="terms-row-key">免責と二次整理の境界</h2>
+        <div class="terms-row-val">
+          <p>
+            各会議ページでは公式の一次情報を先に置き、AI補助による要点・前回からの変化・確認実務・審議局面は参考情報として分けています。正確性・完全性・最新性は保証しないため、学内判断や引用の際は必ず公式一次資料をご確認ください。
+          </p>
+          <p>
+            国会審議等に添える民間AI速報などの「参考リンク」も非公式情報です。本サイトの利用または利用不能によって生じたいかなる損害についても運営者は責任を負わず、予告なく内容を変更・停止する場合があります。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="usage">
+        <h2 class="terms-row-key">利用条件・API / AI参照</h2>
+        <div class="terms-row-val">
+          <p>
+            学内業務・研修準備・調査研究・紹介リンクは無料かつ自由にご利用いただけます。静的JSON（<code>/api/v1/*</code>）、Markdown（<code>/md/*</code>）、<code>/llms.txt</code> および読み取り専用MCPを通じたAI参照も歓迎します。
+          </p>
+          <p>
+            インフラへ過度な負荷をかける連続アクセス、行政機関の公式見解であるかのようななりすまし配布、法令違反目的での利用は禁止します。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="privacy">
+        <h2 class="terms-row-key">プライバシー</h2>
+        <div class="terms-row-val">
+          <p>
+            Google Analytics 等のアクセス解析、広告、行動追跡Cookie、外部テレメトリ送信は一切組み込んでいません。外観設定と確認済（既読）の記録はブラウザ内の <code>localStorage</code> のみに保存され、サーバーへ送信されません。
+          </p>
+          <p>
+            書体表示のために Google Fonts へ接続するほか、配信基盤（Cloudflare）がセキュリティ・配信維持のために標準的な通信ログを処理する場合があります。お問い合わせメールは返信と誤記修正のみに使用します。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="operator">
+        <h2 class="terms-row-key">制作・連絡先</h2>
+        <div class="terms-row-val">
+          <div class="terms-op-list">
+            <div class="terms-op-line">
+              <span class="terms-op-label">制作・運営</span>
+              <span>森木銀河（gmoriki）</span>
+            </div>
+            <div class="terms-op-line">
+              <span class="terms-op-label">リンク</span>
+              <span class="terms-op-links">
+                <a class="text-link" href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">gmoriki.com</a>
+                <a class="text-link" href="https://note.com/pogohopper8" target="_blank" rel="noopener noreferrer">note</a>
+                <a class="text-link" href="https://speakerdeck.com/gmoriki" target="_blank" rel="noopener noreferrer">Speaker Deck</a>
+              </span>
+            </div>
+            <div class="terms-op-line">
+              <span class="terms-op-label">誤記・連絡窓口</span>
+              <a class="text-link tabular" href="mailto:info@gmoriki.com">info@gmoriki.com</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>

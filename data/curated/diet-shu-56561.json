@@ -1,0 +1,75 @@
+{
+  "id": "diet-shu-56561",
+  "councilId": "diet-mext",
+  "councilName": "国会 文科・文教委員会",
+  "councilFullName": "衆議院 文部科学委員会",
+  "councilCategory": "国会審議",
+  "sessionNumber": 222,
+  "date": "2026-12-04",
+  "heading": "衆議院 文部科学委員会（2026年12月4日・一般質疑）",
+  "headline": "衆院文科委：大学の都市部集中・地方人材育成と教員確保を質疑",
+  "summary": [
+    "第222回国会 衆議院文部科学委員会の一般質疑（約2時間57分・発言者25名）で、大学の都市部集中と地方の人材育成、次期学習指導要領、教員の採用・処遇・定年延長などが議論されました。",
+    "地域の教育機会の確保や学校現場の負担軽減、多様な人材の教員確保について、関芳弘文部科学大臣らと各党委員が質疑応答を行いました。",
+    "衆議院インターネット審議中継（公式）および民間AI速報（参考）で発言内容を確認できます。"
+  ],
+  "phase": "",
+  "departments": [
+    "法人・経営",
+    "FD・SD",
+    "教務"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "faculty-staff-sd"
+  ],
+  "agenda": [
+    "大学の都市部集中と地方の人材育成",
+    "次期学習指導要領・主権者教育",
+    "教員の採用・処遇・定年延長・現場負担軽減"
+  ],
+  "minutesStatus": "pending",
+  "minutesType": null,
+  "noticeUrl": null,
+  "materialsUrl": null,
+  "minutesUrl": null,
+  "sourceIndexUrl": "https://kokkai.ndl.go.jp/",
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "参院文教科学委員会（2026-10-27）",
+    "points": [
+      "参院に続き衆院文科委でも大学の都市部集中・地方配置と教員確保が一般質疑の主要論点として取り上げられました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "大学の都市部集中・地方人材育成に関する大臣答弁を地域連携・定員戦略の参考情報として把握",
+      "deadline": "随時"
+    }
+  ],
+  "documents": [
+    {
+      "title": "衆議院インターネット審議中継（公式アーカイブ）",
+      "url": "https://www.shugiintv.go.jp/jp/index.php?ex=VL&deli_id=56561",
+      "size": "公式動画",
+      "note": "正確な発言確認用の衆議院公式中継アーカイブ"
+    }
+  ],
+  "referenceLinks": [
+    {
+      "title": "国会超速報（民間AI速報・非公式）",
+      "url": "https://chosokuho.team-mir.ai/222/meetings/shu-56561/",
+      "note": "衆議院審議中継をもとにした民間AI速報文字起こし・76件の質疑一覧（参考）"
+    }
+  ],
+  "minutesHighlights": [],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": []
+}

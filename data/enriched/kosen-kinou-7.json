@@ -1,0 +1,85 @@
+{
+  "headline": "「高等専門学校の機能強化について（案）」最終取りまとめ案を審議",
+  "summary": [
+    "「高等専門学校の機能強化について（案）」（資料1）および機能強化パッケージ（仮称）の方向性（参考資料3）を提示しました。",
+    "第6回の素案および8月の中間整理を踏まえ、高専の教育研究高度化・柔軟な学修・地域連携策を取りまとめています。",
+    "議事録は未公開のため、配付資料8点をもとに構造化しています。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "教務",
+    "法人・経営",
+    "情報・AI"
+  ],
+  "themes": [
+    "graduate-kosen"
+  ],
+  "targetInstitutions": [
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第6回（2026年10月21日）",
+    "points": [
+      "第6回の「素案」から、検討会報告の最終段階となる「高等専門学校の機能強化について（案）」へ格上げされました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "資料1（機能強化案）における教育課程・柔軟な学修・PBL関連の記載を自校カリキュラムと照合する",
+      "deadline": "2027年度計画前"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "参考資料3（機能強化パッケージ方向性）と概算要求・拠点事業との接続を確認する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_01.pdf",
+      "note": "公式配付資料（258KB）"
+    },
+    {
+      "title": "【資料1】高等専門学校の機能強化について(案)",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_02r.pdf",
+      "note": "公式配付資料（912KB）"
+    },
+    {
+      "title": "【参考資料1】高等専門学校の機能強化に関する検討会設置要綱",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_03.pdf",
+      "note": "公式配付資料（255KB）"
+    },
+    {
+      "title": "【参考資料2】高等専門学校の機能強化に関する検討会運営要領",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_04.pdf",
+      "note": "公式配付資料（255KB）"
+    },
+    {
+      "title": "【参考資料3】「高等専門学校の機能強化パッケージ(仮称)」の方向性について",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_05.pdf",
+      "note": "公式配付資料（1.1MB）"
+    },
+    {
+      "title": "【参考資料4】高等専門学校の機能強化に関する中間整理",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_06.pdf",
+      "note": "公式配付資料（856KB）"
+    },
+    {
+      "title": "【参考資料5】高等専門学校の現状等について",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_07.pdf",
+      "note": "公式配付資料（6.8MB）"
+    },
+    {
+      "title": "【参考資料6】高等専門学校に関する参考資料",
+      "url": "https://www.mext.go.jp/content/20261116-mxt_senmon01-000053248_08.pdf",
+      "note": "公式配付資料（2.2MB）"
+    }
+  ],
+  "contentHash": "47529eea8f02",
+  "curated": true
+}

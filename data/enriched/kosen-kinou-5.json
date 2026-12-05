@@ -1,0 +1,78 @@
+{
+  "headline": "高専機能強化の中間整理と大学分科会意見を受け、今後の論点を提示",
+  "summary": [
+    "令和8年8月公表の「高等専門学校の機能強化に関する中間整理」（資料1）と大学分科会での主な意見（資料2）を整理しました。",
+    "今後の高専教育に向けた議論用の論点（資料3）と、令和8年熊本地震災害支援（資料4）について確認しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "教務",
+    "法人・経営"
+  ],
+  "themes": [
+    "graduate-kosen"
+  ],
+  "targetInstitutions": [
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "中間整理（資料1）に対する大学分科会側の意見（資料2）を確認する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "中間整理後の論点整理に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_01.pdf",
+      "note": "公式配付資料（209KB）"
+    },
+    {
+      "title": "【資料1】高等専門学校の機能強化に関する中間整理等",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_02.pdf",
+      "note": "公式配付資料（2.7MB）"
+    },
+    {
+      "title": "【資料2】大学分科会における主な御意見の概要",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_03.pdf",
+      "note": "公式配付資料（535KB）"
+    },
+    {
+      "title": "【資料3】今後の高専教育等について(議論用の論点)",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_04.pdf",
+      "note": "公式配付資料（3.8MB）"
+    },
+    {
+      "title": "【資料4】令和8年熊本地震災害支援について",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_05.pdf",
+      "note": "公式配付資料（1.7MB）"
+    },
+    {
+      "title": "【参考資料1】高等専門学校の機能強化に関する検討会設置要綱",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_06.pdf",
+      "note": "公式配付資料（215KB）"
+    },
+    {
+      "title": "【参考資料2】高等専門学校の機能強化に関する検討会運営要領",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_07.pdf",
+      "note": "公式配付資料（216KB）"
+    },
+    {
+      "title": "【参考資料3】「高等専門学校の機能強化パッケージ(仮称)」の方向性について",
+      "url": "https://www.mext.go.jp/content/20260925-mxt_senmon01-000052217_08.pdf",
+      "note": "公式配付資料（1.2MB）"
+    }
+  ],
+  "contentHash": "976faeb54698",
+  "curated": true
+}

@@ -1,0 +1,75 @@
+{
+  "headline": "第5期国立大運営費交付金の「中間まとめ（案）」を提示",
+  "summary": [
+    "第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ（案）（資料1-1・1-2・資料2概要）を審議しました。",
+    "第3回の素案に対する委員意見（参考資料1）を反映し、検討会の今後の予定案（資料3）と合わせて中間まとめ確定へ進みました（7月30日公表）。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "法人・経営",
+    "IR・評価"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第3回（2026年7月10日）",
+    "points": [
+      "第3回の「中間まとめ（素案）」から、修正を反映した「中間まとめ（案）」へ確定段階へ進みました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "中間まとめ概要（資料2）と今後の予定案（資料3）を財務・企画部局で精査し第5期試算に備える",
+      "deadline": "第5期算定基準確定前"
+    }
+  ],
+  "minutesHighlights": [
+    "第5期運営費交付金の中間まとめ（案）に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第(第4回)",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_1.pdf",
+      "note": "公式配付資料（61KB）"
+    },
+    {
+      "title": "【資料1-1】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ(案)",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_2.pdf",
+      "note": "公式配付資料（394KB）"
+    },
+    {
+      "title": "【資料1-2】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ(案)※中間まとめ(素案)からの見え消し",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_3.pdf",
+      "note": "公式配付資料（395KB）"
+    },
+    {
+      "title": "【資料2】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ(案)【概要】",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_4.pdf",
+      "note": "公式配付資料（597KB）"
+    },
+    {
+      "title": "【資料3】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する検討会の今後の予定(案)",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_5.pdf",
+      "note": "公式配付資料（81KB）"
+    },
+    {
+      "title": "【参考資料1】第3回検討会における主なご意見",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_6.pdf",
+      "note": "公式配付資料（212KB）"
+    },
+    {
+      "title": "【参考資料2】 国立大学法人運営費交付金に関する各種政策文書における記述",
+      "url": "https://www.mext.go.jp/content/20260723-mxt_hojinka-000051208_7.pdf",
+      "note": "公式配付資料（478KB）"
+    }
+  ],
+  "contentHash": "5b3ee2d5bb30",
+  "curated": true
+}

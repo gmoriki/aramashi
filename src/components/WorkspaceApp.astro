@@ -1,0 +1,2555 @@
+---
+import { dataset, formatDateShort, safeJsonForScript, withBase } from '../lib/data';
+
+const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
+const updatedDate = formatDateShort(todayIso);
+
+// 2-tier static split: embed ONLY recent 2 years (>= 2025-01-01) inline for instant first paint (~25KB gzip);
+// historical 2001–2024 records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
+const ARCHIVE_CUTOFF = '2025-01-01';
+const slimMeetings = dataset.meetings
+  .filter((m) => (m.date || '') >= ARCHIVE_CUTOFF)
+  .map((m) => {
+    const firstSummary = (m.summary || [])[0] || '';
+    const firstDiff = m.diffFromPrevious?.hasDiff ? m.diffFromPrevious.points?.[0] || '' : '';
+    const shortAgenda = m.hasDetailedSummary ? [] : (m.agenda || []).slice(0, 3);
+    return {
+      id: m.id,
+      councilId: m.councilId,
+      councilName: m.councilName,
+      councilFullName: m.councilFullName,
+      sessionNumber: m.sessionNumber,
+      termLabel: m.termLabel || null,
+      date: m.date,
+      headline: m.headline,
+      hasDetailedSummary: m.hasDetailedSummary,
+      phase: m.phase,
+      themes: m.themes,
+      minutesStatus: m.minutesStatus,
+      minutesType: m.minutesType,
+      docCount: (m.documents || []).length,
+      agenda: shortAgenda,
+      summary: firstSummary ? [firstSummary] : [],
+      diffFromPrevious: firstDiff
+        ? { hasDiff: true, previousRef: m.diffFromPrevious.previousRef || '', points: [firstDiff] }
+        : { hasDiff: false, previousRef: '', points: [] },
+    };
+  });
+
+const payload = {
+  base: withBase('/'),
+  todayIso,
+  updatedDate,
+  archiveCutoff: ARCHIVE_CUTOFF,
+  archiveUrl: withBase('/api/v1/archive-slim.json'),
+  councilGroups: dataset.councilGroups,
+  councils: dataset.councils,
+  themes: dataset.themes.map((t) => ({
+    slug: t.slug,
+    title: t.title,
+    shortTitle: t.shortTitle,
+    meetingCount: t.meetingCount,
+    nextMilestone: t.nextMilestone,
+  })),
+  phases: dataset.phases,
+  stats: dataset.stats,
+  meetings: slimMeetings,
+};
+---
+
+<!-- Shared Period & Axis Popover -->
+<div id="period-popover" class="period-popover hidden" role="dialog" aria-label="表示期間と表示軸">
+  <div class="period-pop-mobile-axis">
+    <span class="period-pop-label">表示軸</span>
+    <div class="segmented-quiet" role="group" aria-label="年表の軸（モバイル）">
+      <button type="button" class="seg-quiet-btn" data-axis="theme" aria-pressed="true">テーマ別</button>
+      <button type="button" class="seg-quiet-btn" data-axis="council" aria-pressed="false">会議体別</button>
+    </div>
+  </div>
+  <div class="period-pop-label">表示期間</div>
+  <div id="period-pop-list" class="period-pop-list"></div>
+</div>
+
+<!-- Searchable Council Combobox Popover (Linear / Stripe Option A) -->
+<div id="council-popover" class="council-popover hidden" role="dialog" aria-label="会議体で絞り込む">
+  <div class="council-pop-search-wrap">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.8"></circle>
+      <path d="M10.8 10.8L14 14" stroke-linecap="round"></path>
+    </svg>
+    <input id="council-pop-input" type="search" placeholder="会議体名で絞り込み…" autocomplete="off" />
+  </div>
+  <div id="council-pop-list" class="council-pop-list" role="listbox"></div>
+</div>
+
+<main class="workspace-shell" id="workspace-root">
+  <h1 id="ws-title" class="sr-only">いま動いている議論</h1>
+
+  <!-- Compact Single-Line Instrument Toolbar (Option A: zero chip wall, zero description banner) -->
+  <div id="ws-toolbar" class="ws-toolbar">
+    <div class="ws-toolbar-left">
+      <div id="council-combo" class="council-combo" data-active="false">
+        <button
+          type="button"
+          id="council-trigger"
+          class="council-trigger"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="council-popover"
+        >
+          <span class="council-trigger-k">会議体</span>
+          <span id="council-trigger-val" class="council-trigger-v">すべて</span>
+          <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" id="council-clear-btn" class="council-clear hidden" aria-label="会議体の絞り込みを解除" title="解除">×</button>
+      </div>
+
+      <button
+        type="button"
+        id="period-trigger-desktop"
+        class="period-trigger tabular"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="period-popover"
+      >
+        <span data-period-label>直近3ヶ月</span>
+        <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div id="axis-segmented" class="segmented-quiet" role="group" aria-label="年表の軸">
+        <button type="button" class="seg-quiet-btn" data-axis="theme" aria-pressed="true">テーマ別</button>
+        <button type="button" class="seg-quiet-btn" data-axis="council" aria-pressed="false">会議体別</button>
+      </div>
+
+      <div id="active-filters" class="active-filters hidden"></div>
+    </div>
+
+    <div class="ws-toolbar-right">
+      <span id="ws-meta-inline" class="ws-meta-inline tabular"></span>
+      <a id="ws-official-link" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式ページ</a>
+      <div id="rm-pan-group" class="pan-group hidden" role="group" aria-label="時間軸を左右へ移動">
+        <button type="button" class="pan-btn" data-pan="left" aria-label="過去へ移動" title="過去へ ([)">‹</button>
+        <button type="button" class="pan-btn pan-today" data-pan="today" title="今日へ戻る (T)">今日</button>
+        <button type="button" class="pan-btn" data-pan="right" aria-label="新しい方へ移動" title="新しい方へ (])">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Compact Council Picker & Active Filters -->
+  <div id="mobile-council-strip" class="mobile-council-strip">
+    <div id="council-combo-mobile" class="council-combo" data-active="false">
+      <button
+        type="button"
+        id="council-trigger-mobile"
+        class="council-trigger"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="council-popover"
+      >
+        <span class="council-trigger-k">会議体</span>
+        <span id="council-trigger-val-mobile" class="council-trigger-v">すべて</span>
+        <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button type="button" id="council-clear-btn-mobile" class="council-clear hidden" aria-label="会議体の絞り込みを解除">×</button>
+    </div>
+    <a id="ws-official-link-mobile" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式</a>
+  </div>
+  <div id="active-filters-mobile" class="active-filters active-filters-mobile hidden"></div>
+
+  <!-- View 1: Desktop Policy Roadmap + Mobile Touch-Native Swimlane Timeline -->
+  <section id="panel-timeline" aria-label="時系列年表">
+    <div id="roadmap-root" class="rm-desktop-only"></div>
+    <div id="roadmap-mobile-root" class="rm-mobile-only"></div>
+    <div id="timeline-empty" class="empty-state hidden"></div>
+  </section>
+
+  <!-- View 2: Normalized, Column-Filterable Meeting Table (2001–2026) -->
+  <section id="panel-archive" class="hidden" aria-label="会議一覧テーブル">
+    <div class="archive-bar">
+      <div class="archive-search-wrap">
+        <svg class="archive-search-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5" />
+          <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        </svg>
+        <input
+          id="archive-search"
+          type="search"
+          class="archive-search-input"
+          placeholder="議題・会議体・開催年で絞り込む（列見出しの ▾ からも絞り込めます）"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="archive-bar-right">
+        <span id="archive-count" class="archive-count tabular">{dataset.stats.meetingCount}回</span>
+        <button type="button" id="archive-reset" class="text-btn hidden">条件を戻す</button>
+      </div>
+    </div>
+
+    <div id="archive-active-chips" class="archive-active-chips hidden"></div>
+
+    <div id="archive-list-root" class="norm-table-wrap"></div>
+    <div id="archive-empty" class="empty-state hidden">条件に一致する会議が見つかりませんでした。</div>
+  </section>
+
+  <!-- Shared Column Header Filter Popover -->
+  <div id="col-filter-popover" class="col-filter-popover hidden" role="dialog" aria-label="列フィルタ"></div>
+</main>
+
+<!-- Hover Detail Popup -->
+<div id="roadmap-tooltip" class="rm-tooltip" data-visible="false" role="tooltip" aria-hidden="true"></div>
+
+<!-- Floating Command Dock (Distilled 4-Element Console: 年表 | 一覧 | 検索 | 絞込 | 設定) -->
+<div class="cmd-dock-wrap" id="cmd-dock-wrap">
+  <!-- Filter Popover -->
+  <div id="dock-filter-popover" class="dock-popover hidden" role="dialog" aria-label="絞り込み条件">
+    <div class="dock-popover-head">
+      <span>表示条件の絞り込み</span>
+      <button type="button" id="dock-filter-close" class="sheet-action">閉じる</button>
+    </div>
+
+    <div class="dock-filter-group">
+      <div class="dock-filter-label">収録内容・公開状況</div>
+      <div class="dock-chips" id="dock-status-chips">
+        <button type="button" class="dock-chip" data-f-status="" aria-pressed="true">すべて</button>
+        <button type="button" class="dock-chip" data-f-status="detailed" aria-pressed="false">要点あり</button>
+        <button type="button" class="dock-chip" data-f-status="pending" aria-pressed="false">資料公開中</button>
+        <button type="button" class="dock-chip" data-f-status="materials_only" aria-pressed="false">資料のみ収録</button>
+        <button type="button" class="dock-chip" data-f-status="published" aria-pressed="false">議事録済</button>
+      </div>
+    </div>
+
+    <div class="dock-filter-group">
+      <div class="dock-filter-label">審議の局面</div>
+      <div class="dock-chips" id="dock-phase-chips">
+        <button type="button" class="dock-chip" data-f-phase="" aria-pressed="true">すべて</button>
+        {dataset.phases.map((p) => (
+          <button type="button" class="dock-chip" data-f-phase={p} aria-pressed="false">{p}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="dock-filter-group">
+      <div class="dock-filter-label">テーマ</div>
+      <div class="dock-chips" id="dock-theme-chips">
+        <button type="button" class="dock-chip" data-f-theme="" aria-pressed="true">すべて</button>
+        {dataset.themes.map((t) => (
+          <button type="button" class="dock-chip" data-f-theme={t.slug} aria-pressed="false">{t.shortTitle}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="dock-popover-foot">
+      <label class="dock-check-label">
+        <input type="checkbox" id="dock-unread-only" />
+        <span>未確認のみ表示</span>
+      </label>
+      <div class="dock-popover-foot-actions">
+        <button type="button" id="dock-reset-filters" class="sheet-action">すべて戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dock Bar -->
+  <nav class="cmd-dock" aria-label="表示切替と操作">
+    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="年表 (1)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.4" />
+        <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.6" />
+        <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.6" />
+        <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.4" />
+        <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+      <span>年表</span>
+    </button>
+
+    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧・検索 (2)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
+        <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" stroke-width="1.4" />
+        <line x1="2.5" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.4" />
+      </svg>
+      <span>一覧</span>
+    </button>
+
+    <span class="dock-sep" aria-hidden="true"></span>
+
+    <button type="button" class="dock-btn" id="dock-search-btn" title="検索 (⌘K / /)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5" />
+        <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+      <span>検索</span>
+      <span class="dock-kbd">⌘K</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dock-filter-btn" aria-expanded="false" title="絞り込み">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
+        <line x1="4.5" y1="8" x2="11.5" y2="8" stroke="currentColor" stroke-width="1.4" />
+        <line x1="6.5" y1="12" x2="9.5" y2="12" stroke="currentColor" stroke-width="1.4" />
+      </svg>
+      <span>絞込</span>
+      <span id="dock-filter-pip" class="dock-dot hidden" aria-hidden="true"></span>
+    </button>
+
+    <button type="button" class="dock-btn dock-desktop-only" id="dock-settings-btn" title="表示設定 (⌘,)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
+        <path d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />
+      </svg>
+      <span>設定</span>
+      <span class="dock-kbd">⌘,</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Keyboard HUD Toast -->
+<div id="key-hud" class="key-hud" data-visible="false" role="status" aria-live="polite"></div>
+
+<!-- Center Document Detail Sheet -->
+<div id="sheet-backdrop" class="sheet-backdrop" data-open="false" aria-hidden="true">
+  <div class="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-header">
+      <div class="sheet-path" id="sheet-path"></div>
+      <div class="sheet-actions">
+        <a id="sheet-full-link" class="sheet-util-btn" href="#" title="独立ページで開く">
+          <span>独立ページ</span>
+        </a>
+        <button type="button" id="sheet-read-toggle" class="sheet-util-btn" title="既読・未読を切り替え">
+          未読に戻す
+        </button>
+        <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+            <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+          </svg>
+        </button>
+        <span class="sheet-head-sep" aria-hidden="true"></span>
+        <button type="button" id="sheet-close" class="sheet-close-btn" title="閉じる (Esc)" aria-label="閉じる">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="sheet-sessions" class="sheet-scrubber-slot" aria-label="同じ会議体の回次"></div>
+    <div id="sheet-body" class="sheet-scroll"></div>
+  </div>
+</div>
+
+<!-- Quick Search Modal (⌘K) -->
+<div id="cmd-backdrop" class="cmd-backdrop" data-open="false" aria-hidden="true">
+  <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="会議・テーマ検索">
+    <div class="cmd-input-row">
+      <input
+        id="cmd-input"
+        type="text"
+        class="cmd-input"
+        placeholder="会議・議題・テーマを検索（例：知の総和、2024、科研費、高専）"
+        autocomplete="off"
+      />
+      <span class="mono kbd-esc">Esc</span>
+    </div>
+    <div id="cmd-list" class="cmd-list"></div>
+  </div>
+</div>
+
+<!-- Lean Display Settings Modal (⌘,) -->
+<div id="settings-backdrop" class="cmd-backdrop settings-backdrop" data-open="false" aria-hidden="true">
+  <div class="cmd-dialog settings-dialog settings-dialog-slim" role="dialog" aria-modal="true" aria-label="表示設定">
+    <div class="sheet-header">
+      <div class="sheet-path"><strong>表示設定</strong></div>
+      <div class="sheet-actions">
+        <button type="button" id="settings-close" class="sheet-action">閉じる</button>
+      </div>
+    </div>
+
+    <div class="settings-controls settings-controls-single">
+      <div class="settings-group">
+        <div class="settings-label">外観</div>
+        <div class="segmented-fill segmented-sm">
+          <button type="button" class="seg-btn" data-pref-theme="light" aria-pressed="true">ライト</button>
+          <button type="button" class="seg-btn" data-pref-theme="dark" aria-pressed="false">ダーク</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">年表のゆとり</div>
+        <div class="segmented-fill segmented-sm">
+          <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">ゆとり</button>
+          <button type="button" class="seg-btn" data-pref-density="compact" aria-pressed="false">コンパクト</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">ホバー時の詳細ポップアップ</div>
+        <div class="segmented-fill segmented-sm">
+          <button type="button" class="seg-btn" data-pref-hover="popup" aria-pressed="true">表示する</button>
+          <button type="button" class="seg-btn" data-pref-hover="off" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+
+      <div class="settings-shortcuts">
+        <div class="settings-label">ショートカット</div>
+        <div class="shortcut-grid tabular">
+          <span><kbd>1</kbd> 年表 / <kbd>2</kbd> 一覧</span>
+          <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
+          <span><kbd>[</kbd> <kbd>]</kbd> 年表移動</span>
+          <span><kbd>T</kbd> 今日へ</span>
+          <span><kbd>D</kbd> 外観切替</span>
+          <span><kbd>⌘,</kbd> 設定</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="workspace-data" type="application/json" set:html={safeJsonForScript(payload)} />
+
+<script>
+  import {
+    bindRoadmapTooltips,
+    filterMeetingsByWindow,
+    initRoadmapViewport,
+    normalizeWindowMode,
+    renderMobilePeekInner,
+    renderMobileTimelineMarkup,
+    renderRoadmapMarkup,
+    statusGlyphSvg,
+    windowModeLabel,
+    type RoadmapRowInput,
+    type RoadmapScrollApi,
+    type RoadmapWindow,
+  } from '../lib/roadmap';
+  import {
+    renderMeetingBodyMarkup,
+    renderSessionScrubberMarkup,
+    type DetailMeeting,
+  } from '../lib/meetingDetail';
+
+  const rawEl = document.getElementById('workspace-data');
+  if (!rawEl) throw new Error('workspace-data missing');
+  const DATA = JSON.parse(rawEl.textContent || '{}');
+
+  const READ_KEY = 'mitooshi:reads:v1';
+  const PREF_KEY = 'mitooshi:prefs:v1';
+
+  const groupById = new Map<string, any>(DATA.councilGroups.map((g: any) => [g.id, g]));
+  const councilById = new Map<string, any>(DATA.councils.map((c: any) => [c.id, c]));
+  const themeBySlug = new Map<string, any>(DATA.themes.map((t: any) => [t.slug, t]));
+  const meetingById = new Map<string, any>(DATA.meetings.map((m: any) => [m.id, m]));
+  const fullMeetingCache = new Map<string, DetailMeeting>();
+
+  // Pre-compute compact lowercase search haystack once at startup (only ~330 recent items on initial load!)
+  const searchIndexById = new Map<string, string>();
+  function indexMeeting(m: any) {
+    searchIndexById.set(
+      m.id,
+      [
+        m.headline,
+        m.councilName,
+        m.councilFullName,
+        m.date,
+        ...(m.summary || []),
+        ...(m.agenda || []),
+        ...(m.diffFromPrevious?.points || []),
+      ]
+        .join(' ')
+        .toLowerCase()
+    );
+  }
+  for (const m of DATA.meetings) {
+    indexMeeting(m);
+  }
+
+  // On-demand historical archive loader (2001–2024 records loaded once on demand)
+  let archiveLoaded = !DATA.archiveUrl;
+  let archivePromise: Promise<void> | null = null;
+
+  function ensureArchiveLoaded(onDone?: () => void): Promise<void> {
+    if (archiveLoaded) return Promise.resolve();
+    if (!archivePromise) {
+      archivePromise = fetch(DATA.archiveUrl)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const hist: any[] = json?.meetings || [];
+          for (const m of hist) {
+            if (meetingById.has(m.id)) continue;
+            DATA.meetings.push(m);
+            meetingById.set(m.id, m);
+            indexMeeting(m);
+          }
+          archiveLoaded = true;
+        })
+        .catch(() => {
+          archivePromise = null;
+        });
+    }
+    if (onDone) {
+      archivePromise.then(() => {
+        if (archiveLoaded) onDone();
+      });
+    }
+    return archivePromise;
+  }
+
+  function needsHistoricalArchive(): boolean {
+    if (archiveLoaded) return false;
+    if (state.view === 'archive') return true;
+    if (state.query.trim()) return true;
+    const nw = normalizeWindowMode(state.rmWindow);
+    if (nw === 'all') return true;
+    if (/^\d{4}$/.test(nw) && nw < (DATA.archiveCutoff || '2025-01-01').slice(0, 4)) return true;
+    if (state.council) {
+      const c = councilById.get(state.council);
+      if (c?.earliestDate && c.earliestDate < (DATA.archiveCutoff || '2025-01-01')) return true;
+    }
+    return false;
+  }
+
+  function loadJson(key: string, fallback: any) {
+    try {
+      const s = localStorage.getItem(key);
+      return s ? JSON.parse(s) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJson(key: string, val: any) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+  }
+
+  function escHtml(str: unknown): string {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtDateDot(iso: string): string {
+    if (!iso) return '日付未記載';
+    const [y, m, d] = iso.split('-');
+    return y && m && d ? `${y}.${m}.${d}` : iso;
+  }
+
+  function sessionText(m: any): string {
+    if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
+    if (m.councilId === 'zaisei-shingi') return '分科会';
+    if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
+    return `第${m.sessionNumber}回`;
+  }
+
+  function joinBase(path: string): string {
+    const b = DATA.base.endsWith('/') ? DATA.base : `${DATA.base}/`;
+    return `${b}${path.replace(/^\//, '')}`;
+  }
+
+  function statusTagHtml(m: any): string {
+    if (m.minutesStatus === 'published') {
+      return `<span class="status-quiet">${escHtml(m.minutesType || '議事録')}</span>`;
+    }
+    if (m.minutesStatus === 'scheduled') {
+      return `<span class="status-scheduled">開催予定</span>`;
+    }
+    if (m.minutesStatus === 'materials_only') {
+      return `<span class="status-quiet">資料収録</span>`;
+    }
+    return `<span class="status-pending">資料公開</span>`;
+  }
+
+  let readIds = new Set<string>(loadJson(READ_KEY, []));
+
+  const defaultPrefs = {
+    theme: 'light' as 'light' | 'dark',
+    density: 'comfortable' as 'comfortable' | 'compact',
+    hoverMode: 'popup' as 'popup' | 'off',
+  };
+  const loadedPrefs = loadJson(PREF_KEY, {});
+  let prefs = {
+    theme: loadedPrefs.theme === 'dark' ? ('dark' as const) : ('light' as const),
+    density: loadedPrefs.density === 'compact' ? ('compact' as const) : ('comfortable' as const),
+    hoverMode: loadedPrefs.hoverMode === 'off' ? ('off' as const) : ('popup' as const),
+  };
+
+  const LEGACY_GROUP_MAP: Record<string, string> = {
+    'higher-ed': 'chukyo',
+    'koutou-ops': 'mext-panels',
+    'cross-diet': 'diet',
+    'faculty-research': 'statutory',
+  };
+  let autoAllForCouncil = false;
+  const ARCHIVE_PAGE_SIZE = 80;
+
+  const state = {
+    view: 'timeline' as 'timeline' | 'archive',
+    group: 'all',
+    council: '',
+    axis: 'theme' as 'theme' | 'council',
+    rmWindow: 'recent3m' as RoadmapWindow,
+    query: '',
+    theme: '',
+    phase: '',
+    status: '',
+    year: '',
+    archiveSortKey: 'date' as 'date' | 'docs',
+    archiveSortDir: 'desc' as 'desc' | 'asc',
+    archiveLimit: ARCHIVE_PAGE_SIZE,
+    unreadOnly: false,
+    activeSheetId: null as string | null,
+    selectedMobId: null as string | null,
+  };
+
+  // DOM References
+  const catRail = document.getElementById('cat-rail')!;
+  const councilCombo = document.getElementById('council-combo')!;
+  const councilTrigger = document.getElementById('council-trigger')!;
+  const councilTriggerVal = document.getElementById('council-trigger-val')!;
+  const councilClearBtn = document.getElementById('council-clear-btn')!;
+  const mobileCouncilStrip = document.getElementById('mobile-council-strip')!;
+  const councilComboMobile = document.getElementById('council-combo-mobile')!;
+  const councilTriggerMobile = document.getElementById('council-trigger-mobile')!;
+  const councilTriggerValMobile = document.getElementById('council-trigger-val-mobile')!;
+  const councilClearBtnMobile = document.getElementById('council-clear-btn-mobile')!;
+  const councilPopover = document.getElementById('council-popover')!;
+  const councilPopInput = document.getElementById('council-pop-input') as HTMLInputElement;
+  const councilPopList = document.getElementById('council-pop-list')!;
+  const axisSegmented = document.getElementById('axis-segmented')!;
+  const wsOfficialLink = document.getElementById('ws-official-link') as HTMLAnchorElement;
+  const wsOfficialLinkMobile = document.getElementById('ws-official-link-mobile') as HTMLAnchorElement;
+
+  const wsTitle = document.getElementById('ws-title')!;
+  const wsToolbar = document.getElementById('ws-toolbar')!;
+  const wsMetaInline = document.getElementById('ws-meta-inline')!;
+  const wsThemeBtn = document.getElementById('ws-theme-btn');
+  const activeFiltersEl = document.getElementById('active-filters')!;
+  const activeFiltersMobileEl = document.getElementById('active-filters-mobile')!;
+
+  const periodTriggerDesktop = document.getElementById('period-trigger-desktop')!;
+  const periodTriggerMobile = document.getElementById('period-trigger-mobile')!;
+  const periodPopover = document.getElementById('period-popover')!;
+  const periodPopList = document.getElementById('period-pop-list')!;
+  const periodLabelEls = Array.from(document.querySelectorAll('[data-period-label]'));
+
+  const panelTimeline = document.getElementById('panel-timeline')!;
+  const panelArchive = document.getElementById('panel-archive')!;
+
+  const roadmapRoot = document.getElementById('roadmap-root')!;
+  const roadmapMobileRoot = document.getElementById('roadmap-mobile-root')!;
+  const timelineEmpty = document.getElementById('timeline-empty')!;
+  const roadmapTooltip = document.getElementById('roadmap-tooltip')!;
+  const rmPanGroup = document.getElementById('rm-pan-group')!;
+  const axisBtns = Array.from(document.querySelectorAll('[data-axis]'));
+
+  const archiveSearch = document.getElementById('archive-search') as HTMLInputElement;
+  const archiveActiveChips = document.getElementById('archive-active-chips')!;
+  const archiveCount = document.getElementById('archive-count')!;
+  const archiveReset = document.getElementById('archive-reset')!;
+  const archiveListRoot = document.getElementById('archive-list-root')!;
+  const archiveEmpty = document.getElementById('archive-empty')!;
+  const colFilterPopover = document.getElementById('col-filter-popover')!;
+  let activeColFilter: string | null = null;
+
+  const keyHud = document.getElementById('key-hud')!;
+
+  const dockViewBtns = Array.from(document.querySelectorAll('[data-dock-view]'));
+  const dockSearchBtn = document.getElementById('dock-search-btn')!;
+  const dockFilterBtn = document.getElementById('dock-filter-btn')!;
+  const dockFilterPip = document.getElementById('dock-filter-pip')!;
+  const dockFilterPopover = document.getElementById('dock-filter-popover')!;
+  const dockFilterClose = document.getElementById('dock-filter-close')!;
+  const dockUnreadOnly = document.getElementById('dock-unread-only') as HTMLInputElement;
+  const dockResetFilters = document.getElementById('dock-reset-filters')!;
+  const dockSettingsBtn = document.getElementById('dock-settings-btn')!;
+
+  const sheetBackdrop = document.getElementById('sheet-backdrop')!;
+  const sheetPath = document.getElementById('sheet-path')!;
+  const sheetSessions = document.getElementById('sheet-sessions')!;
+  const sheetBody = document.getElementById('sheet-body')!;
+  const sheetFullLink = document.getElementById('sheet-full-link') as HTMLAnchorElement;
+  const sheetCopyBtn = document.getElementById('sheet-copy-btn')!;
+  const sheetReadToggle = document.getElementById('sheet-read-toggle')!;
+  const sheetClose = document.getElementById('sheet-close')!;
+
+  const cmdBackdrop = document.getElementById('cmd-backdrop')!;
+  const cmdInput = document.getElementById('cmd-input') as HTMLInputElement;
+  const cmdList = document.getElementById('cmd-list')!;
+
+  const settingsBackdrop = document.getElementById('settings-backdrop')!;
+  const settingsClose = document.getElementById('settings-close')!;
+
+  const mobileMq = window.matchMedia('(max-width: 767px)');
+  let lastWasMobile = mobileMq.matches;
+
+  // Quiet HUD Toast
+  let hudTimer: number | null = null;
+  function showHud(msg: string) {
+    keyHud.textContent = msg;
+    keyHud.setAttribute('data-visible', 'true');
+    if (hudTimer !== null) window.clearTimeout(hudTimer);
+    hudTimer = window.setTimeout(() => {
+      keyHud.setAttribute('data-visible', 'false');
+    }, 1800);
+  }
+
+  function applyPrefs() {
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+    document.documentElement.setAttribute('data-density', prefs.density);
+    document.documentElement.removeAttribute('data-dock');
+    document.documentElement.removeAttribute('data-inspector');
+
+    document.querySelectorAll('[data-pref-theme]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-theme') === prefs.theme))
+    );
+    document.querySelectorAll('[data-pref-density]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-density') === prefs.density))
+    );
+    document.querySelectorAll('[data-pref-hover]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-hover') === prefs.hoverMode))
+    );
+  }
+
+  function updatePrefs(patch: Partial<typeof prefs>) {
+    prefs = { ...prefs, ...patch };
+    saveJson(PREF_KEY, prefs);
+    applyPrefs();
+  }
+
+  // Bind hover tooltips once on #roadmap-root
+  const tooltipApi = bindRoadmapTooltips(roadmapRoot, roadmapTooltip, meetingById, DATA.phases || [], {
+    getHoverMode: () => prefs.hoverMode,
+  });
+
+  let scrollApi: RoadmapScrollApi | null = null;
+  let mobileScrollApi: RoadmapScrollApi | null = null;
+
+  function syncPanButtons(st: { canLeft: boolean; canRight: boolean; isScrollable: boolean }) {
+    rmPanGroup.classList.toggle('hidden', !st.isScrollable);
+    const lBtn = rmPanGroup.querySelector('[data-pan="left"]') as HTMLButtonElement | null;
+    const rBtn = rmPanGroup.querySelector('[data-pan="right"]') as HTMLButtonElement | null;
+    const tBtn = rmPanGroup.querySelector('[data-pan="today"]') as HTMLButtonElement | null;
+    if (lBtn) lBtn.disabled = !st.canLeft;
+    if (rBtn) rBtn.disabled = !st.canRight;
+    if (tBtn) {
+      const nw = normalizeWindowMode(state.rmWindow);
+      const isCurrentWindow = nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
+      tBtn.classList.toggle('hidden', !isCurrentWindow);
+      tBtn.disabled = !st.canRight;
+    }
+  }
+
+  function getScopedMeetings(ignoreYear = false): any[] {
+    const q = state.query.trim().toLowerCase();
+    const grp = state.group !== 'all' ? groupById.get(state.group) : null;
+    const groupSet = grp ? new Set<string>(grp.councilIds) : null;
+
+    return DATA.meetings.filter((m: any) => {
+      if (state.council && m.councilId !== state.council) return false;
+      if (!state.council && groupSet && !groupSet.has(m.councilId)) return false;
+      if (state.theme && !(m.themes || []).includes(state.theme)) return false;
+      if (state.phase && m.phase !== state.phase) return false;
+      if (!ignoreYear && state.year && !(m.date || '').startsWith(state.year)) return false;
+      if (state.status === 'detailed' && !m.hasDetailedSummary) return false;
+      if (state.status === 'pending' && m.minutesStatus !== 'pending') return false;
+      if (state.status === 'materials_only' && m.minutesStatus !== 'materials_only') return false;
+      if (state.status === 'published' && m.minutesStatus !== 'published') return false;
+      if (state.unreadOnly && readIds.has(m.id)) return false;
+      if (q) {
+        const hay = searchIndexById.get(m.id) || '';
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function hasActiveFilters(): boolean {
+    return Boolean(state.status || state.phase || state.theme || state.unreadOnly || state.query);
+  }
+
+  function officialAgencyLabel(c: any): string {
+    if (!c) return '公式ページ';
+    if (c.groupId === 'diet' || c.id === 'diet-mext') return '国会会議録';
+    if (c.id === 'csti-plenary') return '内閣府公式';
+    if (c.id === 'kyouiku-mirai' || c.id === 'digital-gyozai') return '内閣官房公式';
+    if (c.id === 'zaisei-shingi') return '財務省公式';
+    return '文科省公式';
+  }
+
+  function getGroupCouncils(): any[] {
+    if (state.group === 'all') return DATA.councils;
+    const grp = groupById.get(state.group);
+    return (grp?.councilIds || []).map((id: string) => councilById.get(id)).filter(Boolean);
+  }
+
+  let councilPopFlat: { id: string; label: string }[] = [];
+  let councilPopActiveIdx = 0;
+
+  function renderCouncilPopoverList(rawQuery = '') {
+    const q = rawQuery.trim().toLowerCase();
+    const grp = state.group !== 'all' ? groupById.get(state.group) : null;
+    const list = getGroupCouncils();
+    const filtered = q
+      ? list.filter((c: any) => `${c.name} ${c.shortLabel || ''} ${c.fullName} ${c.category || ''}`.toLowerCase().includes(q))
+      : list;
+
+    councilPopFlat = [];
+    const htmlParts: string[] = [];
+
+    if (!q) {
+      councilPopFlat.push({ id: '', label: grp ? `${grp.name}すべて` : 'すべての会議体' });
+      htmlParts.push(`
+        <button type="button" class="council-pop-opt" role="option" data-pop-council="" data-pop-idx="0" aria-selected="${state.council === ''}">
+          <span class="council-pop-name">${escHtml(grp ? `${grp.name}すべて` : 'すべての会議体')}</span>
+          <span class="council-pop-cnt tabular">${list.length}会議体</span>
+        </button>
+      `);
+    }
+
+    // Group by councilGroup when in 'all', or by category when inside a single group
+    const grouped = new Map<string, any[]>();
+    for (const c of filtered) {
+      const key =
+        state.group === 'all'
+          ? groupById.get(c.groupId)?.name || 'その他'
+          : (c.category || 'その他').split('・')[0];
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key)!.push(c);
+    }
+
+    for (const [grpName, items] of grouped.entries()) {
+      htmlParts.push(`<div class="council-pop-group">${escHtml(grpName)}</div>`);
+      for (const c of items) {
+        const idx = councilPopFlat.length;
+        councilPopFlat.push({ id: c.id, label: c.name });
+        htmlParts.push(`
+          <button type="button" class="council-pop-opt" role="option" data-pop-council="${escHtml(c.id)}" data-pop-idx="${idx}" aria-selected="${state.council === c.id}">
+            <span class="council-pop-name">${escHtml(c.name)}</span>
+            <span class="council-pop-cnt tabular">${c.meetingCount}回</span>
+          </button>
+        `);
+      }
+    }
+
+    if (!filtered.length) {
+      htmlParts.push('<div class="council-pop-empty">一致する会議体がありません</div>');
+    }
+
+    councilPopActiveIdx = Math.max(
+      0,
+      councilPopFlat.findIndex((x) => x.id === state.council)
+    );
+    councilPopList.innerHTML = htmlParts.join('');
+    syncCouncilPopFocus();
+  }
+
+  function syncCouncilPopFocus() {
+    councilPopList.querySelectorAll('.council-pop-opt').forEach((el) => {
+      const idx = Number(el.getAttribute('data-pop-idx'));
+      el.classList.toggle('is-focused', idx === councilPopActiveIdx);
+    });
+  }
+
+  function closeCouncilPopover() {
+    councilPopover.classList.add('hidden');
+    councilTrigger.setAttribute('aria-expanded', 'false');
+    councilTriggerMobile.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleCouncilPopover(anchorBtn: HTMLElement) {
+    const opening = councilPopover.classList.contains('hidden');
+    if (!opening) {
+      closeCouncilPopover();
+      return;
+    }
+    closePeriodPopover();
+    closeFilterPopover();
+    councilPopInput.value = '';
+    renderCouncilPopoverList('');
+    const rect = anchorBtn.getBoundingClientRect();
+    const popW = Math.min(332, window.innerWidth - 20);
+    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    councilPopover.style.width = `${popW}px`;
+    councilPopover.style.left = `${left}px`;
+    councilPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
+    councilPopover.classList.remove('hidden');
+    anchorBtn.setAttribute('aria-expanded', 'true');
+    setTimeout(() => councilPopInput.focus(), 15);
+  }
+
+  function renderCouncilNav() {
+    catRail.querySelectorAll('[data-group]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.getAttribute('data-group') === state.group));
+    });
+
+    const councils = getGroupCouncils();
+    const hidePicker = councils.length <= 1;
+    councilCombo.classList.toggle('hidden', hidePicker);
+    mobileCouncilStrip.classList.toggle('hidden', hidePicker && !state.council);
+
+    const activeCouncil = state.council ? councilById.get(state.council) : null;
+    const grp = state.group !== 'all' ? groupById.get(state.group) : null;
+    const labelText = activeCouncil
+      ? activeCouncil.name
+      : grp
+        ? `すべて（${councils.length}）`
+        : `すべて（${councils.length}）`;
+
+    councilTriggerVal.textContent = labelText;
+    councilTriggerValMobile.textContent = activeCouncil ? activeCouncil.shortLabel || activeCouncil.name : `すべて（${councils.length}）`;
+    const isActive = Boolean(activeCouncil);
+    councilCombo.setAttribute('data-active', String(isActive));
+    councilComboMobile.setAttribute('data-active', String(isActive));
+    councilClearBtn.classList.toggle('hidden', !isActive);
+    councilClearBtnMobile.classList.toggle('hidden', !isActive);
+
+    // Hide redundant Theme/Council axis switch when viewing a single council or single-council group (Diet)
+    axisSegmented.classList.toggle('hidden', isActive || hidePicker);
+
+    // Inline official page link right inside the single toolbar (no separate description banner!)
+    if (activeCouncil?.indexUrl) {
+      const agencyTxt = officialAgencyLabel(activeCouncil);
+      wsOfficialLink.href = activeCouncil.indexUrl;
+      wsOfficialLink.textContent = agencyTxt;
+      wsOfficialLink.classList.remove('hidden');
+      wsOfficialLinkMobile.href = activeCouncil.indexUrl;
+      wsOfficialLinkMobile.textContent = agencyTxt;
+      wsOfficialLinkMobile.classList.remove('hidden');
+    } else {
+      wsOfficialLink.classList.add('hidden');
+      wsOfficialLinkMobile.classList.add('hidden');
+    }
+  }
+
+  function renderActiveFilterChips() {
+    const chips: { key: string; label: string }[] = [];
+    if (state.status === 'detailed') chips.push({ key: 'status', label: '要点あり' });
+    else if (state.status === 'pending') chips.push({ key: 'status', label: '資料公開中' });
+    else if (state.status === 'materials_only') chips.push({ key: 'status', label: '資料のみ収録' });
+    else if (state.status === 'published') chips.push({ key: 'status', label: '議事録済' });
+    if (state.phase) chips.push({ key: 'phase', label: `局面：${state.phase}` });
+    if (state.theme) {
+      const t = themeBySlug.get(state.theme);
+      chips.push({ key: 'theme', label: `テーマ：${t ? t.shortTitle : state.theme}` });
+    }
+    if (state.unreadOnly) chips.push({ key: 'unread', label: '未確認のみ' });
+    if (state.query) chips.push({ key: 'query', label: `検索：「${state.query}」` });
+
+    dockFilterPip.classList.toggle('hidden', chips.length === 0);
+
+    if (!chips.length) {
+      activeFiltersEl.classList.add('hidden');
+      activeFiltersEl.innerHTML = '';
+      activeFiltersMobileEl.classList.add('hidden');
+      activeFiltersMobileEl.innerHTML = '';
+      return;
+    }
+
+    const chipsHtml = `
+      ${chips
+        .map(
+          (ch) => `
+        <button type="button" class="filter-pill" data-clear-filter="${escHtml(ch.key)}">
+          <span>${escHtml(ch.label)}</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      `
+        )
+        .join('')}
+      <button type="button" class="text-btn" data-clear-filter="all">戻す</button>
+    `;
+    activeFiltersEl.classList.remove('hidden');
+    activeFiltersEl.innerHTML = chipsHtml;
+    activeFiltersMobileEl.classList.remove('hidden');
+    activeFiltersMobileEl.innerHTML = chipsHtml;
+  }
+
+  function syncFilterPopoverUi() {
+    document.querySelectorAll('[data-f-status]').forEach((b) =>
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-status') || '') === state.status))
+    );
+    document.querySelectorAll('[data-f-phase]').forEach((b) =>
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-phase') || '') === state.phase))
+    );
+    document.querySelectorAll('[data-f-theme]').forEach((b) =>
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-theme') || '') === state.theme))
+    );
+    dockUnreadOnly.checked = state.unreadOnly;
+  }
+
+  function syncUrlState() {
+    const params = new URLSearchParams();
+    if (state.group !== 'all') params.set('group', state.group);
+    if (state.council) params.set('council', state.council);
+    if (state.theme) params.set('theme', state.theme);
+    if (state.phase) params.set('phase', state.phase);
+    if (state.status) params.set('status', state.status);
+    if (state.query) params.set('q', state.query);
+    if (state.view === 'timeline') {
+      const nw = normalizeWindowMode(state.rmWindow);
+      if (nw !== 'recent3m') params.set('period', nw);
+      if (state.axis !== 'theme') params.set('axis', state.axis);
+    } else if (state.view === 'archive') {
+      if (state.year) params.set('year', state.year);
+    }
+    const qs = params.toString();
+    const hash = state.view === 'archive' ? '#archive' : '';
+    window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${hash}`);
+  }
+
+  let openSearchOnBoot = false;
+
+  function readInitialUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    state.view = window.location.hash === '#archive' || params.get('view') === 'archive' ? 'archive' : 'timeline';
+    openSearchOnBoot = params.get('search') === '1';
+
+    const rawG = params.get('group');
+    const resolvedG = rawG ? LEGACY_GROUP_MAP[rawG] || rawG : '';
+    if (resolvedG && groupById.has(resolvedG)) state.group = resolvedG;
+    const c = params.get('council');
+    const period = params.get('period');
+    if (c && councilById.has(c)) {
+      state.council = c;
+      state.group = councilById.get(c).groupId || 'all';
+      state.axis = 'council';
+      if (!period) {
+        state.rmWindow = 'all';
+        autoAllForCouncil = true;
+      }
+    }
+    if (period) state.rmWindow = normalizeWindowMode(period);
+    const axis = params.get('axis');
+    if (axis === 'council' || axis === 'theme') state.axis = axis;
+
+    state.theme = params.get('theme') || '';
+    state.phase = params.get('phase') || '';
+    state.status = params.get('status') || '';
+    state.year = params.get('year') || '';
+    state.query = params.get('q') || '';
+
+    archiveSearch.value = state.query;
+  }
+
+  function buildRoadmapRows(scopedMeetings: any[]): RoadmapRowInput[] {
+    const effectiveAxis = state.council ? 'council' : state.axis;
+
+    if (effectiveAxis === 'theme') {
+      return DATA.themes
+        .filter((t: any) => !state.theme || t.slug === state.theme)
+        .map((t: any) => {
+          const items = scopedMeetings
+            .filter((m: any) => (m.themes || []).includes(t.slug))
+            .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+          return {
+            id: t.slug,
+            title: t.shortTitle,
+            phase: '',
+            sub: '',
+            stageIdx: -1,
+            href: joinBase(`/themes/${t.slug}/`),
+            futureDate: t.nextMilestone?.date || '',
+            futureLabel: t.nextMilestone?.label || '',
+            items,
+          };
+        })
+        .filter((row: RoadmapRowInput) => {
+          const nw = normalizeWindowMode(state.rmWindow);
+          const isCurrent = nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
+          if (state.group === 'all' && !hasActiveFilters() && isCurrent) return true;
+          return filterMeetingsByWindow(row.items, state.rmWindow, DATA.todayIso).length > 0;
+        });
+    }
+
+    const grp = state.group !== 'all' ? groupById.get(state.group) : null;
+    const groupSet = grp ? new Set<string>(grp.councilIds) : null;
+
+    return DATA.councils
+      .filter((c: any) => (!state.council ? !groupSet || groupSet.has(c.id) : c.id === state.council))
+      .map((c: any) => {
+        const items = scopedMeetings
+          .filter((m: any) => m.councilId === c.id)
+          .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+        const windowItems = filterMeetingsByWindow(items, state.rmWindow, DATA.todayIso);
+        const latestDetailed = [...windowItems].reverse().find((m: any) => m.phase);
+        const phase = latestDetailed?.phase || '';
+        const firstTheme = items[items.length - 1]?.themes?.[0];
+        const themeObj = firstTheme ? themeBySlug.get(firstTheme) : null;
+        return {
+          id: c.id,
+          title: c.name,
+          phase,
+          sub: phase,
+          stageIdx: phase ? DATA.phases.indexOf(phase) : -1,
+          href: c.indexUrl,
+          external: true,
+          futureDate: themeObj?.nextMilestone?.date || '',
+          futureLabel: themeObj?.nextMilestone?.label || '',
+          items,
+        };
+      })
+      .filter((row: RoadmapRowInput) => {
+        if (state.council) return true;
+        return filterMeetingsByWindow(row.items, state.rmWindow, DATA.todayIso).length > 0;
+      });
+  }
+
+  function renderPeriodPopover(scoped: any[]) {
+    const nw = normalizeWindowMode(state.rmWindow);
+    const recent3Count = filterMeetingsByWindow(scoped, 'recent3m', DATA.todayIso).length;
+    const recent6Count = filterMeetingsByWindow(scoped, 'recent6m', DATA.todayIso).length;
+    const allCount = filterMeetingsByWindow(scoped, 'all', DATA.todayIso).length;
+    const years: string[] = DATA.stats?.years || [];
+
+    const recentHtml = `
+      <div class="period-pop-recent">
+        <button type="button" class="period-opt" data-rm-window="recent3m" aria-pressed="${nw === 'recent3m'}">
+          <span>直近3ヶ月</span>
+          <span class="period-opt-count tabular">${recent3Count}回</span>
+        </button>
+        <button type="button" class="period-opt" data-rm-window="recent6m" aria-pressed="${nw === 'recent6m'}">
+          <span>直近半年</span>
+          <span class="period-opt-count tabular">${recent6Count}回</span>
+        </button>
+        <button type="button" class="period-opt" data-rm-window="all" aria-pressed="${nw === 'all'}">
+          <span>全期間</span>
+          <span class="period-opt-count tabular">${allCount}回</span>
+        </button>
+      </div>
+    `;
+
+    const yearsHtml = `
+      <div class="period-pop-divider"></div>
+      <div class="period-pop-years">
+        ${years
+          .map((y) => {
+            const cnt = filterMeetingsByWindow(scoped, y, DATA.todayIso).length;
+            return `
+              <button
+                type="button"
+                class="period-year-opt tabular"
+                data-rm-window="${escHtml(y)}"
+                aria-pressed="${nw === y}"
+                ${cnt === 0 ? 'data-empty="true"' : ''}
+              >
+                <span>${escHtml(y)}年</span>
+                <span class="period-opt-count">${cnt}</span>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    periodPopList.innerHTML = recentHtml + yearsHtml;
+  }
+
+  function closePeriodPopover() {
+    periodPopover.classList.add('hidden');
+    periodTriggerDesktop.setAttribute('aria-expanded', 'false');
+    periodTriggerMobile.setAttribute('aria-expanded', 'false');
+  }
+
+  function togglePeriodPopover(anchorBtn: HTMLElement) {
+    const opening = periodPopover.classList.contains('hidden');
+    if (!opening) {
+      closePeriodPopover();
+      return;
+    }
+    closeCouncilPopover();
+    renderPeriodPopover(getScopedMeetings(true));
+    const rect = anchorBtn.getBoundingClientRect();
+    const popW = Math.min(312, window.innerWidth - 20);
+    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    periodPopover.style.width = `${popW}px`;
+    periodPopover.style.left = `${left}px`;
+    periodPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
+    periodPopover.classList.remove('hidden');
+    anchorBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function renderTimeline() {
+    tooltipApi.hide();
+    if (scrollApi) {
+      scrollApi.destroy();
+      scrollApi = null;
+    }
+    if (mobileScrollApi) {
+      mobileScrollApi.destroy();
+      mobileScrollApi = null;
+    }
+
+    const nw = normalizeWindowMode(state.rmWindow);
+    const effectiveAxis = state.council ? 'council' : state.axis;
+    axisBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-axis') === effectiveAxis));
+    });
+
+    const scoped = getScopedMeetings(true);
+    const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
+    const periodLabel = windowModeLabel(nw);
+    periodLabelEls.forEach((el) => {
+      el.textContent = periodLabel;
+    });
+    if (state.council) {
+      const c = councilById.get(state.council);
+      const span =
+        c?.earliestDate && c?.latestDate
+          ? c.earliestDate.slice(0, 4) === c.latestDate.slice(0, 4)
+            ? `${c.earliestDate.slice(0, 4)}年`
+            : `${c.earliestDate.slice(0, 4)}〜${c.latestDate.slice(0, 4)}年`
+          : '';
+      wsMetaInline.textContent = span ? `${inPeriod.length}回（${span}）` : `${inPeriod.length}回`;
+    } else {
+      wsMetaInline.textContent = `${inPeriod.length}回 · ${DATA.updatedDate} 更新`;
+    }
+    renderPeriodPopover(scoped);
+
+    const rows = buildRoadmapRows(scoped);
+
+    if (!rows.length || (inPeriod.length === 0 && scoped.length > 0)) {
+      roadmapRoot.innerHTML = '';
+      roadmapMobileRoot.innerHTML = '';
+      timelineEmpty.classList.remove('hidden');
+      const latestYear = scoped[0]?.date?.slice(0, 4);
+      timelineEmpty.innerHTML = latestYear
+        ? `この期間（${escHtml(periodLabel)}）の開催記録はありません。<br /><button type="button" class="flow-more-btn" style="margin-top:16px;" data-jump-window="all">全期間を表示</button>`
+        : '条件に一致する会議が見つかりませんでした。';
+      syncPanButtons({ canLeft: false, canRight: false, isScrollable: false });
+      return;
+    }
+
+    timelineEmpty.classList.add('hidden');
+    const renderOpts = {
+      rows,
+      phases: DATA.phases,
+      todayIso: DATA.todayIso,
+      leftHeaderLabel: effectiveAxis === 'theme' ? 'テーマ' : '会議体',
+      rightHeaderLabel: '今後の予定',
+      axis: effectiveAxis,
+      windowMode: nw,
+      showFooter: true,
+      showMilestoneColumn: effectiveAxis === 'theme',
+      filterablePhases: true,
+      activePhase: state.phase,
+      readIds,
+      latestMeeting: inPeriod[0] || scoped[0] || null,
+    };
+
+    // Single-viewport DOM rendering: never build both 26-year desktop and mobile trees simultaneously
+    if (mobileMq.matches) {
+      roadmapRoot.innerHTML = '';
+      roadmapMobileRoot.innerHTML = renderMobileTimelineMarkup({
+        ...renderOpts,
+        selectedMeetingId: state.selectedMobId,
+      });
+      const peekEl = roadmapMobileRoot.querySelector('#rm-mob-peek');
+      const renderedMobId = peekEl?.getAttribute('data-peek-meeting-id') || '';
+      if (renderedMobId) state.selectedMobId = renderedMobId;
+
+      mobileScrollApi = initRoadmapViewport(roadmapMobileRoot, (st) => {
+        const todayBtn = roadmapMobileRoot.querySelector('[data-mob-jump-today]') as HTMLButtonElement | null;
+        if (todayBtn) {
+          todayBtn.classList.toggle('is-away', st.canRight);
+          todayBtn.disabled = !st.canRight;
+        }
+      });
+    } else {
+      roadmapMobileRoot.innerHTML = '';
+      roadmapRoot.innerHTML = renderRoadmapMarkup(renderOpts);
+      scrollApi = initRoadmapViewport(roadmapRoot, syncPanButtons);
+    }
+  }
+
+  function closeColFilterPopover() {
+    activeColFilter = null;
+    colFilterPopover.classList.add('hidden');
+    colFilterPopover.innerHTML = '';
+    archiveListRoot.querySelectorAll('[data-col-filter]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  function openColFilterPopover(col: string, anchor: HTMLElement) {
+    if (activeColFilter === col && !colFilterPopover.classList.contains('hidden')) {
+      closeColFilterPopover();
+      return;
+    }
+    activeColFilter = col;
+    let bodyHtml = '';
+
+    if (col === 'year') {
+      const years: string[] = DATA.stats?.years || [];
+      bodyHtml = `
+        <div class="col-pop-title">開催年で絞り込む</div>
+        <div class="col-pop-list col-pop-scroll">
+          <button type="button" class="col-pop-opt" data-col-apply="year" data-val="" aria-pressed="${state.year === ''}">すべての年</button>
+          ${years
+            .map(
+              (y) =>
+                `<button type="button" class="col-pop-opt tabular" data-col-apply="year" data-val="${escHtml(y)}" aria-pressed="${state.year === y}">${escHtml(y)}年</button>`
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (col === 'council') {
+      bodyHtml = `
+        <div class="col-pop-title">会議体で絞り込む</div>
+        <div class="col-pop-list col-pop-scroll">
+          <button type="button" class="col-pop-opt" data-col-apply="council" data-val="" aria-pressed="${state.council === ''}">すべての会議体</button>
+          ${DATA.councilGroups
+            .map((g: any) => {
+              const items = g.councilIds.map((id: string) => councilById.get(id)).filter(Boolean);
+              return `
+                <div class="col-pop-group">${escHtml(g.name)}</div>
+                ${items
+                  .map(
+                    (c: any) =>
+                      `<button type="button" class="col-pop-opt" data-col-apply="council" data-val="${escHtml(c.id)}" aria-pressed="${state.council === c.id}">${escHtml(c.shortLabel || c.name)}</button>`
+                  )
+                  .join('')}
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    } else if (col === 'theme') {
+      bodyHtml = `
+        <div class="col-pop-title">テーマで絞り込む</div>
+        <div class="col-pop-list">
+          <button type="button" class="col-pop-opt" data-col-apply="theme" data-val="" aria-pressed="${state.theme === ''}">すべてのテーマ</button>
+          ${DATA.themes
+            .map(
+              (t: any) =>
+                `<button type="button" class="col-pop-opt" data-col-apply="theme" data-val="${escHtml(t.slug)}" aria-pressed="${state.theme === t.slug}">${escHtml(t.shortTitle)}</button>`
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (col === 'phase') {
+      bodyHtml = `
+        <div class="col-pop-title">ステータスで絞り込む</div>
+        <div class="col-pop-list">
+          <button type="button" class="col-pop-opt" data-col-apply="phase" data-val="" aria-pressed="${state.phase === ''}">すべてのステータス</button>
+          ${DATA.phases
+            .map(
+              (p: string, idx: number) =>
+                `<button type="button" class="col-pop-opt" data-col-apply="phase" data-val="${escHtml(p)}" aria-pressed="${state.phase === p}">${statusGlyphSvg(idx)}<span>${escHtml(p)}</span></button>`
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (col === 'status') {
+      const opts = [
+        { val: '', label: 'すべて' },
+        { val: 'pending', label: '資料公開（議事録前）' },
+        { val: 'materials_only', label: '資料のみ収録（議事録未収録）' },
+        { val: 'published', label: '議事録・要旨公開済' },
+        { val: 'detailed', label: '要点・変化あり' },
+      ];
+      bodyHtml = `
+        <div class="col-pop-title">公開状況で絞り込む</div>
+        <div class="col-pop-list">
+          ${opts
+            .map(
+              (o) =>
+                `<button type="button" class="col-pop-opt" data-col-apply="status" data-val="${escHtml(o.val)}" aria-pressed="${state.status === o.val}">${escHtml(o.label)}</button>`
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    colFilterPopover.innerHTML = bodyHtml;
+    const rect = anchor.getBoundingClientRect();
+    const popW = col === 'council' ? 256 : 228;
+    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    colFilterPopover.style.width = `${popW}px`;
+    colFilterPopover.style.left = `${left}px`;
+    colFilterPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
+    colFilterPopover.classList.remove('hidden');
+    archiveListRoot.querySelectorAll('[data-col-filter]').forEach((b) =>
+      b.setAttribute('aria-expanded', String(b === anchor))
+    );
+  }
+
+  function renderArchive() {
+    if (document.activeElement !== archiveSearch) {
+      archiveSearch.value = state.query;
+    }
+
+    const rawList = getScopedMeetings(false);
+    const list = [...rawList].sort((a: any, b: any) => {
+      if (state.archiveSortKey === 'docs') {
+        const da = a.docCount ?? 0;
+        const db = b.docCount ?? 0;
+        const diff = state.archiveSortDir === 'desc' ? db - da : da - db;
+        return diff || (b.date || '').localeCompare(a.date || '');
+      }
+      const dCmp = (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber;
+      return state.archiveSortDir === 'desc' ? -dCmp : dCmp;
+    });
+
+    const hasFilter = Boolean(
+      state.query || state.theme || state.council || state.status || state.year || state.phase || state.unreadOnly || state.group !== 'all'
+    );
+
+    wsMetaInline.textContent = `${list.length}回 · ${DATA.updatedDate} 更新`;
+    archiveCount.textContent = hasFilter ? `${DATA.meetings.length}回中 ${list.length}回` : `全${list.length}回`;
+    archiveReset.classList.toggle('hidden', !hasFilter);
+
+    // Active column filter summary chips (includes group when active without a specific council)
+    const chips: { key: string; label: string }[] = [];
+    if (state.year) chips.push({ key: 'year', label: `開催年：${state.year}年` });
+    if (state.council) {
+      const c = councilById.get(state.council);
+      chips.push({ key: 'council', label: `会議体：${c?.shortLabel || c?.name || state.council}` });
+    } else if (state.group !== 'all') {
+      const g = groupById.get(state.group);
+      chips.push({ key: 'group', label: `所管：${g?.name || state.group}` });
+    }
+    if (state.theme) {
+      const t = themeBySlug.get(state.theme);
+      chips.push({ key: 'theme', label: `テーマ：${t?.shortTitle || state.theme}` });
+    }
+    if (state.phase) chips.push({ key: 'phase', label: `ステータス：${state.phase}` });
+    if (state.status) {
+      const sMap: Record<string, string> = {
+        pending: '資料公開',
+        materials_only: '資料のみ収録',
+        published: '議事録済',
+        detailed: '要点あり',
+      };
+      chips.push({ key: 'status', label: `公開状況：${sMap[state.status] || state.status}` });
+    }
+    if (chips.length) {
+      archiveActiveChips.classList.remove('hidden');
+      archiveActiveChips.innerHTML = chips
+        .map(
+          (ch) =>
+            `<button type="button" class="filter-pill" data-arch-clear="${escHtml(ch.key)}"><span>${escHtml(ch.label)}</span><span aria-hidden="true">×</span></button>`
+        )
+        .join('');
+    } else {
+      archiveActiveChips.classList.add('hidden');
+      archiveActiveChips.innerHTML = '';
+    }
+
+    const activeCouncilObj = state.council ? councilById.get(state.council) : null;
+    const activeThemeObj = state.theme ? themeBySlug.get(state.theme) : null;
+    const statusLabelMap: Record<string, string> = {
+      pending: '資料公開',
+      materials_only: '資料のみ収録',
+      published: '議事録済',
+      detailed: '要点あり',
+    };
+
+    const dateArrow = state.archiveSortKey === 'date' ? (state.archiveSortDir === 'desc' ? '↓' : '↑') : '';
+    const docsArrow = state.archiveSortKey === 'docs' ? (state.archiveSortDir === 'desc' ? '↓' : '↑') : '';
+
+    const visibleList = list.slice(0, state.archiveLimit);
+    const remaining = Math.max(0, list.length - visibleList.length);
+
+    const rowsHtml = visibleList
+      .map((m: any) => {
+        const c = councilById.get(m.councilId);
+        const councilLabel = `${c?.shortLabel || m.councilName} ${sessionText(m)}`;
+        const firstThemeSlug = (m.themes || [])[0];
+        const firstTheme = firstThemeSlug ? themeBySlug.get(firstThemeSlug) : null;
+        const extraThemes = (m.themes || []).length > 1 ? ` +${(m.themes || []).length - 1}` : '';
+        const phaseIdx = m.phase ? DATA.phases.indexOf(m.phase) : -1;
+        const phaseCell = m.phase
+          ? `<span class="norm-td-status">${statusGlyphSvg(phaseIdx)}<span>${escHtml(m.phase)}</span></span>`
+          : '<span class="norm-td-muted">—</span>';
+        const docsCount = m.docCount ?? 0;
+        const docsLabel = docsCount > 0 ? `${docsCount}件` : '—';
+        const isRead = readIds.has(m.id);
+
+        return `
+          <tr class="norm-tr" data-open-meeting="${escHtml(m.id)}" data-read="${isRead}" tabindex="0">
+            <td class="norm-td-date tabular">${escHtml(fmtDateDot(m.date))}</td>
+            <td class="norm-td-council">${escHtml(councilLabel)}</td>
+            <td class="norm-td-theme">${firstTheme ? `${escHtml(firstTheme.shortTitle)}<span class="norm-td-muted">${extraThemes}</span>` : '<span class="norm-td-muted">—</span>'}</td>
+            <td class="norm-td-title">${escHtml(m.headline)}</td>
+            <td class="norm-td-phase">${phaseCell}</td>
+            <td class="norm-td-pub">${statusTagHtml(m)}</td>
+            <td class="norm-td-docs tabular">${docsLabel}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    archiveEmpty.classList.toggle('hidden', list.length > 0);
+    const mobFilterStripHtml = `
+      <div class="archive-mob-filters" role="group" aria-label="列フィルタ">
+        <button type="button" class="th-filter-btn" data-col-filter="year" data-active="${Boolean(state.year)}" aria-haspopup="true" aria-expanded="false">
+          <span>${state.year ? `${escHtml(state.year)}年` : '開催年'}</span><span class="th-caret">▾</span>
+        </button>
+        <button type="button" class="th-filter-btn" data-col-filter="council" data-active="${Boolean(state.council)}" aria-haspopup="true" aria-expanded="false">
+          <span>${activeCouncilObj ? escHtml(activeCouncilObj.shortLabel || activeCouncilObj.name) : '会議体'}</span><span class="th-caret">▾</span>
+        </button>
+        <button type="button" class="th-filter-btn" data-col-filter="theme" data-active="${Boolean(state.theme)}" aria-haspopup="true" aria-expanded="false">
+          <span>${activeThemeObj ? escHtml(activeThemeObj.shortTitle) : 'テーマ'}</span><span class="th-caret">▾</span>
+        </button>
+        <button type="button" class="th-filter-btn" data-col-filter="phase" data-active="${Boolean(state.phase)}" aria-haspopup="true" aria-expanded="false">
+          <span>${state.phase ? escHtml(state.phase) : 'ステータス'}</span><span class="th-caret">▾</span>
+        </button>
+        <button type="button" class="th-filter-btn" data-col-filter="status" data-active="${Boolean(state.status)}" aria-haspopup="true" aria-expanded="false">
+          <span>${state.status ? escHtml(statusLabelMap[state.status] || state.status) : '公開状況'}</span><span class="th-caret">▾</span>
+        </button>
+        <button type="button" class="th-filter-btn" data-arch-sort="date" data-active="${state.archiveSortKey === 'date'}">
+          <span>日付 ${dateArrow || '↓'}</span>
+        </button>
+      </div>
+    `;
+
+    const pagerHtml =
+      remaining > 0
+        ? `
+        <div class="archive-more-wrap">
+          <button type="button" class="flow-more-btn tabular" data-archive-more="true">
+            さらに${Math.min(ARCHIVE_PAGE_SIZE, remaining)}件を表示（残り${remaining}件）
+          </button>
+        </div>
+      `
+        : '';
+
+    archiveListRoot.innerHTML = `
+      ${mobFilterStripHtml}
+      <div class="norm-table-scroll">
+      <table class="norm-table">
+        <thead>
+          <tr>
+            <th class="col-date">
+              <div class="th-cell-split">
+                <button type="button" class="th-sort-btn" data-arch-sort="date" aria-label="開催日で並び替え">
+                  <span>開催日</span><span class="th-sort-mark">${dateArrow}</span>
+                </button>
+                <button type="button" class="th-filter-btn" data-col-filter="year" data-active="${Boolean(state.year)}" aria-haspopup="true" aria-expanded="false">
+                  <span>${state.year ? `${escHtml(state.year)}年` : '年'}</span><span class="th-caret">▾</span>
+                </button>
+              </div>
+            </th>
+            <th class="col-council">
+              <button type="button" class="th-filter-btn" data-col-filter="council" data-active="${Boolean(state.council)}" aria-haspopup="true" aria-expanded="false">
+                <span>${activeCouncilObj ? escHtml(activeCouncilObj.shortLabel || activeCouncilObj.name) : '会議体'}</span><span class="th-caret">▾</span>
+              </button>
+            </th>
+            <th class="col-theme">
+              <button type="button" class="th-filter-btn" data-col-filter="theme" data-active="${Boolean(state.theme)}" aria-haspopup="true" aria-expanded="false">
+                <span>${activeThemeObj ? escHtml(activeThemeObj.shortTitle) : 'テーマ'}</span><span class="th-caret">▾</span>
+              </button>
+            </th>
+            <th class="col-title"><span class="th-plain">議題・要点</span></th>
+            <th class="col-phase">
+              <button type="button" class="th-filter-btn" data-col-filter="phase" data-active="${Boolean(state.phase)}" aria-haspopup="true" aria-expanded="false">
+                <span>${state.phase ? escHtml(state.phase) : 'ステータス'}</span><span class="th-caret">▾</span>
+              </button>
+            </th>
+            <th class="col-pub">
+              <button type="button" class="th-filter-btn" data-col-filter="status" data-active="${Boolean(state.status)}" aria-haspopup="true" aria-expanded="false">
+                <span>${state.status ? escHtml(statusLabelMap[state.status] || state.status) : '公開状況'}</span><span class="th-caret">▾</span>
+              </button>
+            </th>
+            <th class="col-docs">
+              <button type="button" class="th-sort-btn th-sort-right" data-arch-sort="docs" aria-label="資料数で並び替え">
+                <span>資料</span><span class="th-sort-mark">${docsArrow}</span>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      </div>
+      ${pagerHtml}
+    `;
+  }
+
+  function syncHeaderTitle() {
+    if (state.council) {
+      const c = councilById.get(state.council);
+      wsTitle.textContent = c ? c.name : '会議体';
+    } else if (state.group !== 'all') {
+      const g = groupById.get(state.group);
+      wsTitle.textContent = g ? g.name : 'いま動いている議論';
+    } else if (state.view === 'archive') {
+      wsTitle.textContent = '過去の会議一覧・検索';
+    } else if (/^\d{4}$/.test(normalizeWindowMode(state.rmWindow))) {
+      wsTitle.textContent = `${normalizeWindowMode(state.rmWindow)}年の議論の年表`;
+    } else {
+      wsTitle.textContent = 'いま動いている議論';
+    }
+  }
+
+  function render() {
+    if (needsHistoricalArchive()) {
+      ensureArchiveLoaded(() => render());
+    }
+    renderCouncilNav();
+    renderActiveFilterChips();
+    syncFilterPopoverUi();
+    syncHeaderTitle();
+    applyPrefs();
+
+    const isTimeline = state.view === 'timeline';
+    const isArchive = state.view === 'archive';
+
+    panelTimeline.classList.toggle('hidden', !isTimeline);
+    panelArchive.classList.toggle('hidden', !isArchive);
+    wsToolbar.classList.toggle('hidden', !isTimeline);
+    periodTriggerMobile.classList.toggle('hidden', !isTimeline);
+    if (!isTimeline) {
+      closePeriodPopover();
+      closeCouncilPopover();
+    }
+    if (!isArchive) closeColFilterPopover();
+
+    dockViewBtns.forEach((b) =>
+      b.setAttribute('aria-selected', String(b.getAttribute('data-dock-view') === state.view))
+    );
+
+    if (isTimeline) {
+      renderTimeline();
+    } else {
+      tooltipApi.hide();
+      renderArchive();
+    }
+  }
+
+  // Center Document Detail Sheet (on-demand full detail from /api/v1/meetings/{id}.json)
+  async function openSheet(meetingId: string) {
+    const slim = meetingById.get(meetingId);
+    if (!slim) return;
+    tooltipApi.hide();
+    closeFilterPopover();
+    state.activeSheetId = meetingId;
+    readIds.add(meetingId);
+    saveJson(READ_KEY, Array.from(readIds));
+
+    // Mark read in-place immediately without resetting timeline scroll
+    document
+      .querySelectorAll(`[data-meeting-id="${CSS.escape(meetingId)}"], [data-open-meeting="${CSS.escape(meetingId)}"]`)
+      .forEach((el) => el.setAttribute('data-read', 'true'));
+
+    const c = councilById.get(slim.councilId) || null;
+    sheetPath.innerHTML = `
+      <strong>${escHtml(slim.councilName)} ${escHtml(sessionText(slim))}</strong>
+      <span class="mono tabular" style="color:var(--ink-3);">${escHtml(fmtDateDot(slim.date))}</span>
+    `;
+    sheetFullLink.href = joinBase(`/meetings/${slim.id}/`);
+    sheetReadToggle.textContent = readIds.has(meetingId) ? '未読に戻す' : '確認済にする';
+
+    const siblings = DATA.meetings
+      .filter((x: any) => x.councilId === slim.councilId)
+      .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+
+    sheetSessions.innerHTML = renderSessionScrubberMarkup({
+      siblings,
+      currentId: slim.id,
+      mode: 'sheet',
+      joinBase,
+    });
+    sheetSessions.classList.toggle('hidden', siblings.length <= 1);
+
+    sheetBackdrop.setAttribute('data-open', 'true');
+    sheetBackdrop.setAttribute('aria-hidden', 'false');
+    sheetBody.scrollTop = 0;
+
+    const cached = fullMeetingCache.get(meetingId);
+    if (cached) {
+      sheetBody.innerHTML = renderMeetingBodyMarkup({
+        meeting: cached,
+        council: c,
+        phases: DATA.phases,
+        themeBySlug,
+        joinBase,
+        headingTag: 'h2',
+      });
+      return;
+    }
+
+    sheetBody.innerHTML = `
+      <div class="doc-hero">
+        <div class="doc-kicker">${escHtml(slim.councilFullName || slim.councilName)} ${escHtml(sessionText(slim))}</div>
+        <h2 id="sheet-title" class="sheet-title">${escHtml(slim.headline)}</h2>
+      </div>
+      <div class="sheet-loading">公式配付資料・詳細を読み込み中…</div>
+    `;
+
+    try {
+      const res = await fetch(joinBase(`/api/v1/meetings/${encodeURIComponent(meetingId)}.json`));
+      if (state.activeSheetId !== meetingId) return;
+      if (res.ok) {
+        const json = await res.json();
+        const full: DetailMeeting = json.meeting || slim;
+        fullMeetingCache.set(meetingId, full);
+        sheetBody.innerHTML = renderMeetingBodyMarkup({
+          meeting: full,
+          council: c,
+          phases: DATA.phases,
+          themeBySlug,
+          joinBase,
+          headingTag: 'h2',
+        });
+        return;
+      }
+    } catch {}
+
+    if (state.activeSheetId !== meetingId) return;
+    sheetBody.innerHTML = renderMeetingBodyMarkup({
+      meeting: slim,
+      council: c,
+      phases: DATA.phases,
+      themeBySlug,
+      joinBase,
+      headingTag: 'h2',
+    });
+  }
+
+  function closeSheet() {
+    const closedId = state.activeSheetId;
+    state.activeSheetId = null;
+    sheetBackdrop.setAttribute('data-open', 'false');
+    sheetBackdrop.setAttribute('aria-hidden', 'true');
+    if (closedId) {
+      const isRead = String(readIds.has(closedId));
+      document
+        .querySelectorAll(`[data-meeting-id="${CSS.escape(closedId)}"], [data-open-meeting="${CSS.escape(closedId)}"]`)
+        .forEach((el) => el.setAttribute('data-read', isRead));
+    }
+    // Only re-render when unread-only filter requires hiding the read item (preserves timeline scroll!)
+    if (state.unreadOnly) render();
+  }
+
+  // Quick Search (⌘K)
+  let cmdActiveIdx = 0;
+  let cmdEntries: { label: string; sub: string; action: () => void; group: string }[] = [];
+
+  function openCmd() {
+    tooltipApi.hide();
+    closeFilterPopover();
+    cmdBackdrop.setAttribute('data-open', 'true');
+    cmdBackdrop.setAttribute('aria-hidden', 'false');
+    cmdInput.value = '';
+    renderCmdList('');
+    if (!archiveLoaded) {
+      ensureArchiveLoaded(() => {
+        if (cmdBackdrop.getAttribute('data-open') === 'true') renderCmdList(cmdInput.value);
+      });
+    }
+    setTimeout(() => cmdInput.focus(), 20);
+  }
+
+  function closeCmd() {
+    cmdBackdrop.setAttribute('data-open', 'false');
+    cmdBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function openSettings() {
+    tooltipApi.hide();
+    closeFilterPopover();
+    applyPrefs();
+    settingsBackdrop.setAttribute('data-open', 'true');
+    settingsBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeSettings() {
+    settingsBackdrop.setAttribute('data-open', 'false');
+    settingsBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function toggleFilterPopover() {
+    const open = dockFilterPopover.classList.contains('hidden');
+    dockFilterPopover.classList.toggle('hidden', !open);
+    dockFilterBtn.setAttribute('aria-expanded', String(open));
+    if (open) syncFilterPopoverUi();
+  }
+
+  function closeFilterPopover() {
+    dockFilterPopover.classList.add('hidden');
+    dockFilterBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderCmdList(rawQ: string) {
+    const q = rawQ.trim().toLowerCase();
+    const list: typeof cmdEntries = [];
+
+    DATA.themes.forEach((t: any) => {
+      if (!q || t.title.toLowerCase().includes(q) || t.shortTitle.toLowerCase().includes(q)) {
+        list.push({
+          group: 'テーマ',
+          label: t.title,
+          sub: `${t.meetingCount}回`,
+          action: () => {
+            closeCmd();
+            window.location.href = joinBase(`/themes/${t.slug}/`);
+          },
+        });
+      }
+    });
+
+    if (q) {
+      DATA.councils.forEach((c: any) => {
+        if (`${c.name} ${c.fullName} ${c.category}`.toLowerCase().includes(q)) {
+          list.push({
+            group: '会議体',
+            label: c.fullName,
+            sub: `${c.meetingCount}回`,
+            action: () => {
+              closeCmd();
+              selectCouncil(c.id);
+            },
+          });
+        }
+      });
+    }
+
+    DATA.meetings
+      .filter((m: any) => {
+        if (!q) return m.hasDetailedSummary;
+        return (searchIndexById.get(m.id) || '').includes(q);
+      })
+      .slice(0, 14)
+      .forEach((m: any) => {
+        list.push({
+          group: '会議',
+          label: m.headline,
+          sub: `${fmtDateDot(m.date)} ${m.councilName}`,
+          action: () => {
+            closeCmd();
+            openSheet(m.id);
+          },
+        });
+      });
+
+    cmdEntries = list;
+    cmdActiveIdx = 0;
+
+    let lastGroup = '';
+    cmdList.innerHTML = list.length
+      ? list
+          .map((item, idx) => {
+            const grp = item.group !== lastGroup ? `<div class="cmd-group-label">${escHtml(item.group)}</div>` : '';
+            lastGroup = item.group;
+            return `${grp}<button type="button" class="cmd-item" data-cmd-idx="${idx}" aria-selected="${idx === 0}">
+              <span class="cmd-item-label">${escHtml(item.label)}</span>
+              <span class="cmd-item-sub tabular">${escHtml(item.sub)}</span>
+            </button>`;
+          })
+          .join('')
+      : '<div class="empty-state" style="padding:28px;">該当する記録がありません</div>';
+  }
+
+  function selectCouncil(councilId: string) {
+    state.council = councilId;
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (councilId) {
+      const c = councilById.get(councilId);
+      if (c?.groupId) state.group = c.groupId;
+      if (state.view === 'timeline') {
+        const nw = normalizeWindowMode(state.rmWindow);
+        if (nw === 'recent3m' || nw === 'recent6m') {
+          state.rmWindow = 'all';
+          autoAllForCouncil = true;
+          showHud(`${c?.shortLabel || c?.name}の全期間を表示`);
+        }
+      }
+    } else {
+      if (autoAllForCouncil) {
+        state.rmWindow = 'recent3m';
+        state.axis = 'theme';
+        autoAllForCouncil = false;
+      }
+    }
+    syncUrlState();
+    render();
+  }
+
+  // Event Wiring
+  mobileMq.addEventListener('change', () => {
+    if (mobileMq.matches !== lastWasMobile) {
+      lastWasMobile = mobileMq.matches;
+      if (state.view === 'timeline') renderTimeline();
+    }
+  });
+
+  catRail.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-group]');
+    if (!btn) return;
+    const g = btn.getAttribute('data-group') || 'all';
+    state.group = g;
+    state.council = '';
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (autoAllForCouncil) {
+      state.rmWindow = 'recent3m';
+      state.axis = 'theme';
+      autoAllForCouncil = false;
+    }
+    syncUrlState();
+    render();
+  });
+
+  councilTrigger.addEventListener('pointerenter', () => {
+    if (!archiveLoaded) ensureArchiveLoaded();
+  });
+  councilTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCouncilPopover(councilTrigger);
+  });
+  councilTriggerMobile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCouncilPopover(councilTriggerMobile);
+  });
+
+  function clearSelectedCouncil() {
+    selectCouncil('');
+  }
+  councilClearBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearSelectedCouncil();
+  });
+  councilClearBtnMobile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearSelectedCouncil();
+  });
+
+  let councilPopComposing = false;
+  councilPopInput.addEventListener('compositionstart', () => {
+    councilPopComposing = true;
+  });
+  councilPopInput.addEventListener('compositionend', () => {
+    councilPopComposing = false;
+    renderCouncilPopoverList(councilPopInput.value);
+  });
+  councilPopInput.addEventListener('input', () => {
+    if (!councilPopComposing) renderCouncilPopoverList(councilPopInput.value);
+  });
+  councilPopInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCouncilPopover();
+      return;
+    }
+    if (!councilPopFlat.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      councilPopActiveIdx = (councilPopActiveIdx + 1) % councilPopFlat.length;
+      syncCouncilPopFocus();
+      councilPopList.querySelector(`[data-pop-idx="${councilPopActiveIdx}"]`)?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      councilPopActiveIdx = (councilPopActiveIdx - 1 + councilPopFlat.length) % councilPopFlat.length;
+      syncCouncilPopFocus();
+      councilPopList.querySelector(`[data-pop-idx="${councilPopActiveIdx}"]`)?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && !councilPopComposing) {
+      e.preventDefault();
+      const picked = councilPopFlat[councilPopActiveIdx];
+      closeCouncilPopover();
+      if (picked) selectCouncil(picked.id);
+    }
+  });
+
+  councilPopList.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-pop-council]');
+    if (!btn) return;
+    const cid = btn.getAttribute('data-pop-council') || '';
+    closeCouncilPopover();
+    selectCouncil(cid);
+  });
+
+  function handleFilterClearClick(e: Event) {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-clear-filter]');
+    if (!btn) return;
+    const key = btn.getAttribute('data-clear-filter');
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (key === 'all') {
+      state.status = '';
+      state.phase = '';
+      state.theme = '';
+      state.unreadOnly = false;
+      state.query = '';
+    } else if (key === 'status') state.status = '';
+    else if (key === 'phase') state.phase = '';
+    else if (key === 'theme') state.theme = '';
+    else if (key === 'unread') state.unreadOnly = false;
+    else if (key === 'query') state.query = '';
+    syncUrlState();
+    render();
+  }
+  activeFiltersEl.addEventListener('click', handleFilterClearClick);
+  activeFiltersMobileEl.addEventListener('click', handleFilterClearClick);
+
+  periodTriggerDesktop.addEventListener('pointerenter', () => {
+    if (!archiveLoaded) ensureArchiveLoaded();
+  });
+  periodTriggerDesktop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePeriodPopover(periodTriggerDesktop);
+  });
+
+  periodTriggerMobile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePeriodPopover(periodTriggerMobile);
+  });
+
+  periodPopList.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-rm-window]');
+    if (!btn) return;
+    autoAllForCouncil = false;
+    state.rmWindow = normalizeWindowMode(btn.getAttribute('data-rm-window'));
+    closePeriodPopover();
+    syncUrlState();
+    syncHeaderTitle();
+    if (needsHistoricalArchive()) {
+      ensureArchiveLoaded(() => renderTimeline());
+    }
+    renderTimeline();
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!periodPopover.classList.contains('hidden') && !t?.closest('#period-popover, #period-trigger-desktop, #period-trigger-mobile')) {
+      closePeriodPopover();
+    }
+    if (!councilPopover.classList.contains('hidden') && !t?.closest('#council-popover, #council-trigger, #council-trigger-mobile')) {
+      closeCouncilPopover();
+    }
+    if (!dockFilterPopover.classList.contains('hidden') && !t?.closest('#dock-filter-popover, #dock-filter-btn')) {
+      closeFilterPopover();
+    }
+    if (!colFilterPopover.classList.contains('hidden') && !t?.closest('#col-filter-popover, [data-col-filter]')) {
+      closeColFilterPopover();
+    }
+    const scrubPop = sheetSessions.querySelector('[data-scrub-popover]');
+    if (scrubPop && !scrubPop.classList.contains('hidden') && !t?.closest('.scrub-list-wrap')) {
+      scrubPop.classList.add('hidden');
+      sheetSessions.querySelector('[data-scrub-toggle]')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  wsThemeBtn?.addEventListener('click', () => {
+    const next = prefs.theme === 'dark' ? 'light' : 'dark';
+    updatePrefs({ theme: next });
+    showHud(next === 'dark' ? 'ダーク外観' : 'ライト外観');
+  });
+
+  roadmapMobileRoot.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+
+    const axisBtn = t.closest('[data-mob-axis]');
+    if (axisBtn) {
+      const nextAxis = (axisBtn.getAttribute('data-mob-axis') || 'theme') as 'theme' | 'council';
+      if (state.axis !== nextAxis || (nextAxis === 'theme' && state.council)) {
+        state.axis = nextAxis;
+        if (nextAxis === 'theme' && state.council) state.council = '';
+        syncUrlState();
+        render();
+      }
+      return;
+    }
+
+    const todayBtn = t.closest('[data-mob-jump-today]');
+    if (todayBtn) {
+      mobileScrollApi?.jumpToToday();
+      return;
+    }
+
+    const peekBtn = t.closest('#rm-mob-peek');
+    if (peekBtn) {
+      const mid = peekBtn.getAttribute('data-peek-meeting-id');
+      if (mid) openSheet(mid);
+      return;
+    }
+
+    const nodeBtn = t.closest('[data-mob-node]');
+    if (nodeBtn) {
+      const mid = nodeBtn.getAttribute('data-meeting-id') || '';
+      if (!mid) return;
+      if (state.selectedMobId === mid) {
+        openSheet(mid);
+        return;
+      }
+      state.selectedMobId = mid;
+      const m = meetingById.get(mid);
+      if (!m) return;
+      const cid = m.councilId || '';
+      roadmapMobileRoot.querySelectorAll('[data-mob-node]').forEach((el) => {
+        const elId = el.getAttribute('data-meeting-id');
+        const elCid = el.getAttribute('data-council-id');
+        const isSel = elId === mid;
+        el.setAttribute('data-selected', String(isSel));
+        if (!isSel && cid && elCid === cid) {
+          el.setAttribute('data-council-match', 'true');
+        } else {
+          el.removeAttribute('data-council-match');
+        }
+      });
+      const peek = roadmapMobileRoot.querySelector('#rm-mob-peek') as HTMLElement | null;
+      if (peek) {
+        peek.setAttribute('data-peek-meeting-id', mid);
+        peek.innerHTML = renderMobilePeekInner(m, state.council ? 'council' : state.axis);
+        peek.classList.remove('is-updated');
+        void peek.offsetWidth;
+        peek.classList.add('is-updated');
+      }
+    }
+  });
+
+  timelineEmpty.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-jump-window]');
+    if (!btn) return;
+    state.rmWindow = normalizeWindowMode(btn.getAttribute('data-jump-window'));
+    syncUrlState();
+    syncHeaderTitle();
+    renderTimeline();
+  });
+
+  axisBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.axis = (btn.getAttribute('data-axis') || 'theme') as 'theme' | 'council';
+      if (state.axis === 'theme' && state.council) {
+        state.council = '';
+      }
+      closePeriodPopover();
+      syncUrlState();
+      render();
+    });
+  });
+
+  rmPanGroup.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-pan]');
+    if (!btn || !scrollApi) return;
+    const act = btn.getAttribute('data-pan');
+    if (act === 'left') scrollApi.panBy(-1);
+    else if (act === 'right') scrollApi.panBy(1);
+    else if (act === 'today') scrollApi.jumpToToday();
+  });
+
+  roadmapRoot.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const node = t?.closest('[data-meeting-id]');
+    if (node) {
+      const mid = node.getAttribute('data-meeting-id');
+      if (mid) openSheet(mid);
+      return;
+    }
+    const pbtn = t?.closest('[data-phase-filter][data-filterable="true"]');
+    if (pbtn) {
+      const ph = pbtn.getAttribute('data-phase-filter') || '';
+      state.phase = state.phase === ph ? '' : ph;
+      syncUrlState();
+      render();
+    }
+  });
+
+  archiveListRoot.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (t?.closest('[data-archive-more]')) {
+      state.archiveLimit += ARCHIVE_PAGE_SIZE;
+      renderArchive();
+      return;
+    }
+    const filterBtn = t?.closest('[data-col-filter]') as HTMLElement | null;
+    if (filterBtn) {
+      e.stopPropagation();
+      openColFilterPopover(filterBtn.getAttribute('data-col-filter') || '', filterBtn);
+      return;
+    }
+    const sortBtn = t?.closest('[data-arch-sort]');
+    if (sortBtn) {
+      const k = (sortBtn.getAttribute('data-arch-sort') || 'date') as 'date' | 'docs';
+      if (state.archiveSortKey === k) {
+        state.archiveSortDir = state.archiveSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.archiveSortKey = k;
+        state.archiveSortDir = 'desc';
+      }
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      renderArchive();
+      return;
+    }
+    const row = t?.closest('[data-open-meeting]');
+    if (row) openSheet(row.getAttribute('data-open-meeting') || '');
+  });
+
+  archiveListRoot.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = (e.target instanceof Element ? e.target : null)?.closest('tr[data-open-meeting]');
+    if (row) {
+      e.preventDefault();
+      openSheet(row.getAttribute('data-open-meeting') || '');
+    }
+  });
+
+  colFilterPopover.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-col-apply]');
+    if (!btn) return;
+    const col = btn.getAttribute('data-col-apply') || '';
+    const val = btn.getAttribute('data-val') || '';
+    closeColFilterPopover();
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (col === 'year') state.year = val;
+    else if (col === 'council') {
+      if (!val) state.group = 'all';
+      selectCouncil(val);
+      return;
+    } else if (col === 'theme') state.theme = val;
+    else if (col === 'phase') state.phase = val;
+    else if (col === 'status') state.status = val;
+    syncUrlState();
+    render();
+  });
+
+  archiveActiveChips.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-arch-clear]');
+    if (!btn) return;
+    const k = btn.getAttribute('data-arch-clear') || '';
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (k === 'year') state.year = '';
+    else if (k === 'council') {
+      state.council = '';
+      state.group = 'all';
+    } else if (k === 'group') state.group = 'all';
+    else if (k === 'theme') state.theme = '';
+    else if (k === 'phase') state.phase = '';
+    else if (k === 'status') state.status = '';
+    syncUrlState();
+    render();
+  });
+
+  // Archive Search with IME composition guard + debounce
+  let isComposing = false;
+  let searchDebounce: number | null = null;
+  let urlSyncDebounce: number | null = null;
+
+  function applyArchiveSearchQuery() {
+    state.query = archiveSearch.value;
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    renderArchive();
+    renderActiveFilterChips();
+    if (urlSyncDebounce !== null) window.clearTimeout(urlSyncDebounce);
+    urlSyncDebounce = window.setTimeout(syncUrlState, 300);
+  }
+
+  archiveSearch.addEventListener('compositionstart', () => {
+    isComposing = true;
+  });
+  archiveSearch.addEventListener('compositionend', () => {
+    isComposing = false;
+    applyArchiveSearchQuery();
+  });
+  archiveSearch.addEventListener('input', () => {
+    if (isComposing) return;
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    searchDebounce = window.setTimeout(applyArchiveSearchQuery, 120);
+  });
+
+  archiveReset.addEventListener('click', () => {
+    state.group = 'all';
+    state.council = '';
+    state.query = '';
+    state.theme = '';
+    state.phase = '';
+    state.status = '';
+    state.year = '';
+    state.unreadOnly = false;
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    closeColFilterPopover();
+    syncUrlState();
+    render();
+  });
+
+  // Dock Controls
+  dockViewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.view = (btn.getAttribute('data-dock-view') || 'timeline') as 'timeline' | 'archive';
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      closeFilterPopover();
+      syncUrlState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  dockSearchBtn.addEventListener('click', openCmd);
+  dockFilterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleFilterPopover();
+  });
+  dockFilterClose.addEventListener('click', closeFilterPopover);
+  dockSettingsBtn.addEventListener('click', openSettings);
+
+  dockFilterPopover.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const sBtn = t?.closest('[data-f-status]');
+    if (sBtn) {
+      state.status = sBtn.getAttribute('data-f-status') || '';
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      syncUrlState();
+      render();
+      return;
+    }
+    const pBtn = t?.closest('[data-f-phase]');
+    if (pBtn) {
+      state.phase = pBtn.getAttribute('data-f-phase') || '';
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      syncUrlState();
+      render();
+      return;
+    }
+    const tBtn = t?.closest('[data-f-theme]');
+    if (tBtn) {
+      state.theme = tBtn.getAttribute('data-f-theme') || '';
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      syncUrlState();
+      render();
+    }
+  });
+
+  dockUnreadOnly.addEventListener('change', () => {
+    state.unreadOnly = dockUnreadOnly.checked;
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    syncUrlState();
+    render();
+  });
+
+  dockResetFilters.addEventListener('click', () => {
+    state.status = '';
+    state.phase = '';
+    state.theme = '';
+    state.unreadOnly = false;
+    state.query = '';
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    syncUrlState();
+    render();
+  });
+
+  // Settings Modal Wiring
+  settingsClose.addEventListener('click', closeSettings);
+  settingsBackdrop.addEventListener('click', (e) => {
+    if (e.target === settingsBackdrop) {
+      closeSettings();
+      return;
+    }
+    const t = e.target instanceof Element ? e.target : null;
+    const th = t?.closest('[data-pref-theme]');
+    if (th) {
+      updatePrefs({ theme: (th.getAttribute('data-pref-theme') || 'light') as 'light' | 'dark' });
+      return;
+    }
+    const dn = t?.closest('[data-pref-density]');
+    if (dn) {
+      updatePrefs({ density: (dn.getAttribute('data-pref-density') || 'comfortable') as 'comfortable' | 'compact' });
+      return;
+    }
+    const hv = t?.closest('[data-pref-hover]');
+    if (hv) {
+      updatePrefs({ hoverMode: (hv.getAttribute('data-pref-hover') || 'popup') as 'popup' | 'off' });
+    }
+  });
+
+  window.addEventListener('mitooshi-prefs-change', (e: any) => {
+    if (e?.detail?.theme) {
+      prefs.theme = e.detail.theme;
+      applyPrefs();
+    }
+  });
+
+  // Detail Sheet & Scrubber Wiring
+  sheetSessions.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const toggleBtn = t?.closest('[data-scrub-toggle]');
+    if (toggleBtn) {
+      e.stopPropagation();
+      const pop = sheetSessions.querySelector('[data-scrub-popover]');
+      if (pop) {
+        const opening = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !opening);
+        toggleBtn.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+          const cur = pop.querySelector('[aria-selected="true"]') as HTMLElement | null;
+          cur?.scrollIntoView({ block: 'center' });
+        }
+      }
+      return;
+    }
+    const yrBtn = t?.closest('[data-scrub-year]');
+    if (yrBtn) {
+      e.stopPropagation();
+      const targetY = yrBtn.getAttribute('data-scrub-year') || '';
+      sheetSessions.querySelectorAll('[data-scrub-year]').forEach((b) =>
+        b.setAttribute('aria-pressed', String((b.getAttribute('data-scrub-year') || '') === targetY))
+      );
+      sheetSessions.querySelectorAll('[data-row-year]').forEach((row) => {
+        const ry = row.getAttribute('data-row-year') || '';
+        row.classList.toggle('hidden', Boolean(targetY && ry !== targetY));
+      });
+      return;
+    }
+    const btn = t?.closest('[data-sheet-session]');
+    if (btn) openSheet(btn.getAttribute('data-sheet-session') || '');
+  });
+
+  sheetBody.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-toggle-extra-docs]');
+    if (!btn) return;
+    const extra = btn.previousElementSibling;
+    if (!extra || !extra.hasAttribute('data-extra-docs')) return;
+    const opening = extra.classList.contains('hidden');
+    extra.classList.toggle('hidden', !opening);
+    btn.setAttribute('aria-expanded', String(opening));
+    const cnt = btn.getAttribute('data-extra-count') || '';
+    btn.innerHTML = opening
+      ? '<span>折りたたむ</span><span aria-hidden="true">▴</span>'
+      : `<span>＋ ほか${escHtml(cnt)}件の資料を表示</span><span aria-hidden="true">▾</span>`;
+  });
+
+  sheetCopyBtn.addEventListener('click', async () => {
+    if (!state.activeSheetId) return;
+    const url = new URL(joinBase(`/meetings/${state.activeSheetId}/`), window.location.origin).toString();
+    try {
+      await navigator.clipboard.writeText(url);
+      showHud('URLをコピーしました');
+    } catch {
+      showHud(url);
+    }
+  });
+
+  sheetReadToggle.addEventListener('click', () => {
+    if (!state.activeSheetId) return;
+    if (readIds.has(state.activeSheetId)) {
+      readIds.delete(state.activeSheetId);
+      sheetReadToggle.textContent = '確認済にする';
+      showHud('未読に戻しました');
+    } else {
+      readIds.add(state.activeSheetId);
+      sheetReadToggle.textContent = '未読に戻す';
+      showHud('確認済にしました');
+    }
+    saveJson(READ_KEY, Array.from(readIds));
+  });
+
+  sheetClose.addEventListener('click', closeSheet);
+  sheetBackdrop.addEventListener('click', (e) => {
+    if (e.target === sheetBackdrop) closeSheet();
+  });
+
+  cmdBackdrop.addEventListener('click', (e) => {
+    if (e.target === cmdBackdrop) closeCmd();
+  });
+  cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+  cmdList.addEventListener('click', (e) => {
+    const item = (e.target instanceof Element ? e.target : null)?.closest('[data-cmd-idx]');
+    if (item) cmdEntries[Number(item.getAttribute('data-cmd-idx'))]?.action();
+  });
+
+  window.addEventListener('open-quick-search', openCmd);
+  window.addEventListener('hashchange', () => {
+    readInitialUrlState();
+    render();
+  });
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdBackdrop.getAttribute('data-open') === 'true') closeCmd();
+      else openCmd();
+      return;
+    }
+
+    if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+      e.preventDefault();
+      if (settingsBackdrop.getAttribute('data-open') === 'true') closeSettings();
+      else openSettings();
+      return;
+    }
+
+    if (cmdBackdrop.getAttribute('data-open') === 'true') {
+      if (e.key === 'Escape') closeCmd();
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!cmdEntries.length) return;
+        cmdActiveIdx = (cmdActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + cmdEntries.length) % cmdEntries.length;
+        cmdList.querySelectorAll('.cmd-item').forEach((el, i) => el.setAttribute('aria-selected', String(i === cmdActiveIdx)));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        cmdEntries[cmdActiveIdx]?.action();
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (!colFilterPopover.classList.contains('hidden')) {
+        closeColFilterPopover();
+        return;
+      }
+      if (settingsBackdrop.getAttribute('data-open') === 'true') {
+        closeSettings();
+        return;
+      }
+      if (state.activeSheetId) {
+        closeSheet();
+        return;
+      }
+      if (!councilPopover.classList.contains('hidden')) {
+        closeCouncilPopover();
+        return;
+      }
+      if (!periodPopover.classList.contains('hidden')) {
+        closePeriodPopover();
+        return;
+      }
+      if (!dockFilterPopover.classList.contains('hidden')) {
+        closeFilterPopover();
+        return;
+      }
+    }
+
+    if (typing || state.activeSheetId || settingsBackdrop.getAttribute('data-open') === 'true') return;
+
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      openCmd();
+    } else if (e.key === '1') {
+      state.view = 'timeline';
+      syncUrlState();
+      render();
+      showHud('年表');
+    } else if (e.key === '2') {
+      state.view = 'archive';
+      syncUrlState();
+      render();
+      showHud('一覧・検索');
+    } else if (e.key === '[' && state.view === 'timeline' && scrollApi) {
+      scrollApi.panBy(-1);
+    } else if (e.key === ']' && state.view === 'timeline' && scrollApi) {
+      scrollApi.panBy(1);
+    } else if (e.key.toLowerCase() === 't' && state.view === 'timeline' && scrollApi) {
+      scrollApi.jumpToToday();
+      showHud('今日へ移動');
+    } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const next = prefs.theme === 'dark' ? 'light' : 'dark';
+      updatePrefs({ theme: next });
+      showHud(next === 'dark' ? 'ダーク外観' : 'ライト外観');
+    }
+  });
+
+  readInitialUrlState();
+  render();
+  if (openSearchOnBoot) {
+    openCmd();
+    syncUrlState();
+  }
+</script>

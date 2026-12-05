@@ -1,0 +1,65 @@
+{
+  "id": "daigakuin-126",
+  "contentHash": "fddf09a92851",
+  "enrichedAt": "2026-12-04T22:44:40+09:00",
+  "model": "primary-source-verified",
+  "headline": "日本成長戦略17分野と連動した大学院論点・リスキリング事業22億円",
+  "summary": [
+    "内閣の日本成長戦略本部・日本成長戦略会議（17の戦略分野と8つの分野横断課題）を踏まえ、大学院教育を取り巻く最新政策動向と今後の論点が整理されました。",
+    "大学等における社会人学び直しとして、令和7年度補正予算22億円の「産学連携リ・スキリング・エコシステム構築事業（REFRESH）」の推進状況が示されました。",
+    "令和7年学校基本調査に基づく大学院設置状況（国立100%・公立89%・私立79%が大学院を設置）等の基礎データも更新されました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "研究支援",
+    "教務",
+    "法人・経営"
+  ],
+  "themes": [
+    "graduate-kosen",
+    "chi-no-sowa"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "minutesHighlights": [],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/000439403.pdf",
+      "note": "令和8年7月13日開催の議題・配布資料一覧"
+    },
+    {
+      "title": "【資料1】大学院教育を取り巻く政策動向と今後の論点",
+      "url": "https://www.mext.go.jp/content/000439404.pdf",
+      "note": "日本成長戦略会議（17戦略分野）を踏まえた大学院政策の論点整理"
+    },
+    {
+      "title": "【資料2】「学び続ける社会の実現」に向けた大学におけるリ・スキリングの充実について",
+      "url": "https://www.mext.go.jp/content/000439405.pdf",
+      "note": "産学連携リ・スキリング・エコシステム構築事業（REFRESH・22億円）の概要"
+    },
+    {
+      "title": "【参考資料】大学院関連参考資料集",
+      "url": "https://www.mext.go.jp/content/000439406.pdf",
+      "note": "令和7年学校基本調査を含む大学院関連の統計・キャリアパス参考資料集"
+    }
+  ],
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "産学連携リ・スキリング事業（REFRESH）の枠組みを社会人リカレント企画へ参照",
+      "deadline": "公募確認時"
+    }
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ]
+}

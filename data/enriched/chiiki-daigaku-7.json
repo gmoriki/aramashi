@@ -1,0 +1,79 @@
+{
+  "headline": "特別委員ヒアリングを通じ今後の地域大学振興の取組を具体化",
+  "summary": [
+    "特別委員4名（資料1-1〜1-4）から地域大学の連携・人材育成の実践に関するヒアリングを実施しました。",
+    "事務局資料「今後の地域大学振興の取組に向けて」（資料2）をもとに、地方圏の高等教育アクセス維持と支援策を議論しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "入試"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第6回（2026年7月2日）",
+    "points": [
+      "第6回の令和8年度プラン確認を受け、次期振興策に向けた具体取組案（資料2）の議論へ移りました。"
+    ]
+  },
+  "actionItems": [],
+  "minutesHighlights": [
+    "特別委員ヒアリングおよび今後の地域大学振興施策に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_1.pdf",
+      "note": "公式配付資料（102KB）"
+    },
+    {
+      "title": "【資料1-1】小林特別委員資料",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_2.pdf",
+      "note": "公式配付資料（248KB）"
+    },
+    {
+      "title": "【資料1-2】小原特別委員資料",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_3.pdf",
+      "note": "公式配付資料（1.1MB）"
+    },
+    {
+      "title": "【資料1-3】松永特別委員資料",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_4.pdf",
+      "note": "公式配付資料（2.1MB）"
+    },
+    {
+      "title": "【資料1-4】松村特別委員資料",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_5.pdf",
+      "note": "公式配付資料（660KB）"
+    },
+    {
+      "title": "【資料2】今後の地域大学振興の取組に向けて",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_12.pdf",
+      "note": "公式配付資料（6.9MB）"
+    },
+    {
+      "title": "【参考資料1-1】地域大学振興に関する有識者会議設置要綱",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_7.pdf",
+      "note": "公式配付資料（176KB）"
+    },
+    {
+      "title": "【参考資料1-2】地域大学振興に関する有識者会議委員名簿",
+      "url": "https://www.mext.go.jp/content/20260805-mxt_daigakuc01-000051244_8.pdf",
+      "note": "公式配付資料（179KB）"
+    }
+  ],
+  "contentHash": "d17a46c85583",
+  "curated": true
+}

@@ -1,0 +1,84 @@
+{
+  "headline": "令和8年度地域大学振興プランと高校・総務省連携施策を共有",
+  "summary": [
+    "「令和8年度地域大学振興プラン」（資料1-1）および令和8年度地域大学振興室予算事業（資料1-2）を提示しました。",
+    "高校から大学・大学院を通じた人材育成システム改革ビジョン（資料1-3）や総務省「ふるさとミライカレッジ」（資料1-5）との連携を確認しました。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "法人・経営",
+    "入試",
+    "教務"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "入試",
+      "action": "高大接続・高校教育改革（資料1-3・1-4）と自大学の地域枠・総合型選抜の関係を確認する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "令和8年度地域大学振興プランと省庁連携に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_1.pdf",
+      "note": "公式配付資料（112KB）"
+    },
+    {
+      "title": "【資料1-1】地域大学振興に関する有識者会議における議論及び令和8年度地域大学振興プラン",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_2.pdf",
+      "note": "公式配付資料（2.6MB）"
+    },
+    {
+      "title": "【資料1-2】令和8年度地域大学振興室予算事業",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_3.pdf",
+      "note": "公式配付資料（852KB）"
+    },
+    {
+      "title": "【資料1-3】高校から大学・大学院等を通した人材育成システム改革ビジョン",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_4.pdf",
+      "note": "公式配付資料（4.2MB）"
+    },
+    {
+      "title": "【資料1-4】高校教育改革(高等学校振興課)",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_5.pdf",
+      "note": "公式配付資料（1.2MB）"
+    },
+    {
+      "title": "【資料1-5】ふるさとミライカレッジ(総務省地域政策課)",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_6.pdf",
+      "note": "公式配付資料（1.7MB）"
+    },
+    {
+      "title": "【資料1-6】地方公共団体と地方大学の連携による雇用創出・若者定着の促進に対する特別交付税措置(総務省財務調査課)",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_7.pdf",
+      "note": "公式配付資料（377KB）"
+    },
+    {
+      "title": "【資料1-7】経済産業省での産業人材育成政策(経済産業省産業人材課)",
+      "url": "https://www.mext.go.jp/content/20260702-mxt_daigakuc01-000050775_8.pdf",
+      "note": "公式配付資料（2.2MB）"
+    }
+  ],
+  "contentHash": "fd344cb7eb3e",
+  "curated": true
+}

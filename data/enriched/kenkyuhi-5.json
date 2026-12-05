@@ -1,0 +1,48 @@
+{
+  "headline": "科研費の「学術審査とAI」および人材育成機能の強化を議論",
+  "summary": [
+    "科研費のピアレビュー・審査プロセスにおけるAI活用と留意点（「学術審査とAIについて」）を議題として審議しました。",
+    "「基盤研究」の役割・在り方と、科研費における若手研究者等の人材育成機能強化を検討しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "研究支援",
+    "情報・AI"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "graduate-kosen"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "科研費の申請書作成・審査におけるAI利用ルール動向を学内研究公正・研究推進部門で把握する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "学術審査とAI、基盤研究、人材育成機能に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "第5回研究費部会資料",
+      "url": "https://www.mext.go.jp/content/20260602-mxt_gakjokik-000050033_1.pdf",
+      "note": "公式配付資料（6.0MB）"
+    }
+  ],
+  "contentHash": "c80ce09aa782",
+  "curated": true
+}

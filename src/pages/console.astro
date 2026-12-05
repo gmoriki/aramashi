@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkspaceApp from '../components/WorkspaceApp.astro';
+import { dataset } from '../lib/data';
+---
+
+<BaseLayout
+  title="審議会・国会の年表"
+  description={dataset.site.subtitle}
+  currentPath="/console/"
+  workspaceChrome={true}
+>
+  <WorkspaceApp />
+</BaseLayout>

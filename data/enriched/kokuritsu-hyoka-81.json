@@ -1,0 +1,42 @@
+{
+  "headline": "第12期国立大学法人評価委員会が発足、委員長選任を書面実施",
+  "summary": [
+    "第12期国立大学法人評価委員会の総会委員名簿を公表し、委員長選任を書面による意見聴取で実施しました。",
+    "評価委員会の構成・主な所掌事務および国立大学法人評価委員会令を確認し、第5期評価に向けた体制を整えました。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "法人・経営",
+    "IR・評価"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [],
+  "minutesHighlights": [
+    "第12期委員名簿および委員長選任の議事要旨が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1】第12期国立大学法人評価委員会総会委員名簿",
+      "url": "https://www.mext.go.jp/content/20260902-mxt_hojinka-000051935_1.pdf",
+      "note": "公式配付資料（157KB）"
+    },
+    {
+      "title": "【参考資料】国立大学法人評価委員会の構成・主な所掌事務、国立大学法人評価委員会令",
+      "url": "https://www.mext.go.jp/content/20260902-mxt_hojinka-000051935_02.pdf",
+      "note": "公式配付資料（402KB）"
+    }
+  ],
+  "contentHash": "5175ffc45671",
+  "curated": true
+}

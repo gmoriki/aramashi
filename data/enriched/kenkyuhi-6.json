@@ -1,0 +1,48 @@
+{
+  "headline": "科研費「国際共同研究強化」「学術変革研究」「基盤研究」の見直し",
+  "summary": [
+    "「国際共同研究強化」種目の見直し方針と、「学術変革研究」種目群の運用状況を審議しました。",
+    "科研費の中核である「基盤研究」の役割・在り方について、第5回に続き議論を深めました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "研究支援"
+  ],
+  "themes": [
+    "graduate-kosen"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第5回（2026年6月3日）",
+    "points": [
+      "第5回のAI審査・人材育成論点から、国際共同研究強化および学術変革研究など個別種目の制度設計へ議論を広げました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "国際共同研究強化・学術変革研究の見直し論点を学内申請支援資料へ反映する",
+      "deadline": "次期公募前"
+    }
+  ],
+  "minutesHighlights": [
+    "国際共同研究強化・学術変革研究・基盤研究に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "第6回研究費部会資料",
+      "url": "https://www.mext.go.jp/content/20260723_mxt_gakjokik-000051154_1.pdf",
+      "note": "公式配付資料（1.9MB）"
+    }
+  ],
+  "contentHash": "3102d03f5d8f",
+  "curated": true
+}

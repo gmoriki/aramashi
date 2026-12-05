@@ -1,0 +1,170 @@
+/* ==========================================================================
+   あらまし Design System — Single Source of Truth Tokens
+   Palette anchored to gmoriki.com deep evergreen (#165940) + Light Paper / Dark Pine Sumi
+   4px/8px architectural spacing rhythm, WCAG AA+ ink ramp, normalized property columns
+   ========================================================================== */
+
+:root {
+  /* 1. Surfaces (Light Paper + gmoriki.com Botanical Whisper) */
+  --bg: #fcfcfa;
+  --surface: #f2f5f1;
+  --surface-2: #e7eeea;
+  --surface-3: #dce5df;
+  --future-bg: #f4f7f4;
+  --rail-ribbon: #d5dfd8;
+  --month-band: rgba(22, 89, 64, 0.024);
+  --row-hover: rgba(22, 89, 64, 0.026);
+
+  /* 2. Ink Hierarchy (WCAG AA/AAA mathematically verified on --bg) */
+  --ink-1: #171b18; /* 16.95:1 AAA — primary titles, dates, active controls (gmoriki.com ink) */
+  --ink-2: #455249; /*  8.00:1 AAA — body prose, status labels, secondary text */
+  --ink-3: #5f6d63; /*  5.30:1 AA  — metadata, captions, muted labels */
+
+  /* 3. Structural Hairlines (gmoriki.com botanical hairlines) */
+  --grid-hairline: rgba(23, 27, 24, 0.06);
+  --line: #dce3dc;
+  --line-strong: #c5d1c6;
+
+  /* 4. Brand Green (gmoriki.com #165940) & Semantic Signal */
+  --brand: #165940;         /*  8.06:1 AAA on --bg, 7.02:1 AAA on #e7eeea */
+  --brand-deep: #0b3324;
+  --brand-soft: #e7eeea;
+  --brand-border: #80a18d;
+
+  --accent: #165940;        /*  8.06:1 AAA — links, milestones, active navigation focus */
+  --accent-bg: #e7eeea;
+  --accent-border: #80a18d;
+
+  --signal: #9a4706;        /*  6.24:1 AA — fresh materials before minutes (autumn ginkgo amber) */
+  --signal-bg: #fef3c7;
+  --signal-border: #f59e0b;
+  --now-bg: #165940;        /*  8.28:1 AAA with #ffffff — Today indicator */
+  --now-fg: #ffffff;
+
+  /* 5. Command Surface (Deep Pine Sumi Floating Dock & HUD) */
+  --dock-bg: rgba(11, 31, 22, 0.94);
+  --dock-solid: #0b1f16;
+  --dock-border: rgba(228, 238, 233, 0.16);
+  --dock-fg: #f2f5f1;
+  --dock-muted: #a6b9ad;
+
+  /* 6. Focus Ring */
+  --focus-ring: 0 0 0 1px var(--bg), 0 0 0 2.5px var(--brand);
+
+  /* 7. Architectural Spacing Scale (4px base, 8px primary rhythm) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+
+  /* 8. Semantic Layout Rhythm (Inner Content Width + Fluid Outer Margin)
+     - Editorial pages (/about, /themes): 1080px inner (75% at 1440px)
+     - Reading pages (/meetings/[id], /terms): 860px inner column inside 1080px chrome
+     - Console timeline (/console): 1240px inner (4-column horizontal workspace)
+     - Fluid outer margin: clamp(20px, 5vw, 64px) guarantees >=5% / 64px floor on laptops */
+  --max-w-editorial: 1080px;
+  --max-w-console: 1240px;
+  --max-w-reading: 860px;
+  --max-w: var(--max-w-editorial);
+  --shell-w: var(--max-w-editorial);
+  --page-margin: clamp(20px, 5vw, 64px);
+  --page-margin-mobile: var(--space-4);     /* 16px mobile horizontal margin */
+  --masthead-h: 48px;
+  --masthead-gap-desktop: var(--space-6);   /* 24px breathing room below top menu (/console) */
+  --masthead-gap-mobile: var(--space-3);    /* 12px breathing room below mobile rail */
+  --detail-top-desktop: var(--space-12);    /* 48px top breathing room on editorial pages */
+  --toolbar-gap: var(--space-4);            /* 16px breathing room above timeline frame */
+  --gutter-desktop: var(--page-margin);     /* backward-compat alias */
+  --gutter-mobile: var(--page-margin-mobile);
+  --dock-clearance: 96px;
+
+  /* 9. Normalized Timeline Table Geometry (Entity | Status | Track | Upcoming) */
+  --rm-left-w: 224px;
+  --rm-status-w: 164px;
+  --rm-right-w: 232px;
+  --rm-row-h: 92px;
+  --rm-tick-h: 11px;
+
+  /* 10. Concentric Architectural Radii (No full-pill radii) */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+
+  /* 11. Typography */
+  --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+
+  --text-page: 1.625rem;      /* 26px */
+  --text-section: 1.2rem;     /* 19.2px */
+  --text-body: 0.96875rem;    /* 15.5px */
+  --text-meta: 0.875rem;      /* 14px */
+  --text-micro: 0.8125rem;    /* 13px */
+
+  /* 12. Motion (Targeted properties only; avoid blanket property transitions) */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 110ms;
+  --dur-base: 160ms;
+  --dur-panel: 200ms;
+}
+
+html[data-theme='dark'] {
+  /* 1. Surfaces (Deep Pine Sumi) */
+  --bg: #0d1210;
+  --surface: #141b17;
+  --surface-2: #1c2520;
+  --surface-3: #26332c;
+  --future-bg: #111814;
+  --rail-ribbon: #283830;
+  --month-band: rgba(231, 238, 234, 0.024);
+  --row-hover: rgba(92, 196, 152, 0.036);
+
+  /* 2. Ink Hierarchy (WCAG AA/AAA mathematically verified on --bg) */
+  --ink-1: #f1f4f2; /* 17.07:1 AAA */
+  --ink-2: #b6c2ba; /* 10.27:1 AAA */
+  --ink-3: #85948a; /*  5.94:1 AA  */
+
+  /* 3. Structural Hairlines */
+  --grid-hairline: rgba(231, 238, 234, 0.06);
+  --line: rgba(231, 238, 234, 0.11);
+  --line-strong: rgba(231, 238, 234, 0.24);
+
+  /* 4. Brand Green & Semantic Signal */
+  --brand: #5cc498;         /*  8.82:1 AAA */
+  --brand-deep: #071f16;
+  --brand-soft: rgba(92, 196, 152, 0.14);
+  --brand-border: rgba(92, 196, 152, 0.42);
+
+  --accent: #5cc498;        /*  8.82:1 AAA */
+  --accent-bg: rgba(92, 196, 152, 0.14);
+  --accent-border: rgba(92, 196, 152, 0.42);
+
+  --signal: #fbbf24;        /* 11.32:1 AAA */
+  --signal-bg: rgba(245, 158, 11, 0.16);
+  --signal-border: rgba(251, 191, 36, 0.48);
+  --now-bg: #5cc498;        /*  8.06:1 AAA with #071f16 */
+  --now-fg: #071f16;
+
+  /* 5. Command Surface */
+  --dock-bg: rgba(18, 27, 22, 0.96);
+  --dock-solid: #121b16;
+  --dock-border: rgba(231, 238, 234, 0.16);
+  --dock-fg: #f1f4f2;
+  --dock-muted: #9eb0a4;
+
+  /* 6. Focus Ring */
+  --focus-ring: 0 0 0 1px #0d1210, 0 0 0 2.5px #5cc498;
+}
+
+html[data-density='compact'] {
+  --rm-row-h: 78px;
+  --rm-tick-h: 8px;
+}

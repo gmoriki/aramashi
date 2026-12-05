@@ -1,0 +1,67 @@
+{
+  "headline": "大学病院運営の構造転換検討会が発足、現状課題と工程案を提示",
+  "summary": [
+    "令和8年度に新設された「大学病院運営の構造転換に向けた方策に関する検討会」の第1回を開催しました。",
+    "大学病院が果たすべき役割と収支・勤務環境等の現状課題（資料3）および今後の開催スケジュール案（資料4）を確認しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "研究支援"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "医学部あり"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "資料3（現状と課題）と資料4（今後の開催スケジュール案）を経営企画・病院事務で共有する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "第1回の現状課題に関する議事録（公開部分）が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "次第_大学病院運営の構造転換に向けた方策に関する検討会(第1回)会議次第",
+      "url": "https://www.mext.go.jp/content/20260930-mxt_igaku-000052281-0.pdf",
+      "note": "公式配付資料（94KB）"
+    },
+    {
+      "title": "資料1_大学病院の構造転換検討会設置要綱",
+      "url": "https://www.mext.go.jp/content/20260930-mxt_igaku-000052281-1.pdf",
+      "note": "公式配付資料（225KB）"
+    },
+    {
+      "title": "資料2_検討会の公開について",
+      "url": "https://www.mext.go.jp/content/20260930-mxt_igaku-000052281-2.pdf",
+      "note": "公式配付資料（96KB）"
+    },
+    {
+      "title": "資料3_大学病院が果たすべき役割等に関する現状と課題",
+      "url": "https://www.mext.go.jp/content/20260930-mxt_igaku-000052281-3.pdf",
+      "note": "公式配付資料（7.7MB）"
+    },
+    {
+      "title": "資料4_今後の開催スケジュール案",
+      "url": "https://www.mext.go.jp/content/20260930-mxt_igaku-000052281-4.pdf",
+      "note": "公式配付資料（90KB）"
+    }
+  ],
+  "contentHash": "108906268ef5",
+  "curated": true
+}

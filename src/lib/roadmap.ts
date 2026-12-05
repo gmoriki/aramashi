@@ -1,0 +1,1829 @@
+export interface RoadmapMeetingItem {
+  id: string;
+  councilId: string;
+  councilName: string;
+  sessionNumber: number;
+  termLabel?: string | null;
+  date: string;
+  headline: string;
+  hasDetailedSummary?: boolean;
+  phase: string;
+  agenda?: string[];
+  minutesStatus: string;
+  minutesType: string | null;
+  diffFromPrevious?: {
+    hasDiff: boolean;
+    previousRef: string;
+    points: string[];
+  };
+  documents?: { title: string; url: string; size: string; note: string }[];
+  docCount?: number;
+  actionItems?: { dept: string; action: string; deadline: string }[];
+  summary?: string[];
+}
+
+export interface RoadmapRowInput {
+  id?: string;
+  title: string;
+  phase: string;
+  sub: string;
+  stageIdx: number;
+  href: string;
+  external?: boolean;
+  futureDate: string;
+  futureLabel: string;
+  councilIds?: string[];
+  items: RoadmapMeetingItem[];
+}
+
+/** 'recent3m' (default, 1-screen fit), 'recent6m' ('recent' alias), 'all' (full span), or 4-digit year ('2026'..'2019') */
+export type RoadmapWindow = 'recent3m' | 'recent6m' | 'recent' | 'all' | string;
+
+export interface RoadmapRenderOptions {
+  rows: RoadmapRowInput[];
+  phases: string[];
+  todayIso: string;
+  leftHeaderLabel: string;
+  rightHeaderLabel?: string;
+  axis: 'theme' | 'council';
+  windowMode?: RoadmapWindow;
+  showFooter?: boolean;
+  showMilestoneColumn?: boolean;
+  filterablePhases?: boolean;
+  activePhase?: string;
+  readIds?: Set<string>;
+  pinnedIds?: Set<string>;
+  latestMeeting?: RoadmapMeetingItem | null;
+}
+
+const DAY_MS = 86400000;
+
+const COUNCIL_SHORT_CUE: Record<string, string> = {
+  'daigaku-bunkakai': '大学分科',
+  'shitsu-hosho': '質保証',
+  'arata-hyoka-wg': '評価WG',
+  daigakuin: '大学院',
+  'chiiki-daigaku': '地域大学',
+  'kosen-kinou': '高専検討',
+  'kokuritsu-koufukin': '交付金',
+  'kokuritsu-hyoka': '国大評価',
+  'shidai-2040': '私大検討',
+  'daigaku-byoin': '大学病院',
+  'chukyo-soukai': '中教審総会',
+  'chukyo-kihonkeikaku': '基本計画',
+  'koutou-arikata': '高等教育特',
+  'tokurei-seido': '特例制度',
+  'ninsho-shinsa': '認証審査',
+  'digital-kiban': 'デジタル',
+  'kyoin-yosei': '教員養成',
+  'nyushi-kyogikai': '入試協議',
+  'gakusei-chosa': '学生調査',
+  'digital-jinzai': 'デジタル材',
+  'shisan-unyo': '資産運用',
+  'kokuritsu-kaikei': '国大会計',
+  'governance-code': 'ガバナンス',
+  'kokuritsu-kinou': '国大機能',
+  'gakkou-kaikei': '私学会計',
+  'gakkou-kaikei-wg': '私学会計WG',
+  'shigaku-kyosai': '私学共済',
+  'hakase-katsuyaku': '博士活躍',
+  'job-intern': '研究ｲﾝﾀｰﾝ',
+  'takuetsu-daigaku': '国際卓越',
+  'ai-for-science': 'AI×科学',
+  'digital-library': '図書館DX',
+  'kagaku-saiko': '科学再興',
+  'kokuritsu-shisetu': '国大施設',
+  'kokuritsu-5ki-wg': '第5期WG',
+  'kokuritsu-soshiki-wg': '組織見直',
+  'kokuritsu-bunkakai': '国大分科',
+  'gakujutsu-bunkakai': '学術分科',
+  kenkyuhi: '研究費',
+  'kenkyu-kankyo': '研究環境',
+  'kyodou-kyoten': '共同拠点',
+  'jinbun-shakai': '人社特別',
+  'senshu-shitsu': '専修学校',
+  'jinzai-ikusei': '人材育成',
+  'csti-plenary': 'CSTI本会',
+  'kyouiku-mirai': '教育未来',
+  'digital-gyozai': 'デジタル行財',
+  'zaisei-shingi': '財政審',
+  'diet-mext': '国会',
+};
+
+export function councilShortCue(councilId: string, councilName: string): string {
+  if (COUNCIL_SHORT_CUE[councilId]) return COUNCIL_SHORT_CUE[councilId];
+  return (councilName || '').replace(/^中教審\s*/, '').slice(0, 5);
+}
+
+export function escHtml(str: unknown): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function fmtDateDot(iso: string): string {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return y && m && d ? `${y}.${m}.${d}` : iso;
+}
+
+export function fmtMonthDay(iso: string): string {
+  if (!iso) return '';
+  const [, m, d] = iso.split('-');
+  if (!m || !d) return iso;
+  return `${Number(m)}/${Number(d)}`;
+}
+
+export function sessionText(
+  m: Pick<RoadmapMeetingItem, 'councilId' | 'sessionNumber' | 'termLabel'>
+): string {
+  if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
+  if (m.councilId === 'zaisei-shingi') return '分科会';
+  if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
+  return `第${m.sessionNumber}回`;
+}
+
+export function sessionShortCue(
+  m: Pick<RoadmapMeetingItem, 'councilId' | 'sessionNumber' | 'termLabel'>
+): string {
+  if (m.councilId === 'diet-mext') return '国会';
+  if (m.councilId === 'zaisei-shingi') return '財政審';
+  if (m.termLabel) {
+    const compactTerm = m.termLabel.replace(/^第/, '');
+    return `${compactTerm}#${m.sessionNumber}`;
+  }
+  return `第${m.sessionNumber}回`;
+}
+
+export function normalizeWindowMode(w?: string | null): RoadmapWindow {
+  if (!w) return 'recent3m';
+  if (w === 'recent') return 'recent6m';
+  if (w === 'all' || w === 'recent3m' || w === 'recent6m' || /^\d{4}$/.test(w)) return w;
+  return 'recent3m';
+}
+
+export function windowModeLabel(w: RoadmapWindow): string {
+  const nw = normalizeWindowMode(w);
+  if (nw === 'recent3m') return '直近3ヶ月';
+  if (nw === 'recent6m') return '直近半年';
+  if (nw === 'all') return '全期間';
+  return `${nw}年`;
+}
+
+export function fmtYearMonthDayShort(iso: string): string {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  if (!y || !m || !d) return iso;
+  return `'${y.slice(2)}.${Number(m)}/${Number(d)}`;
+}
+
+export function statusGlyphSvg(stageIdx: number): string {
+  if (stageIdx >= 3) {
+    return `<svg class="rm-status-glyph is-stage-3" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" /><circle cx="8" cy="8" r="3.2" fill="currentColor" /></svg>`;
+  }
+  if (stageIdx === 2) {
+    return `<svg class="rm-status-glyph is-stage-2" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" /><path d="M8 2 A6 6 0 1 1 2 8 L8 8 Z" fill="currentColor" /></svg>`;
+  }
+  if (stageIdx === 1) {
+    return `<svg class="rm-status-glyph is-stage-1" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" /><path d="M8 2 A6 6 0 0 1 8 14 Z" fill="currentColor" /></svg>`;
+  }
+  return `<svg class="rm-status-glyph is-stage-0" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" /><path d="M8 2 A6 6 0 0 1 14 8 L8 8 Z" fill="currentColor" /></svg>`;
+}
+
+interface MonthBand {
+  leftPct: number;
+  widthPct: number;
+  label: string;
+  isYearStart: boolean;
+  isAlt: boolean;
+  hideLabel: boolean;
+  subTicks?: { leftPct: number; label: string }[];
+}
+
+interface YearSegment {
+  year: number;
+  startTs: number;
+  endTs: number;
+  xStart: number;
+  xEnd: number;
+  padL: number;
+  padR: number;
+}
+
+interface TimelineScale {
+  startTs: number;
+  endTs: number;
+  todayTs: number;
+  showToday: boolean;
+  designWidth: number;
+  padLeftPx: number;
+  padRightPx: number;
+  usableSpanPx: number;
+  todayX: number;
+  sameLaneGapPx: number;
+  minOverallGapPx: number;
+  windowMode: RoadmapWindow;
+  bands: MonthBand[];
+  yearSegments?: YearSegment[];
+}
+
+function parseWindowBounds(
+  windowMode: RoadmapWindow,
+  todayIso: string,
+  allItems?: { date?: string; minutesStatus?: string }[]
+): {
+  startDate: Date;
+  endDate: Date;
+  showToday: boolean;
+  multiYear: boolean;
+} {
+  const nw = normalizeWindowMode(windowMode);
+  const todayTs = Date.parse(`${todayIso}T12:00:00Z`);
+  const todayDate = new Date(todayTs);
+  const currentYear = todayDate.getUTCFullYear();
+
+  if (nw === 'all') {
+    const dated = (allItems || [])
+      .filter((m) => m.minutesStatus !== 'scheduled' && Boolean(m.date))
+      .map((m) => m.date as string)
+      .sort();
+    const minIso = dated[0] || '2019-01-01';
+    const maxIso = dated[dated.length - 1] || todayIso;
+    const minDate = new Date(Date.parse(`${minIso}T12:00:00Z`));
+    const maxDate = new Date(Date.parse(`${maxIso}T12:00:00Z`));
+    const spanMonths =
+      (todayDate.getUTCFullYear() - minDate.getUTCFullYear()) * 12 +
+      (todayDate.getUTCMonth() - minDate.getUTCMonth());
+    const startDate =
+      spanMonths > 26
+        ? new Date(Date.UTC(minDate.getUTCFullYear(), 0, 1))
+        : new Date(Date.UTC(minDate.getUTCFullYear(), minDate.getUTCMonth(), 1));
+    const endsInCurrentYear = maxDate.getUTCFullYear() >= currentYear;
+    const endDate = endsInCurrentYear
+      ? todayDate
+      : new Date(Date.UTC(maxDate.getUTCFullYear(), maxDate.getUTCMonth() + 1, 0));
+    const multiYear = startDate.getUTCFullYear() !== endDate.getUTCFullYear();
+    return {
+      startDate,
+      endDate,
+      showToday: endsInCurrentYear,
+      multiYear,
+    };
+  }
+
+  if (/^\d{4}$/.test(nw)) {
+    const y = Number(nw);
+    if (y === currentYear) {
+      return {
+        startDate: new Date(Date.UTC(y, 0, 1)),
+        endDate: todayDate,
+        showToday: true,
+        multiYear: false,
+      };
+    }
+    return {
+      startDate: new Date(Date.UTC(y, 0, 1)),
+      endDate: new Date(Date.UTC(y, 11, 31)),
+      showToday: false,
+      multiYear: false,
+    };
+  }
+
+  const monthsBack = nw === 'recent6m' ? 6 : 3;
+  const startDate = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth() - monthsBack, 1));
+  return {
+    startDate,
+    endDate: todayDate,
+    showToday: true,
+    multiYear: startDate.getUTCFullYear() !== todayDate.getUTCFullYear(),
+  };
+}
+
+export function filterMeetingsByWindow<T extends { date: string; minutesStatus?: string }>(
+  meetings: T[],
+  windowMode: RoadmapWindow,
+  todayIso: string
+): T[] {
+  const nw = normalizeWindowMode(windowMode);
+  if (nw === 'all') {
+    return meetings.filter((m) => m.minutesStatus === 'scheduled' || Boolean(m.date));
+  }
+  const { startDate, endDate, showToday } = parseWindowBounds(nw, todayIso);
+  const startIso = startDate.toISOString().slice(0, 10);
+  const endIso = endDate.toISOString().slice(0, 10);
+
+  return meetings.filter((m) => {
+    if (m.minutesStatus === 'scheduled') return showToday;
+    if (!m.date) return false;
+    return m.date >= startIso && m.date <= endIso;
+  });
+}
+
+function buildTimelineScale(
+  todayIso: string,
+  windowMode: RoadmapWindow,
+  showRightCol: boolean,
+  rows: RoadmapRowInput[],
+  compact = false
+): TimelineScale & { multiYear: boolean } {
+  const nw = normalizeWindowMode(windowMode);
+  const allItems = rows.flatMap((r) => r.items);
+  const todayTs = Date.parse(`${todayIso}T12:00:00Z`);
+  const { startDate, endDate, showToday, multiYear } = parseWindowBounds(nw, todayIso, allItems);
+  const startTs = startDate.getTime();
+  const endTs = endDate.getTime();
+  const spanDays = Math.max(60, (endTs - startTs) / DAY_MS);
+  const spanMonths =
+    (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 +
+    (endDate.getUTCMonth() - startDate.getUTCMonth()) +
+    1;
+  const useYearBands = nw === 'all' && spanMonths > 26;
+
+  const sameLaneGapPx = compact
+    ? nw === 'all'
+      ? 68
+      : 60
+    : nw === 'all'
+      ? 88
+      : nw === 'recent3m'
+        ? 80
+        : 78;
+  const minOverallGapPx = compact ? 26 : 36;
+
+  // Piecewise adaptive year-bounded layout for multi-year 'all' mode:
+  // Every year gets width proportional to its peak row density so zero labels collide
+  // and zero meetings ever drift across year boundaries.
+  if (useYearBands) {
+    const startY = startDate.getUTCFullYear();
+    const endY = endDate.getUTCFullYear();
+    const yearsList: number[] = [];
+    for (let y = startY; y <= endY; y += 1) yearsList.push(y);
+
+    const yearSegments: YearSegment[] = [];
+    let cursorX = 0;
+
+    for (let idx = 0; idx < yearsList.length; idx += 1) {
+      const y = yearsList[idx];
+      const yPrefix = `${y}-`;
+      let maxInYear = 0;
+      for (const r of rows) {
+        const cnt = r.items.filter(
+          (m) => m.minutesStatus !== 'scheduled' && (m.date || '').startsWith(yPrefix)
+        ).length;
+        if (cnt > maxInYear) maxInYear = cnt;
+      }
+
+      const isLast = idx === yearsList.length - 1;
+      const isTodayYear = isLast && showToday;
+      const yStartTs = Date.UTC(y, 0, 1);
+      const yEndTs = isTodayYear ? endTs : Date.UTC(y, 11, 31);
+
+      const padL = maxInYear === 0 ? 10 : compact ? 34 : 44;
+      const padR = maxInYear === 0 ? 10 : isTodayYear ? (compact ? 60 : 78) : compact ? 34 : 44;
+      let widthPx: number;
+      if (maxInYear === 0) {
+        widthPx = compact ? 58 : 76;
+      } else {
+        const lanesNeeded = Math.ceil(maxInYear / 2);
+        widthPx = Math.max(compact ? 116 : 152, (lanesNeeded - 1) * sameLaneGapPx + padL + padR + (compact ? 22 : 32));
+      }
+
+      yearSegments.push({
+        year: y,
+        startTs: yStartTs,
+        endTs: yEndTs,
+        xStart: cursorX,
+        xEnd: cursorX + widthPx,
+        padL,
+        padR,
+      });
+      cursorX += widthPx;
+    }
+
+    const designWidth = Math.max(compact ? 520 : showRightCol ? 780 : 960, cursorX);
+    if (designWidth > cursorX && yearSegments.length > 0) {
+      const extraScale = designWidth / Math.max(1, cursorX);
+      for (const seg of yearSegments) {
+        seg.xStart *= extraScale;
+        seg.xEnd *= extraScale;
+      }
+    }
+
+    const bands: MonthBand[] = yearSegments.map((seg, idx) => {
+      const widthPx = seg.xEnd - seg.xStart;
+      const tooCloseToToday = showToday && designWidth - seg.xStart < (compact ? 74 : 96);
+      const subTicks: { leftPct: number; label: string }[] = [];
+      if (widthPx >= (compact ? 360 : 520)) {
+        const usable = Math.max(1, widthPx - seg.padL - seg.padR);
+        const spanY = Math.max(DAY_MS, seg.endTs - seg.startTs);
+        for (const mNum of [4, 7, 10]) {
+          const mTs = Date.UTC(seg.year, mNum - 1, 1);
+          if (mTs > seg.startTs && mTs < seg.endTs) {
+            const relX = seg.padL + ((mTs - seg.startTs) / spanY) * usable;
+            if (relX > 56 && widthPx - relX > (showToday && idx === yearSegments.length - 1 ? 66 : 36)) {
+              subTicks.push({ leftPct: (relX / widthPx) * 100, label: `${mNum}月` });
+            }
+          }
+        }
+      }
+      return {
+        leftPct: (seg.xStart / designWidth) * 100,
+        widthPct: (widthPx / designWidth) * 100,
+        label: `${seg.year}年`,
+        isYearStart: true,
+        isAlt: idx % 2 === 0,
+        hideLabel: tooCloseToToday,
+        subTicks,
+      };
+    });
+
+    return {
+      startTs,
+      endTs,
+      todayTs,
+      showToday,
+      multiYear,
+      designWidth,
+      padLeftPx: yearSegments[0]?.padL ?? (compact ? 30 : 44),
+      padRightPx: yearSegments[yearSegments.length - 1]?.padR ?? (compact ? 30 : 44),
+      usableSpanPx: Math.max(200, designWidth - (compact ? 60 : 88)),
+      todayX: showToday ? designWidth : designWidth - (compact ? 30 : 44),
+      sameLaneGapPx,
+      minOverallGapPx,
+      windowMode: nw,
+      bands,
+      yearSegments,
+    };
+  }
+
+  // Linear calendar layout for single-year, recent3m, recent6m, and short-span 'all' windows
+  let maxRowItems = 0;
+  for (const r of rows) {
+    const cnt = filterMeetingsByWindow(r.items, nw, todayIso).filter((m) => m.minutesStatus !== 'scheduled').length;
+    if (cnt > maxRowItems) maxRowItems = cnt;
+  }
+  const densityMinWidth =
+    maxRowItems > 0
+      ? Math.ceil(maxRowItems / 2) * (sameLaneGapPx + 4) + (showToday ? (compact ? 112 : 156) : compact ? 84 : 120)
+      : compact
+        ? 520
+        : 760;
+
+  let baseWidth: number;
+  if (compact) {
+    if (nw === 'recent3m') {
+      baseWidth = 540;
+    } else if (nw === 'recent6m') {
+      baseWidth = 840;
+    } else if (nw === 'all') {
+      baseWidth = Math.max(540, Math.min(1300, spanMonths * 58));
+    } else if (nw === todayIso.slice(0, 4)) {
+      baseWidth = 1080;
+    } else if (nw === '2025') {
+      baseWidth = 960;
+    } else {
+      baseWidth = 760;
+    }
+  } else if (nw === 'recent3m') {
+    baseWidth = showRightCol ? 760 : 940;
+  } else if (nw === 'recent6m') {
+    baseWidth = 1240;
+  } else if (nw === 'all') {
+    baseWidth = Math.max(showRightCol ? 780 : 940, Math.min(1800, spanMonths * 76));
+  } else if (nw === todayIso.slice(0, 4)) {
+    baseWidth = 1580;
+  } else if (nw === '2025') {
+    baseWidth = 1380;
+  } else {
+    baseWidth = 1080;
+  }
+  const designWidth = Math.max(baseWidth, densityMinWidth);
+
+  const padLeftPx = compact ? 34 : 44;
+  const padRightPx = showToday ? (compact ? 60 : 68) : compact ? 34 : 44;
+  const usableSpanPx = Math.max(200, designWidth - padLeftPx - padRightPx);
+  const todayX = showToday ? designWidth : designWidth - padRightPx;
+
+  const toDesignX = (ts: number) =>
+    padLeftPx + ((ts - startTs) / (spanDays * DAY_MS)) * usableSpanPx;
+
+  const monthStarts: { ts: number; y: number; m: number }[] = [];
+  const endY = endDate.getUTCFullYear();
+  const endM = endDate.getUTCMonth();
+  let curY = startDate.getUTCFullYear();
+  let curM = startDate.getUTCMonth();
+
+  while (curY < endY || (curY === endY && curM <= endM)) {
+    monthStarts.push({ ts: Date.UTC(curY, curM, 1), y: curY, m: curM + 1 });
+    curM += 1;
+    if (curM > 11) {
+      curM = 0;
+      curY += 1;
+    }
+  }
+
+  const stepMonths = monthStarts.length > 15 ? 2 : 1;
+  const bands: MonthBand[] = monthStarts.map((ms, idx) => {
+    const xStart = idx === 0 ? 0 : Math.max(0, toDesignX(ms.ts));
+    const nextTs =
+      idx + 1 < monthStarts.length
+        ? monthStarts[idx + 1].ts
+        : endTs + (showToday ? 0 : DAY_MS);
+    const xEnd = idx + 1 < monthStarts.length ? Math.min(designWidth, toDesignX(nextTs)) : designWidth;
+    const widthPx = Math.max(0, xEnd - xStart);
+
+    const isFirst = idx === 0;
+    const isYearStart = ms.m === 1;
+    const label = isFirst || isYearStart ? `${ms.y}年${ms.m}月` : `${ms.m}月`;
+    const tooCloseToToday = showToday && designWidth - xStart < (compact ? 96 : 100);
+    const hideByStep = !isFirst && !isYearStart && stepMonths > 1 && idx % stepMonths !== 0;
+
+    return {
+      leftPct: (xStart / designWidth) * 100,
+      widthPct: (widthPx / designWidth) * 100,
+      label,
+      isYearStart,
+      isAlt: idx % 2 === 0,
+      hideLabel: tooCloseToToday || hideByStep,
+    };
+  });
+
+  return {
+    startTs,
+    endTs,
+    todayTs,
+    showToday,
+    multiYear,
+    designWidth,
+    padLeftPx,
+    padRightPx,
+    usableSpanPx,
+    todayX,
+    sameLaneGapPx,
+    minOverallGapPx,
+    windowMode: nw,
+    bands,
+  };
+}
+
+function dateToDesignX(iso: string, scale: TimelineScale): number {
+  const ts = Date.parse(`${iso}T12:00:00Z`);
+  if (Number.isNaN(ts)) return scale.padLeftPx;
+  if (scale.yearSegments?.length) {
+    const y = Number(iso.slice(0, 4));
+    const seg =
+      scale.yearSegments.find((s) => s.year === y) ||
+      (y < scale.yearSegments[0].year
+        ? scale.yearSegments[0]
+        : scale.yearSegments[scale.yearSegments.length - 1]);
+    const left = seg.xStart + seg.padL;
+    const right = Math.max(left, seg.xEnd - seg.padR);
+    const ratio = (ts - seg.startTs) / Math.max(DAY_MS, seg.endTs - seg.startTs);
+    return Math.max(left, Math.min(right, left + Math.max(0, Math.min(1, ratio)) * (right - left)));
+  }
+  const ratio = (ts - scale.startTs) / Math.max(DAY_MS, scale.endTs - scale.startTs);
+  const raw = scale.padLeftPx + ratio * scale.usableSpanPx;
+  const maxX = scale.designWidth - scale.padRightPx;
+  return Math.max(scale.padLeftPx, Math.min(maxX, raw));
+}
+
+interface PositionedNode {
+  m: RoadmapMeetingItem;
+  x: number;
+  lane: 'top' | 'bottom';
+}
+
+function layoutBoundedPoints(
+  pts: PositionedNode[],
+  leftLimit: number,
+  rightLimit: number,
+  minGap: number,
+  laneGap: number
+): PositionedNode[] {
+  if (!pts.length) return pts;
+
+  // Pass 1: Separate same-day / next-day overlaps minimally
+  for (let i = 1; i < pts.length; i += 1) {
+    if (pts[i].x - pts[i - 1].x < minGap) {
+      pts[i].x = pts[i - 1].x + minGap;
+    }
+  }
+  if (pts[pts.length - 1].x > rightLimit) {
+    pts[pts.length - 1].x = rightLimit;
+    for (let i = pts.length - 2; i >= 0; i -= 1) {
+      if (pts[i + 1].x - pts[i].x < minGap) {
+        pts[i].x = Math.max(leftLimit, pts[i + 1].x - minGap);
+      }
+    }
+  }
+
+  // Pass 2: Greedy top-primary lane assignment
+  let lastTop = -Infinity;
+  let lastBottom = -Infinity;
+
+  for (const p of pts) {
+    if (p.x - lastTop >= laneGap) {
+      p.lane = 'top';
+      lastTop = p.x;
+    } else if (p.x - lastBottom >= laneGap) {
+      p.lane = 'bottom';
+      lastBottom = p.x;
+    } else if (lastTop <= lastBottom) {
+      p.lane = 'top';
+      p.x = Math.max(p.x, lastTop + laneGap);
+      lastTop = p.x;
+    } else {
+      p.lane = 'bottom';
+      p.x = Math.max(p.x, lastBottom + laneGap);
+      lastBottom = p.x;
+    }
+  }
+
+  // Pass 3: Per-lane backward clamp so no node ever crosses rightLimit
+  for (const laneName of ['top', 'bottom'] as const) {
+    const lanePts = pts.filter((p) => p.lane === laneName);
+    if (!lanePts.length) continue;
+    if (lanePts[lanePts.length - 1].x > rightLimit) {
+      lanePts[lanePts.length - 1].x = rightLimit;
+      for (let i = lanePts.length - 2; i >= 0; i -= 1) {
+        if (lanePts[i + 1].x - lanePts[i].x < laneGap) {
+          lanePts[i].x = Math.max(leftLimit, lanePts[i + 1].x - laneGap);
+        }
+      }
+    }
+  }
+
+  return pts;
+}
+
+/**
+ * Smart Top-Primary Anti-Collision Layout:
+ * In piecewise multi-year 'all' mode, bounds every year strictly within its own year column
+ * so dates never drift across year boundaries and labels never collide.
+ */
+function sampleDenseYearBucket(bucket: RoadmapMeetingItem[], maxNodes: number): RoadmapMeetingItem[] {
+  if (bucket.length <= maxNodes) return bucket;
+  const keepIdx = new Set<number>([0, bucket.length - 1]);
+  // Always keep detailed/curated sessions
+  for (let i = 0; i < bucket.length; i += 1) {
+    if (bucket[i].hasDetailedSummary) keepIdx.add(i);
+  }
+  const remaining = maxNodes - keepIdx.size;
+  if (remaining > 0) {
+    const step = (bucket.length - 1) / (remaining + 1);
+    for (let k = 1; k <= remaining; k += 1) {
+      keepIdx.add(Math.round(k * step));
+    }
+  }
+  return Array.from(keepIdx)
+    .sort((a, b) => a - b)
+    .map((i) => bucket[i]);
+}
+
+function layoutRowNodes(items: RoadmapMeetingItem[], scale: TimelineScale): PositionedNode[] {
+  if (!items.length) return [];
+
+  if (scale.yearSegments?.length) {
+    const out: PositionedNode[] = [];
+    for (const seg of scale.yearSegments) {
+      const yPrefix = `${seg.year}-`;
+      const rawBucket = items.filter((m) => (m.date || '').startsWith(yPrefix));
+      if (!rawBucket.length) continue;
+      const leftLimit = seg.xStart + seg.padL;
+      const rightLimit = Math.max(leftLimit, seg.xEnd - seg.padR);
+      // In dense multi-year 'all' mode, cap nodes per year column by available pixel width
+      // so 927-session councils stay crisp, clickable, and render in <15ms (zooming a year shows 100%)
+      const spanPx = Math.max(24, rightLimit - leftLimit);
+      const maxNodesForSeg = Math.max(4, Math.min(20, Math.floor(spanPx / Math.max(12, scale.minOverallGapPx * 1.4))));
+      const bucket = sampleDenseYearBucket(rawBucket, maxNodesForSeg);
+      const pts: PositionedNode[] = bucket.map((m) => ({
+        m,
+        x: dateToDesignX(m.date, scale),
+        lane: 'top',
+      }));
+      out.push(...layoutBoundedPoints(pts, leftLimit, rightLimit, scale.minOverallGapPx, scale.sameLaneGapPx));
+    }
+    return out;
+  }
+
+  const leftLimit = scale.padLeftPx;
+  const rightLimit = scale.designWidth - scale.padRightPx;
+  const pts: PositionedNode[] = items.map((m) => ({
+    m,
+    x: dateToDesignX(m.date, scale),
+    lane: 'top',
+  }));
+  return layoutBoundedPoints(pts, leftLimit, rightLimit, scale.minOverallGapPx, scale.sameLaneGapPx);
+}
+
+interface ScrubSegment {
+  r0: number;
+  r1: number;
+  t0: number;
+  t1: number;
+}
+
+function ratioToDateLabel(
+  ratio: number,
+  scale: { startTs: number; endTs: number; padLeftRatio: number; usableRatio: number; segments?: ScrubSegment[] | null }
+): string {
+  if (scale.segments && scale.segments.length > 0) {
+    const seg =
+      scale.segments.find((s) => ratio >= s.r0 && ratio <= s.r1) ||
+      (ratio < scale.segments[0].r0 ? scale.segments[0] : scale.segments[scale.segments.length - 1]);
+    const local = Math.max(0, Math.min(1, (ratio - seg.r0) / Math.max(0.0001, seg.r1 - seg.r0)));
+    const ts = seg.t0 + local * (seg.t1 - seg.t0);
+    const d = new Date(ts);
+    return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  }
+  const norm = Math.max(0, Math.min(1, (ratio - scale.padLeftRatio) / Math.max(0.01, scale.usableRatio)));
+  const ts = scale.startTs + norm * (scale.endTs - scale.startTs);
+  const d = new Date(ts);
+  return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+}
+
+export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
+  const {
+    rows,
+    phases,
+    todayIso,
+    leftHeaderLabel,
+    rightHeaderLabel = '今後の予定',
+    axis,
+    windowMode = 'recent3m',
+    showFooter = true,
+    showMilestoneColumn = true,
+    filterablePhases = false,
+    activePhase = '',
+    readIds,
+    pinnedIds,
+    latestMeeting,
+  } = opts;
+  if (!rows.length) return '';
+
+  const nw = normalizeWindowMode(windowMode);
+  // Hide empty ステータス column when viewing council(s) with no phased summaries in the visible window
+  const showStatusCol =
+    axis === 'council' &&
+    rows.some((row) => filterMeetingsByWindow(row.items, nw, todayIso).some((m) => Boolean(m.phase)));
+  const showRightCol =
+    showMilestoneColumn && (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === todayIso.slice(0, 4));
+  const stickyRight = showRightCol && nw === 'recent3m';
+  const scale = buildTimelineScale(todayIso, nw, showRightCol, rows);
+
+  const scrubSegmentsAttr = scale.yearSegments?.length
+    ? escHtml(
+        JSON.stringify(
+          scale.yearSegments.map((s) => ({
+            r0: Number(((s.xStart + s.padL) / scale.designWidth).toFixed(5)),
+            r1: Number(((s.xEnd - s.padR) / scale.designWidth).toFixed(5)),
+            t0: s.startTs,
+            t1: s.endTs,
+          }))
+        )
+      )
+    : '';
+
+  const bandsHeaderHtml = scale.bands
+    .map(
+      (b) => `
+      <div
+        class="rm-month-col${b.isAlt ? ' is-alt' : ''}${b.isYearStart ? ' is-year' : ''}"
+        style="left:${b.leftPct.toFixed(3)}%;width:${b.widthPct.toFixed(3)}%;"
+      >
+        ${b.hideLabel ? '' : `<span class="rm-month-name">${escHtml(b.label)}</span>`}
+        ${(b.subTicks || [])
+          .map(
+            (st) =>
+              `<span class="rm-sub-month" style="left:${st.leftPct.toFixed(2)}%;">${escHtml(st.label)}</span>`
+          )
+          .join('')}
+      </div>
+    `
+    )
+    .join('');
+
+  const bandsRowHtml = scale.bands
+    .map(
+      (b, idx) => `
+      <div
+        class="rm-band${b.isAlt ? ' is-alt' : ''}${idx > 0 ? ' has-edge' : ''}${b.isYearStart ? ' is-year' : ''}"
+        style="left:${b.leftPct.toFixed(3)}%;width:${b.widthPct.toFixed(3)}%;"
+      ></div>
+    `
+    )
+    .join('');
+
+  const gridCols = showStatusCol
+    ? showRightCol
+      ? `var(--rm-left-w) var(--rm-status-w) minmax(${scale.designWidth}px, 1fr) var(--rm-right-w)`
+      : `var(--rm-left-w) var(--rm-status-w) minmax(${scale.designWidth}px, 1fr)`
+    : showRightCol
+      ? `var(--rm-left-w) minmax(${scale.designWidth}px, 1fr) var(--rm-right-w)`
+      : `var(--rm-left-w) minmax(${scale.designWidth}px, 1fr)`;
+
+  const headerHtml = `
+    <div class="rm-header" style="grid-template-columns:${gridCols};">
+      <div class="rm-h-left">${escHtml(leftHeaderLabel)}</div>
+      ${showStatusCol ? '<div class="rm-h-status">ステータス</div>' : ''}
+      <div class="rm-months tabular" data-scrub-header="true">
+        ${bandsHeaderHtml}
+        ${
+          scale.showToday
+            ? `
+          <div class="rm-now-line" aria-hidden="true"></div>
+          <div class="rm-now-tag">今日 ${fmtMonthDay(todayIso)}</div>
+        `
+            : ''
+        }
+        <div class="rm-scrub-badge" data-scrub-badge="true"></div>
+      </div>
+      ${showRightCol ? `<div class="rm-h-right">${escHtml(rightHeaderLabel)}</div>` : ''}
+    </div>
+  `;
+
+  let maxNodeRatio = 0;
+
+  const renderDesktopRow = (row: RoadmapRowInput) => {
+      const visibleItems = filterMeetingsByWindow(row.items, nw, todayIso);
+      const pastItems = visibleItems.filter((m) => m.minutesStatus !== 'scheduled');
+      const positioned = layoutRowNodes(pastItems, scale);
+
+      if (positioned.length) {
+        maxNodeRatio = Math.max(maxNodeRatio, positioned[positioned.length - 1].x / scale.designWidth);
+      }
+
+      const firstPct = positioned.length ? (positioned[0].x / scale.designWidth) * 100 : 0;
+      const lastPct = positioned.length ? (positioned[positioned.length - 1].x / scale.designWidth) * 100 : 0;
+      const latestPhased = showStatusCol ? [...visibleItems].reverse().find((m) => Boolean(m.phase)) : null;
+      const rowPhase = showStatusCol ? latestPhased?.phase || '' : '';
+      const rowStageIdx = rowPhase ? phases.indexOf(rowPhase) : -1;
+      const stepNum = rowStageIdx >= 0 ? rowStageIdx + 1 : 1;
+
+      const nodesHtml = positioned
+        .map(({ m, x, lane }, i) => {
+          const isLatest = i === positioned.length - 1;
+          const isRead = readIds ? readIds.has(m.id) : false;
+          const isPinned = pinnedIds ? pinnedIds.has(m.id) : false;
+          const leftPct = (x / scale.designWidth) * 100;
+          const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
+          const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
+
+          return `
+            <button
+              type="button"
+              class="rm-node"
+              data-meeting-id="${escHtml(m.id)}"
+              data-council-id="${escHtml(m.councilId)}"
+              data-roadmap-dot="true"
+              data-pending="${m.minutesStatus === 'pending'}"
+              data-latest="${isLatest}"
+              data-read="${isRead}"
+              data-pinned="${isPinned}"
+              data-lane="${lane}"
+              style="left:${leftPct.toFixed(3)}%;"
+              aria-label="${escHtml(`${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
+            >
+              <span class="rm-tick" aria-hidden="true"></span>
+              <span class="rm-label">
+                <span class="rm-date tabular">${escHtml(dateLabel)}</span>
+                <span class="rm-sub">${escHtml(cueLabel)}</span>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const emptyTrackNote =
+        positioned.length === 0
+          ? `<span class="rm-empty-track">この期間の開催記録はありません</span>`
+          : '';
+
+      const rowCouncils = Array.from(new Set(visibleItems.map((m) => m.councilId))).join(',');
+      const hasBottom = positioned.some((p) => p.lane === 'bottom');
+      const padLeftRatio = (scale.padLeftPx / scale.designWidth).toFixed(5);
+      const usableRatio = (scale.usableSpanPx / scale.designWidth).toFixed(5);
+
+      return {
+        isEmpty: positioned.length === 0,
+        html: `
+        <div
+          class="rm-row"
+          data-row-councils="${escHtml(rowCouncils)}"
+          data-has-bottom="${hasBottom}"
+          style="grid-template-columns:${gridCols};"
+        >
+          <div class="rm-left">
+            <a
+              class="rm-title"
+              href="${escHtml(row.href)}"
+              ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+            >
+              ${escHtml(row.title)}
+            </a>
+          </div>
+
+          ${
+            showStatusCol
+              ? `<div class="rm-status">
+            ${
+              rowPhase && rowStageIdx >= 0
+                ? `<button
+              type="button"
+              class="rm-status-pill"
+              data-phase-filter="${escHtml(rowPhase)}"
+              data-phase-tip="${stepNum}"
+              data-phase-name="${escHtml(rowPhase)}"
+              data-filterable="${filterablePhases}"
+              data-active="${filterablePhases && activePhase === rowPhase}"
+              aria-label="ステータス：${escHtml(rowPhase)}"
+            >
+              ${statusGlyphSvg(rowStageIdx)}
+              <span class="rm-status-text">${escHtml(rowPhase)}</span>
+            </button>`
+                : `<span class="rm-status-empty" title="この期間の会議記録には局面ラベルが付与されていません">—</span>`
+            }
+          </div>`
+              : ''
+          }
+
+          <div
+            class="rm-track"
+            data-scrub-track="true"
+            data-start-ts="${scale.startTs}"
+            data-end-ts="${scale.endTs}"
+            data-pad-left-ratio="${padLeftRatio}"
+            data-usable-ratio="${usableRatio}"
+            ${scrubSegmentsAttr ? `data-segments="${scrubSegmentsAttr}"` : ''}
+          >
+            ${bandsRowHtml}
+            <div class="rm-rail-base"></div>
+            ${
+              positioned.length > 0
+                ? `<div class="rm-rail-ribbon" style="left:${firstPct.toFixed(3)}%;width:${Math.max(0.8, lastPct - firstPct).toFixed(3)}%;"></div>`
+                : ''
+            }
+            ${scale.showToday ? `<div class="rm-now-line" aria-hidden="true"></div>` : ''}
+            <div class="rm-scrub-line" data-scrub-line="true"></div>
+            ${emptyTrackNote}
+            ${nodesHtml}
+          </div>
+
+          ${
+            showRightCol
+              ? `<div class="rm-right">
+            ${row.futureDate ? `<span class="rm-future-date tabular">${escHtml(row.futureDate)}</span>` : ''}
+            <span class="rm-future-label">${escHtml(row.futureLabel)}</span>
+          </div>`
+              : ''
+          }
+        </div>
+      `,
+      };
+  };
+
+  const renderedRows = rows.map(renderDesktopRow);
+  const activeRendered = renderedRows.filter((r) => !r.isEmpty);
+  const inactiveRendered = renderedRows.filter((r) => r.isEmpty);
+  const rowsHtml =
+    axis === 'council' && activeRendered.length > 0 && inactiveRendered.length > 0
+      ? `${activeRendered.map((r) => r.html).join('')}
+        <details class="rm-inactive-group">
+          <summary class="rm-inactive-summary">この期間に開催がない会議体（${inactiveRendered.length}件）を表示</summary>
+          ${inactiveRendered.map((r) => r.html).join('')}
+        </details>`
+      : renderedRows.map((r) => r.html).join('');
+
+  const footerHtml = showFooter
+    ? `
+      <div class="rm-foot">
+        <div id="roadmap-preview" class="rm-preview tabular">
+          ${
+            latestMeeting
+              ? `最新：${escHtml(fmtDateDot(latestMeeting.date))}　${escHtml(latestMeeting.councilName)} ${escHtml(sessionText(latestMeeting))}　${escHtml(latestMeeting.headline)}`
+              : '各日付にカーソルを合わせると要点・前回からの変化が表示されます。クリックで詳細を開きます。'
+          }
+        </div>
+        <div class="rm-legend">
+          <span class="rm-legend-item"><span class="rm-legend-tick is-published"></span><span>議事録公開済</span></span>
+          <span class="rm-legend-item"><span class="rm-legend-tick is-pending"></span><span>資料公開（議事録前）</span></span>
+          ${scale.showToday ? '<span class="rm-legend-item"><span class="rm-legend-tick is-now"></span><span>今日</span></span>' : ''}
+        </div>
+      </div>
+    `
+    : '';
+
+      const yearJumpHtml =
+        scale.yearSegments && scale.yearSegments.length > 5
+          ? `
+            <div class="rm-year-jumps tabular" role="navigation" aria-label="年代へ移動">
+              <span class="rm-year-jump-label">年代ジャンプ</span>
+              ${scale.yearSegments
+                .filter((_, idx, arr) => idx === 0 || idx === arr.length - 1 || arr[idx].year % 5 === 0 || arr[idx].year >= arr[arr.length - 1].year - 1)
+                .map((seg) => {
+                  const ratio = (seg.xStart / scale.designWidth).toFixed(4);
+                  return `<button type="button" class="rm-year-jump-btn" data-jump-ratio="${ratio}">${seg.year}</button>`;
+                })
+                .join('')}
+            </div>
+          `
+          : '';
+
+      return `
+    ${yearJumpHtml}
+    <div class="rm-frame" data-can-left="false" data-can-right="false" data-has-status="${showStatusCol}" data-has-right="${showRightCol}" data-sticky-right="${stickyRight}">
+      <div
+        class="rm-scroll"
+        data-roadmap-scroll="true"
+        data-show-today="${scale.showToday}"
+        data-max-ratio="${maxNodeRatio.toFixed(3)}"
+      >
+        <div class="rm-grid">
+          ${headerHtml}
+          ${rowsHtml}
+        </div>
+      </div>
+    </div>
+    ${footerHtml}
+  `;
+}
+
+/**
+ * Interactive Mobile Swimlane Timeline (<= 767px):
+ * Preserves the full joy of cross-theme simultaneous timeline comparison on touch screens:
+ * - All themes/councils stacked compactly on ONE shared horizontal calendar grid (zero prose clutter)
+ * - Sticky lane headers stay pinned cleanly on the left while swiping horizontally across time
+ * - Tappable anti-collision date nodes update a sleek bottom peek bar immediately; 2nd tap or peek tap opens full detail sheet.
+ */
+export function renderMobilePeekInner(m: RoadmapMeetingItem | null, axis: 'theme' | 'council'): string {
+  if (!m) {
+    return `
+      <div class="rm-mob-peek-body">
+        <div class="rm-mob-peek-hint">線表の日付をタップすると要点が表示されます</div>
+      </div>
+    `;
+  }
+  const isPending = m.minutesStatus === 'pending';
+  const cue =
+    m.councilId === 'diet-mext'
+      ? sessionText(m)
+      : `${councilShortCue(m.councilId, m.councilName)} ${sessionShortCue(m)}`;
+  const statusLabel = isPending
+    ? '資料公開'
+    : m.minutesStatus === 'materials_only'
+      ? '資料収録'
+      : m.minutesType || '議事録';
+  return `
+    <div class="rm-mob-peek-body">
+      <div class="rm-mob-peek-meta tabular">
+        <span class="rm-mob-peek-date${isPending ? ' is-pending' : ''}">${escHtml(fmtDateDot(m.date))}</span>
+        <span class="rm-mob-peek-council">${escHtml(cue)}</span>
+        <span class="rm-mob-peek-status${isPending ? ' is-pending' : ''}">${escHtml(statusLabel)}</span>
+      </div>
+      <div class="rm-mob-peek-headline">${escHtml(m.headline)}</div>
+    </div>
+    <span class="rm-mob-peek-cta" aria-hidden="true">詳細 ›</span>
+  `;
+}
+
+export function renderMobileTimelineMarkup(
+  opts: RoadmapRenderOptions & { selectedMeetingId?: string | null }
+): string {
+  const {
+    rows,
+    todayIso,
+    axis,
+    windowMode = 'recent3m',
+    showMilestoneColumn = true,
+    readIds,
+    latestMeeting,
+    selectedMeetingId,
+  } = opts;
+  if (!rows.length) return '';
+
+  const nw = normalizeWindowMode(windowMode);
+  const scale = buildTimelineScale(todayIso, nw, false, rows, true);
+
+  // Pick initial active meeting for the bottom peek readout
+  const allVisible = rows
+    .flatMap((r) => filterMeetingsByWindow(r.items, nw, todayIso))
+    .filter((m) => m.minutesStatus !== 'scheduled');
+  const activeMeeting =
+    (selectedMeetingId ? allVisible.find((m) => m.id === selectedMeetingId) : null) ||
+    latestMeeting ||
+    [...allVisible].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] ||
+    null;
+  const activeId = activeMeeting?.id || '';
+  const activeCouncilId = activeMeeting?.councilId || '';
+
+  const bandsHeaderHtml = scale.bands
+    .map(
+      (b) => `
+      <div
+        class="rm-mob-month-col${b.isAlt ? ' is-alt' : ''}${b.isYearStart ? ' is-year' : ''}"
+        style="left:${b.leftPct.toFixed(3)}%;width:${b.widthPct.toFixed(3)}%;"
+      >
+        ${b.hideLabel ? '' : `<span class="rm-mob-month-name">${escHtml(b.label)}</span>`}
+        ${(b.subTicks || [])
+          .map(
+            (st) =>
+              `<span class="rm-mob-sub-month" style="left:${st.leftPct.toFixed(2)}%;">${escHtml(st.label)}</span>`
+          )
+          .join('')}
+      </div>
+    `
+    )
+    .join('');
+
+  const bandsRowHtml = scale.bands
+    .map(
+      (b, idx) => `
+      <div
+        class="rm-mob-band${b.isAlt ? ' is-alt' : ''}${idx > 0 ? ' has-edge' : ''}${b.isYearStart ? ' is-year' : ''}"
+        style="left:${b.leftPct.toFixed(3)}%;width:${b.widthPct.toFixed(3)}%;"
+      ></div>
+    `
+    )
+    .join('');
+
+  let maxNodeRatio = 0;
+
+  const renderedLanes = rows.map((row) => {
+      const visibleItems = filterMeetingsByWindow(row.items, nw, todayIso).filter(
+        (m) => m.minutesStatus !== 'scheduled'
+      );
+      const positioned = layoutRowNodes(visibleItems, scale);
+
+      if (positioned.length) {
+        maxNodeRatio = Math.max(maxNodeRatio, positioned[positioned.length - 1].x / scale.designWidth);
+      }
+
+      const firstPct = positioned.length ? (positioned[0].x / scale.designWidth) * 100 : 0;
+      const lastPct = positioned.length ? (positioned[positioned.length - 1].x / scale.designWidth) * 100 : 0;
+      const hasBottom = positioned.some((p) => p.lane === 'bottom');
+
+      const nodesHtml = positioned
+        .map(({ m, x, lane }, i) => {
+          const isLatest = i === positioned.length - 1;
+          const isSelected = m.id === activeId;
+          const isCouncilMatch = !isSelected && Boolean(activeCouncilId && m.councilId === activeCouncilId);
+          const isRead = readIds ? readIds.has(m.id) : false;
+          const leftPct = (x / scale.designWidth) * 100;
+          const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
+          const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
+
+          return `
+            <button
+              type="button"
+              class="rm-mob-node"
+              data-mob-node="true"
+              data-meeting-id="${escHtml(m.id)}"
+              data-council-id="${escHtml(m.councilId)}"
+              data-pending="${m.minutesStatus === 'pending'}"
+              data-latest="${isLatest}"
+              data-selected="${isSelected}"
+              ${isCouncilMatch ? 'data-council-match="true"' : ''}
+              data-read="${isRead}"
+              data-lane="${lane}"
+              style="left:${leftPct.toFixed(3)}%;"
+              aria-label="${escHtml(`${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
+            >
+              <span class="rm-mob-ntick" aria-hidden="true"></span>
+              <span class="rm-mob-nlabel">
+                <span class="rm-mob-ndate tabular">${escHtml(dateLabel)}</span>
+                <span class="rm-mob-ncue">${escHtml(cueLabel)}</span>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const dueChip =
+        showMilestoneColumn && scale.showToday && row.futureDate
+          ? `<span class="rm-mob-lane-due tabular">予定 ${escHtml(row.futureDate)}</span>`
+          : '';
+
+      const mobLatestPhased = axis === 'council' ? [...visibleItems].reverse().find((m) => Boolean(m.phase)) : null;
+      const mobPhase = mobLatestPhased?.phase || '';
+      const mobStageIdx = mobPhase ? opts.phases.indexOf(mobPhase) : -1;
+      const mobPhaseHtml =
+        axis === 'council' && mobPhase && mobStageIdx >= 0
+          ? `<span class="rm-mob-lane-phase">${statusGlyphSvg(mobStageIdx)}<span>${escHtml(mobPhase)}</span></span>`
+          : '';
+
+      return {
+        isEmpty: positioned.length === 0,
+        html: `
+        <div
+          class="rm-mob-lane"
+          data-has-bottom="${hasBottom}"
+          data-empty="${positioned.length === 0}"
+        >
+          ${bandsRowHtml}
+          ${scale.showToday ? '<div class="rm-mob-now-line" aria-hidden="true"></div>' : ''}
+          <div class="rm-mob-lane-head">
+            <div class="rm-mob-lane-head-left">
+              <a
+                class="rm-mob-lane-title"
+                href="${escHtml(row.href)}"
+                ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+              >${escHtml(row.title)}</a>
+              ${mobPhaseHtml}
+            </div>
+            ${dueChip}
+          </div>
+
+          <div class="rm-mob-track">
+            <div class="rm-mob-rail-base"></div>
+            ${
+              positioned.length > 0
+                ? `<div class="rm-mob-rail-ribbon" style="left:${firstPct.toFixed(3)}%;width:${Math.max(1.2, lastPct - firstPct).toFixed(3)}%;"></div>`
+                : '<span class="rm-mob-empty-track">開催なし</span>'
+            }
+            ${nodesHtml}
+          </div>
+        </div>
+      `,
+      };
+    });
+
+  const mobActive = renderedLanes.filter((l) => !l.isEmpty);
+  const mobInactive = renderedLanes.filter((l) => l.isEmpty);
+  const lanesHtml =
+    axis === 'council' && mobActive.length > 0 && mobInactive.length > 0
+      ? `${mobActive.map((l) => l.html).join('')}
+        <details class="rm-inactive-group rm-inactive-mob">
+          <summary class="rm-inactive-summary">この期間に開催がない会議体（${mobInactive.length}件）を表示</summary>
+          ${mobInactive.map((l) => l.html).join('')}
+        </details>`
+      : renderedLanes.map((l) => l.html).join('');
+
+  return `
+    <div class="rm-mob-controls">
+      <div class="rm-mob-seg" role="group" aria-label="表示軸">
+        <button type="button" class="rm-mob-seg-btn" data-mob-axis="theme" aria-pressed="${axis === 'theme'}">テーマ別</button>
+        <button type="button" class="rm-mob-seg-btn" data-mob-axis="council" aria-pressed="${axis === 'council'}">会議体別</button>
+      </div>
+      <div class="rm-mob-ctrl-right">
+        <span class="rm-mob-micro-legend" aria-hidden="true">
+          <span class="rm-mob-leg"><i class="is-pub"></i>議事録</span>
+          <span class="rm-mob-leg"><i class="is-pen"></i>資料</span>
+        </span>
+        ${
+          scale.showToday
+            ? '<button type="button" class="rm-mob-today-btn" data-mob-jump-today="true">今日</button>'
+            : ''
+        }
+      </div>
+    </div>
+
+    <div class="rm-frame rm-mob-frame" data-can-left="false" data-can-right="false">
+      <div
+        class="rm-mob-scroll"
+        data-roadmap-scroll="true"
+        data-show-today="${scale.showToday}"
+        data-max-ratio="${maxNodeRatio.toFixed(3)}"
+      >
+        <div class="rm-mob-canvas" style="width:${scale.designWidth}px;">
+          <div class="rm-mob-axis-bar tabular">
+            ${bandsHeaderHtml}
+            ${
+              scale.showToday
+                ? `<div class="rm-mob-now-line" aria-hidden="true"></div><div class="rm-mob-now-tag">今日 ${fmtMonthDay(todayIso)}</div>`
+                : ''
+            }
+          </div>
+          ${lanesHtml}
+        </div>
+      </div>
+    </div>
+
+    <div class="rm-mob-peek-wrap">
+      <button
+        type="button"
+        id="rm-mob-peek"
+        class="rm-mob-peek"
+        data-peek-meeting-id="${escHtml(activeId)}"
+      >
+        ${renderMobilePeekInner(activeMeeting, axis)}
+      </button>
+    </div>
+  `;
+}
+
+export interface RoadmapScrollApi {
+  alignInitial: () => void;
+  panBy: (direction: -1 | 1) => void;
+  jumpToToday: () => void;
+  syncScrollIndicators: () => void;
+  destroy: () => void;
+}
+
+export function initRoadmapViewport(
+  container: HTMLElement | null,
+  onScrollState?: (state: { canLeft: boolean; canRight: boolean; isScrollable: boolean }) => void
+): RoadmapScrollApi {
+  const noop: RoadmapScrollApi = {
+    alignInitial: () => {},
+    panBy: () => {},
+    jumpToToday: () => {},
+    syncScrollIndicators: () => {},
+    destroy: () => {},
+  };
+  if (!container) return noop;
+
+  const frame = container.querySelector('.rm-frame') as HTMLElement | null;
+  const scroller = container.querySelector('[data-roadmap-scroll]') as HTMLElement | null;
+  if (!frame || !scroller) {
+    onScrollState?.({ canLeft: false, canRight: false, isScrollable: false });
+    return noop;
+  }
+
+  function syncScrollIndicators() {
+    if (!frame || !scroller) return;
+    if (scroller.clientWidth > 0) {
+      frame.style.setProperty('--mob-vp-w', `${scroller.clientWidth}px`);
+    }
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const isScrollable = maxScroll > 6;
+    const canLeft = isScrollable && scroller.scrollLeft > 8;
+    const canRight = isScrollable && scroller.scrollLeft < maxScroll - 8;
+    frame.setAttribute('data-can-left', String(canLeft));
+    frame.setAttribute('data-can-right', String(canRight));
+    onScrollState?.({ canLeft, canRight, isScrollable });
+  }
+
+  function getTodayScrollLeft(): number {
+    if (!scroller) return 0;
+    return Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+  }
+
+  function alignInitial() {
+    if (!scroller) return;
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    if (maxScroll <= 4) {
+      scroller.scrollLeft = 0;
+      syncScrollIndicators();
+      return;
+    }
+    const showToday = scroller.getAttribute('data-show-today') === 'true';
+    if (showToday) {
+      scroller.scrollLeft = getTodayScrollLeft();
+    } else {
+      const maxRatio = Number(scroller.getAttribute('data-max-ratio') || '0.5');
+      scroller.scrollLeft = Math.max(0, Math.min(maxScroll, Math.round(maxScroll * Math.min(1, maxRatio))));
+    }
+    syncScrollIndicators();
+  }
+
+  function panBy(direction: -1 | 1) {
+    if (!scroller) return;
+    const step = Math.max(240, Math.round(scroller.clientWidth * 0.45));
+    scroller.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
+
+  function jumpToToday() {
+    if (!scroller) return;
+    scroller.scrollTo({ left: getTodayScrollLeft(), behavior: 'smooth' });
+  }
+
+  scroller.addEventListener('scroll', syncScrollIndicators, { passive: true });
+  window.addEventListener('resize', syncScrollIndicators, { passive: true });
+
+  // Quiet horizontal drag-to-pan on empty timeline track
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartScroll = 0;
+  let moved = false;
+
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t || t.closest('button, a')) return;
+    if (!t.closest('.rm-track, .rm-months')) return;
+    dragging = true;
+    moved = false;
+    dragStartX = e.clientX;
+    dragStartScroll = scroller.scrollLeft;
+    scroller.setAttribute('data-dragging', 'true');
+  };
+
+  const onMouseMove = (e: MouseEvent) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 4) moved = true;
+    scroller.scrollLeft = dragStartScroll - dx;
+  };
+
+  const onMouseUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    scroller.removeAttribute('data-dragging');
+    if (moved) {
+      const swallow = (ev: MouseEvent) => {
+        ev.stopPropagation();
+      };
+      scroller.addEventListener('click', swallow, { capture: true, once: true });
+      window.setTimeout(() => scroller.removeEventListener('click', swallow, { capture: true }), 40);
+    }
+  };
+
+  const onJumpClick = (e: MouseEvent) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-jump-ratio]');
+    if (!btn) return;
+    const ratio = Number(btn.getAttribute('data-jump-ratio') || '0');
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    scroller.scrollTo({ left: Math.max(0, Math.min(maxScroll, Math.round(scroller.scrollWidth * ratio - 40))), behavior: 'smooth' });
+  };
+
+  container.addEventListener('click', onJumpClick);
+  scroller.addEventListener('mousedown', onMouseDown);
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+
+  alignInitial();
+
+  return {
+    alignInitial,
+    panBy,
+    jumpToToday,
+    syncScrollIndicators,
+    destroy: () => {
+      container.removeEventListener('click', onJumpClick);
+      scroller.removeEventListener('scroll', syncScrollIndicators);
+      scroller.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('resize', syncScrollIndicators);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    },
+  };
+}
+
+export interface RoadmapInteractionCallbacks {
+  getHoverMode?: () => 'popup' | 'inspector' | 'off';
+  onInspectMeeting?: (m: RoadmapMeetingItem) => void;
+  onPinMeeting?: (m: RoadmapMeetingItem) => void;
+  isPinned?: (id: string) => boolean;
+}
+
+export function bindRoadmapTooltips(
+  container: HTMLElement | null,
+  tooltipEl: HTMLElement | null,
+  meetingMap: Map<string, RoadmapMeetingItem>,
+  phases: string[],
+  callbacks: RoadmapInteractionCallbacks = {}
+) {
+  if (!container || !tooltipEl) {
+    return {
+      hide: () => {},
+      getHoveredMeeting: () => null as RoadmapMeetingItem | null,
+    };
+  }
+
+  let hideTimer: number | null = null;
+  let showTimer: number | null = null;
+  let hoveredMeeting: RoadmapMeetingItem | null = null;
+
+  function clearCouncilHighlight() {
+    container!.querySelectorAll('[data-council-match="true"]').forEach((el) => {
+      el.removeAttribute('data-council-match');
+    });
+  }
+
+  function applyCouncilHighlight(councilId: string, activeNode: Element) {
+    clearCouncilHighlight();
+    if (!councilId) return;
+    container!.querySelectorAll(`[data-council-id="${councilId}"]`).forEach((el) => {
+      if (el !== activeNode) el.setAttribute('data-council-match', 'true');
+    });
+  }
+
+  function clearTimers() {
+    if (hideTimer !== null) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (showTimer !== null) {
+      window.clearTimeout(showTimer);
+      showTimer = null;
+    }
+  }
+
+  function scheduleHide() {
+    if (showTimer !== null) {
+      window.clearTimeout(showTimer);
+      showTimer = null;
+    }
+    if (hideTimer !== null) window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      tooltipEl!.setAttribute('data-visible', 'false');
+      tooltipEl!.setAttribute('aria-hidden', 'true');
+      hoveredMeeting = null;
+      clearCouncilHighlight();
+    }, 150);
+  }
+
+  function hideNow() {
+    clearTimers();
+    tooltipEl!.setAttribute('data-visible', 'false');
+    tooltipEl!.setAttribute('aria-hidden', 'true');
+    hoveredMeeting = null;
+    clearCouncilHighlight();
+  }
+
+  function showAt(el: Element, html: string, placement: 'top' | 'right' = 'top') {
+    clearTimers();
+    const isAlreadyVisible = tooltipEl!.getAttribute('data-visible') === 'true';
+
+    const render = () => {
+      const rect = el.getBoundingClientRect();
+      tooltipEl!.innerHTML = html;
+
+      if (placement === 'right') {
+        const cell = el.closest('.rm-status, .rm-left') || el;
+        const cellRect = cell.getBoundingClientRect();
+        const canFitRight = cellRect.right + 330 < window.innerWidth;
+        if (canFitRight) {
+          const x = cellRect.right + 14;
+          const y = Math.max(150, Math.min(window.innerHeight - 150, rect.top + rect.height / 2));
+          tooltipEl!.setAttribute('data-placement', 'right');
+          tooltipEl!.style.left = `${x}px`;
+          tooltipEl!.style.top = `${y}px`;
+        } else {
+          const x = Math.max(195, Math.min(window.innerWidth - 195, rect.left + rect.width / 2));
+          tooltipEl!.setAttribute('data-placement', 'bottom');
+          tooltipEl!.style.left = `${x}px`;
+          tooltipEl!.style.top = `${rect.bottom + 12}px`;
+        }
+      } else {
+        const halfW = 198;
+        const x = Math.max(halfW, Math.min(window.innerWidth - halfW, rect.left + rect.width / 2));
+        const tipH = tooltipEl!.offsetHeight || 200;
+        if (rect.top - tipH - 18 < 68) {
+          tooltipEl!.setAttribute('data-placement', 'bottom');
+          tooltipEl!.style.left = `${x}px`;
+          tooltipEl!.style.top = `${rect.bottom + 12}px`;
+        } else {
+          tooltipEl!.setAttribute('data-placement', 'top');
+          tooltipEl!.style.left = `${x}px`;
+          tooltipEl!.style.top = `${rect.top - 10}px`;
+        }
+      }
+
+      tooltipEl!.setAttribute('data-visible', 'true');
+      tooltipEl!.setAttribute('aria-hidden', 'false');
+    };
+
+    if (isAlreadyVisible) {
+      render();
+    } else {
+      showTimer = window.setTimeout(render, 60);
+    }
+  }
+
+  tooltipEl.addEventListener('mouseenter', () => {
+    if (hideTimer !== null) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+  });
+  tooltipEl.addEventListener('mouseleave', () => scheduleHide());
+  tooltipEl.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const pinBtn = t?.closest('[data-pin-meeting]');
+    if (pinBtn && callbacks.onPinMeeting) {
+      const mid = pinBtn.getAttribute('data-pin-meeting') || '';
+      const m = meetingMap.get(mid);
+      if (m) {
+        callbacks.onPinMeeting(m);
+        hideNow();
+      }
+    }
+  });
+
+  function handleOver(target: EventTarget | null) {
+    if (!(target instanceof Element)) return;
+    const mode = callbacks.getHoverMode ? callbacks.getHoverMode() : 'popup';
+
+    const node = target.closest('[data-roadmap-dot]');
+    if (node) {
+      const m = meetingMap.get(node.getAttribute('data-meeting-id') || '');
+      if (!m) return;
+      hoveredMeeting = m;
+      applyCouncilHighlight(m.councilId, node);
+
+      const preview = container!.querySelector('#roadmap-preview');
+      if (preview) {
+        preview.textContent = `${fmtDateDot(m.date)}　${m.councilName} ${sessionText(m)}　${m.headline}`;
+      }
+      if (callbacks.onInspectMeeting) {
+        callbacks.onInspectMeeting(m);
+      }
+      if (mode !== 'popup') {
+        hideNow();
+        return;
+      }
+
+      const statusHtml =
+        m.minutesStatus === 'published'
+          ? `<span class="tt-status is-quiet">${escHtml(m.minutesType || '議事録')}</span>`
+          : m.minutesStatus === 'scheduled'
+            ? `<span class="tt-status is-future">開催予定</span>`
+            : m.minutesStatus === 'materials_only'
+              ? `<span class="tt-status is-quiet">資料収録</span>`
+              : `<span class="tt-status is-pending">資料公開</span>`;
+
+      const pinned = callbacks.isPinned ? callbacks.isPinned(m.id) : false;
+      const pinBtnHtml = callbacks.onPinMeeting
+        ? `<button type="button" class="tt-pin-btn" data-pin-meeting="${escHtml(m.id)}" title="比較トレイへ固定 (P)">${pinned ? '固定解除' : '比較固定'}</button>`
+        : '';
+
+      let detailBlock = '';
+      if (m.diffFromPrevious?.hasDiff && m.diffFromPrevious.points?.[0]) {
+        detailBlock = `
+          <div class="tt-note-box">
+            <div class="tt-note-label">前回からの変化</div>
+            <p class="tt-note-text">${escHtml(m.diffFromPrevious.points[0])}</p>
+          </div>
+        `;
+      } else if (m.summary && m.summary[0]) {
+        detailBlock = `
+          <div class="tt-note-box">
+            <div class="tt-note-label">要点</div>
+            <p class="tt-note-text">${escHtml(m.summary[0])}</p>
+          </div>
+        `;
+      } else {
+        const extraAgenda = (m.agenda || []).filter(
+          (a) =>
+            a &&
+            !['その他', '開会', '閉会', '連絡事項', '議事'].includes(a.trim()) &&
+            !(m.headline || '').includes(a.trim())
+        );
+        if (extraAgenda.length > 0) {
+          detailBlock = `
+            <div class="tt-note-box">
+              <div class="tt-note-label">ほか議題</div>
+              <p class="tt-note-text">${escHtml(extraAgenda.slice(0, 2).join(' ／ '))}</p>
+            </div>
+          `;
+        }
+      }
+
+      const docCount = typeof m.docCount === 'number' ? m.docCount : (m.documents || []).length;
+      const footHint = docCount > 0 ? `配付資料 ${docCount}件 ・ クリックで詳細を開く` : 'クリックで詳細を開く';
+
+      const anchorEl = node.querySelector('.rm-label') || node;
+      showAt(
+        anchorEl,
+        `
+        <div class="tt-head tabular">
+          <span class="tt-date">${escHtml(fmtDateDot(m.date))}</span>
+          <span class="tt-head-right">
+            ${statusHtml}
+            ${pinBtnHtml}
+          </span>
+        </div>
+        <div class="tt-council">${escHtml(m.councilName)} ${escHtml(sessionText(m))}</div>
+        <div class="tt-headline">${escHtml(m.headline)}</div>
+        ${detailBlock}
+        <div class="tt-foot">${escHtml(footHint)}</div>
+      `,
+        'top'
+      );
+      return;
+    }
+
+    const pbtn = target.closest('[data-phase-tip]');
+    if (pbtn) {
+      if (mode === 'off') return;
+      const curStep = Number(pbtn.getAttribute('data-phase-tip') || 1);
+      const stepsHtml = phases
+        .map((p, idx) => {
+          const n = idx + 1;
+          const st = n === curStep ? 'current' : n < curStep ? 'done' : 'upcoming';
+          const icon = st === 'done' ? '✓' : String(n);
+          const right =
+            st === 'current'
+              ? '<span class="tt-step-now">いまここ</span>'
+              : st === 'done'
+                ? '<span class="tt-step-done">済</span>'
+                : '';
+          return `
+            <div class="tt-step" data-state="${st}">
+              <span class="tt-step-left">
+                <span class="tt-step-num tabular">${icon}</span>
+                <span class="tt-step-name">${escHtml(p)}</span>
+              </span>
+              ${right}
+            </div>
+          `;
+        })
+        .join('');
+
+      showAt(
+        pbtn,
+        `
+        <div class="tt-head">
+          <span class="tt-stage-title">いまの局面</span>
+          <span class="tt-status is-quiet">編集目安</span>
+        </div>
+        <div class="tt-steps">${stepsHtml}</div>
+      `,
+        'right'
+      );
+    }
+  }
+
+  // Quiet vertical scrub hairline across the timeline (cached rect & parsed segments per track)
+  let cachedTrack: HTMLElement | null = null;
+  let cachedRect: DOMRect | null = null;
+  let cachedMeta: { startTs: number; endTs: number; padLeftRatio: number; usableRatio: number; segments: ScrubSegment[] | null } | null = null;
+  let cachedLines: HTMLElement[] = [];
+  let cachedBadge: HTMLElement | null = null;
+
+  const invalidateScrubCache = () => {
+    cachedTrack = null;
+    cachedRect = null;
+    cachedMeta = null;
+  };
+  window.addEventListener('resize', invalidateScrubCache, { passive: true });
+  container.addEventListener('scroll', invalidateScrubCache, { passive: true, capture: true });
+
+  container.addEventListener('mousemove', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const track = t?.closest('[data-scrub-track]') as HTMLElement | null;
+    const overNode = Boolean(t?.closest('[data-roadmap-dot]'));
+    if (!track || overNode) {
+      if (cachedLines.length) cachedLines.forEach((l) => (l.style.opacity = '0'));
+      if (cachedBadge) cachedBadge.style.opacity = '0';
+      return;
+    }
+
+    if (track !== cachedTrack || !cachedRect || !cachedMeta) {
+      const grid = container.querySelector('.rm-grid') as HTMLElement | null;
+      if (!grid) return;
+      cachedTrack = track;
+      cachedRect = track.getBoundingClientRect();
+      cachedLines = Array.from(grid.querySelectorAll('[data-scrub-line]')) as HTMLElement[];
+      cachedBadge = grid.querySelector('[data-scrub-badge]') as HTMLElement | null;
+      let segments: ScrubSegment[] | null = null;
+      const segRaw = track.getAttribute('data-segments');
+      if (segRaw) {
+        try {
+          segments = JSON.parse(segRaw);
+        } catch {}
+      }
+      cachedMeta = {
+        startTs: Number(track.getAttribute('data-start-ts') || '0'),
+        endTs: Number(track.getAttribute('data-end-ts') || '0'),
+        padLeftRatio: Number(track.getAttribute('data-pad-left-ratio') || '0.04'),
+        usableRatio: Number(track.getAttribute('data-usable-ratio') || '0.92'),
+        segments,
+      };
+    }
+
+    const rect = cachedRect;
+    const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const ratio = rect.width > 0 ? x / rect.width : 0;
+
+    for (let i = 0; i < cachedLines.length; i += 1) {
+      cachedLines[i].style.left = `${(ratio * 100).toFixed(3)}%`;
+      cachedLines[i].style.opacity = '0.32';
+    }
+    if (cachedBadge) {
+      const clampedPct = Math.max(6, Math.min(92, ratio * 100));
+      cachedBadge.style.left = `${clampedPct.toFixed(2)}%`;
+      cachedBadge.textContent = ratioToDateLabel(ratio, cachedMeta);
+      cachedBadge.style.opacity = '1';
+    }
+  });
+
+  container.addEventListener('mouseleave', () => {
+    container.querySelectorAll('[data-scrub-line]').forEach((el) => {
+      (el as HTMLElement).style.opacity = '0';
+    });
+    const badge = container.querySelector('[data-scrub-badge]') as HTMLElement | null;
+    if (badge) badge.style.opacity = '0';
+    scheduleHide();
+  });
+
+  container.addEventListener('mouseover', (e) => handleOver(e.target));
+  container.addEventListener('focusin', (e) => handleOver(e.target));
+  container.addEventListener('mouseout', (e) => {
+    if (
+      e.target instanceof Element &&
+      (e.target.closest('[data-roadmap-dot]') || e.target.closest('[data-phase-tip]'))
+    ) {
+      scheduleHide();
+    }
+  });
+  container.addEventListener('focusout', () => scheduleHide());
+
+  return {
+    hide: hideNow,
+    getHoveredMeeting: () => hoveredMeeting,
+  };
+}

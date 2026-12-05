@@ -1,0 +1,74 @@
+{
+  "headline": "第5期国立大運営費交付金の「中間まとめ（素案）」を審議",
+  "summary": [
+    "第1回・第2回の意見（参考資料1）と各種政策文書の記述（参考資料2）を踏まえ、運営費交付金の在り方に関する中間まとめ（素案）（資料1-1・1-2）を提示しました。",
+    "第5期中期目標期間に向けた基盤的経費の確保と機能強化配分のバランスを議論しました。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "法人・経営",
+    "IR・評価"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第2回（2026年3月24日）",
+    "points": [
+      "第2回の論点整理・国大協ヒアリングを受け、初の文章案となる「中間まとめ（素案）」が提示されました。"
+    ]
+  },
+  "actionItems": [],
+  "minutesHighlights": [
+    "中間まとめ（素案）に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第(第3回)",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_1.pdf",
+      "note": "公式配付資料（69KB）"
+    },
+    {
+      "title": "【資料1-1】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ(素案)",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_2.pdf",
+      "note": "公式配付資料（382KB）"
+    },
+    {
+      "title": "【資料1-2】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する中間まとめ(素案)【概要】",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_3.pdf",
+      "note": "公式配付資料（595KB）"
+    },
+    {
+      "title": "【資料2】第5期中期目標期間における国立大学法人運営費交付金の在り方に関する検討会の今後の予定(案)",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_4.pdf",
+      "note": "公式配付資料（79KB）"
+    },
+    {
+      "title": "【参考資料1】第1回及び第2回検討会における主なご意見",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_5.pdf",
+      "note": "公式配付資料（218KB）"
+    },
+    {
+      "title": "【参考資料2】国立大学法人運営費交付金に関する各種政策文書等における記述",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_6.pdf",
+      "note": "公式配付資料（477KB）"
+    },
+    {
+      "title": "【参考資料3】 第1回の議論を踏まえた運営費交付金算定方法の検討に当たっての論点(案)(第2回検討会 配布資料)",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_7.pdf",
+      "note": "公式配付資料（120KB）"
+    },
+    {
+      "title": "【参考資料4】国立大学法人等の機能強化に向けた検討について(第1回検討会 配布資料)",
+      "url": "https://www.mext.go.jp/content/20260708-mxt_hojinka-000050956_8.pdf",
+      "note": "公式配付資料（1.1MB）"
+    }
+  ],
+  "contentHash": "8cf2f68495bc",
+  "curated": true
+}

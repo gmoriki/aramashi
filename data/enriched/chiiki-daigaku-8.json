@@ -1,0 +1,86 @@
+{
+  "headline": "令和9年度概算要求と地域プラットフォーム・公立大/短大事例を議論",
+  "summary": [
+    "地域大学振興に関わる令和9年度概算要求（資料1）を共有し、今後の地域大学振興施策の方向性を検討しました。",
+    "おかやま地域未来共創プラットフォーム、釧路公立大学、静岡県立農林環境専門職短期大学、山口短期大学の4機関から事例発表がありました。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "法人・経営",
+    "入試",
+    "教務"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第7回（2026年8月5日）",
+    "points": [
+      "第7回の取組検討から、令和9年度概算要求（資料1）と公立大・専門職短大・短大を含む具体事例の検証へ進みました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "令和9年度概算要求（資料1）の地域大学支援メニューと自大学の地域連携計画を照合する",
+      "deadline": "2027年度予算公募前"
+    }
+  ],
+  "minutesHighlights": [
+    "令和9年度概算要求と4団体の地域大学連携事例に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_1.pdf",
+      "note": "公式配付資料（102KB）"
+    },
+    {
+      "title": "【資料1】令和9年度概算要求について",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_2.pdf",
+      "note": "公式配付資料（4.5MB）"
+    },
+    {
+      "title": "【資料2-1】おかやま地域未来共創プラットフォーム 発表資料",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_3.pdf",
+      "note": "公式配付資料（6.1MB）"
+    },
+    {
+      "title": "【資料2-2】釧路公立大学 発表資料",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_4.pdf",
+      "note": "公式配付資料（1.3MB）"
+    },
+    {
+      "title": "【資料2-3】静岡県立農林環境専門職短期大学 発表資料",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_05.pdf",
+      "note": "公式配付資料（942KB）"
+    },
+    {
+      "title": "【資料2-4】山口短期大学 発表資料",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_6.pdf",
+      "note": "公式配付資料（1.2MB）"
+    },
+    {
+      "title": "【参考資料1-1】地域大学振興に関する有識者会議設置要綱",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_07.pdf",
+      "note": "公式配付資料（176KB）"
+    },
+    {
+      "title": "【参考資料1-2】地域大学振興に関する有識者会議委員名簿",
+      "url": "https://www.mext.go.jp/content/20261113-mxt_daigakuc01-000052568_08.pdf",
+      "note": "公式配付資料（178KB）"
+    }
+  ],
+  "contentHash": "a427a537ad66",
+  "curated": true
+}

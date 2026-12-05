@@ -1,0 +1,540 @@
+{
+  "schemaVersion": "1.0.0",
+  "collectedAt": "2026-12-05T16:13:56+09:00",
+  "attribution": {
+    "sources": [
+      "e-Gov パブリック・コメント（デジタル庁）",
+      "e-Gov 法令検索・法令API Version 2（デジタル庁）"
+    ],
+    "licenseBasis": "政府標準利用規約（第2.0版）・公共データ利用規約に準拠し、公式URLへ直リンクしています。",
+    "note": "パブリック・コメントRSSは直近新着のみ配信されるため、日次収集による蓄積データです。最新・網羅確認は必ずe-Gov公式ページをご確認ください。"
+  },
+  "stats": {
+    "publicCommentCount": 1,
+    "openPublicCommentCount": 0,
+    "resultPublicCommentCount": 1,
+    "lawCount": 6,
+    "totalRevisionsCaptured": 45
+  },
+  "collectMeta": {
+    "publicComments": {
+      "openFeedCount": 13,
+      "resultFeedCount": 15,
+      "newMatched": 1,
+      "errors": []
+    },
+    "lawErrors": []
+  },
+  "publicComments": [
+    {
+      "url": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCM1040&id=185001513&Mode=1",
+      "title": "デジタルな形態を含む教科書の発行・採択等に関する指針の策定に向けて(素案)に関する意見募集(パブリックコメント)の結果について",
+      "description": "結果の公示日:2026/12/02<br/>案の公示日:2026/10/23<br/>受付締切日時:2026/11/08 23:59<br/>命令等の公布日:<br/>提出意見数:6487<br/>カテゴリー:教育<br/>問合せ先(所管省庁・部局名等):文部科学省初等中等教育局教科書課 \n電話:03-5253-4111(内線2576)<br/>",
+      "creator": "",
+      "status": "result",
+      "publishedAt": "2026-12-01T15:00:Z",
+      "firstSeenAt": "2026-12-05T16:13:54+09:00",
+      "lastSeenAt": "2026-12-05T16:13:54+09:00",
+      "matchedKeywords": [
+        "文部科学"
+      ],
+      "themes": [
+        "ax-generative-ai"
+      ]
+    }
+  ],
+  "laws": [
+    {
+      "lawId": "331M50000080028",
+      "title": "大学設置基準",
+      "category": "設置基準",
+      "themes": [
+        "quality-assurance",
+        "chi-no-sowa"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/331M50000080028",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/331M50000080028",
+      "latestEnforcementDate": "2026-09-04",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "331M50000080028_20260904_508M60000080029",
+          "enforcementDate": "2026-09-04",
+          "promulgateDate": "2026-09-04",
+          "amendmentLawNum": "令和八年文部科学省令第二十九号",
+          "amendmentLawTitle": "大学設置基準及び大学の設置等の認可の申請及び届出に係る手続等に関する規則の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20260224_508M60000080005",
+          "enforcementDate": "2026-02-24",
+          "promulgateDate": "2026-02-24",
+          "amendmentLawNum": "令和八年文部科学省令第五号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20260101_507M60000080030",
+          "enforcementDate": "2026-01-01",
+          "promulgateDate": "2025-12-25",
+          "amendmentLawNum": "令和七年文部科学省令第三十号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20250904_507M60000080022",
+          "enforcementDate": "2025-09-04",
+          "promulgateDate": "2025-09-04",
+          "amendmentLawNum": "令和七年文部科学省令第二十二号",
+          "amendmentLawTitle": "大学設置基準及び大学の設置等の認可の申請及び届出に係る手続等に関する規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20240902_506M60000080025",
+          "enforcementDate": "2024-09-02",
+          "promulgateDate": "2024-09-02",
+          "amendmentLawNum": "令和六年文部科学省令第二十五号",
+          "amendmentLawTitle": "大学設置基準及び大学の設置等の認可の申請及び届出に係る手続等に関する規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20240401_506M60000080007",
+          "enforcementDate": "2024-04-01",
+          "promulgateDate": "2024-03-29",
+          "amendmentLawNum": "令和六年文部科学省令第七号",
+          "amendmentLawTitle": "大学設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20231001_505M60000080024",
+          "enforcementDate": "2023-10-01",
+          "promulgateDate": "2023-06-15",
+          "amendmentLawNum": "令和五年文部科学省令第二十四号",
+          "amendmentLawTitle": "大学設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "331M50000080028_20230901_505M60000080029",
+          "enforcementDate": "2023-09-01",
+          "promulgateDate": "2023-09-01",
+          "amendmentLawNum": "令和五年文部科学省令第二十九号",
+          "amendmentLawTitle": "大学設置基準及び大学の設置等の認可の申請及び届出に係る手続等に関する規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "349M50000080028",
+      "title": "大学院設置基準",
+      "category": "設置基準",
+      "themes": [
+        "graduate-kosen",
+        "quality-assurance"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/349M50000080028",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/349M50000080028",
+      "latestEnforcementDate": "2026-02-24",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "349M50000080028_20260224_508M60000080005",
+          "enforcementDate": "2026-02-24",
+          "promulgateDate": "2026-02-24",
+          "amendmentLawNum": "令和八年文部科学省令第五号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20230731_505M60000080026",
+          "enforcementDate": "2023-07-31",
+          "promulgateDate": "2023-07-31",
+          "amendmentLawNum": "令和五年文部科学省令第二十六号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20221001_504M60000080034",
+          "enforcementDate": "2022-10-01",
+          "promulgateDate": "2022-09-30",
+          "amendmentLawNum": "令和四年文部科学省令第三十四号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20220801_504M60000080003",
+          "enforcementDate": "2022-08-01",
+          "promulgateDate": "2022-03-17",
+          "amendmentLawNum": "令和四年文部科学省令第三号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20220322_504M60000080006",
+          "enforcementDate": "2022-03-22",
+          "promulgateDate": "2022-03-22",
+          "amendmentLawNum": "令和四年文部科学省令第六号",
+          "amendmentLawTitle": "大学院設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20210226_503M60000080009",
+          "enforcementDate": "2021-02-26",
+          "promulgateDate": "2021-02-26",
+          "amendmentLawNum": "令和三年文部科学省令第九号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20200630_502M60000080024",
+          "enforcementDate": "2020-06-30",
+          "promulgateDate": "2020-06-30",
+          "amendmentLawNum": "令和二年文部科学省令第二十四号",
+          "amendmentLawTitle": "大学院設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "349M50000080028_20190830_501M60000080013",
+          "enforcementDate": "2019-08-30",
+          "promulgateDate": "2019-08-30",
+          "amendmentLawNum": "令和元年文部科学省令第十三号",
+          "amendmentLawTitle": "学校教育法施行規則及び大学院設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "350M50000080021",
+      "title": "短期大学設置基準",
+      "category": "設置基準",
+      "themes": [
+        "quality-assurance"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/350M50000080021",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/350M50000080021",
+      "latestEnforcementDate": "2026-01-01",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "350M50000080021_20260101_507M60000080030",
+          "enforcementDate": "2026-01-01",
+          "promulgateDate": "2025-12-25",
+          "amendmentLawNum": "令和七年文部科学省令第三十号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20230731_505M60000080026",
+          "enforcementDate": "2023-07-31",
+          "promulgateDate": "2023-07-31",
+          "amendmentLawNum": "令和五年文部科学省令第二十六号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20221001_504M60000080034",
+          "enforcementDate": "2022-10-01",
+          "promulgateDate": "2022-09-30",
+          "amendmentLawNum": "令和四年文部科学省令第三十四号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20220801_504M60000080003",
+          "enforcementDate": "2022-08-01",
+          "promulgateDate": "2022-03-17",
+          "amendmentLawNum": "令和四年文部科学省令第三号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20210226_503M60000080009",
+          "enforcementDate": "2021-02-26",
+          "promulgateDate": "2021-02-26",
+          "amendmentLawNum": "令和三年文部科学省令第九号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20190813_501M60000080011",
+          "enforcementDate": "2019-08-13",
+          "promulgateDate": "2019-08-13",
+          "amendmentLawNum": "令和元年文部科学省令第十一号",
+          "amendmentLawTitle": "学校教育法施行規則等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20190401_430M60000080001",
+          "enforcementDate": "2019-04-01",
+          "promulgateDate": "2018-01-26",
+          "amendmentLawNum": "平成三十年文部科学省令第一号",
+          "amendmentLawTitle": "大学設置基準及び短期大学設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "350M50000080021_20170401_429M60000080017",
+          "enforcementDate": "2017-04-01",
+          "promulgateDate": "2017-03-31",
+          "amendmentLawNum": "平成二十九年文部科学省令第十七号",
+          "amendmentLawTitle": "",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "336M50000080023",
+      "title": "高等専門学校設置基準",
+      "category": "設置基準",
+      "themes": [
+        "graduate-kosen"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/336M50000080023",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/336M50000080023",
+      "latestEnforcementDate": "2022-10-01",
+      "revisionCountCaptured": 5,
+      "revisions": [
+        {
+          "revisionId": "336M50000080023_20221001_504M60000080034",
+          "enforcementDate": "2022-10-01",
+          "promulgateDate": "2022-09-30",
+          "amendmentLawNum": "令和四年文部科学省令第三十四号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "336M50000080023_20201117_502M60000080040",
+          "enforcementDate": "2020-11-17",
+          "promulgateDate": "2020-11-17",
+          "amendmentLawNum": "令和二年文部科学省令第四十号",
+          "amendmentLawTitle": "高等専門学校設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "336M50000080023_20200210_502M60000080001",
+          "enforcementDate": "2020-02-10",
+          "promulgateDate": "2020-02-10",
+          "amendmentLawNum": "令和二年文部科学省令第一号",
+          "amendmentLawTitle": "高等専門学校設置基準及び学校教育法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "336M50000080023_20190401_430M60000080003",
+          "enforcementDate": "2019-04-01",
+          "promulgateDate": "2018-02-28",
+          "amendmentLawNum": "平成三十年文部科学省令第三号",
+          "amendmentLawTitle": "高等専門学校設置基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "336M50000080023_20170401_429M60000080017",
+          "enforcementDate": "2017-04-01",
+          "promulgateDate": "2017-03-31",
+          "amendmentLawNum": "平成二十九年文部科学省令第十七号",
+          "amendmentLawTitle": "",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "322M40000080011",
+      "title": "学校教育法施行規則",
+      "category": "施行規則",
+      "themes": [
+        "quality-assurance",
+        "faculty-staff-sd"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/322M40000080011",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/322M40000080011",
+      "latestEnforcementDate": "2026-04-01",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "322M40000080011_20260401_508M60000080007",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2026-03-09",
+          "amendmentLawNum": "令和八年文部科学省令第七号",
+          "amendmentLawTitle": "公立の義務教育諸学校等の教育職員の給与等に関する特別措置法等の一部を改正する法律の施行に伴う文部科学省関係省令の整備に関する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20260401_507M60000080021",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2025-08-28",
+          "amendmentLawNum": "令和七年文部科学省令第二十一号",
+          "amendmentLawTitle": "学校教育法の一部を改正する法律の施行に伴う関係省令の整備等に関する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20260224_508M60000080005",
+          "enforcementDate": "2026-02-24",
+          "promulgateDate": "2026-02-24",
+          "amendmentLawNum": "令和八年文部科学省令第五号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20251001_507M60000080025",
+          "enforcementDate": "2025-10-01",
+          "promulgateDate": "2025-09-26",
+          "amendmentLawNum": "令和七年文部科学省令第二十五号",
+          "amendmentLawTitle": "学校教育法施行規則及び文部科学省関係構造改革特別区域法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20250401_506M60000080033",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-12-13",
+          "amendmentLawNum": "令和六年文部科学省令第三十三号",
+          "amendmentLawTitle": "学校教育法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20250401_506M60000080027",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-09-30",
+          "amendmentLawNum": "令和六年文部科学省令第二十七号",
+          "amendmentLawTitle": "学校教育法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20240829_506M60000080024",
+          "enforcementDate": "2024-08-29",
+          "promulgateDate": "2024-08-29",
+          "amendmentLawNum": "令和六年文部科学省令第二十四号",
+          "amendmentLawTitle": "学校教育法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "322M40000080011_20240401_505M60000080042",
+          "enforcementDate": "2024-04-01",
+          "promulgateDate": "2023-12-28",
+          "amendmentLawNum": "令和五年文部科学省令第四十二号",
+          "amendmentLawTitle": "学校教育法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "325M50000080012",
+      "title": "私立学校法施行規則",
+      "category": "施行規則",
+      "themes": [
+        "university-finance"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/325M50000080012",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/325M50000080012",
+      "latestEnforcementDate": "2026-03-13",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "325M50000080012_20260313_508M60000080008",
+          "enforcementDate": "2026-03-13",
+          "promulgateDate": "2026-03-13",
+          "amendmentLawNum": "令和八年文部科学省令第八号",
+          "amendmentLawTitle": "私立学校法施行規則の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20250401_506M60000080028",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-09-30",
+          "amendmentLawNum": "令和六年文部科学省令第二十八号",
+          "amendmentLawTitle": "学校法人会計基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20250401_506M60000080021",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-06-14",
+          "amendmentLawNum": "令和六年文部科学省令第二十一号",
+          "amendmentLawTitle": "私立学校法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20240614_506M60000080021",
+          "enforcementDate": "2024-06-14",
+          "promulgateDate": "2024-06-14",
+          "amendmentLawNum": "令和六年文部科学省令第二十一号",
+          "amendmentLawTitle": "私立学校法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20221001_504M60000080034",
+          "enforcementDate": "2022-10-01",
+          "promulgateDate": "2022-09-30",
+          "amendmentLawNum": "令和四年文部科学省令第三十四号",
+          "amendmentLawTitle": "大学設置基準等の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20210301_503M60000080004",
+          "enforcementDate": "2021-03-01",
+          "promulgateDate": "2021-02-03",
+          "amendmentLawNum": "令和三年文部科学省令第四号",
+          "amendmentLawTitle": "私立学校法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20200401_501M60000080015",
+          "enforcementDate": "2020-04-01",
+          "promulgateDate": "2019-09-17",
+          "amendmentLawNum": "令和元年文部科学省令第十五号",
+          "amendmentLawTitle": "私立学校法施行規則及び文部科学省の所管する法令の規定により民間事業者等が行う書面の保存等における情報通信の技術の利用に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "325M50000080012_20191214_501M60000080015",
+          "enforcementDate": "2019-12-14",
+          "promulgateDate": "2019-09-17",
+          "amendmentLawNum": "令和元年文部科学省令第十五号",
+          "amendmentLawTitle": "私立学校法施行規則及び文部科学省の所管する法令の規定により民間事業者等が行う書面の保存等における情報通信の技術の利用に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    }
+  ]
+}

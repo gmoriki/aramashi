@@ -1,0 +1,3688 @@
+{
+  "collectedAt": "2026-12-05T22:35:02+09:00",
+  "source": "cabinet-cao-cas-mof",
+  "count": 83,
+  "span": "2019-04-18..2026-11-20",
+  "meetings": [
+    {
+      "id": "zaisei-shingi-20261120",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 20,
+      "heading": "財政制度分科会（2026-11-20）",
+      "date": "2026-11-20",
+      "agenda": [
+        "建議(令和9年度予算の編成等に関する建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和9年度予算の編成等に関する建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20261120/index.html",
+          "size": "HTML"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20261120zaiseia.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "zaisei-shingi-20261022",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 19,
+      "heading": "財政制度分科会（2026-10-22）",
+      "date": "2026-10-22",
+      "agenda": [
+        "国内投資・中小企業等",
+        "文教・科学技術"
+      ],
+      "documents": [
+        {
+          "title": "国内投資・中小企業等",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20261022/01.pdf",
+          "size": "1972KB"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20261022/02.pdf",
+          "size": "7843KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20261022zaiseia.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "csti-plenary-86",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 86,
+      "heading": "第86回総合科学技術・イノベーション会議（2026-07-31）",
+      "date": "2026-07-31",
+      "agenda": [
+        "国際卓越研究大学の認定及び体制強化計画の認可について"
+      ],
+      "documents": [
+        {
+          "title": "国際卓越研究大学の認定及び体制強化計画の認可について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/siryo1.pdf",
+          "size": "608KB"
+        },
+        {
+          "title": "諮問第55 号「国際卓越研究大学の認定について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/siryo2-1.pdf",
+          "size": "110KB"
+        },
+        {
+          "title": "諮問第56 号「国際卓越研究大学研究等体制強化計画の認可について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/siryo2-2.pdf",
+          "size": "71KB"
+        },
+        {
+          "title": "諮問第 55 号「国際卓越研究大学の認定について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/sanko1-1.pdf",
+          "size": "71KB"
+        },
+        {
+          "title": "諮問第 56 号「国際卓越研究大学研究等体制強化計画の認可について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/sanko1-2.pdf",
+          "size": "72KB"
+        },
+        {
+          "title": "国際卓越研究大学に係る認定申請書(国立大学法人京都大学)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/sanko2.pdf",
+          "size": "1,511KB"
+        },
+        {
+          "title": "国際卓越研究大学研究等体制強化計画案(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-086/sanko3.pdf",
+          "size": "4,243KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihu-086/haihu-086.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/giji/giji-si086.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-85",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 85,
+      "heading": "第85回総合科学技術・イノベーション会議（2026-07-10）",
+      "date": "2026-07-10",
+      "agenda": [
+        "統合イノベーション戦略2026の策定について"
+      ],
+      "documents": [
+        {
+          "title": "統合イノベーション戦略2026_概要(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui085/siryo1-1.pdf",
+          "size": "670KB"
+        },
+        {
+          "title": "諮問第54号「統合イノベーション戦略2026について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui085/siryo1-2.pdf",
+          "size": "2,003KB"
+        },
+        {
+          "title": "諮問第54号「統合イノベーション戦略2026について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui085/sanko1.pdf",
+          "size": "110KB"
+        },
+        {
+          "title": "第84回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui085/sanko2.pdf",
+          "size": "446KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui085/haihu-085.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/giji/giji-si085.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-14",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 14,
+      "heading": "内閣官房 デジタル行財政改革会議 第14回（2026-07-07）",
+      "date": "2026-07-07",
+      "agenda": [
+        "デジタル行財政改革取りまとめ2026(案)について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou1.pdf",
+          "size": "2,309KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou2.pdf",
+          "size": "605KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou4.pdf",
+          "size": "886KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou5.pdf",
+          "size": "1,094KB"
+        },
+        {
+          "title": "防災担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou6.pdf",
+          "size": "482KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou7.pdf",
+          "size": "616KB"
+        },
+        {
+          "title": "こども政策担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou8.pdf",
+          "size": "766KB"
+        },
+        {
+          "title": "上野山構成員資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou9.pdf",
+          "size": "216KB"
+        },
+        {
+          "title": "佐藤構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou10.pdf",
+          "size": "771KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou11.pdf",
+          "size": "294KB"
+        },
+        {
+          "title": "デジタル行財政改革取りまとめ2026(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/kaigi14_siryou12.pdf",
+          "size": "733KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi14/gijishidai14.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi14_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20260626",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 18,
+      "heading": "財政制度分科会（2026-06-26）",
+      "date": "2026-06-26",
+      "agenda": [
+        "建議(人口減少と不確実性の時代における国力の強化と財政運営)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(人口減少と不確実性の時代における国力の強化と財政運営)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20260626/zaiseia20260626.html",
+          "size": "HTML"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20260626.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20260626zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-13",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 13,
+      "heading": "内閣官房 デジタル行財政改革会議 第13回（2026-04-20）",
+      "date": "2026-04-20",
+      "agenda": [
+        "デジタル行財政改革の進捗と更なる対応について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革の進捗と更なる対応について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou1.pdf",
+          "size": "1,834KB"
+        },
+        {
+          "title": "規制改革担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou2.pdf",
+          "size": "565KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou3.pdf",
+          "size": "1,166KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou4.pdf",
+          "size": "1,302KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou5.pdf",
+          "size": "5,465KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou6.pdf",
+          "size": "619KB"
+        },
+        {
+          "title": "こども政策担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou7.pdf",
+          "size": "1,173KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou8.pdf",
+          "size": "483KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou9.pdf",
+          "size": "293KB"
+        },
+        {
+          "title": "村岡構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/kaigi13_siryou10.pdf",
+          "size": "282KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/gijishidai13.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi13_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-84",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 84,
+      "heading": "第84回総合科学技術・イノベーション会議（2026-03-27）",
+      "date": "2026-03-27",
+      "agenda": [
+        "第7期科学技術・イノベーション基本計画について"
+      ],
+      "documents": [
+        {
+          "title": "科学技術・イノベーション基本計画(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui084/siryo1.pdf",
+          "size": "1899KB"
+        },
+        {
+          "title": "科学技術・イノベーション基本計画(案)(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui084/sanko1.pdf",
+          "size": "561KB"
+        },
+        {
+          "title": "第80 回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui084/sanko2.pdf",
+          "size": "375KB"
+        },
+        {
+          "title": "科学の再興のための研究力強化と研究評価(光石議員提出資料)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui084/haihu_mitsuishi.pdf",
+          "size": "208KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui084/haihu-084.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si084.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-83",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 83,
+      "heading": "第83回総合科学技術・イノベーション会議（2026-03-18）",
+      "date": "2026-03-18",
+      "agenda": [
+        "諮問第43号「科学技術・イノベーション基本計画について」に対する答申について"
+      ],
+      "documents": [
+        {
+          "title": "諮問第43号「科学技術・イノベーション基本計画について」に対する答申(案)概要",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui083/siryo1.pdf",
+          "size": "561KB"
+        },
+        {
+          "title": "諮問第43号「科学技術・イノベーション基本計画について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui083/siryo2.pdf",
+          "size": "1,151KB"
+        },
+        {
+          "title": "諮問第43号「科学技術・イノベーション基本計画について」",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui083/sanko1.pdf",
+          "size": "301KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui083/haihu-083.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si083.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-82",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 82,
+      "heading": "第82回総合科学技術・イノベーション会議（2026-02-25）",
+      "date": "2026-02-25",
+      "agenda": [
+        "(1)国際卓越研究大学研究等体制強化計画の認可について"
+      ],
+      "documents": [
+        {
+          "title": "国際卓越研究大学研究等体制強化計画の認可について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui082/siryo1.pdf",
+          "size": "361KB"
+        },
+        {
+          "title": "諮問第 53 号「国際卓越研究大学研究等体制強化計画の認可について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui082/siryo2.pdf",
+          "size": "116KB"
+        },
+        {
+          "title": "諮問第 53 号「国際卓越研究大学研究等体制強化計画の認可について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui082/sanko1.pdf",
+          "size": "138KB"
+        },
+        {
+          "title": "国際卓越研究大学研究等体制強化計画概要",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui082/sanko2.pdf",
+          "size": "3849KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui082/haihu-082.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si082.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-81",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 81,
+      "heading": "第81回総合科学技術・イノベーション会議（2026-01-22）",
+      "date": "2026-01-22",
+      "agenda": [
+        "(1)国際卓越研究大学の認定について"
+      ],
+      "documents": [
+        {
+          "title": "国際卓越研究大学の認定等について(諮問・答申)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui081/siryo1.pdf",
+          "size": "332KB"
+        },
+        {
+          "title": "諮問第52号「国際卓越研究大学の認定について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui081/siryo2.pdf",
+          "size": "99KB"
+        },
+        {
+          "title": "諮問第52号「国際卓越研究大学の認定について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui081/sanko1.pdf",
+          "size": "101KB"
+        },
+        {
+          "title": "国際卓越研究大学に係る認定申請書(国立大学法人東京科学大学)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui081/sanko2.pdf",
+          "size": "724KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui081/haihu-081.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si081.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-12",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 12,
+      "heading": "内閣官房 デジタル行財政改革会議 第12回（2025-12-24）",
+      "date": "2025-12-24",
+      "agenda": [
+        "デジタル行財政改革の今後の取組方針について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou1.pdf",
+          "size": "171KB"
+        },
+        {
+          "title": "デジタル行財政改革の今後の取組方針について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou2.pdf",
+          "size": "7,377KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou3.pdf",
+          "size": "608KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou4.pdf",
+          "size": "359KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou5.pdf",
+          "size": "420KB"
+        },
+        {
+          "title": "東原構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou6.pdf",
+          "size": "633KB"
+        },
+        {
+          "title": "堀構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/kaigi12_siryou7.pdf",
+          "size": "422KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/gijishidai12.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi12_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20251202",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 17,
+      "heading": "財政制度分科会（2025-12-02）",
+      "date": "2025-12-02",
+      "agenda": [
+        "建議(令和8年度予算の編成等に関する建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和8年度予算の編成等に関する建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20251202/index.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20251202zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20251202zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-80",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 80,
+      "heading": "第80回総合科学技術・イノベーション会議（2025-11-28）",
+      "date": "2025-11-28",
+      "agenda": [
+        "(1)第7期科学技術・イノベーション基本計画の検討状況について",
+        "(2)ムーンショット型研究開発制度の進捗状況等の評価について",
+        "(3)福島国際研究教育機構の令和6年度研究開発等業務の実績評価に対する総合科学技術・イノベーション会議の意見について"
+      ],
+      "documents": [
+        {
+          "title": "第7期科学技術・イノベーション基本計画の検討状況について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo1.pdf",
+          "size": "824KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度の進捗状況等の評価について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo2-1.pdf",
+          "size": "331KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標1)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo2-2.pdf",
+          "size": "352KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標2)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo2-3.pdf",
+          "size": "336KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標3)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo2-4.pdf",
+          "size": "271KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標6)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo2-5.pdf",
+          "size": "255KB"
+        },
+        {
+          "title": "福島国際研究教育機構の令和6年度研究開発等業務の実績評価に対する総合科学技術・イノベーション会議の意見について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo3-1.pdf",
+          "size": "336KB"
+        },
+        {
+          "title": "諮問第51号「福島国際研究教育機構の令和6年度業務実績に関する主務大臣評価(案)について 」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/siryo3-2.pdf",
+          "size": "270KB"
+        },
+        {
+          "title": "諮問第51号「福島国際研究教育機構の令和6年度業務実績に関する主務大臣評価(案)」について(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/sanko1.pdf",
+          "size": "556KB"
+        },
+        {
+          "title": "第78回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui080/sanko2.pdf",
+          "size": "303KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui080/haihu-080.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si080.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20251111",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 16,
+      "heading": "財政制度分科会（2025-11-11）",
+      "date": "2025-11-11",
+      "agenda": [
+        "文教・科学技術",
+        "防衛",
+        "社会保障2"
+      ],
+      "documents": [
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20251111/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "防衛",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20251111/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "社会保障2",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20251111/03.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20251111zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20251111zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-79",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 79,
+      "heading": "第79回総合科学技術・イノベーション会議（2025-06-30）",
+      "date": "2025-06-30",
+      "agenda": [
+        "(1)国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について(諮問・答申)"
+      ],
+      "documents": [
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui079/siryo1.pdf",
+          "size": "406KB"
+        },
+        {
+          "title": "諮問第50号「国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について」(答申)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui079/siryo2.pdf",
+          "size": "103KB"
+        },
+        {
+          "title": "諮問第50号「国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui079/sanko1.pdf",
+          "size": "71KB"
+        },
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針(改訂案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui079/sanko2.pdf",
+          "size": "400KB"
+        },
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針(改訂案)新旧対照表",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui079/sanko3.pdf",
+          "size": "133KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui079/haihu-079.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si079.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-78",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 78,
+      "heading": "第78回総合科学技術・イノベーション会議（2025-06-04）",
+      "date": "2025-06-04",
+      "agenda": [
+        "(1)統合イノベーション戦略2025の策定について",
+        "(2)フュージョンエネルギーの現状と産業界の取組について"
+      ],
+      "documents": [
+        {
+          "title": "統合イノベーション戦略2025(案)(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui078/siryo1-1.pdf",
+          "size": "636KB"
+        },
+        {
+          "title": "諮問第49号「統合イノベーション戦略2025について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui078/siryo1-2.pdf",
+          "size": "3585KB"
+        },
+        {
+          "title": "フュージョンエネルギーの現状と産業界の取組について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui078/siryo2.pdf",
+          "size": "3055KB"
+        },
+        {
+          "title": "諮問第49号「統合イノベーション戦略2025について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui078/sanko1.pdf",
+          "size": "135KB"
+        },
+        {
+          "title": "第77回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui078/sanko2.pdf",
+          "size": "438KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui078/haihu-078.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si078.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20250527",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 15,
+      "heading": "財政制度分科会（2025-05-27）",
+      "date": "2025-05-27",
+      "agenda": [
+        "建議(激動の世界を見据えたあるべき財政運営)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(激動の世界を見据えたあるべき財政運営)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20250527/index.html",
+          "size": "HTML"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20250521194348.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20250527zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-10",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 10,
+      "heading": "内閣官房 デジタル行財政改革会議 第10回（2025-04-22）",
+      "date": "2025-04-22",
+      "agenda": [
+        "デジタル×地方創生2.0等について",
+        "デジタル行財政改革の更なる深化と加速について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "マイナウォレット株式会社代表取締役 橘博之氏提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou1.pdf",
+          "size": "2,247KB"
+        },
+        {
+          "title": "株式会社HashPort 代表取締役CEO 吉田世博氏提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou2.pdf",
+          "size": "4,826KB"
+        },
+        {
+          "title": "Whiskey&Co.株式会社取締役 佐藤大吾氏提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou3.pdf",
+          "size": "885KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou4.pdf",
+          "size": "3,772KB"
+        },
+        {
+          "title": "デジタル行財政改革の更なる深化と加速について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou5.pdf",
+          "size": "2,556KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou6.pdf",
+          "size": "2,161KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou7.pdf",
+          "size": "2,453KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou8.pdf",
+          "size": "761KB"
+        },
+        {
+          "title": "東原構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou9.pdf",
+          "size": "1,555KB"
+        },
+        {
+          "title": "村岡構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou10.pdf",
+          "size": "329KB"
+        },
+        {
+          "title": "今後、特に、取組を深化・加速いただきたい項目",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/kaigi10_siryou11.pdf",
+          "size": "301KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/gijishidai10.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi11_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-77",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 77,
+      "heading": "第77回総合科学技術・イノベーション会議（2025-03-17）",
+      "date": "2025-03-17",
+      "agenda": [
+        "(1)今後の科学技術・イノベーション政策の方向性について",
+        "(2)量子技術がもたらすイノベーションについて"
+      ],
+      "documents": [
+        {
+          "title": "今後の科学技術・イノベーション政策の方向性について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui077/siryo1.pdf",
+          "size": "800KB"
+        },
+        {
+          "title": "量子技術がもたらすイノベーションについて",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui077/siryo2.pdf",
+          "size": "2008KB"
+        },
+        {
+          "title": "第75回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui077/sanko.pdf",
+          "size": "331KB"
+        },
+        {
+          "title": "日本の科学技術力・イノベーション力のさらなる強化の必要性 (菅議員提出資料)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui077/haihu_suga.pdf",
+          "size": "204KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui077/haihu-077.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si077.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-76",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 76,
+      "heading": "第76回総合科学技術・イノベーション会議（2025-02-27）",
+      "date": "2025-02-27",
+      "agenda": [
+        "(1)特定国立研究開発法人(理化学研究所、産業技術総合研究所)の次期中長期目標(案)に対する総合科学技術・イノベーション会議の意見について(諮問・答申)",
+        "(2)特定国立研究開発法人(物質・材料研究機構)の中長期目標の変更(案)に対する総合科学技術・イノベーション会議の意見について(諮問・答申)"
+      ],
+      "documents": [
+        {
+          "title": "諮問第46号「国立研究開発法人理化学研究所が達成すべき業務運営に関する目標(中長期目標)の策定について(諮問)」に対する総合科学技術・イノベーション会議の意見(答申)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/siryo1-1.pdf",
+          "size": "219KB"
+        },
+        {
+          "title": "諮問第47号「国立研究開発法人産業技術総合研究所が達成すべき業務運営に関する目標(中長期目標)について(諮問)」に対する総合科学技術・イノベーション会議の意見(答申)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/siryo1-2.pdf",
+          "size": "218KB"
+        },
+        {
+          "title": "諮問第48号「国立研究開発法人物質・材料研究機構が達成すべき業務運営に関する目標(中長期目標)の変更について(諮問)」に対する総合科学技術・イノベーション会議の意見(答申)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/siryo2.pdf",
+          "size": "96KB"
+        },
+        {
+          "title": "諮問第46号「国立研究開発法人理化学研究所が達成すべき業務運営に関する目標(中長期目標)の策定について(諮問)」",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/sanko1-1.pdf",
+          "size": "677KB"
+        },
+        {
+          "title": "諮問第47号「国立研究開発法人産業技術総合研究所が達成すべき業務運営に関する目標(中長期目標)について(諮問)」",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/sanko1-2.pdf",
+          "size": "2150KB"
+        },
+        {
+          "title": "諮問第48号「国立研究開発法人物質・材料研究機構が達成すべき業務運営に関する目標(中長期目標)の変更について(諮問)」",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/sanko2-1.pdf",
+          "size": "535KB"
+        },
+        {
+          "title": "国立研究開発法人物質・材料研究機構の中長期目標 新旧対照表(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui076/sanko2-2.pdf",
+          "size": "142KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui076/haihu-076.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si076.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-9",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 9,
+      "heading": "内閣官房 デジタル行財政改革会議 第9回（2025-02-20）",
+      "date": "2025-02-20",
+      "agenda": [
+        "デジタル行財政改革の進捗と更なる対応について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革の進捗と更なる対応について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou1.pdf",
+          "size": "3,111KB"
+        },
+        {
+          "title": "新しい地方経済・生活環境創生担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou2.pdf",
+          "size": "907KB"
+        },
+        {
+          "title": "防災担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou3.pdf",
+          "size": "3,614KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou4.pdf",
+          "size": "736KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou5.pdf",
+          "size": "990KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou6.pdf",
+          "size": "1,476KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou7.pdf",
+          "size": "1,687KB"
+        },
+        {
+          "title": "こども政策・少子化対策・若者活躍・男女共同参画担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou8.pdf",
+          "size": "748KB"
+        },
+        {
+          "title": "国家公安委員会委員長提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou9.pdf",
+          "size": "815KB"
+        },
+        {
+          "title": "佐藤構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou10.pdf",
+          "size": "439KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/kaigi9_siryou11.pdf",
+          "size": "298KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi9/gijishidai9.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi9_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-75",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 75,
+      "heading": "第75回総合科学技術・イノベーション会議（2024-12-23）",
+      "date": "2024-12-23",
+      "agenda": [
+        "(1)科学技術・イノベーション基本計画について(諮問)",
+        "(2)国際卓越研究大学研究等体制強化計画の認可について(諮問・答申)",
+        "(3)国家的に重要な研究開発の評価について",
+        "(4)特定国立研究開発法人(理化学研究所、産業技術総合研究所)の見込評価等に対する総合科学技術・イノベーション会議の意見について",
+        "(5)福島国際研究教育機構の令和5年度研究開発等業務の実績評価に対する総合科学技術・イノベーション会議の意見について(諮問・答申)"
+      ],
+      "documents": [
+        {
+          "title": "諮問第43号「科学技術・イノベーション基本計画について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo1-1.pdf",
+          "size": "310KB"
+        },
+        {
+          "title": "科学技術・イノベーション基本計画について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo1-2.pdf",
+          "size": "951KB"
+        },
+        {
+          "title": "基本計画専門調査会の設置について(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo1-3.pdf",
+          "size": "232KB"
+        },
+        {
+          "title": "国際卓越研究大学研究等体制強化計画の認可について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo2-1.pdf",
+          "size": "172KB"
+        },
+        {
+          "title": "諮問第44号「国際卓越研究大学研究等体制強化計画の認可について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo2-2.pdf",
+          "size": "222KB"
+        },
+        {
+          "title": "国家的に重要な研究開発の評価",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo3-1.pdf",
+          "size": "351KB"
+        },
+        {
+          "title": "総合科学技術・イノベーション会議が実施する国家的に重要な研究開発の評価「SPring-8 の高度化(SPring-8-II)」の事前評価結果(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo3-2.pdf",
+          "size": "537KB"
+        },
+        {
+          "title": "総合科学技術・イノベーション会議が実施する国家的に重要な研究開発の評価「「富岳」の次世代となる新たなフラッグシップシステムの開発・整備 」の事前評価結果(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo3-3.pdf",
+          "size": "487KB"
+        },
+        {
+          "title": "総合科学技術・イノベーション会議が実施する国家的に重要な研究開発の評価「水素利用拡大に向けた共通基盤強化のための研究開発事業 」の事前評価結果(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo3-4.pdf",
+          "size": "539KB"
+        },
+        {
+          "title": "特定国立研究開発法人(理化学研究所、産業技術総合研究所)の見込評価に対する総合科学技術・イノベーション会議の意見について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo4-1.pdf",
+          "size": "321KB"
+        },
+        {
+          "title": "特定国立研究開発法人理化学研究所の見込評価等に対する総合科学・イノベーション会議の意見(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo4-2.pdf",
+          "size": "325KB"
+        },
+        {
+          "title": "特定国立研究開発法人産業技術総合研究所の見込評価等に対する総合科学・イノベーション会議の意見(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo4-3.pdf",
+          "size": "338KB"
+        },
+        {
+          "title": "福島国際研究教育機構の令和5年度研究開発等業務実績評価に対する総合科学技術・イノベーション会議の意見について(諮問・答申)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo5-1.pdf",
+          "size": "339KB"
+        },
+        {
+          "title": "諮問第45号「福島国際研究教育機構の令和5年度業務実績に関する主務大臣評価(案)について 」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/siryo5-2.pdf",
+          "size": "374KB"
+        },
+        {
+          "title": "諮問第44 号「国際卓越研究大学研究等体制強化計画の認可について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko1.pdf",
+          "size": "87KB"
+        },
+        {
+          "title": "国際卓越研究大学研究等体制強化計画概要",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko2.pdf",
+          "size": "5432KB"
+        },
+        {
+          "title": "中長期目標の期間の終了時に見込まれる中長期目標の期間における業務の実績に関する評価の結果について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko3.pdf",
+          "size": "7030KB"
+        },
+        {
+          "title": "特定国立研究開発法人理化学研究所の業務及び組織の全般にわたる検討結果並びに講ずる措置の内容について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko4.pdf",
+          "size": "354KB"
+        },
+        {
+          "title": "国立研究開発法人産業技術総合研究所の第5期中長期目標期間の終了時に見込まれる第5期中長期目標期間における業務の実績に関する評価について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko5.pdf",
+          "size": "1299KB"
+        },
+        {
+          "title": "国立研究開発法人産業技術総合研究所の第5期中長期目標期間の終了時における業務及び組織全般の見直しについて",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko6.pdf",
+          "size": "672KB"
+        },
+        {
+          "title": "諮問第45号「福島国際研究教育機構の令和5年度業務実績に関する主務大臣評価(案)」について(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko7.pdf",
+          "size": "506KB"
+        },
+        {
+          "title": "第73回総合科学技術・イノベーション会議議事録(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui075/sanko8.pdf",
+          "size": "492KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui075/haihu-075.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si075.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20241129",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 14,
+      "heading": "財政制度分科会（2024-11-29）",
+      "date": "2024-11-29",
+      "agenda": [
+        "建議(令和7年度予算の編成等に関する建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和7年度予算の編成等に関する建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20241129/index.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20241129zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20241129zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-8",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 8,
+      "heading": "内閣官房 デジタル行財政改革会議 第8回（2024-11-12）",
+      "date": "2024-11-12",
+      "agenda": [
+        "デジタル行財政改革の今後の取組方針について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou1.pdf",
+          "size": "129KB"
+        },
+        {
+          "title": "デジタル行財政改革会議構成員",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou2.pdf",
+          "size": "104KB"
+        },
+        {
+          "title": "デジタル行財政改革の今後の取組方針について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou3.pdf",
+          "size": "4,513KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou4.pdf",
+          "size": "1,195KB"
+        },
+        {
+          "title": "東原構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou5.pdf",
+          "size": "1,048KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou6.pdf",
+          "size": "217KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/kaigi8_siryou7.pdf",
+          "size": "306KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi8/gijishidai8.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi8_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20241111",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 13,
+      "heading": "財政制度分科会（2024-11-11）",
+      "date": "2024-11-11",
+      "agenda": [
+        "農林水産",
+        "文教・科学技術"
+      ],
+      "documents": [
+        {
+          "title": "農林水産",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20241111/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20241111/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "農林水産(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20241111/03.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20241111zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20241111zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-74",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 74,
+      "heading": "第74回総合科学技術・イノベーション会議（2024-11-08）",
+      "date": "2024-11-08",
+      "agenda": [
+        "(1)国際卓越研究大学の認定について(諮問・答申)"
+      ],
+      "documents": [
+        {
+          "title": "国際卓越研究大学の認定等について(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui074/siryo1.pdf",
+          "size": "445KB"
+        },
+        {
+          "title": "諮問第42号「国際卓越研究大学の認定について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui074/siryo2.pdf",
+          "size": "75KB"
+        },
+        {
+          "title": "諮問第42号「国際卓越研究大学の認定について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui074/sanko1.pdf",
+          "size": "172KB"
+        },
+        {
+          "title": "国際卓越研究大学に係る認定申請書(国立大学法人東北大学)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui074/sanko2.pdf",
+          "size": "1599KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui074/haihu-074.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si074.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-7",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 7,
+      "heading": "内閣官房 デジタル行財政改革会議 第7回（2024-06-18）",
+      "date": "2024-06-18",
+      "agenda": [
+        "デジタル行財政改革取りまとめ2024(案)について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革取りまとめ2024(案)について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou1.pdf",
+          "size": "3,205KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou2.pdf",
+          "size": "1,184KB"
+        },
+        {
+          "title": "地方創生担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou3.pdf",
+          "size": "671KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou4.pdf",
+          "size": "1,974KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou5.pdf",
+          "size": "1,082KB"
+        },
+        {
+          "title": "防災担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou6.pdf",
+          "size": "3,450KB"
+        },
+        {
+          "title": "こども政策・少子化対策・若者活躍・男女共同参画担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou7.pdf",
+          "size": "2,409KB"
+        },
+        {
+          "title": "法務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou8.pdf",
+          "size": "699KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou9.pdf",
+          "size": "552KB"
+        },
+        {
+          "title": "デジタル行財政改革取りまとめ2024(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou10.pdf",
+          "size": "478KB"
+        },
+        {
+          "title": "国・地方デジタル共通基盤の整備・運用に関する基本方針(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou11.pdf",
+          "size": "425KB"
+        },
+        {
+          "title": "デジタルライフライン全国総合整備計画(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/kaigi7_siryou12.pdf",
+          "size": "2,574KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi7/gijishidai7.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi7_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-6",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 6,
+      "heading": "内閣官房 デジタル行財政改革会議 第6回（2024-06-06）",
+      "date": "2024-06-06",
+      "agenda": [
+        "デジタル行財政改革交通分野の取組と主な成果等について",
+        "マイナンバーカードの普及・利用について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革交通分野の取組と主な成果等について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou1.pdf",
+          "size": "2,592KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou2.pdf",
+          "size": "2,785KB"
+        },
+        {
+          "title": "国家公安委員会委員長提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou3.pdf",
+          "size": "280KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou4.pdf",
+          "size": "692KB"
+        },
+        {
+          "title": "マイナンバーカードの普及・利用について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou5.pdf",
+          "size": "2,008KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou6.pdf",
+          "size": "291KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou7.pdf",
+          "size": "873KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/kaigi6_siryou8.pdf",
+          "size": "365KB"
+        },
+        {
+          "title": "AI時代における自動運転車の社会的ルールの在り方検討サブワーキンググループ報告書",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/sankou.pdf",
+          "size": "3,092KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi6/gijishidai6.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi6_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-73",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 73,
+      "heading": "第73回総合科学技術・イノベーション会議（2024-06-03）",
+      "date": "2024-06-03",
+      "agenda": [
+        "(1)統合イノベーション戦略2024の策定について(諮問・答申)",
+        "(2)ムーンショット型研究開発制度の目標4及び5に対する進捗状況等の評価について",
+        "(3)国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について(諮問・答申)",
+        "(4)大阪・関西万博で実証・展示予定の「未来のテクノロジー」の紹介"
+      ],
+      "documents": [
+        {
+          "title": "統合イノベーション戦略2024(案)(概要))",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo1-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "諮問第41号「統合イノベーション戦略2024について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo1-2.pdf",
+          "size": "2897KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(目標4)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo2-1.pdf",
+          "size": "130KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(目標5)(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo2-2.pdf",
+          "size": "129KB"
+        },
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針(改訂案)(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo3-1.pdf",
+          "size": "238KB"
+        },
+        {
+          "title": "諮問第40号「国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo3-2.pdf",
+          "size": "80KB"
+        },
+        {
+          "title": "バイオエコノミー戦略(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo4-1.pdf",
+          "size": "445KB"
+        },
+        {
+          "title": "バイオエコノミー戦略",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo4-2.pdf",
+          "size": "846KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度における未来のテクノロジーについて",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/siryo5-2.pdf",
+          "size": "1536KB"
+        },
+        {
+          "title": "諮問第41号「統合イノベーション戦略2024について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko1.pdf",
+          "size": "102KB"
+        },
+        {
+          "title": "ムーンショット目標4「2050年までに、地球環境再生に向けた持続可能な資源循環を実現」プログラムの進捗状況(報告)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko2.pdf",
+          "size": "3470KB"
+        },
+        {
+          "title": "ムーンショット目標5「2050年までに、未利用の生物機能等のフル活用により、地球規模でムリ・ムダのない持続的な食料供給産業を創出」プログラムの進捗状況(報告)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko3.pdf",
+          "size": "4111KB"
+        },
+        {
+          "title": "諮問第40号「国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針の改訂について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko4.pdf",
+          "size": "74KB"
+        },
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針(改訂案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko5.pdf",
+          "size": "402KB"
+        },
+        {
+          "title": "国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針(改訂案)新旧対照表",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko6.pdf",
+          "size": "298KB"
+        },
+        {
+          "title": "第71回総合科学技術・イノベーション会議議事録 (案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui073/sanko7.pdf",
+          "size": "823KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui073/haihu-073.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si073.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20240521",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 12,
+      "heading": "財政制度分科会（2024-05-21）",
+      "date": "2024-05-21",
+      "agenda": [
+        "建議(我が国の財政運営の進むべき方向)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(我が国の財政運営の進むべき方向)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20240521/zaiseia20240521.html",
+          "size": "HTML"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20240521zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20240521zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-5",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 5,
+      "heading": "内閣官房 デジタル行財政改革会議 第5回（2024-04-22）",
+      "date": "2024-04-22",
+      "agenda": [
+        "デジタル行財政改革のこれまでの取組等について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革のこれまでの取組等について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou1.pdf",
+          "size": "4,098KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou2.pdf",
+          "size": "2,453KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou3.pdf",
+          "size": "4,505KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou4.pdf",
+          "size": "1,745KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou5.pdf",
+          "size": "2,757KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou6.pdf",
+          "size": "288KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou7.pdf",
+          "size": "413KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou8.pdf",
+          "size": "317KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/kaigi5_siryou9.pdf",
+          "size": "1,320KB"
+        },
+        {
+          "title": "基金全体の点検・見直し結果について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/sankou1.pdf",
+          "size": "1,870KB"
+        },
+        {
+          "title": "デジタルライフライン全国総合整備計画(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/sankou2.pdf",
+          "size": "1,463KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi5/gijishidai5.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi5_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-72",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 72,
+      "heading": "第72回総合科学技術・イノベーション会議（2024-03-25）",
+      "date": "2024-03-25",
+      "agenda": [
+        "(1)国家的に重要な研究開発の評価について"
+      ],
+      "documents": [
+        {
+          "title": "総合科学技術・イノベーション会議が実施する国家的に重要な研究開発の評価「競争的な水素サプライチェーン構築に向けた技術開発事業」の事前評価結果(案))",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui072/siryo1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "総合科学技術・イノベーション会議が実施する国家的に重要な研究開発の評価「革新的新構造材料等技術開発」の事後評価結果(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui072/siryo2.pdf",
+          "size": "637KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui072/haihu-072.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si072.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-4",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 4,
+      "heading": "内閣官房 デジタル行財政改革会議 第4回（2024-02-22）",
+      "date": "2024-02-22",
+      "agenda": [
+        "デジタル行財政改革の更なる展開に向けて",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革の更なる展開に向けて",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou1.pdf",
+          "size": "1,757KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou2.pdf",
+          "size": "648KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou3.pdf",
+          "size": "1,677KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou4.pdf",
+          "size": "682KB"
+        },
+        {
+          "title": "佐藤構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou5.pdf",
+          "size": "350KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou6.pdf",
+          "size": "311KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou7.pdf",
+          "size": "779KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/kaigi4_siryou8.pdf",
+          "size": "171KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi4/gijishidai4.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi4_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-71",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 71,
+      "heading": "第71回総合科学技術・イノベーション会議（2024-02-20）",
+      "date": "2024-02-20",
+      "agenda": [
+        "(1)今後の科学技術・イノベーション政策の方向性について",
+        "(2)地域中核・特色ある研究大学総合振興パッケージの改定について"
+      ],
+      "documents": [
+        {
+          "title": "今後の科学技術・イノベーション政策の方向性について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/siryo1.pdf",
+          "size": "1951KB"
+        },
+        {
+          "title": "地域中核・特色ある研究大学総合振興パッケージの改定について(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/siryo2-1.pdf",
+          "size": "159KB"
+        },
+        {
+          "title": "地域中核・特色ある研究大学総合振興パッケージ(改定案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/siryo2-2.pdf",
+          "size": "4118KB"
+        },
+        {
+          "title": "学術論文等の即時オープンアクセスの実現に向けた基本方針(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/siryo3-1.pdf",
+          "size": "226KB"
+        },
+        {
+          "title": "学術論文等の即時オープンアクセスの実現に向けた基本方針",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/siryo3-2.pdf",
+          "size": "310KB"
+        },
+        {
+          "title": "第69 回総合科学技術・イノベーション会議議事録 (案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui071/sanko1.pdf",
+          "size": "296KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui071/haihu-071.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si071.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-70",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 70,
+      "heading": "第70回総合科学技術・イノベーション会議（2023-12-26）",
+      "date": "2023-12-26",
+      "agenda": [
+        "(1)ムーンショット型研究開発制度の目標設定について",
+        "(2)「特定胚の取扱いに関する指針」の改正について(諮問・答申)",
+        "(3)「ヒト受精胚の作成を行う生殖補助医療研究に関する倫理指針」及び「ヒト受精胚に遺伝情報改変技術等を用いる研究に関する倫理指針」の改正に係る報告について"
+      ],
+      "documents": [
+        {
+          "title": "ムーンショット型研究開発制度の概要及び目標案について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/siryo1-1.pdf",
+          "size": "287KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度が目指すべき「ムーンショット目標」について(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/siryo1-2.pdf",
+          "size": "270KB"
+        },
+        {
+          "title": "諮問第39号「特定胚の取扱いに関する指針の改正について」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/siryo2.pdf",
+          "size": "287KB"
+        },
+        {
+          "title": "「ヒト受精胚の作成を行う生殖補助医療研究に関する倫理指針」及び「ヒト受精胚に遺伝情報改変技術等を用いる研究に関する倫理指針」の改正に係る報告について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/siryo3.pdf",
+          "size": "270KB"
+        },
+        {
+          "title": "諮問第39号「特定胚の取扱いに関する指針の改正について」",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/sanko1-1.pdf",
+          "size": "287KB"
+        },
+        {
+          "title": "「ヒトに関するクローン技術等の規制に関する法律」に基づく「特定胚の取扱いに関する指針」等の改正について(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/sanko1-2.pdf",
+          "size": "270KB"
+        },
+        {
+          "title": "「ヒト受精胚の作成を行う生殖補助医療研究に関する倫理指針」及び「ヒト受精胚に遺伝情報改変技術等を用いる研究に関する倫理指針」の改正について(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/sanko2-1.pdf",
+          "size": "287KB"
+        },
+        {
+          "title": "ヒト受精胚の作成を行う生殖補助医療研究に関する倫理指針及びヒト受精胚に遺伝情報改変技術等を用いる研究に関する倫理指針の一部を改正する告示(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui070/sanko2-2.pdf",
+          "size": "270KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui070/haihu-070.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si070.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-3",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 3,
+      "heading": "内閣官房 デジタル行財政改革会議 第3回（2023-12-20）",
+      "date": "2023-12-20",
+      "agenda": [
+        "デジタル行財政改革中間とりまとめ(案)について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革中間とりまとめ(案)について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou1.pdf",
+          "size": "3,520KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou2.pdf",
+          "size": "1,385KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou3.pdf",
+          "size": "2,500KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou4.pdf",
+          "size": "1,332KB"
+        },
+        {
+          "title": "防災担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou5.pdf",
+          "size": "4,837KB"
+        },
+        {
+          "title": "こども政策・少子化対策・若者活躍・男女共同参画担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou6.pdf",
+          "size": "1,792KB"
+        },
+        {
+          "title": "法務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou7.pdf",
+          "size": "373KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou8.pdf",
+          "size": "352KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou9.pdf",
+          "size": "333KB"
+        },
+        {
+          "title": "佐藤構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou10.pdf",
+          "size": "438KB"
+        },
+        {
+          "title": "宍戸構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou11.pdf",
+          "size": "292KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou12.pdf",
+          "size": "319KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou13.pdf",
+          "size": "328KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou14.pdf",
+          "size": "144KB"
+        },
+        {
+          "title": "デジタル行財政改革中間とりまとめ(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/kaigi3_siryou15.pdf",
+          "size": "3,209KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi3/gijishidai3.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi3_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-2",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 2,
+      "heading": "内閣官房 デジタル行財政改革会議 第2回（2023-11-22）",
+      "date": "2023-11-22",
+      "agenda": [
+        "デジタル行財政改革のこれまでの取組等ついて",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革のこれまでの取組等について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou1.pdf",
+          "size": "858KB"
+        },
+        {
+          "title": "規制改革推進会議提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou2.pdf",
+          "size": "390KB"
+        },
+        {
+          "title": "文部科学大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou3.pdf",
+          "size": "2,210KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou4.pdf",
+          "size": "1,844KB"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou5.pdf",
+          "size": "924KB"
+        },
+        {
+          "title": "総務大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou6.pdf",
+          "size": "1,641KB"
+        },
+        {
+          "title": "佐藤構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou7.pdf",
+          "size": "487KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou8.pdf",
+          "size": "1,306KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou9.pdf",
+          "size": "508KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou10.pdf",
+          "size": "1,263KB"
+        },
+        {
+          "title": "令和5年秋の年次公開検証の取りまとめ",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/kaigi2_siryou11.pdf",
+          "size": "486KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi2/gijishidai2.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi2_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20231120",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 11,
+      "heading": "財政制度分科会（2023-11-20）",
+      "date": "2023-11-20",
+      "agenda": [
+        "建議(令和6年度予算の編成等に関する建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和6年度予算の編成等に関する建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20231120/zaiseia20231120.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20231120zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20231120zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20231011",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 10,
+      "heading": "財政制度分科会（2023-10-11）",
+      "date": "2023-10-11",
+      "agenda": [
+        "文教・科学技術",
+        "国内投資・中小企業"
+      ],
+      "documents": [
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20231011/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20230927/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "国内投資・中小企業",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20231011/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20231011/03.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20231011zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20231011zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "digital-gyozai-1",
+      "councilId": "digital-gyozai",
+      "councilName": "内閣官房 デジタル行財政改革会議",
+      "councilFullName": "内閣官房 デジタル行財政改革会議",
+      "councilCategory": "内閣官房・教育DX",
+      "sessionNumber": 1,
+      "heading": "内閣官房 デジタル行財政改革会議 第1回（2023-10-11）",
+      "date": "2023-10-11",
+      "agenda": [
+        "デジタル行財政改革会議の運営について",
+        "デジタル行財政改革について",
+        "意見交換"
+      ],
+      "documents": [
+        {
+          "title": "デジタル行財政改革会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou1.pdf",
+          "size": "114KB"
+        },
+        {
+          "title": "デジタル行財政改革会議構成員",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou2.pdf",
+          "size": "99KB"
+        },
+        {
+          "title": "デジタル行財政改革会議運営要領",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou3.pdf",
+          "size": "107KB"
+        },
+        {
+          "title": "デジタル行財政改革について",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou4.pdf",
+          "size": "998KB"
+        },
+        {
+          "title": "上野山構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou5.pdf",
+          "size": "311KB"
+        },
+        {
+          "title": "瀧構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou6.pdf",
+          "size": "916KB"
+        },
+        {
+          "title": "中室構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou7.pdf",
+          "size": "346KB"
+        },
+        {
+          "title": "南構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou8.pdf",
+          "size": "1,276KB"
+        },
+        {
+          "title": "国土交通大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou9.pdf",
+          "size": "670KB"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/kaigi1_siryou10.pdf",
+          "size": "480KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi1/gijishidai1.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi1_gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-69",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 69,
+      "heading": "第69回総合科学技術・イノベーション会議（2023-06-08）",
+      "date": "2023-06-08",
+      "agenda": [
+        "(1)統合イノベーション戦略2023の策定について",
+        "(2)「ヒト胚の取扱いに関する基本的考え方」見直し等に係る報告(第二次、第三次)の補遺について",
+        "(3)フュージョンエネルギーの産業化と、早期実用化に向けた国家戦略の策定について\r\n ○「フュージョンエネルギー・イノベーション戦略」\r\n ○「フュージョンエネルギー技術の進展」\r\n ○「スタートアップを含む、フュージョンエネルギー産業の多様化」"
+      ],
+      "documents": [
+        {
+          "title": "統合イノベーション戦略2023(案)(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo1-1.pdf",
+          "size": "1714KB"
+        },
+        {
+          "title": "統合イノベーション戦略2023(案)におけるAIパートのポイント",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo1-2.pdf",
+          "size": "225KB"
+        },
+        {
+          "title": "「ヒト胚の取扱いに関する基本的考え方」見直し等に係る報告(第二次、第三次)の補遺(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo2.pdf",
+          "size": "207KB"
+        },
+        {
+          "title": "AIに関する暫定的な論点整理(要旨)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo3-1.pdf",
+          "size": "421KB"
+        },
+        {
+          "title": "AIに関する暫定的な論点整理",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo3-2.pdf",
+          "size": "820KB"
+        },
+        {
+          "title": "量子未来産業創出戦略(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo4-1.pdf",
+          "size": "889KB"
+        },
+        {
+          "title": "量子未来産業創出戦略",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo4-2.pdf",
+          "size": "1170KB"
+        },
+        {
+          "title": "フュージョンエネルギー・イノベーション戦略(概要)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo5-1.pdf",
+          "size": "529KB"
+        },
+        {
+          "title": "フュージョンエネルギー・イノベーション戦略",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo5-2.pdf",
+          "size": "850KB"
+        },
+        {
+          "title": "フュージョンエネルギー・スタートアップ 説明資料",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/siryo6.pdf",
+          "size": "1705KB"
+        },
+        {
+          "title": "諮問第38号「統合イノベーション戦略2023について」(諮問)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/sanko1.pdf",
+          "size": "102KB"
+        },
+        {
+          "title": "「ヒト胚の取扱いに関する基本的考え方」見直し等に係る報告(第二次)~ヒト受精胚へのゲノム編集技術等の利用等について~",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/sanko2-1.pdf",
+          "size": "795KB"
+        },
+        {
+          "title": "「ヒト胚の取扱いに関する基本的考え方」見直し等に係る報告(第三次)~研究用新規胚の作成を伴うゲノム編集技術等の利用等について~",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/sanko2-2.pdf",
+          "size": "360KB"
+        },
+        {
+          "title": "第66回総合科学技術・イノベーション会議議事録 (案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihui069/sanko3.pdf",
+          "size": "302KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui069/haihu-069.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si069.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20230529",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 9,
+      "heading": "財政制度分科会（2023-05-29）",
+      "date": "2023-05-29",
+      "agenda": [
+        "建議(歴史的転機における財政)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(歴史的転機における財政)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20230529/zaiseia20230529.html",
+          "size": "HTML"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20230529zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20230529zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-6",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 6,
+      "heading": "内閣官房 教育未来創造会議 第6回（2023-04-27）",
+      "date": "2023-04-27",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「未来を創造する若者の留学促進イニシアティブ<J-MIRAI>」(第二次提言)(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/siryou1-1.pdf",
+          "size": "384KB"
+        },
+        {
+          "title": "未来を創造する若者の留学促進イニシアティブ(第二次提言)(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/siryou1-2.pdf",
+          "size": "387KB"
+        },
+        {
+          "title": "参考資料集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/siryou2.pdf",
+          "size": "19,737KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/siryou3.pdf",
+          "size": "10,083KB"
+        },
+        {
+          "title": "有識者構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/siryou4.pdf",
+          "size": "157KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai6/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-5",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 5,
+      "heading": "内閣官房 教育未来創造会議 第5回（2023-03-17）",
+      "date": "2023-03-17",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "教育未来創造会議 第一次提言 工程表の主な進捗状況",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou1.pdf",
+          "size": "1,795KB"
+        },
+        {
+          "title": "教育未来創造会議 第二次提言に向けた論点整理(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou2-1.pdf",
+          "size": "581KB"
+        },
+        {
+          "title": "教育未来創造会議 第二次提言に向けた論点整理(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou2-2.pdf",
+          "size": "359KB"
+        },
+        {
+          "title": "参考資料集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou3.pdf",
+          "size": "20,426KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou4.pdf",
+          "size": "9,795KB"
+        },
+        {
+          "title": "有識者構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou5.pdf",
+          "size": "1,309KB"
+        },
+        {
+          "title": "法務省提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/siryou6.pdf",
+          "size": "284KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai5/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-68",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 68,
+      "heading": "第68回総合科学技術・イノベーション会議（2023-03-10）",
+      "date": "2023-03-10",
+      "agenda": [
+        "1.福島国際研究教育機構の中期目標(案)に対する総合科学技術・イノベーション会議の意見について(諮問・答申)",
+        "2.国家的に重要な研究開発の評価について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui068/haihu-068.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si068.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-67",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 67,
+      "heading": "第67回総合科学技術・イノベーション会議（2023-02-27）",
+      "date": "2023-02-27",
+      "agenda": [
+        "1.国立研究開発法人物質・材料研究機構の次期中長期目標(案)に対する総合科学技術・イノベーション会議の意見について(諮問・答申)"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui067/haihu-067.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si067.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-66",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 66,
+      "heading": "第66回総合科学技術・イノベーション会議（2023-02-08）",
+      "date": "2023-02-08",
+      "agenda": [
+        "1.今後の科学技術・イノベーション政策の方向性について",
+        "2.地域中核・特色ある研究大学総合振興パッケージの改定について",
+        "3.次期SIPの課題及びBRIDGEの重点課題の決定について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui066/haihu-066.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si066.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-65",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 65,
+      "heading": "第65回総合科学技術・イノベーション会議（2022-12-23）",
+      "date": "2022-12-23",
+      "agenda": [
+        "1.「科学技術イノベーション創造推進費に関する基本方針」の改正について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui065/haihu-065.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si065.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20221129",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 8,
+      "heading": "財政制度分科会（2022-11-29）",
+      "date": "2022-11-29",
+      "agenda": [
+        "建議(令和5年度予算の編成等に関する建議",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和5年度予算の編成等に関する建議",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20221129/index.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20221125.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20221129zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20221114",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 7,
+      "heading": "財政制度分科会（2022-11-14）",
+      "date": "2022-11-14",
+      "agenda": [
+        "財政総論(補足)",
+        "文教・科学技術について",
+        "外交、デジタルについて"
+      ],
+      "documents": [
+        {
+          "title": "財政総論(補足)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "※一部訂正がございました。",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/06.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "外交・デジタル",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/03.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "※一部訂正がございました。",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/05.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20221114/04.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseik20221114.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/proceedings/20221114zaiseik.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-64",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 64,
+      "heading": "第64回総合科学技術・イノベーション会議（2022-11-08）",
+      "date": "2022-11-08",
+      "agenda": [
+        "1.国際卓越研究大学の研究及び研究成果の活用のための体制の強化の推進に関する基本的な方針及び国際卓越研究大学研究等体制強化助成の実施に関する方針について(諮問・答申)",
+        "2.特定国立研究開発法人(物質・材料研究機構)の見込評価等に対する総合科学技術・イノベーション会議の意見について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui064/haihu-064.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si064.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-4",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 4,
+      "heading": "内閣官房 教育未来創造会議 第4回（2022-09-29）",
+      "date": "2022-09-29",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "教育未来創造会議「我が国の未来をけん引する大学等と社会の在り方について(第一次提言)」工程表 概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou1-1.pdf",
+          "size": "336KB"
+        },
+        {
+          "title": "教育未来創造会議「我が国の未来をけん引する大学等と社会の在り方について(第一次提言)」工程表",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou1-2.pdf",
+          "size": "533KB"
+        },
+        {
+          "title": "コロナ後のグローバル社会を見据えた人への投資について(主な論点案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou2.pdf",
+          "size": "257KB"
+        },
+        {
+          "title": "参考資料集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou3.pdf",
+          "size": "8,949KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou4.pdf",
+          "size": "5,039KB"
+        },
+        {
+          "title": "有識者構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/siryou5.pdf",
+          "size": "3,560KB"
+        },
+        {
+          "title": "教育未来創造会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/sankou1.pdf",
+          "size": "119KB"
+        },
+        {
+          "title": "教育未来創造会議名簿",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/sankou2.pdf",
+          "size": "135KB"
+        },
+        {
+          "title": "教育未来創造会議運営要領",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/sankou3.pdf",
+          "size": "93KB"
+        },
+        {
+          "title": "教育未来創造会議ワーキンググループの開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/sankou4.pdf",
+          "size": "179KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-63",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 63,
+      "heading": "第63回総合科学技術・イノベーション会議（2022-08-23）",
+      "date": "2022-08-23",
+      "agenda": [
+        "1.新産業創出等研究開発基本計画の策定について(諮問・答申)"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui063/haihu-063.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si063.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-62",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 62,
+      "heading": "第62回総合科学技術・イノベーション会議（2022-07-26）",
+      "date": "2022-07-26",
+      "agenda": [
+        "1.文部科学省所管の国立研究開発法人が達成すべき業務運営に関する目標(中長期目標)の変更について(諮問・答申)",
+        "2.国立研究開発法人産業技術総合研究所第5期中長期目標の変更について(諮問・答申)"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui062/haihu-062.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si062.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-61",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 61,
+      "heading": "第61回総合科学技術・イノベーション会議（2022-06-02）",
+      "date": "2022-06-02",
+      "agenda": [
+        "1.統合イノベーション戦略2022の策定について",
+        "2.世界に伍するスタートアップ・エコシステムの形成について",
+        "3.Society 5.0の実現に向けた教育・人材育成に関する政策パッケージについて",
+        "4.AI戦略2022について",
+        "5.量子未来社会ビジョンについて"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/haihui061/haihu-061.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034122/https://www8.cao.go.jp/cstp/siryo/giji/giji-si061.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20220525",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 6,
+      "heading": "財政制度分科会（2022-05-25）",
+      "date": "2022-05-25",
+      "agenda": [
+        "建議(歴史の転換点における財政運営)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(歴史の転換点における財政運営)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20220525/zaiseia20220525.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220525.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20220525zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-3",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 3,
+      "heading": "内閣官房 教育未来創造会議 第3回（2022-05-10）",
+      "date": "2022-05-10",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "我が国の未来をけん引する大学等と社会の在り方について(第一次提言)(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/siryou1-1.pdf",
+          "size": "695KB"
+        },
+        {
+          "title": "我が国の未来をけん引する大学等と社会の在り方について(第一次提言)(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/siryou1-2.pdf",
+          "size": "541KB"
+        },
+        {
+          "title": "参考資料集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/siryou2.pdf",
+          "size": "8,900KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/siryou3.pdf",
+          "size": "5.80MB"
+        },
+        {
+          "title": "各省提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/siryou4.pdf",
+          "size": "1,171KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20220408",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 5,
+      "heading": "財政制度分科会（2022-04-08）",
+      "date": "2022-04-08",
+      "agenda": [
+        "財政総論等",
+        "文教・科学技術について"
+      ],
+      "documents": [
+        {
+          "title": "財政総論等",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "※一部訂正がございました。",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408/05.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "財政総論等(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408/03.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408/04.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20220408.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20220408zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-60",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 60,
+      "heading": "第60回総合科学技術・イノベーション会議（2022-03-31）",
+      "date": "2022-03-31",
+      "agenda": [
+        "1.国家的に重要な研究開発の評価について",
+        "2.「科学技術イノベーション創造推進費に関する基本方針」の改正について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui060/haihu-060.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si060.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-2",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 2,
+      "heading": "内閣官房 教育未来創造会議 第2回（2022-03-30）",
+      "date": "2022-03-30",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "教育未来創造会議 論点整理(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou1-1.pdf",
+          "size": "486KB"
+        },
+        {
+          "title": "教育未来創造会議 論点整理(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou1-2.pdf",
+          "size": "390KB"
+        },
+        {
+          "title": "参考資料集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou2.pdf",
+          "size": "6,294KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou3.pdf",
+          "size": "4,701KB"
+        },
+        {
+          "title": "経済産業省提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou4-1.pdf",
+          "size": "1,133KB"
+        },
+        {
+          "title": "厚生労働省提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/siryou4-2.pdf",
+          "size": "813KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai2/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-59",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 59,
+      "heading": "第59回総合科学技術・イノベーション会議（2022-02-17）",
+      "date": "2022-02-17",
+      "agenda": [
+        "1.イノベーション・エコシステム専門調査会の設置について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui059/haihu-059.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si059.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-58",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 58,
+      "heading": "第58回総合科学技術・イノベーション会議（2022-02-01）",
+      "date": "2022-02-01",
+      "agenda": [
+        "科学技術・イノベーションによる「成長」と「分配」の好循環の実現に向けて\r\n1.イノベーションの源泉の抜本強化~人材育成・教育・研究力を一体として\r\n ・世界界と伍するトップ研究大学のあり方\r\n ・地域中核・特色ある研究大学総合振興パッケージ\r\n ・Society5.0の実現に向けた教育・人材育成に関する政策パッケージ(中間まとめ)\r\n2.科学技術・イノベーションの恩恵を国民・地域に届けるイノベーション・エコシステムの形成\r\n ・スタートアップ・エコシステムの抜本的強化\r\n3.先端科学技術の戦略的な推進\r\n ・分野別戦略の策定・見直しと府省連携による研究開発・実証の推進"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui058/haihu-058.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si058.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kyouiku-mirai-1",
+      "councilId": "kyouiku-mirai",
+      "councilName": "内閣官房 教育未来創造会議",
+      "councilFullName": "内閣官房 教育未来創造会議",
+      "councilCategory": "内閣官房・高等教育戦略",
+      "sessionNumber": 1,
+      "heading": "内閣官房 教育未来創造会議 第1回（2021-12-27）",
+      "date": "2021-12-27",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/gijisidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "教育未来創造会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou1.pdf",
+          "size": "59KB"
+        },
+        {
+          "title": "教育未来創造会議名簿",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou2.pdf",
+          "size": "93KB"
+        },
+        {
+          "title": "教育未来創造会議運営要領",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou3.pdf",
+          "size": "26KB"
+        },
+        {
+          "title": "教育未来創造会議ワーキンググループの開催について(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou4.pdf",
+          "size": "55KB"
+        },
+        {
+          "title": "我が国の未来を担う人材の育成の在り方について(主な論点案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou5.pdf",
+          "size": "1,247KB"
+        },
+        {
+          "title": "参考データ集",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou6.pdf",
+          "size": "1,841KB"
+        },
+        {
+          "title": "安宅構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou7.pdf",
+          "size": "1,978KB"
+        },
+        {
+          "title": "阿部構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou7-1.pdf",
+          "size": "207KB"
+        },
+        {
+          "title": "大坪構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou7-2.pdf",
+          "size": "9,423KB"
+        },
+        {
+          "title": "日比野構成員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou7-3.pdf",
+          "size": "1,818KB"
+        },
+        {
+          "title": "萩生田経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/siryou8.pdf",
+          "size": "862KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai1/gijiroku.pdf",
+      "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20211203",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 4,
+      "heading": "財政制度分科会（2021-12-03）",
+      "date": "2021-12-03",
+      "agenda": [
+        "建議(令和4年度予算の編成に関する建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(令和4年度予算の編成に関する建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20211203/index.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20211203zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20211203zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20211101",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 3,
+      "heading": "財政制度分科会（2021-11-01）",
+      "date": "2021-11-01",
+      "agenda": [
+        "文教・科学技術について",
+        "中小企業、エネルギー・環境(グリーン)について"
+      ],
+      "documents": [
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseier20211101/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "中小企業、エネルギー・環境(グリーン)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseier20211101/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "※一部修正がございました。",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseier20211101/04.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseier20211101/03.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseisk20211101.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/proceedings/20211101zaiseisk.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-57",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 57,
+      "heading": "第57回総合科学技術・イノベーション会議（2021-09-28）",
+      "date": "2021-09-28",
+      "agenda": [
+        "1.ムーンショット型研究開発制度の目標設定について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui057/haihu-057.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si057.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-56",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 56,
+      "heading": "第56回総合科学技術・イノベーション会議（2021-08-26）",
+      "date": "2021-08-26",
+      "agenda": [
+        "1.大学改革の方向性について\r\n・世界と伍するトップ研究大学の在り方について\r\n・地域中核大学の在り方について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui056/haihu-056.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si056.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-55",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 55,
+      "heading": "第55回総合科学技術・イノベーション会議（2021-07-27）",
+      "date": "2021-07-27",
+      "agenda": [
+        "1.国立研究開発法人産業技術総合研究所第5期中長期目標の変更について(諮問・答申)"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui055/haihu-055.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si055.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-54",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 54,
+      "heading": "第54回総合科学技術・イノベーション会議（2021-06-17）",
+      "date": "2021-06-17",
+      "agenda": [
+        "1.特定胚の取扱いに関する指針の改正について(諮問・答申)",
+        "2.「ヒト受精胚に遺伝情報改変技術等を用いる研究に関する倫理指針」及び「ヒト受精胚の作成を行う生殖補助医療研究に関する倫理指針」の改正に係る報告について",
+        "3.統合イノベーション戦略2021の策定について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/haihui054/haihu-054.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034124/https://www8.cao.go.jp/cstp/siryo/giji/giji-si054.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20210521",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 2,
+      "heading": "財政制度分科会（2021-05-21）",
+      "date": "2021-05-21",
+      "agenda": [
+        "建議(財政健全化に向けた建議)",
+        "とりまとめに向けた審議"
+      ],
+      "documents": [
+        {
+          "title": "建議(財政健全化に向けた建議)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/report/zaiseia20210521/index.html",
+          "size": "HTML"
+        },
+        {
+          "title": "01.pdf",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20201102/01.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20210512zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20210521zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "zaisei-shingi-20210421",
+      "councilId": "zaisei-shingi",
+      "councilName": "財務省 財政制度分科会",
+      "councilFullName": "財務省 財政制度等審議会 財政制度分科会（文教・科学技術／建議）",
+      "councilCategory": "財務省・予算建議",
+      "sessionNumber": 1,
+      "heading": "財政制度分科会（2021-04-21）",
+      "date": "2021-04-21",
+      "agenda": [
+        "地方財政について",
+        "文教・科学技術について"
+      ],
+      "documents": [
+        {
+          "title": "地方財政",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20210421/01.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20210421/02.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "地方財政(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20210421/03.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "文教・科学技術(参考資料)",
+          "url": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20210421/04.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20210421zaiseia.html",
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20210421zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-53",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 53,
+      "heading": "第53回総合科学技術・イノベーション会議（2021-03-24）",
+      "date": "2021-03-24",
+      "agenda": [
+        "1)第6期科学技術・イノベーション基本計画について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/haihui053/haihu-053.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/giji/giji-si053.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-52",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 52,
+      "heading": "第52回総合科学技術・イノベーション会議（2021-03-16）",
+      "date": "2021-03-16",
+      "agenda": [
+        "1)諮問第21号「科学技術基本計画について」に対する答申について",
+        "2)世界と伍する研究大学専門調査会について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/haihui052/haihu-052.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/giji/giji-si052.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-51",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 51,
+      "heading": "第51回総合科学技術・イノベーション会議（2021-02-19）",
+      "date": "2021-02-19",
+      "agenda": [
+        "1)国立研究開発法人物質・材料研究機構が達成すべき業務運営に関する目標(中長期目標)の変更について(諮問・答申)",
+        "2)国立研究開発法人理化学研究所が達成すべき業務運営に関する目標(中長期目標)の変更について(諮問・答申)"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/haihui051/haihu-051.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/giji/giji-si051.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-50",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 50,
+      "heading": "第50回総合科学技術・イノベーション会議（2020-07-16）",
+      "date": "2020-07-16",
+      "agenda": [
+        "1)研究力強化・若手研究者支援総合パッケージについて",
+        "2)スタートアップ・エコシステム支援パッケージについて",
+        "3)統合イノベーション戦略2020の策定について",
+        "4)最先端研究開発支援プログラム(FIRST)及び最先端・次世代研究開発支援プログラム(NEXT)追跡評価について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/haihui050/haihu-050.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/giji/giji-si050.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-49",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 49,
+      "heading": "第49回総合科学技術・イノベーション会議（2020-02-27）",
+      "date": "2020-02-27",
+      "agenda": [
+        "1)特定国立研究開発法人(産業技術総合研究所)の次期中長期目標(案)に対する総合科学技術・イノベーション会議の意見について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui049/haihu-049.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si049.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-48",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 48,
+      "heading": "第48回総合科学技術・イノベーション会議（2020-01-23）",
+      "date": "2020-01-23",
+      "agenda": [
+        "1)研究力強化・若手研究者支援総合パッケージについて",
+        "2)革新的研究開発推進プログラム(ImPACT)終了時評価及びムーンショット型研究開発制度の目標設定等について",
+        "3)科学技術・イノベーション創出に係る制度改革の方針について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui048/haihu-048.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si048.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-47",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 47,
+      "heading": "第47回総合科学技術・イノベーション会議（2019-12-26）",
+      "date": "2019-12-26",
+      "agenda": [
+        "特定国立研究開発法人(産業技術総合研究所)の見込評価等に対する総合科学技術・イノベーション会議の意見について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui047/haihu-047.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si047.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-46",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 46,
+      "heading": "第46回総合科学技術・イノベーション会議（2019-11-11）",
+      "date": "2019-11-11",
+      "agenda": [
+        "基礎研究と若手研究者支援について~2019ノーベル化学賞受賞を契機として~"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui046/haihu-046.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si046.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-45",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 45,
+      "heading": "第45回総合科学技術・イノベーション会議（2019-06-19）",
+      "date": "2019-06-19",
+      "agenda": [
+        "統合イノベーション戦略2019の策定について",
+        "ヒト受精胚へのゲノム編集技術等の利用等について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui045/haihu-045.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si045.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-44",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 44,
+      "heading": "第44回総合科学技術・イノベーション会議（2019-05-13）",
+      "date": "2019-05-13",
+      "agenda": [
+        "研究力強化について",
+        "ムーンショット型研究開発制度の検討状況について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui044/haihu-044.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si044.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-plenary-43",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 43,
+      "heading": "第43回総合科学技術・イノベーション会議（2019-04-18）",
+      "date": "2019-04-18",
+      "agenda": [
+        "AI戦略(人材育成関連)について",
+        "次期科学技術基本計画について"
+      ],
+      "documents": [],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": "ndl-warp",
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/haihui043/haihu-043.html",
+      "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si043.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+---
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import { dataset, safeJsonForScript, withBase } from '../lib/data';
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  minimalChrome?: boolean;
+  workspaceChrome?: boolean;
+}
+
+const {
+  title = dataset.site.title,
+  description = dataset.site.subtitle,
+  currentPath = '/',
+  minimalChrome = false,
+  workspaceChrome = false,
+} = Astro.props;
+
+const fullTitle =
+  title === dataset.site.title ? `${title} — ${dataset.site.subtitle}` : `${title} | ${dataset.site.title}`;
+const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
+const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
+const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
+const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: dataset.site.title,
+  alternateName: 'aramashi.app',
+  url: new URL(withBase('/'), siteOrigin).toString(),
+  description: dataset.site.subtitle,
+  inLanguage: 'ja',
+  author: {
+    '@type': 'Person',
+    name: '森木銀河',
+    alternateName: 'gmoriki',
+    url: 'https://gmoriki.com/',
+  },
+};
+---
+
+<!doctype html>
+<html lang="ja" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#165940" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="森木銀河 (gmoriki)" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content={dataset.site.title} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600&display=swap"
+    />
+    <script is:inline>
+      try {
+        const raw = localStorage.getItem('mitooshi:prefs:v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.theme === 'dark' || p.theme === 'light') {
+            document.documentElement.setAttribute('data-theme', p.theme);
+          }
+          if (p.density === 'compact' || p.density === 'comfortable') {
+            document.documentElement.setAttribute('data-density', p.density);
+          }
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    {!minimalChrome && (
+      <header class="ws-masthead">
+        <div class="ws-masthead-inner">
+          <a href={withBase('/?lp=1')} class="brand">
+            <BrandMark size={22} class="brand-mark-sm" />
+            <span>{dataset.site.title}</span>
+          </a>
+
+          {workspaceChrome ? (
+            <nav id="cat-rail" class="cat-rail" role="tablist" aria-label="所管機関とテーマ">
+              <button type="button" class="cat-group-tab" data-group="all" role="tab" aria-selected="true">
+                <span>すべて</span>
+              </button>
+              {dataset.councilGroups.map((g) => (
+                <button type="button" class="cat-group-tab" data-group={g.id} role="tab" aria-selected="false">
+                  <span>{g.name}</span>
+                </button>
+              ))}
+              <span class="ws-rail-sep" aria-hidden="true"></span>
+              <a
+                href={withBase('/themes/')}
+                class="cat-group-tab"
+                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
+              >
+                <span>テーマ一覧</span>
+              </a>
+              <a
+                href={withBase('/about/')}
+                class="cat-group-tab ws-rail-mobile-only"
+                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+              >
+                <span>あらましについて</span>
+              </a>
+            </nav>
+          ) : (
+            <nav class="cat-rail" aria-label="所管機関とテーマ">
+              <a href={withBase('/console/')} class="cat-group-tab">
+                <span>すべて</span>
+              </a>
+              {dataset.councilGroups.map((g) => (
+                <a href={withBase(`/console/?group=${g.id}`)} class="cat-group-tab">
+                  <span>{g.name}</span>
+                </a>
+              ))}
+              <span class="ws-rail-sep" aria-hidden="true"></span>
+              <a
+                href={withBase('/themes/')}
+                class="cat-group-tab"
+                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
+              >
+                <span>テーマ一覧</span>
+              </a>
+              <a
+                href={withBase('/about/')}
+                class="cat-group-tab ws-rail-mobile-only"
+                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+              >
+                <span>あらましについて</span>
+              </a>
+            </nav>
+          )}
+
+          <div class="ws-masthead-right">
+            {workspaceChrome && (
+              <button
+                type="button"
+                id="period-trigger-mobile"
+                class="period-trigger period-trigger-mobile tabular"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="period-popover"
+              >
+                <span data-period-label>直近3ヶ月</span>
+                <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            )}
+
+            <a
+              href={withBase('/about/')}
+              class="ws-quiet-link ws-about-link"
+              aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
+              </svg>
+              <span>あらましについて</span>
+            </a>
+
+            <button
+              type="button"
+              id={workspaceChrome ? 'ws-theme-btn' : 'theme-toggle-btn'}
+              class="icon-btn ws-theme-btn"
+              title="外観切替 (D)"
+              aria-label="外観切替"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4" />
+                <path
+                  d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+    )}
+
+    <slot />
+
+    {!minimalChrome && (
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-grid">
+            <div class="footer-identity">
+              <a href={withBase('/?lp=1')} class="footer-brand">
+                <BrandMark size={20} />
+                <span class="footer-wordmark">{dataset.site.title}</span>
+              </a>
+              <p class="footer-lead">
+                非公式の高等教育政策ログ。判断や引用は必ず公式資料をご確認ください。
+              </p>
+            </div>
+
+            <div class="footer-cols">
+              <div class="footer-col">
+                <div class="footer-col-title">案内</div>
+                <ul class="footer-list">
+                  <li><a href={withBase('/about/')}>あらましについて</a></li>
+                  <li><a href={withBase('/terms/')}>利用規約・プライバシー</a></li>
+                </ul>
+              </div>
+
+              <div class="footer-col">
+                <div class="footer-col-title">一次出典・データ</div>
+                <ul class="footer-list">
+                  <li><a href="https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm" target="_blank" rel="noopener noreferrer">文部科学省 審議会</a></li>
+                  <li><a href="https://warp.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国立国会図書館 WARP</a></li>
+                  <li><a href="https://kokkai.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国会会議録検索</a></li>
+                  <li><a href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer">GitHub（MCP・公開データ）</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-colophon">
+            <div class="footer-creator">
+              <span class="footer-creator-label">制作</span>
+              <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="footer-creator-name">森木銀河（gmoriki）</a>
+              <span class="footer-socials">
+                <a href="https://note.com/pogohopper8" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="note" title="note">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M0 .279c4.623 0 10.953-.235 15.498-.117 6.099.156 8.39 2.813 8.468 9.374.077 3.71 0 14.335 0 14.335h-6.598c0-9.296.04-10.83 0-13.759-.078-2.578-.814-3.807-2.795-4.041-2.097-.235-7.975-.04-7.975-.04v17.84H0Z" />
+                  </svg>
+                </a>
+                <a href="https://speakerdeck.com/gmoriki" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Speaker Deck" title="Speaker Deck">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M10.025 13.875H4.687a4.688 4.688 0 0 1 0-9.375h5.338a4.688 4.688 0 0 1 0 9.375Zm0-6.563H4.687a1.875 1.875 0 0 0 0 3.75h5.338a1.875 1.875 0 0 0 0-3.75Zm9.288 12.188h-5.338a4.688 4.688 0 0 1 0-9.375h5.338a4.688 4.688 0 0 1 0 9.375Zm0-6.563h-5.338a1.875 1.875 0 0 0 0 3.75h5.338a1.875 1.875 0 0 0 0-3.75Z" />
+                  </svg>
+                </a>
+              </span>
+            </div>
+            <span class="footer-copy tabular">© 2026 gmoriki</span>
+          </div>
+        </div>
+      </footer>
+    )}
+
+    <script define:vars={{ consoleUrl: withBase('/console/') }}>
+      const PREF_KEY = 'mitooshi:prefs:v1';
+      function readPrefs() {
+        try {
+          return JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+      function writePrefs(patch) {
+        const next = { ...readPrefs(), ...patch };
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify(next));
+        } catch {}
+        if (next.theme) document.documentElement.setAttribute('data-theme', next.theme);
+        window.dispatchEvent(new CustomEvent('mitooshi-prefs-change', { detail: next }));
+      }
+
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.getElementById('workspace-root')) {
+          e.preventDefault();
+          window.location.href = `${consoleUrl}?search=1`;
+        } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey && !document.getElementById('workspace-root')) {
+          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+        }
+      });
+    </script>
+  </body>
+</html>

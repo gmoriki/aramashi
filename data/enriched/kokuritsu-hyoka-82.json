@@ -1,0 +1,87 @@
+{
+  "headline": "国立大の組織・業務見直し視点案と第5期中期目標方向性案を提示",
+  "summary": [
+    "国立大学法人等の「組織及び業務全般の見直しに関する視点（案）」および第5期中期目標・中期計画の方向性（案）を含む30点の資料を提示しました。",
+    "第5期評価等に関するワーキンググループの設置、運営費交付金中間まとめ報告、人事給与マネジメント改革事例集の報告も行われました。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "法人・経営",
+    "IR・評価",
+    "FD・SD"
+  ],
+  "themes": [
+    "university-finance",
+    "quality-assurance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第81回（2026年4月24日）",
+    "points": [
+      "第81回の新期体制発足を経て、第5期中期目標期間に向けた実質的な見直し視点・方向性案の本体審議に入りました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "組織・業務全般の見直し視点案（資料1-2・1-3）と第5期方向性案（資料2-1）を企画部門で精査する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "FD・SD",
+      "action": "報告された「人事給与マネジメント改革に関する参考事例集」を自法人制度と比較する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "第5期中期目標・評価WG設置および組織・業務見直し視点に関する公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1-1】組織及び業務全般の見直しを取り巻く状況について",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_001.pdf",
+      "note": "公式配付資料（1.3MB）"
+    },
+    {
+      "title": "【資料1-2】国立大学法人の組織及び業務全般の見直しに関する視点<案>(概要)",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_002.pdf",
+      "note": "公式配付資料（588KB）"
+    },
+    {
+      "title": "【資料1-3】国立大学法人の組織及び業務全般の見直しに関する視点<案>",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_003.pdf",
+      "note": "公式配付資料（512KB）"
+    },
+    {
+      "title": "【資料1-4】大学共同利用機関法人の組織及び業務全般の見直しに関する視点<案>(概要)",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_004.pdf",
+      "note": "公式配付資料（549KB）"
+    },
+    {
+      "title": "【資料1-5】大学共同利用機関法人の組織及び業務全般の見直しに関する視点<案>",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_005.pdf",
+      "note": "公式配付資料（408KB）"
+    },
+    {
+      "title": "【資料2-1】国立大学法人の第5期中期目標期間における中期目標・中期計画の方向性(概要)<案>",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_006.pdf",
+      "note": "公式配付資料（513KB）"
+    },
+    {
+      "title": "【資料2-2】大学共同利用機関法人の第5期中期目標期間における中期目標・中期計画の方向性(概要)<案>",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_007.pdf",
+      "note": "公式配付資料（532KB）"
+    },
+    {
+      "title": "【資料3-1】第5期中期目標期間における国立大学法人中期目標大綱(素案)<案>",
+      "url": "https://www.mext.go.jp/content/20260915-mxt_hojinka-000051981_008.pdf",
+      "note": "公式配付資料（288KB）"
+    }
+  ],
+  "contentHash": "818427aa6570",
+  "curated": true
+}

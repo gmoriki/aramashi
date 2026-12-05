@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { dataset, withBase } from '../lib/data';
+
+const consoleUrl = withBase('/console/');
+---
+
+<BaseLayout
+  title={dataset.site.title}
+  description="大学関係者のための高等教育政策ログ"
+  currentPath="/"
+  minimalChrome={true}
+>
+  <script is:inline define:vars={{ consoleUrl }}>
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const prefs = JSON.parse(localStorage.getItem('mitooshi:prefs:v1') || '{}');
+      if (prefs.skipLp && params.get('lp') !== '1') {
+        window.location.replace(consoleUrl);
+      }
+    } catch {}
+  </script>
+
+  <main
+    class="poster-lp"
+    id="poster-lp"
+    data-assembled="false"
+    data-hover="false"
+    data-console-url={consoleUrl}
+  >
+    <div class="poster-inner">
+      <header class="poster-top">
+        <button
+          type="button"
+          id="lp-pin-btn"
+          class="poster-pin-btn"
+          aria-pressed="false"
+          aria-label="図の整列を固定"
+          title="図の整列を固定"
+        >
+          <span class="poster-pin-dot" aria-hidden="true"></span>
+          <span id="lp-pin-label">OFF</span>
+        </button>
+      </header>
+
+      <div class="poster-stage" id="poster-stage">
+        <div class="poster-focus-core" id="lp-focus-core">
+          <button
+            type="button"
+            class="poster-artwork-btn"
+            id="lp-artwork-trigger"
+            aria-pressed="false"
+            aria-label="循環する渦巻銀河をタップして大学の線図へ収束・展開"
+          >
+            <canvas
+              id="lp-galaxy-canvas"
+              class="poster-artwork poster-artwork-canvas"
+              width="540"
+              height="236"
+              role="img"
+              aria-label="渦巻銀河のように循環する光の粒子が、並木道・日本の大学時計台・線表の順に結像する図"
+            ></canvas>
+          </button>
+
+          <div class="poster-center-identity">
+            <div class="poster-identity-tap" id="lp-identity-tap">
+              <h1 class="poster-title">{dataset.site.title}</h1>
+              <p class="poster-copy">大学関係者のための高等教育政策ログ</p>
+            </div>
+
+            <div class="poster-entry">
+              <a href={consoleUrl} class="poster-enter-btn" id="lp-enter-btn">
+                <span>年表を見る</span>
+                <svg class="poster-enter-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="lp-skip-btn" class="poster-skip-btn" aria-pressed="false">
+          <span class="poster-skip-box" aria-hidden="true"></span>
+          <span>次回から直接年表へ</span>
+        </button>
+      </div>
+
+      <footer class="poster-colophon" aria-label="サイト情報">
+        <span>制作：<a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">森木銀河（gmoriki）</a></span>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/about/')}>あらましについて</a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/terms/')}>利用規約・プライバシー</a>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    import { initLpGalaxy } from '../lib/lpGalaxyEngine';
+
+    const PREF_KEY = 'mitooshi:prefs:v1';
+    type LpPrefs = { skipLp?: boolean; pinLpCampus?: boolean; [key: string]: unknown };
+
+    function getPrefs(): LpPrefs {
+      try {
+        return JSON.parse(localStorage.getItem(PREF_KEY) || '{}') as LpPrefs;
+      } catch {
+        return {};
+      }
+    }
+
+    function setPrefs(patch: LpPrefs): void {
+      try {
+        localStorage.setItem(PREF_KEY, JSON.stringify({ ...getPrefs(), ...patch }));
+      } catch {}
+    }
+
+    const lpRoot = document.getElementById('poster-lp');
+    const consoleUrl = lpRoot?.getAttribute('data-console-url') || '/console/';
+    const pinBtn = document.getElementById('lp-pin-btn');
+    const pinLabel = document.getElementById('lp-pin-label');
+    const skipBtn = document.getElementById('lp-skip-btn');
+    const focusCore = document.getElementById('lp-focus-core');
+    const artworkTrigger = document.getElementById('lp-artwork-trigger');
+    const identityTap = document.getElementById('lp-identity-tap');
+    const canvas = document.getElementById('lp-galaxy-canvas') as HTMLCanvasElement | null;
+
+    const prefs = getPrefs();
+    const fineHoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let isPinned = Boolean(prefs.pinLpCampus);
+    let isTapped = false;
+    let isHovered = false;
+    let isFocused = false;
+
+    const galaxy = canvas ? initLpGalaxy(canvas, isPinned) : null;
+
+    function syncVisualState(): void {
+      const assembled = isPinned || isTapped;
+      const hovering = isHovered || isFocused;
+      lpRoot?.setAttribute('data-assembled', String(assembled));
+      lpRoot?.setAttribute('data-hover', String(hovering));
+      artworkTrigger?.setAttribute('aria-pressed', String(assembled));
+      if (pinBtn && pinLabel) {
+        pinBtn.setAttribute('aria-pressed', String(assembled));
+        pinLabel.textContent = assembled ? 'ON' : 'OFF';
+      }
+      galaxy?.setAssembled(assembled || hovering);
+    }
+
+    function syncSkipUi(on: boolean): void {
+      if (!skipBtn) return;
+      skipBtn.setAttribute('aria-pressed', String(on));
+    }
+
+    function toggleTapConvergence(): void {
+      if (isPinned) {
+        isPinned = false;
+        isTapped = false;
+        setPrefs({ pinLpCampus: false });
+      } else {
+        isTapped = !isTapped;
+      }
+      if (!isTapped) {
+        isHovered = false;
+        isFocused = false;
+      }
+      syncVisualState();
+    }
+
+    // Desktop fine pointer: hover tight center core (galaxy + title + CTA) to converge
+    focusCore?.addEventListener('mouseenter', () => {
+      if (!fineHoverMq.matches) return;
+      isHovered = true;
+      syncVisualState();
+    });
+    focusCore?.addEventListener('mouseleave', () => {
+      if (!fineHoverMq.matches) return;
+      isHovered = false;
+      syncVisualState();
+    });
+    focusCore?.addEventListener('focusin', () => {
+      if (!fineHoverMq.matches) return;
+      isFocused = true;
+      syncVisualState();
+    });
+    focusCore?.addEventListener('focusout', (e) => {
+      const rel = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+      if (focusCore && (!rel || !focusCore.contains(rel))) {
+        isFocused = false;
+        syncVisualState();
+      }
+    });
+
+    // Tap / click artwork or title to converge/expand cleanly (especially on mobile touch)
+    artworkTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleTapConvergence();
+    });
+    identityTap?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleTapConvergence();
+    });
+
+    // Tap outside core disperses transient tap convergence back into circulating spiral galaxy
+    lpRoot?.addEventListener('click', (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t || t.closest('#lp-focus-core, #lp-pin-btn, #lp-skip-btn, .poster-colophon')) return;
+      if (isTapped && !isPinned) {
+        isTapped = false;
+        syncVisualState();
+      }
+    });
+
+    syncVisualState();
+    syncSkipUi(Boolean(prefs.skipLp));
+
+    pinBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !(isPinned || isTapped);
+      isPinned = next;
+      isTapped = false;
+      setPrefs({ pinLpCampus: next });
+      syncVisualState();
+    });
+
+    skipBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !Boolean(getPrefs().skipLp);
+      setPrefs({ skipLp: next });
+      syncSkipUi(next);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.tagName === 'BUTTON' || t.tagName === 'A')) return;
+      window.location.href = consoleUrl;
+    });
+  </script>
+</BaseLayout>

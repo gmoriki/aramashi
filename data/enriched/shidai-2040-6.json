@@ -1,0 +1,64 @@
+{
+  "headline": "18歳人口減少と地方私大の近未来、最終とりまとめへ俯瞰議論",
+  "summary": [
+    "「18歳人口の減少と地方大学の近未来」（島教授提出資料・資料2）および委員提出の検討課題（資料3）をもとに、最終とりまとめに向けた俯瞰的議論を行いました。",
+    "私立大学の経営課題・地域役割に関するデータ集（資料1・参考資料2）をもとに、機能再編や支援の在り方を検討しました。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "入試"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "targetInstitutions": [
+    "私立大学",
+    "短期大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [],
+  "minutesHighlights": [
+    "最終とりまとめに向けた俯瞰議論の公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_01.pdf",
+      "note": "公式配付資料（106KB）"
+    },
+    {
+      "title": "【資料1】私立大学の在り方に関連する資料",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_02.pdf",
+      "note": "公式配付資料（3.9MB）"
+    },
+    {
+      "title": "【資料2】18歳人口の減少と地方大学の近未来(島教授提出資料)",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_03.pdf",
+      "note": "公式配付資料（741KB）"
+    },
+    {
+      "title": "【資料3】検討課題(第6回検討会関係)(石川委員、大森委員、平子委員提出資料)",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_04.pdf",
+      "note": "公式配付資料（613KB）"
+    },
+    {
+      "title": "【参考資料1】検討課題(第5回検討会関係)(伊藤委員、大森委員、平子委員提出資料)",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_05.pdf",
+      "note": "公式配付資料（305KB）"
+    },
+    {
+      "title": "【参考資料2】関係データ・資料集",
+      "url": "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_06.pdf",
+      "note": "公式配付資料（7.9MB）"
+    }
+  ],
+  "contentHash": "67617e302b16",
+  "curated": true
+}

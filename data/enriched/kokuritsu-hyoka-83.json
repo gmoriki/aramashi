@@ -1,0 +1,76 @@
+{
+  "headline": "第5期中期目標「機能強化を先導する評価指標」の指定案を審議",
+  "summary": [
+    "第5期中期目標・中期計画における「機能強化を先導する評価指標」等の指定案について、書面による意見聴取を実施しました。",
+    "第4期の意欲的な評価指標（国立大学法人・大学共同利用機関法人）の運用を踏まえ、第5期での指標設計を整理しています。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "IR・評価",
+    "法人・経営"
+  ],
+  "themes": [
+    "university-finance",
+    "quality-assurance"
+  ],
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第82回（2026年9月15日）",
+    "points": [
+      "第82回で示された第5期中期目標・計画の全体方向性から、具体的な「機能強化を先導する評価指標」の指定案へ具体化しました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "IR・評価",
+      "action": "第5期の「機能強化を先導する評価指標」指定案（資料・参考資料1）を自大学の指標検討へ反映する",
+      "deadline": "第5期計画策定準備"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "第4期の意欲的指標との差分（参考資料2・4）を役員・企画部局で点検する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "書面による意見聴取の議事要旨が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料】第5期中期目標・中期計画における「機能強化を先導する評価指標」等の指定について(案)",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_00.pdf",
+      "note": "公式配付資料（293KB）"
+    },
+    {
+      "title": "【参考資料1】第5期中期目標期間における「機能強化を先導する評価指標」等の指定について",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_01.pdf",
+      "note": "公式配付資料（564KB）"
+    },
+    {
+      "title": "【参考資料2】第4期中期目標・中期計画における意欲的な評価指標の指定について(国立大学法人)",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_02.pdf",
+      "note": "公式配付資料（282KB）"
+    },
+    {
+      "title": "【参考資料3】第4期中期目標・中期計画における意欲的な評価指標の指定について(大学共同利用機関法人)",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_03.pdf",
+      "note": "公式配付資料（390KB）"
+    },
+    {
+      "title": "【参考資料4】意欲的な評価指標の指定に係る基本的な考え方について(国立大学法人)",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_04.pdf",
+      "note": "公式配付資料（433KB）"
+    },
+    {
+      "title": "【参考資料5】意欲的な評価指標の指定に係る基本的な考え方について(大学共同利用機関法人)",
+      "url": "https://www.mext.go.jp/content/20261204-mxt_hojinka-000053650_05.pdf",
+      "note": "公式配付資料（220KB）"
+    }
+  ],
+  "contentHash": "414df0843c40",
+  "curated": true
+}

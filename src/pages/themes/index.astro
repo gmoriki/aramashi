@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { dataset, formatDateShort, withBase } from '../../lib/data';
+
+const minYear = dataset.stats.minDate ? dataset.stats.minDate.slice(0, 4) : '2019';
+const maxYear = dataset.stats.maxDate ? dataset.stats.maxDate.slice(0, 4) : '2026';
+---
+
+<BaseLayout
+  title="テーマ一覧"
+  description="複数の審議会・部会にまたがる高等教育政策の議論を6つのテーマで整理しています。"
+  currentPath="/themes/"
+>
+  <main class="detail-shell detail-shell-wide">
+    <nav class="crumb" aria-label="現在地">
+      <a href={withBase('/console/')}>年表</a>
+      <span> / </span>
+      <span class="crumb-current">テーマ一覧</span>
+    </nav>
+
+    <h1 class="detail-h1">テーマ一覧</h1>
+    <p class="detail-lead">
+      中教審・文部科学省の検討会・国会審議にまたがる議論を6つのテーマで束ねています（{minYear}〜{maxYear}年）。各テーマを開くと、関係する会議体の記録を年ごとに遡れます。
+    </p>
+
+    <div class="theme-row-list">
+      <div class="theme-row-header" aria-hidden="true">
+        <div>テーマ</div>
+        <div>概要と最新回</div>
+        <div class="theme-row-header-right">今後の予定</div>
+      </div>
+
+      {dataset.themes.map((theme) => {
+        const items = dataset.meetings.filter((m) => m.themes.includes(theme.slug));
+        return (
+          <a href={withBase(`/themes/${theme.slug}/`)} class="theme-row-link">
+            <div class="theme-row-title">{theme.title}</div>
+
+            <div class="theme-row-desc">
+              <p class="theme-row-summary">{theme.description}</p>
+              {items[0] && (
+                <p class="theme-row-latest tabular">
+                  最新：{formatDateShort(items[0].date)} {items[0].councilName} — {items[0].headline}
+                </p>
+              )}
+            </div>
+
+            <div class="theme-row-meta tabular">
+              {theme.nextMilestone ? (
+                <>
+                  <div class="theme-row-next">{theme.nextMilestone.date}</div>
+                  {theme.nextMilestone.label && (
+                    <div class="theme-row-next-label">{theme.nextMilestone.label}</div>
+                  )}
+                </>
+              ) : (
+                <div class="theme-row-count">—</div>
+              )}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>

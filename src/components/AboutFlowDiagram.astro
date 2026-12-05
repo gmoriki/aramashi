@@ -1,0 +1,1099 @@
+---
+import { dataset, withBase } from '../lib/data';
+
+const minYear = dataset.stats.minDate ? dataset.stats.minDate.slice(0, 4) : '2001';
+const maxYear = dataset.stats.maxDate ? dataset.stats.maxDate.slice(0, 4) : '2026';
+const councilCount = dataset.councils.length;
+const meetingCount = dataset.stats.meetingCount.toLocaleString('ja-JP');
+const documentCount = dataset.stats.documentCount.toLocaleString('ja-JP');
+const detailedCount = dataset.stats.detailedCount.toLocaleString('ja-JP');
+const pendingCount = dataset.stats.pendingMinutesCount.toLocaleString('ja-JP');
+const themeCount = dataset.themes.length;
+const deptCount = dataset.departments.length;
+
+const consoleHref = withBase('/console/');
+const themesHref = withBase('/themes/');
+const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
+---
+
+<section class="about-flow" id="about-flow" aria-label="あらましの使い方" data-scenario="overview">
+  <div class="af-head">
+    <h2 class="af-title">あらましの使い方</h2>
+    <div class="af-controls" aria-label="使い方の切替">
+      <div class="af-seg" role="group" aria-label="使い方の選択">
+        <button type="button" class="af-seg-btn" data-af-scenario="overview" aria-pressed="true">年表でたどる</button>
+        <button type="button" class="af-seg-btn" data-af-scenario="dept" aria-pressed="false">担当分野を絞る</button>
+        <button type="button" class="af-seg-btn" data-af-scenario="ai" aria-pressed="false">AIから参照する</button>
+      </div>
+      <button type="button" class="af-play-btn" id="afPlayToggle" aria-pressed="false" aria-label="動きの一時停止と再開">
+        <svg class="af-play-icon" id="afIconPause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="2" width="2.5" height="8" />
+          <rect x="7.5" y="2" width="2.5" height="8" />
+        </svg>
+        <svg class="af-play-icon" id="afIconPlay" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" style="display:none">
+          <path d="M 3 2 L 10 6 L 3 10 Z" />
+        </svg>
+        <span id="afPlayLabel">一時停止</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quiet Orthogonal Blueprint Stage (adapts cleanly to Light Paper & Dark Pine Sumi) -->
+  <div class="af-blueprint-plate">
+    <div class="af-scroll">
+      <svg
+        class="af-svg"
+        id="afSvg"
+        viewBox="0 0 760 326"
+        role="img"
+        aria-label={`あらましの使い方図解。文部科学省の会議、国会審議、国立国会図書館WARPの過去資料を${meetingCount}回の年表にまとめ、年表での俯瞰、担当分野の絞り込み、AIからの参照に活用でき、原本確認は公式ページから行う流れを示す。`}
+      >
+        <defs>
+          <pattern id="af-dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.85" fill="var(--bp-dot)" />
+          </pattern>
+          <marker id="af-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 2 2 L 8.5 5 L 2 8" fill="none" stroke="var(--bp-wire-muted)" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+          </marker>
+          <marker id="af-arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 2 2 L 8.5 5 L 2 8" fill="none" stroke="var(--bp-active)" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" />
+          </marker>
+          <filter id="af-phosphor" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- 20px Architectural Dot-Matrix Ground -->
+        <rect x="0" y="0" width="760" height="326" fill="url(#af-dotgrid)" />
+
+        <!-- Quiet Column Headings + Hairlines (No nested zone boxes) -->
+        <text class="af-stage-heading" x="24" y="21">国の公開資料</text>
+        <line x1="24" y1="29" x2="206" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
+
+        <text class="af-stage-heading" x="264" y="21">あらまし</text>
+        <line x1="264" y1="29" x2="496" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
+
+        <text class="af-stage-heading" x="554" y="21">使い方</text>
+        <line x1="554" y1="29" x2="736" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
+
+        <!-- Strict 90° Orthogonal Wire Traces (58px open channels, Zero Crossings) -->
+        <g id="afEdges">
+          <!-- Left -> Center -->
+          <path id="af-e-mext-hub" class="af-edge" d="M 206 74 L 230 74 L 230 88 L 260 88" marker-end="url(#af-arr-muted)" />
+          <path id="af-e-diet-hub" class="af-edge" d="M 206 146 L 230 146 L 230 112 L 260 112" marker-end="url(#af-arr-muted)" />
+          <path id="af-e-warp-hub" class="af-edge" d="M 206 218 L 240 218 L 240 136 L 260 136" marker-end="url(#af-arr-muted)" />
+
+          <!-- Core -> Digest -->
+          <path id="af-e-hub-digest" class="af-edge" d="M 380 170 L 380 196" marker-end="url(#af-arr-muted)" />
+          <text id="af-lbl-hub-digest" class="af-edge-label" x="389" y="187">直近分を整理</text>
+
+          <!-- Center -> Right (Mirrored 3-port symmetry with Left 88/112/136 + independent digest rail) -->
+          <path id="af-e-hub-browse" class="af-edge" d="M 496 88 L 526 88 L 526 74 L 550 74" marker-end="url(#af-arr-muted)" />
+          <path id="af-e-hub-filter" class="af-edge" d="M 496 112 L 526 112 L 526 146 L 550 146" marker-end="url(#af-arr-muted)" />
+          <path id="af-e-hub-ai" class="af-edge" d="M 496 136 L 516 136 L 516 210 L 550 210" marker-end="url(#af-arr-muted)" />
+          <path id="af-e-digest-ai" class="af-edge" d="M 496 226 L 550 226" marker-end="url(#af-arr-muted)" />
+
+          <!-- Bottom Primary Source Return Rail -->
+          <path id="af-e-return" class="af-edge" d="M 645 246 L 645 302 L 115 302 L 115 250" marker-end="url(#af-arr-muted)" />
+          <line x1="264" y1="299" x2="264" y2="305" stroke="var(--bp-wire-muted)" stroke-width="1" stroke-linecap="square" opacity="0.55" />
+          <line x1="496" y1="299" x2="496" y2="305" stroke="var(--bp-wire-muted)" stroke-width="1" stroke-linecap="square" opacity="0.55" />
+          <text id="af-lbl-return" class="af-edge-label" x="380" y="292" text-anchor="middle">原本の確認や引用は文部科学省・国会・WARP の公式ページから行います</text>
+        </g>
+
+        <!-- Clean Wireframe Nodes -->
+        <g id="afNodes">
+          <!-- Left Column: Official Public Sources -->
+          <g class="af-node" data-af-node="mext" tabindex="0" role="button" aria-label="文部科学省の会議">
+            <rect class="af-halo" x="24" y="46" width="182" height="56" rx="0" />
+            <rect class="af-box" x="24" y="46" width="182" height="56" rx="0" />
+            <line x1="24" y1="47" x2="206" y2="47" stroke="var(--bp-top-hi)" stroke-width="1" />
+            <text class="af-node-title" x="115" y="70">文部科学省の会議</text>
+            <text class="af-node-sub" x="115" y="87">中教審・検討会・法人評価委</text>
+          </g>
+
+          <g class="af-node" data-af-node="diet" tabindex="0" role="button" aria-label="国会の審議">
+            <rect class="af-halo" x="24" y="118" width="182" height="56" rx="0" />
+            <rect class="af-box" x="24" y="118" width="182" height="56" rx="0" />
+            <line x1="24" y1="119" x2="206" y2="119" stroke="var(--bp-top-hi)" stroke-width="1" />
+            <text class="af-node-title" x="115" y="142">国会の審議</text>
+            <text class="af-node-sub" x="115" y="159">文部科学・文教委員会</text>
+          </g>
+
+          <g class="af-node" data-af-node="warp" tabindex="0" role="button" aria-label="国立国会図書館 WARP">
+            <rect class="af-halo" x="24" y="190" width="182" height="56" rx="0" />
+            <rect class="af-box is-dashed" x="24" y="190" width="182" height="56" rx="0" />
+            <text class="af-node-title" x="115" y="214">国立国会図書館 WARP</text>
+            <text class="af-node-sub" x="115" y="231">過去の審議会アーカイブ</text>
+          </g>
+
+          <!-- Center Column: Core Hub (LP Clock Tower + Timeline Meridian) -->
+          <g class="af-node" data-af-node="timeline" tabindex="0" role="button" aria-label="あらまし 年表">
+            <rect class="af-halo" x="264" y="46" width="232" height="124" rx="0" />
+            <rect class="af-box is-core" x="264" y="46" width="232" height="124" rx="0" />
+
+            <!-- Miniature LP Clock-Tower Wireframe -->
+            <g transform="translate(348, 53)" aria-hidden="true">
+              <line x1="32" y1="3" x2="32" y2="8" stroke="var(--bp-wire)" stroke-width="1.15" stroke-linecap="square" />
+              <rect class="af-glow" x="30.5" y="0.5" width="3" height="2.5" fill="var(--bp-amber)" />
+              <line x1="24" y1="8" x2="40" y2="8" stroke="var(--bp-wire)" stroke-width="1.2" stroke-linecap="square" />
+              <rect x="25" y="8" width="14" height="21" fill="none" stroke="var(--bp-wire)" stroke-width="1.2" />
+              <rect class="af-glow" x="28.5" y="11.5" width="7" height="7" fill="none" stroke="var(--bp-amber)" stroke-width="1.35" />
+              <path d="M 32 13.5 L 32 15.5 L 34 15.5" fill="none" stroke="var(--bp-amber)" stroke-width="1.1" stroke-linecap="square" />
+              <rect x="11" y="17" width="14" height="12" fill="none" stroke="var(--bp-wire)" stroke-width="1.1" />
+              <rect x="39" y="17" width="14" height="12" fill="none" stroke="var(--bp-wire)" stroke-width="1.1" />
+              <line x1="15" y1="20" x2="15" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
+              <line x1="20" y1="20" x2="20" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
+              <line x1="44" y1="20" x2="44" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
+              <line x1="49" y1="20" x2="49" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
+              <line x1="2" y1="29" x2="62" y2="29" stroke="var(--bp-wire)" stroke-width="0.9" opacity="0.5" />
+              <rect x="4" y="23" width="2.2" height="2.2" fill="var(--bp-mint)" />
+              <rect x="57.8" y="23" width="2.2" height="2.2" fill="var(--bp-mint)" />
+            </g>
+
+            <text class="af-core-brand" x="380" y="103">あ ら ま し</text>
+
+            <!-- Miniature 2001-2026 LP Timeline Rail -->
+            <g aria-hidden="true">
+              <text class="af-rail-year" x="282" y="123" text-anchor="start">{minYear}</text>
+              <line x1="312" y1="120" x2="448" y2="120" stroke="var(--bp-wire-muted)" stroke-width="1" />
+              <line x1="328" y1="116" x2="328" y2="124" stroke="var(--bp-wire)" stroke-width="1.1" opacity="0.6" />
+              <line x1="354" y1="116" x2="354" y2="124" stroke="var(--bp-mint)" stroke-width="1.35" />
+              <line x1="380" y1="115" x2="380" y2="125" stroke="var(--bp-wire)" stroke-width="1.15" opacity="0.8" />
+              <line x1="406" y1="116" x2="406" y2="124" stroke="var(--bp-mint)" stroke-width="1.35" />
+              <line x1="432" y1="114" x2="432" y2="125" stroke="var(--bp-amber)" stroke-width="1.5" />
+              <rect class="af-glow" x="428.5" y="111.5" width="7" height="2" fill="var(--bp-amber)" />
+              <text class="af-rail-year" x="478" y="123" text-anchor="end">{maxYear}</text>
+            </g>
+
+            <text class="af-core-stat" x="380" y="150">{councilCount}会議体・{meetingCount}回を時系列で整理</text>
+          </g>
+
+          <!-- Center Lower: Recent Digest & Fresh Releases -->
+          <g class="af-node" data-af-node="digest" tabindex="0" role="button" aria-label="直近の要点と変化">
+            <rect class="af-halo" x="264" y="200" width="232" height="66" rx="0" />
+            <rect class="af-box" x="264" y="200" width="232" height="66" rx="0" />
+            <line x1="264" y1="201" x2="496" y2="201" stroke="var(--bp-top-hi)" stroke-width="1" />
+            <text class="af-node-title is-mint" x="380" y="222">直近の要点と変化（{detailedCount}回）</text>
+            <text class="af-node-sub" x="380" y="238">前回との違い・確認しておきたい実務</text>
+            <g aria-hidden="true">
+              <rect class="af-glow" x="303" y="248.5" width="4.5" height="4.5" fill="var(--bp-amber)" />
+            </g>
+            <text class="af-signal-text" x="385" y="254">議事録前の配付資料 {pendingCount}回も掲載</text>
+          </g>
+
+          <!-- Right Column: 3 Clear User Workflows -->
+          <g class="af-node" data-af-node="browse" tabindex="0" role="button" aria-label="年表で流れを追う">
+            <rect class="af-halo" x="554" y="46" width="182" height="56" rx="0" />
+            <rect class="af-box" x="554" y="46" width="182" height="56" rx="0" />
+            <line x1="554" y1="47" x2="736" y2="47" stroke="var(--bp-top-hi)" stroke-width="1" />
+            <text class="af-node-title" x="645" y="70">年表で流れを追う</text>
+            <text class="af-node-sub" x="645" y="87">会議体別・{themeCount}テーマ別</text>
+          </g>
+
+          <g class="af-node" data-af-node="filter" tabindex="0" role="button" aria-label="担当分野を絞り込む">
+            <rect class="af-halo" x="554" y="118" width="182" height="56" rx="0" />
+            <rect class="af-box" x="554" y="118" width="182" height="56" rx="0" />
+            <line x1="554" y1="119" x2="736" y2="119" stroke="var(--bp-top-hi)" stroke-width="1" />
+            <text class="af-node-title" x="645" y="142">担当分野を絞り込む</text>
+            <text class="af-node-sub" x="645" y="159">教務・IR・経営など{deptCount}区分</text>
+          </g>
+
+          <g class="af-node" data-af-node="ai" tabindex="0" role="button" aria-label="AIから参照する">
+            <rect class="af-halo" x="554" y="190" width="182" height="56" rx="0" />
+            <rect class="af-box is-private" x="554" y="190" width="182" height="56" rx="0" />
+            <text class="af-node-title is-mint" x="645" y="214">AIから参照する</text>
+            <text class="af-node-sub" x="645" y="231">Claude・ChatGPTなどから</text>
+          </g>
+        </g>
+
+        <!-- Traveling Square Signal Sparks -->
+        <g class="af-particles" aria-hidden="true">
+          <g id="afP1" style="opacity:0">
+            <rect x="-5.5" y="-5.5" width="11" height="11" fill="none" stroke="var(--bp-active)" stroke-width="1" opacity="0.48" />
+            <rect class="af-glow" x="-2.5" y="-2.5" width="5" height="5" fill="var(--bp-active)" />
+          </g>
+          <g id="afP2" style="opacity:0">
+            <rect x="-5.5" y="-5.5" width="11" height="11" fill="none" stroke="var(--bp-active)" stroke-width="1" opacity="0.48" />
+            <rect class="af-glow" x="-2.5" y="-2.5" width="5" height="5" fill="var(--bp-active)" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="af-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
+
+  <!-- Quiet Step Readout & Direct Link -->
+  <div class="af-status" aria-live="polite">
+    <div class="af-status-tag">
+      <span class="af-status-sq" aria-hidden="true"></span>
+      <span id="afStatusTitle">1 / 3 · 年表に並べる</span>
+    </div>
+    <div class="af-status-body">
+      <span id="afStatusDesc">
+        文部科学省の会議、国会審議、国立国会図書館 WARP の過去アーカイブを集め、{minYear}年からの流れをひとつの年表に並べています。
+      </span>
+      <a class="af-inline-link" id="afStatusLink" href={consoleHref}>
+        <span id="afStatusLinkText">年表を見る</span>
+        <svg class="af-link-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+          <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+        </svg>
+      </a>
+    </div>
+    <div class="af-step-nav" id="afStepNav" aria-label="手順の切替"></div>
+  </div>
+</section>
+
+<style>
+  .about-flow {
+    /* Light Paper default: crisp orthogonal drafting on quiet surface */
+    --bp-bg: var(--surface);
+    --bp-panel: var(--bg);
+    --bp-panel-core: var(--bg);
+    --bp-top-hi: rgba(22, 89, 64, 0.12);
+    --bp-dot: rgba(22, 89, 64, 0.10);
+    --bp-wire: var(--ink-1);
+    --bp-wire-box: #b4c2b8;
+    --bp-wire-muted: #7b8a80;
+    --bp-hairline: #d2dcd4;
+    --bp-ink-sub: var(--ink-2);
+    --bp-mint: var(--brand);
+    --bp-mint-border: rgba(22, 89, 64, 0.5);
+    --bp-mint-halo: rgba(22, 89, 64, 0.20);
+    --bp-amber: var(--signal);
+    --bp-amber-text: var(--signal);
+    --bp-amber-halo: rgba(154, 71, 6, 0.20);
+    --bp-active: var(--bp-mint);
+    --bp-active-halo: var(--bp-mint-halo);
+
+    --af-active: var(--brand);
+    margin-top: 0;
+  }
+
+  /* Dark Mode: LP Deep Pine Sumi (#091510) */
+  :global(html[data-theme='dark']) .about-flow {
+    --bp-bg: #091510;
+    --bp-panel: rgba(14, 29, 22, 0.92);
+    --bp-panel-core: rgba(11, 27, 20, 0.98);
+    --bp-top-hi: rgba(231, 238, 234, 0.14);
+    --bp-dot: rgba(231, 238, 234, 0.085);
+    --bp-wire: #e7eeea;
+    --bp-wire-box: rgba(231, 238, 234, 0.28);
+    --bp-wire-muted: rgba(231, 238, 234, 0.42);
+    --bp-hairline: rgba(231, 238, 234, 0.16);
+    --bp-ink-sub: #a6b9ad;
+    --bp-mint: #5cc498;
+    --bp-mint-border: rgba(92, 196, 152, 0.52);
+    --bp-mint-halo: rgba(92, 196, 152, 0.34);
+    --bp-amber: #f59e0b;
+    --bp-amber-text: #fbbf24;
+    --bp-amber-halo: rgba(245, 158, 11, 0.36);
+  }
+
+  :global(html[data-theme='dark']) .af-glow {
+    filter: url(#af-phosphor);
+  }
+
+  .af-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+
+  .af-title {
+    margin: 0;
+    font-size: var(--text-section);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink-1);
+    line-height: 1.3;
+  }
+
+  .af-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .af-seg {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 2px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    gap: 2px;
+  }
+
+  .af-seg-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 1px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    white-space: nowrap;
+  }
+
+  .af-seg-btn:hover {
+    color: var(--ink-1);
+  }
+
+  .af-seg-btn[aria-pressed='true'] {
+    background: var(--bg);
+    color: var(--brand);
+    font-weight: 700;
+    border-color: var(--brand-border);
+  }
+
+  .af-seg-btn[data-af-scenario='dept'][aria-pressed='true'] {
+    color: var(--signal);
+    border-color: var(--signal-border);
+  }
+
+  .af-play-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .af-play-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink-1);
+  }
+
+  .af-seg-btn:focus-visible,
+  .af-play-btn:focus-visible,
+  :global(.af-step-dot:focus-visible),
+  :global(.af-reset-link:focus-visible),
+  .af-node:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .af-blueprint-plate {
+    background: var(--bp-bg);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 24px 28px 18px;
+    overflow: hidden;
+  }
+
+  :global(html[data-theme='dark']) .af-blueprint-plate {
+    border-color: rgba(231, 238, 234, 0.14);
+  }
+
+  .af-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .af-scroll-hint {
+    display: none;
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  .af-svg {
+    display: block;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    height: auto;
+    min-width: 640px;
+    user-select: none;
+  }
+
+  .af-stage-heading {
+    fill: var(--bp-ink-sub);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .af-box {
+    fill: var(--bp-panel);
+    stroke: var(--bp-wire-box);
+    stroke-width: 1;
+    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease);
+  }
+
+  .af-box.is-core {
+    fill: var(--bp-panel-core);
+    stroke: var(--bp-wire);
+    stroke-width: 1.45;
+  }
+
+  .af-box.is-dashed {
+    stroke-dasharray: 3 3;
+  }
+
+  .af-box.is-private {
+    stroke: var(--bp-mint-border);
+    stroke-dasharray: 4 3;
+  }
+
+  .af-halo {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 4;
+    opacity: 0;
+    transition: opacity var(--dur-panel) var(--ease), stroke var(--dur-panel) var(--ease);
+    pointer-events: none;
+  }
+
+  .af-node {
+    cursor: pointer;
+  }
+
+  .af-node:hover .af-box {
+    stroke: var(--bp-wire);
+  }
+
+  .af-node.is-active .af-box {
+    stroke: var(--bp-active);
+    stroke-width: 1.65;
+  }
+
+  .af-node.is-active .af-halo {
+    stroke: var(--bp-active-halo);
+    opacity: 1;
+  }
+
+  .af-core-brand {
+    fill: var(--bp-wire);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-anchor: middle;
+  }
+
+  .af-rail-year {
+    fill: var(--bp-ink-sub);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .af-core-stat {
+    fill: var(--bp-mint);
+    font-size: 10.6px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .af-node-title {
+    fill: var(--bp-wire);
+    font-size: 11.8px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .af-node-title.is-mint {
+    fill: var(--bp-mint);
+  }
+
+  .af-node-sub {
+    fill: var(--bp-ink-sub);
+    font-size: 10px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+
+  .af-signal-text {
+    fill: var(--bp-amber-text);
+    font-size: 9.8px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .af-edge {
+    fill: none;
+    stroke: var(--bp-wire-muted);
+    stroke-width: 1.15;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease);
+  }
+
+  .af-edge.is-active {
+    stroke: var(--bp-active);
+    stroke-width: 1.6;
+  }
+
+  .af-edge-label {
+    fill: var(--bp-ink-sub);
+    font-size: 9.8px;
+    font-weight: 500;
+    transition: fill var(--dur-base) var(--ease);
+  }
+
+  .af-edge-label.is-active {
+    fill: var(--bp-active);
+    font-weight: 600;
+  }
+
+  /* Bottom Readout Strip — quiet hairline strip without boxed chrome */
+  .af-status {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .af-status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--af-active);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .af-status-sq {
+    width: 7px;
+    height: 7px;
+    background: var(--af-active);
+    flex-shrink: 0;
+  }
+
+  .af-status-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-1);
+    min-width: 0;
+  }
+
+  .af-inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .af-link-arrow {
+    flex-shrink: 0;
+  }
+
+  .af-step-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  :global(.af-step-dot) {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+
+  :global(.af-step-dot[aria-current='step']) {
+    background: var(--af-active);
+    border-color: var(--af-active);
+    color: var(--now-fg);
+  }
+
+  :global(.af-reset-link) {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .af-blueprint-plate {
+      padding: 12px 12px 10px;
+    }
+
+    .af-scroll-hint {
+      display: block;
+    }
+
+    .af-status {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: var(--space-3) 0;
+    }
+
+    .af-inline-link {
+      margin-left: 0;
+      margin-top: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-flow *,
+    .about-flow *::before,
+    .about-flow *::after {
+      transition: none !important;
+    }
+  }
+
+  @media print {
+    .af-controls,
+    .af-step-nav,
+    .af-particles,
+    .af-scroll-hint {
+      display: none !important;
+    }
+    .af-blueprint-plate {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+
+<script define:vars={{ minYear, maxYear, councilCount, meetingCount, documentCount, detailedCount, pendingCount, themeCount, deptCount, consoleHref, themesHref, githubMcpHref }}>
+(() => {
+  const root = document.getElementById('about-flow');
+  const svg = document.getElementById('afSvg');
+  if (!root || !svg) return;
+
+  const p1 = document.getElementById('afP1');
+  const p2 = document.getElementById('afP2');
+  const statusTitle = document.getElementById('afStatusTitle');
+  const statusDesc = document.getElementById('afStatusDesc');
+  const statusLink = document.getElementById('afStatusLink');
+  const statusLinkText = document.getElementById('afStatusLinkText');
+  const stepNav = document.getElementById('afStepNav');
+  const playToggle = document.getElementById('afPlayToggle');
+  const iconPause = document.getElementById('afIconPause');
+  const iconPlay = document.getElementById('afIconPlay');
+  const playLabel = document.getElementById('afPlayLabel');
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const NODE_DETAILS = {
+    mext: {
+      title: '文部科学省の会議',
+      desc: '中央教育審議会、文部科学省の検討会、科学技術・学術審議会、国立大学法人評価委員会の公式ページから開催情報と配付資料のリンクを収録しています。',
+      href: consoleHref + '?group=chukyo',
+      linkText: '中教審の年表を見る'
+    },
+    diet: {
+      title: '国会の審議',
+      desc: '衆議院文部科学委員会・参議院文教科学委員会の高等教育に関する審議を、審議会の動きと同じ年表で並べて見られます。',
+      href: consoleHref + '?group=diet',
+      linkText: '国会の記録を見る'
+    },
+    warp: {
+      title: '国立国会図書館 WARP',
+      desc: `文部科学省の現行サイトから消えた過去の審議会ページも、国立国会図書館のWebアーカイブ（WARP）の公式URLから${minYear}年分までさかのぼれます。`,
+      href: consoleHref,
+      linkText: '全期間の年表を見る'
+    },
+    timeline: {
+      title: 'あらまし',
+      desc: `${councilCount}会議体・全${meetingCount}回（${minYear}〜${maxYear}年）と公式資料リンク${documentCount}件を時系列に並べています。個別の会議体を選ぶと初回から最新回まで一覧できます。`,
+      href: consoleHref,
+      linkText: '年表を見る'
+    },
+    digest: {
+      title: `直近の要点と変化（${detailedCount}回）`,
+      desc: `直近の主要会議${detailedCount}回には要点と前回からの変化、確認しておきたい実務を添えています。議事録が公開される前の配付資料${pendingCount}回も琥珀色の印で見分けられます。`,
+      href: consoleHref,
+      linkText: '直近の会議を見る'
+    },
+    browse: {
+      title: '年表で流れを追う',
+      desc: `会議体ごとの全期間年表と${themeCount}つの政策テーマ別一覧を切り替えながら、複数会議にまたがる議論の流れと今後の予定をたどれます。`,
+      href: themesHref,
+      linkText: 'テーマ一覧を見る'
+    },
+    filter: {
+      title: '担当分野を絞り込む',
+      desc: `教務、入試、IR・評価、FD・SD、情報・AI、研究支援、法人・経営の${deptCount}区分で絞り込み、自分の部署に関わる議題だけを抜き出せます。`,
+      href: consoleHref,
+      linkText: '年表で絞り込む'
+    },
+    ai: {
+      title: 'AIから参照する',
+      desc: '読み取り専用MCPサーバーと静的データ（llms.txt・JSON・Markdown）を用意しています。お使いの Claude や ChatGPT、Gemini などから公式URL付きで読み込めるため、あらまし側へ学内文書を預けずに下調べができます。',
+      href: githubMcpHref,
+      linkText: 'GitHub で接続方法を見る'
+    }
+  };
+
+  const SCENARIOS = {
+    overview: {
+      bpColor: 'var(--bp-mint)',
+      bpHalo: 'var(--bp-mint-halo)',
+      uiColor: 'var(--brand)',
+      steps: [
+        {
+          label: '1 / 3 · 年表に並べる',
+          desc: `文部科学省の会議、国会審議、国立国会図書館 WARP の過去アーカイブを集め、${minYear}年からの流れをひとつの年表に並べています。`,
+          href: consoleHref,
+          linkText: '年表を見る',
+          nodes: ['mext', 'diet', 'warp', 'timeline'],
+          edges: ['af-e-mext-hub', 'af-e-diet-hub', 'af-e-warp-hub'],
+          labels: [],
+          particles: [{ edge: 'af-e-mext-hub' }, { edge: 'af-e-warp-hub' }]
+        },
+        {
+          label: '2 / 3 · 流れと予定を追う',
+          desc: `登録は不要です。会議体ごとの全期間表示や${themeCount}つのテーマ別一覧で、審議の経緯と今後の予定をブラウザからたどれます。`,
+          href: themesHref,
+          linkText: 'テーマ一覧を見る',
+          nodes: ['timeline', 'browse'],
+          edges: ['af-e-hub-browse'],
+          labels: [],
+          particles: [{ edge: 'af-e-hub-browse' }]
+        },
+        {
+          label: '3 / 3 · 公式ページで原本確認',
+          desc: '原本のPDFは再配布せず、公式の配付資料や議事録ページへ直接リンクしています。学内資料に引用する際は、公式ページで原本を確認できます。',
+          href: consoleHref,
+          linkText: '年表で資料を見る',
+          nodes: ['browse', 'mext', 'warp'],
+          edges: ['af-e-return'],
+          labels: ['af-lbl-return'],
+          particles: [{ edge: 'af-e-return' }]
+        }
+      ]
+    },
+    dept: {
+      bpColor: 'var(--bp-amber)',
+      bpHalo: 'var(--bp-amber-halo)',
+      uiColor: 'var(--signal)',
+      steps: [
+        {
+          label: '1 / 3 · 要点と新着資料を見る',
+          desc: `直近の主要会議（${detailedCount}回）には要点と前回からの変化、確認しておきたい実務を添えています。議事録が公開される前の配付資料も琥珀色の印で見分けられます。`,
+          href: consoleHref,
+          linkText: '直近の会議を見る',
+          nodes: ['timeline', 'digest'],
+          edges: ['af-e-hub-digest'],
+          labels: ['af-lbl-hub-digest'],
+          particles: [{ edge: 'af-e-hub-digest' }]
+        },
+        {
+          label: '2 / 3 · 自分の部署で絞り込む',
+          desc: `教務、入試、IR・評価、FD・SD、情報・AI、研究支援、法人・経営の${deptCount}区分で絞り込み、自分の部署に関わる議題だけを抜き出せます。`,
+          href: consoleHref,
+          linkText: '年表で絞り込む',
+          nodes: ['timeline', 'filter'],
+          edges: ['af-e-hub-filter'],
+          labels: [],
+          particles: [{ edge: 'af-e-hub-filter' }]
+        },
+        {
+          label: '3 / 3 · 該当する公式資料を開く',
+          desc: '気になる会議を開くと公式の配付資料一覧がまとまっており、省令案や基準の文言をそのまま原本で確認できます。',
+          href: consoleHref,
+          linkText: '年表を見る',
+          nodes: ['filter', 'mext'],
+          edges: ['af-e-return'],
+          labels: ['af-lbl-return'],
+          particles: [{ edge: 'af-e-return' }]
+        }
+      ]
+    },
+    ai: {
+      bpColor: 'var(--bp-mint)',
+      bpHalo: 'var(--bp-mint-halo)',
+      uiColor: 'var(--brand)',
+      steps: [
+        {
+          label: '1 / 3 · AI向けデータを読む',
+          desc: '収録データと直近の要点・変化を、AIがそのまま読み取れる形式（読み取り専用MCP・llms.txt・JSON・Markdown）でも公開しています。',
+          href: githubMcpHref,
+          linkText: 'GitHub で仕様を見る',
+          nodes: ['timeline', 'digest', 'ai'],
+          edges: ['af-e-hub-ai', 'af-e-digest-ai'],
+          labels: [],
+          particles: [{ edge: 'af-e-hub-ai' }, { edge: 'af-e-digest-ai' }]
+        },
+        {
+          label: '2 / 3 · 学内規程と照らし合わせる',
+          desc: 'お使いの AI（Claude・ChatGPT・Gemini など）から読み込めば、あらまし側へ学内文書を預けずに、文部科学省の動向と学内の規程や計画書を並べて確認できます。',
+          href: githubMcpHref,
+          linkText: 'GitHub で MCP 設定を見る',
+          nodes: ['ai'],
+          edges: ['af-e-digest-ai'],
+          labels: [],
+          particles: [{ edge: 'af-e-digest-ai' }]
+        },
+        {
+          label: '3 / 3 · 元の資料を直接確かめる',
+          desc: 'AI向けデータにも公式ページと配付資料のURLを含めています。学内資料に使う前に、元の資料を直接確かめられます。',
+          href: githubMcpHref,
+          linkText: 'GitHub で公開データ案内を見る',
+          nodes: ['ai', 'mext', 'diet'],
+          edges: ['af-e-return'],
+          labels: ['af-lbl-return'],
+          particles: [{ edge: 'af-e-return' }]
+        }
+      ]
+    }
+  };
+
+  let scenarioKey = 'overview';
+  let stepIdx = 0;
+  let playing = !prefersReduced;
+  let inspectedNode = null;
+  let stepStart = performance.now();
+  let inViewport = true;
+  const STEP_MS = 2900;
+
+  function applyAccent(sc) {
+    root.style.setProperty('--bp-active', sc.bpColor);
+    root.style.setProperty('--bp-active-halo', sc.bpHalo);
+    root.style.setProperty('--af-active', sc.uiColor);
+  }
+
+  function updatePlayBtn() {
+    if (!playToggle) return;
+    playToggle.setAttribute('aria-pressed', String(!playing));
+    if (iconPause) iconPause.style.display = playing ? 'block' : 'none';
+    if (iconPlay) iconPlay.style.display = playing ? 'none' : 'block';
+    if (playLabel) playLabel.textContent = playing ? '一時停止' : '再生';
+  }
+
+  function renderStepNav() {
+    if (!stepNav) return;
+    stepNav.innerHTML = '';
+    if (inspectedNode) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'af-reset-link';
+      btn.textContent = '手順へ戻る';
+      btn.addEventListener('click', () => {
+        inspectedNode = null;
+        playing = !prefersReduced;
+        updatePlayBtn();
+        stepStart = performance.now();
+        applyState();
+      });
+      stepNav.appendChild(btn);
+      return;
+    }
+    SCENARIOS[scenarioKey].steps.forEach((_, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'af-step-dot';
+      b.textContent = String(idx + 1);
+      b.setAttribute('aria-label', `手順 ${idx + 1}`);
+      if (idx === stepIdx) b.setAttribute('aria-current', 'step');
+      b.addEventListener('click', () => {
+        stepIdx = idx;
+        stepStart = performance.now();
+        applyState();
+      });
+      stepNav.appendChild(b);
+    });
+  }
+
+  function clearVisuals() {
+    svg.querySelectorAll('.af-node').forEach((el) => el.classList.remove('is-active'));
+    svg.querySelectorAll('.af-edge').forEach((el) => {
+      el.classList.remove('is-active');
+      el.setAttribute('marker-end', 'url(#af-arr-muted)');
+    });
+    svg.querySelectorAll('.af-edge-label').forEach((el) => el.classList.remove('is-active'));
+  }
+
+  function setCaption(title, desc, href, linkText) {
+    const resolvedHref = href || consoleHref;
+    const isExternal = /^https?:\/\//.test(resolvedHref);
+    if (statusTitle) statusTitle.textContent = title;
+    if (statusDesc) statusDesc.textContent = desc;
+    if (statusLink) {
+      statusLink.setAttribute('href', resolvedHref);
+      if (isExternal) {
+        statusLink.setAttribute('target', '_blank');
+        statusLink.setAttribute('rel', 'noopener noreferrer');
+      } else {
+        statusLink.removeAttribute('target');
+        statusLink.removeAttribute('rel');
+      }
+    }
+    if (statusLinkText) statusLinkText.textContent = linkText || '年表を見る';
+  }
+
+  function applyState() {
+    const sc = SCENARIOS[scenarioKey];
+    applyAccent(sc);
+    clearVisuals();
+
+    if (inspectedNode && NODE_DETAILS[inspectedNode]) {
+      const nodeEl = svg.querySelector(`[data-af-node="${inspectedNode}"]`);
+      if (nodeEl) nodeEl.classList.add('is-active');
+      const info = NODE_DETAILS[inspectedNode];
+      setCaption(info.title, info.desc, info.href, info.linkText);
+      if (p1) p1.style.opacity = '0';
+      if (p2) p2.style.opacity = '0';
+      renderStepNav();
+      return;
+    }
+
+    const st = sc.steps[stepIdx];
+    st.nodes.forEach((id) => {
+      const el = svg.querySelector(`[data-af-node="${id}"]`);
+      if (el) el.classList.add('is-active');
+    });
+    st.edges.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('is-active');
+        el.setAttribute('marker-end', 'url(#af-arr-active)');
+      }
+    });
+    st.labels.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('is-active');
+    });
+
+    setCaption(st.label, st.desc, st.href, st.linkText);
+    renderStepNav();
+  }
+
+  function placeParticle(el, edgeId, t) {
+    if (!el) return;
+    const path = document.getElementById(edgeId);
+    if (!path || typeof path.getTotalLength !== 'function') {
+      el.style.opacity = '0';
+      return;
+    }
+    const total = path.getTotalLength();
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const pt = path.getPointAtLength(total * eased);
+    el.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+    const fade = t < 0.08 ? t / 0.08 : t > 0.92 ? (1 - t) / 0.08 : 1;
+    el.style.opacity = String(Math.max(0, Math.min(1, fade)));
+  }
+
+  root.querySelectorAll('[data-af-scenario]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      scenarioKey = btn.getAttribute('data-af-scenario') || 'overview';
+      inspectedNode = null;
+      stepIdx = 0;
+      stepStart = performance.now();
+      root.setAttribute('data-scenario', scenarioKey);
+      root.querySelectorAll('[data-af-scenario]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      applyState();
+    });
+  });
+
+  if (playToggle) {
+    playToggle.addEventListener('click', () => {
+      if (inspectedNode) inspectedNode = null;
+      playing = !playing;
+      stepStart = performance.now();
+      updatePlayBtn();
+      applyState();
+    });
+  }
+
+  svg.querySelectorAll('.af-node').forEach((node) => {
+    const toggle = () => {
+      const id = node.getAttribute('data-af-node');
+      inspectedNode = inspectedNode === id ? null : id;
+      stepStart = performance.now();
+      applyState();
+    };
+    node.addEventListener('click', toggle);
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      inViewport = entries.some((en) => en.isIntersecting);
+    }).observe(root);
+  }
+
+  function tick(now) {
+    if (!inspectedNode && inViewport && !document.hidden) {
+      const sc = SCENARIOS[scenarioKey];
+      if (playing && !prefersReduced && now - stepStart >= STEP_MS) {
+        stepIdx = (stepIdx + 1) % sc.steps.length;
+        stepStart = now;
+        applyState();
+      }
+      const progress = playing && !prefersReduced ? Math.min(1, (now - stepStart) / (STEP_MS * 0.82)) : 0.52;
+      const st = sc.steps[stepIdx];
+      if (st.particles[0]) placeParticle(p1, st.particles[0].edge, progress);
+      else if (p1) p1.style.opacity = '0';
+      if (st.particles[1]) placeParticle(p2, st.particles[1].edge, progress);
+      else if (p2) p2.style.opacity = '0';
+    }
+    requestAnimationFrame(tick);
+  }
+
+  updatePlayBtn();
+  applyState();
+  requestAnimationFrame(tick);
+})();
+</script>

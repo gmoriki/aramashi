@@ -1,0 +1,78 @@
+{
+  "id": "diet-san-9291",
+  "councilId": "diet-mext",
+  "councilName": "国会 文科・文教委員会",
+  "councilFullName": "参議院 文教科学委員会",
+  "councilCategory": "国会審議",
+  "sessionNumber": 222,
+  "date": "2026-10-27",
+  "heading": "参議院 文教科学委員会（2026年10月27日・一般質疑）",
+  "headline": "参院文教委：大学規模適正化・科研費・運営費とAI時代教育を質疑",
+  "summary": [
+    "第222回国会 参議院文教科学委員会の一般質疑（約5時間26分・発言者28名）で、大学の規模適正化と地域での役割、国立大学の施設・運営費・科研費・大学病院への支援が議論されました。",
+    "東京大学総長選考の検証と説明責任、子どもがAIの適切な使い方を学ぶ方法・AI時代の道徳教育など、大学ガバナンスとAI教育の双方が取り上げられました。",
+    "関芳弘文部科学大臣は教育研究基盤の強化や各課題への対応に取り組む考えを答弁しました。"
+  ],
+  "phase": "",
+  "departments": [
+    "法人・経営",
+    "研究支援",
+    "情報・AI"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "ax-generative-ai"
+  ],
+  "agenda": [
+    "大学の規模適正化・地域での役割・国立大運営費・科研費・大学病院支援",
+    "東京大学総長選考の検証と説明責任",
+    "子どもがAIの適切な使い方を学ぶ方法・AI時代の教育"
+  ],
+  "minutesStatus": "pending",
+  "minutesType": null,
+  "noticeUrl": null,
+  "materialsUrl": null,
+  "minutesUrl": null,
+  "sourceIndexUrl": "https://kokkai.ndl.go.jp/",
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "科研費・国立大学運営費・大学病院支援に関する大臣答弁の方向性を確認",
+      "deadline": "令和9年度予算審議"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "学長・総長選考の透明性と説明責任をめぐる国会論点を学内ガバナンス点検へ参照",
+      "deadline": "随時"
+    }
+  ],
+  "documents": [
+    {
+      "title": "参議院インターネット審議中継（公式アーカイブ）",
+      "url": "https://www.webtv.sangiin.go.jp/webtv/detail.php?sid=9291",
+      "size": "公式動画",
+      "note": "正確な発言確認用の参議院公式中継アーカイブ"
+    }
+  ],
+  "referenceLinks": [
+    {
+      "title": "国会超速報（民間AI速報・非公式）",
+      "url": "https://chosokuho.team-mir.ai/222/meetings/san-9291/",
+      "note": "参議院審議中継をもとにした民間AI速報文字起こし・96件の質疑一覧（参考）"
+    }
+  ],
+  "minutesHighlights": [],
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": []
+}

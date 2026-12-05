@@ -1,0 +1,80 @@
+{
+  "headline": "高専機能強化の素案を提示、柔軟な学修と実践的語学教育を議論",
+  "summary": [
+    "「高等専門学校の機能強化について（素案）」（資料3）を提示し、第5回の委員意見を踏まえて具体案を整理しました。",
+    "協力者から「柔軟な学修」「実践的な語学教育」に関する発表資料（資料2）を受け、教育課程運用の課題を議論しました。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "教務",
+    "FD・SD"
+  ],
+  "themes": [
+    "graduate-kosen"
+  ],
+  "targetInstitutions": [
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第5回（2026年9月25日）",
+    "points": [
+      "第5回の「議論用の論点」から、取りまとめ本文の「素案」（資料3）へ進みました。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "資料2（柔軟な学修・実践的語学教育）の先進事例と資料3（素案）を教務委員会で参照する",
+      "deadline": "随時"
+    }
+  ],
+  "minutesHighlights": [
+    "素案および柔軟な学修・語学教育ヒアリングの公式議事録が公開されています。"
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_01.pdf",
+      "note": "公式配付資料（222KB）"
+    },
+    {
+      "title": "【資料1】第5回検討会における主な御意見の概要",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_02r.pdf",
+      "note": "公式配付資料（1.9MB）"
+    },
+    {
+      "title": "【資料2】発表資料(柔軟な学修、実践的な語学教育)",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_03r.pdf",
+      "note": "公式配付資料（5.4MB）"
+    },
+    {
+      "title": "【資料3】高等専門学校の機能強化について(素案)",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_04.pdf",
+      "note": "公式配付資料（365KB）"
+    },
+    {
+      "title": "【参考資料1】高等専門学校の機能強化に関する検討会設置要綱",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_05.pdf",
+      "note": "公式配付資料（255KB）"
+    },
+    {
+      "title": "【参考資料2】高等専門学校の機能強化に関する検討会運営要領",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_06.pdf",
+      "note": "公式配付資料（255KB）"
+    },
+    {
+      "title": "【参考資料3】「高等専門学校の機能強化パッケージ(仮称)」の方向性について",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_07.pdf",
+      "note": "公式配付資料（1.2MB）"
+    },
+    {
+      "title": "【参考資料4】高等専門学校の機能強化に関する中間整理",
+      "url": "https://www.mext.go.jp/content/20261021-mxt_senmon01-000052583_08.pdf",
+      "note": "公式配付資料（907KB）"
+    }
+  ],
+  "contentHash": "7fe0d2cc84bd",
+  "curated": true
+}
