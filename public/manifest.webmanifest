@@ -1,0 +1,24 @@
+{
+  "name": "あらまし — 高等教育政策ログ",
+  "short_name": "あらまし",
+  "description": "大学関係者とAIのための、高等教育政策ログ（非公式）",
+  "start_url": "/timeline/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fcfcfa",
+  "theme_color": "#165940",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

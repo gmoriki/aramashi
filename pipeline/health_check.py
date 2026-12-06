@@ -261,10 +261,25 @@ def main() -> None:
         if sitemap_path.exists() and "/design-system/" in sitemap_path.read_text(encoding="utf-8"):
             errors.append("public/sitemap.xml に除外済みの '/design-system/' が含まれています")
 
+        feed_path = PUBLIC_DIR / "feed.xml"
+        if not feed_path.exists():
+            errors.append("public/feed.xml が生成されていません")
+        else:
+            import xml.etree.ElementTree as ET
+            try:
+                feed_root = ET.fromstring(feed_path.read_text(encoding="utf-8"))
+                entries = feed_root.findall("{http://www.w3.org/2005/Atom}entry")
+                checks["aiExports"]["atomEntryCount"] = len(entries)
+                if len(entries) == 0:
+                    errors.append("public/feed.xml の entry が 0 件です")
+            except ET.ParseError as exc:
+                errors.append(f"public/feed.xml の XML 構文エラー: {exc}")
+
     # 6. 禁止文字列チェック
     export_text_files = [
         PUBLIC_DIR / "llms.txt",
         PUBLIC_DIR / "llms-full.txt",
+        PUBLIC_DIR / "feed.xml",
         *(PUBLIC_DIR / "md" / "themes").glob("*.md"),
         *(PUBLIC_DIR / "md" / "meetings").glob("*.md"),
     ]
@@ -282,6 +297,39 @@ def main() -> None:
             errors.append(f"dist/ 内に禁止語 'コンソール' があります: {', '.join(dist_console[:5])}")
         if (DIST_DIR / "design-system").exists():
             errors.append("dist/design-system/ が生成されています（公開サイトから除外対象）")
+        if not (DIST_DIR / "timeline" / "index.html").exists():
+            errors.append("dist/timeline/index.html が生成されていません")
+        if not (DIST_DIR / "api" / "v1" / "archive-map.json").exists():
+            errors.append("dist/api/v1/archive-map.json が生成されていません")
+
+        # 主要ページの内部リンク切れ検査
+        import re
+        href_re = re.compile(r'href="(/[^"#?]*)"')
+        sample_htmls = [
+            DIST_DIR / "index.html",
+            DIST_DIR / "timeline" / "index.html",
+            DIST_DIR / "about" / "index.html",
+            DIST_DIR / "themes" / "index.html",
+            DIST_DIR / "terms" / "index.html",
+            DIST_DIR / "404.html",
+        ]
+        sample_htmls.extend(sorted((DIST_DIR / "themes").glob("*/index.html"))[:6])
+        sample_htmls.extend(sorted((DIST_DIR / "meetings").glob("*/index.html"))[:5])
+        broken_links: list[str] = []
+        for hp in sample_htmls:
+            if not hp.exists():
+                continue
+            for m_href in href_re.finditer(hp.read_text(encoding="utf-8", errors="ignore")):
+                rel = m_href.group(1)
+                if rel.startswith("//") or rel.startswith("/__auth/"):
+                    continue
+                clean = rel.lstrip("/")
+                target_a = DIST_DIR / clean
+                target_b = (DIST_DIR / clean / "index.html") if not clean or rel.endswith("/") else (DIST_DIR / f"{clean}.html")
+                if not (target_a.is_file() or target_b.is_file() or (target_a.is_dir() and (target_a / "index.html").is_file())):
+                    broken_links.append(f"{hp.relative_to(DIST_DIR)} -> {rel}")
+        if broken_links:
+            errors.append(f"dist/ 内にリンク切れがあります: {', '.join(broken_links[:5])}")
         checks["distVerified"] = True
 
     # 7. 鮮度チェック

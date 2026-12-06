@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import rawDataset from '../data/dataset.json';
 
 export interface MeetingDoc {
@@ -242,4 +243,109 @@ export function safeJsonForScript(data: unknown): string {
     .replace(/&/g, '\\u0026')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
+}
+
+export interface PublicCommentItem {
+  url: string;
+  title: string;
+  description: string;
+  status: 'open' | 'result' | string;
+  publishedAt: string;
+  themes: string[];
+  deadlineDate?: string;
+  resultDate?: string;
+  opinionCount?: string;
+  ministryDept?: string;
+}
+
+export interface LawRevisionItem {
+  revisionId: string;
+  enforcementDate: string;
+  promulgateDate: string;
+  amendmentLawNum: string;
+  amendmentLawTitle: string;
+  status: string;
+}
+
+export interface TrackedLawItem {
+  lawId: string;
+  title: string;
+  category: string;
+  themes: string[];
+  officialUrl: string;
+  latestEnforcementDate: string;
+  revisionCountCaptured: number;
+  revisions: LawRevisionItem[];
+}
+
+function parsePcmMeta(desc: string): {
+  deadlineDate?: string;
+  resultDate?: string;
+  opinionCount?: string;
+  ministryDept?: string;
+} {
+  const plain = String(desc || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+  const pick = (re: RegExp) => {
+    const m = plain.match(re);
+    return m?.[1]?.trim() || undefined;
+  };
+  const rawDeadline = pick(/受付締切日時\s*[:：]\s*([0-9/\-\s:]+)/);
+  const deadlineDate = rawDeadline ? rawDeadline.trim().slice(0, 10).replace(/\//g, '.') : undefined;
+  const rawResult = pick(/結果の公示日\s*[:：]\s*([0-9/\-]+)/);
+  const resultDate = rawResult ? rawResult.trim().slice(0, 10).replace(/\//g, '.') : undefined;
+  const rawCount = pick(/提出意見数\s*[:：]\s*([0-9,]+)/);
+  const opinionCount = rawCount ? Number(rawCount.replace(/,/g, '')).toLocaleString('ja-JP') : undefined;
+  const rawDept = pick(/問合せ先[^:：]*[:：]\s*([^\n]+)/);
+  const ministryDept = rawDept ? rawDept.replace(/\s*電話.*$/, '').trim() : undefined;
+  return { deadlineDate, resultDate, opinionCount, ministryDept };
+}
+
+let cachedRegulatory: { publicComments: PublicCommentItem[]; laws: TrackedLawItem[] } | null = null;
+
+function loadRegulatoryData(): { publicComments: PublicCommentItem[]; laws: TrackedLawItem[] } {
+  if (cachedRegulatory) return cachedRegulatory;
+  const candidates = [
+    new URL('../../public/api/v1/regulatory.json', import.meta.url),
+    new URL('../../data/raw/regulatory_raw.json', import.meta.url),
+  ];
+  for (const fileUrl of candidates) {
+    try {
+      if (!fs.existsSync(fileUrl)) continue;
+      const parsed = JSON.parse(fs.readFileSync(fileUrl, 'utf-8'));
+      const publicComments: PublicCommentItem[] = Array.isArray(parsed.publicComments)
+        ? parsed.publicComments.map((item: any) => ({
+            url: String(item.url || ''),
+            title: String(item.title || ''),
+            description: String(item.description || ''),
+            status: String(item.status || 'result'),
+            publishedAt: String(item.publishedAt || ''),
+            themes: Array.isArray(item.themes) ? item.themes : [],
+            ...parsePcmMeta(String(item.description || '')),
+          }))
+        : [];
+      const laws: TrackedLawItem[] = Array.isArray(parsed.laws) ? parsed.laws : [];
+      cachedRegulatory = { publicComments, laws };
+      return cachedRegulatory;
+    } catch {
+      // ignore and fall through
+    }
+  }
+  cachedRegulatory = { publicComments: [], laws: [] };
+  return cachedRegulatory;
+}
+
+export function getThemeRegulatory(themeSlug: string): {
+  publicComments: PublicCommentItem[];
+  laws: TrackedLawItem[];
+} {
+  const reg = loadRegulatoryData();
+  const publicComments = reg.publicComments
+    .filter((p) => p.themes.includes(themeSlug))
+    .sort((a, b) => (a.status === 'open' ? -1 : 1) - (b.status === 'open' ? -1 : 1));
+  const laws = reg.laws
+    .filter((l) => l.themes.includes(themeSlug))
+    .sort((a, b) => (b.latestEnforcementDate || '').localeCompare(a.latestEnforcementDate || ''));
+  return { publicComments, laws };
 }

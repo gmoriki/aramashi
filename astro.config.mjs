@@ -16,6 +16,12 @@ function resolveUtf8ContentType(pathname) {
   if (pathname.startsWith('/api/v1/') && pathname.endsWith('.json')) {
     return 'application/json; charset=utf-8';
   }
+  if (pathname === '/feed.xml') {
+    return 'application/atom+xml; charset=utf-8';
+  }
+  if (pathname === '/manifest.webmanifest') {
+    return 'application/manifest+json; charset=utf-8';
+  }
   if (pathname === '/sitemap.xml') {
     return 'application/xml; charset=utf-8';
   }

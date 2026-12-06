@@ -13,6 +13,7 @@ public/api/
 public/md/
 public/llms.txt
 public/llms-full.txt
+public/feed.xml
 public/sitemap.xml
 .DS_Store
 *.log

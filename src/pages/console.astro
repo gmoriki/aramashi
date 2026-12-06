@@ -1,14 +1,24 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkspaceApp from '../components/WorkspaceApp.astro';
-import { dataset } from '../lib/data';
+import { withBase } from '../lib/data';
+
+const timelineUrl = withBase('/timeline/');
 ---
 
-<BaseLayout
-  title="審議会・国会の年表"
-  description={dataset.site.subtitle}
-  currentPath="/console/"
-  workspaceChrome={true}
->
-  <WorkspaceApp />
-</BaseLayout>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={new URL(timelineUrl, Astro.site ?? 'https://aramashi.app').toString()} />
+    <meta http-equiv="refresh" content={`0; url=${timelineUrl}`} />
+    <title>移動中 — あらまし</title>
+    <script is:inline define:vars={{ timelineUrl }}>
+      const suffix = (window.location.search || '') + (window.location.hash || '');
+      window.location.replace(timelineUrl + suffix);
+    </script>
+  </head>
+  <body style="margin:0;padding:24px;font-family:sans-serif;background:#fcfcfa;color:#171b18;font-size:14px;">
+    <p><a href={timelineUrl}>年表ページへ移動します</a></p>
+  </body>
+</html>

@@ -1,172 +1,20 @@
 ---
-import { dataset, safeJsonForScript, withBase } from '../lib/data';
+import { withBase } from '../lib/data';
+import { buildArchiveMapData } from '../lib/archiveMapData';
 
-const minYear = dataset.stats.minDate ? Number(dataset.stats.minDate.slice(0, 4)) : 2001;
-const maxYear = dataset.stats.maxDate ? Number(dataset.stats.maxDate.slice(0, 4)) : 2026;
-
-const councilById = new Map(dataset.councils.map((c) => [c.id, c]));
-const groupIdToIdx = new Map(dataset.councilGroups.map((g, i) => [g.id, i]));
-const themeSlugToIdx = new Map(dataset.themes.map((t, i) => [t.slug, i]));
-const themeFreq = new Map(dataset.themes.map((t) => [t.slug, t.meetingCount]));
-
-function isWarpMeeting(m: (typeof dataset.meetings)[number]): boolean {
-  const urls = [m.sourceIndexUrl, m.materialsUrl, m.minutesUrl, m.noticeUrl];
-  const hasWarpUrl = urls.some(
-    (u) => typeof u === 'string' && (u.includes('warp.ndl.go.jp') || u.includes('warp.da.ndl.go.jp')),
-  );
-  const isWarpArchive = typeof m.sourceArchive === 'string' && m.sourceArchive.toLowerCase().includes('warp');
-  return hasWarpUrl || isWarpArchive;
-}
-
-function isKokkaiMeeting(m: (typeof dataset.meetings)[number]): boolean {
-  const isKokkaiArchive = typeof m.sourceArchive === 'string' && m.sourceArchive.toLowerCase() === 'ndl-kokkai';
-  const cInfo = councilById.get(m.councilId);
-  return isKokkaiArchive || cInfo?.groupId === 'diet';
-}
-
-function getLayerIdx(m: (typeof dataset.meetings)[number]): number {
-  // 0: pending minutes, 1: detailed summary (published), 2: current ministry/cabinet page, 3: NDL Diet minutes, 4: NDL WARP
-  if (m.minutesStatus === 'pending') return 0;
-  if (m.hasDetailedSummary) return 1;
-  if (isWarpMeeting(m)) return 4;
-  if (isKokkaiMeeting(m)) return 3;
-  return 2;
-}
-
-const councilsList = dataset.councils.map((c) => ({
-  id: c.id,
-  name: c.shortLabel || c.name,
-  groupId: c.groupId,
-}));
-const councilIdxMap = new Map(councilsList.map((c, i) => [c.id, i]));
-
-const sortedMeetings = [...dataset.meetings].sort((a, b) => {
-  const da = a.date || '9999-99-99';
-  const db = b.date || '9999-99-99';
-  return da.localeCompare(db) || a.id.localeCompare(b.id);
-});
-
-const otherThemeIdx = dataset.themes.length;
-const groupMeetingCounts = new Array(dataset.councilGroups.length).fill(0);
-const layerCounts = [0, 0, 0, 0, 0];
-const yearCounts = new Map<number, number>();
-
-const packedMeetings = sortedMeetings.map((m) => {
-  const dt = m.date || `${maxYear}-01-01`;
-  const year = Math.min(maxYear, Math.max(minYear, Number(dt.slice(0, 4)) || maxYear));
-  yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
-
-  const cInfo = councilById.get(m.councilId);
-  const gIdx = cInfo ? (groupIdToIdx.get(cInfo.groupId) ?? 0) : 0;
-  groupMeetingCounts[gIdx] = (groupMeetingCounts[gIdx] || 0) + 1;
-
-  const validThemes = (m.themes || []).filter((slug) => themeSlugToIdx.has(slug));
-  let tIdx = otherThemeIdx;
-  if (validThemes.length > 0) {
-    let best = validThemes[0];
-    let bestFreq = themeFreq.get(best) ?? 99999;
-    for (const s of validThemes) {
-      const f = themeFreq.get(s) ?? 99999;
-      if (f < bestFreq) {
-        best = s;
-        bestFreq = f;
-      }
-    }
-    tIdx = themeSlugToIdx.get(best) ?? otherThemeIdx;
-  }
-
-  let tMask = 0;
-  for (const s of validThemes) {
-    const idx = themeSlugToIdx.get(s);
-    if (idx !== undefined) tMask |= 1 << idx;
-  }
-
-  const lIdx = getLayerIdx(m);
-  layerCounts[lIdx]++;
-
-  const hasDetail = m.hasDetailedSummary ? 1 : 0;
-  const cIdx = councilIdxMap.get(m.councilId) ?? 0;
-  const rawTitle = (m.heading || m.headline || '').trim();
-  const title = rawTitle.length > 42 ? `${rawTitle.slice(0, 41)}…` : rawTitle;
-
-  // [year, dateStr, groupIdx, primaryThemeIdx, themeBitMask, layerIdx, hasDetail, councilIdx, title, meetingId]
-  return [year, dt, gIdx, tIdx, tMask, lIdx, hasDetail, cIdx, title, m.id];
-});
-
-let peakYear = maxYear;
-let peakCount = 0;
-for (const [yr, cnt] of yearCounts.entries()) {
-  if (cnt > peakCount) {
-    peakCount = cnt;
-    peakYear = yr;
-  }
-}
-
-const groupsPayload = dataset.councilGroups.map((g, idx) => ({
-  id: g.id,
-  name: g.name,
-  councilCount: g.councilIds.length,
-  meetingCount: groupMeetingCounts[idx] || 0,
-}));
-
-const themesPayload = [
-  ...dataset.themes.map((t) => ({
-    slug: t.slug,
-    name:
-      t.shortTitle.length > 10
-        ? t.shortTitle.replace('・大学制度改革', '・制度改革').replace('・交付金・地域', '・交付金')
-        : t.shortTitle,
-    fullName: t.shortTitle,
-    totalCount: t.meetingCount,
-  })),
-  {
-    slug: '',
-    name: 'その他・総括回',
-    fullName: 'その他・総括回',
-    totalCount: packedMeetings.filter((r) => r[3] === otherThemeIdx).length,
-  },
-];
-
-const totalMeetings = packedMeetings.length;
-const totalCouncils = dataset.councils.length;
-const totalDetailed = dataset.stats.detailedCount;
-const pendingCount = layerCounts[0];
-const detailedPubCount = layerCounts[1];
-const currentCount = layerCounts[2];
-const kokkaiCount = layerCounts[3];
-const warpCount = layerCounts[4];
-
-const payload = {
-  minYear,
-  maxYear,
-  peakYear,
-  peakCount,
-  stats: {
-    meetings: totalMeetings,
-    councils: totalCouncils,
-    detailed: totalDetailed,
-    pending: pendingCount,
-    detailedPub: detailedPubCount,
-    current: currentCount,
-    kokkai: kokkaiCount,
-    warp: warpCount,
-  },
-  urls: {
-    console: withBase('/console/'),
-    themes: withBase('/themes/'),
-    meetingsBase: withBase('/meetings/'),
-  },
-  councils: councilsList.map((c) => [c.id, c.name]),
-  groups: groupsPayload,
-  themes: themesPayload,
-  meetings: packedMeetings,
-};
-
-const payloadJson = safeJsonForScript(payload);
+const mapMeta = buildArchiveMapData();
+const { minYear, maxYear } = mapMeta;
+const totalMeetings = mapMeta.stats.meetings;
+const pendingCount = mapMeta.stats.pending;
+const detailedPubCount = mapMeta.stats.detailedPub;
+const currentCount = mapMeta.stats.current;
+const kokkaiCount = mapMeta.stats.kokkai;
+const warpCount = mapMeta.stats.warp;
+const mapDataUrl = withBase('/api/v1/archive-map.json');
 const fmt = (n: number) => n.toLocaleString('ja-JP');
 ---
 
-<section class="about-archive" id="about-archive" aria-label="収録データの見取り図">
+<section class="about-archive" id="about-archive" aria-label="収録データの見取り図" data-map-url={mapDataUrl}>
   <div class="am-head">
     <h2 class="am-title">収録データの見取り図</h2>
     <div class="am-seg" role="group" aria-label="見取り図の切替">
@@ -226,14 +74,14 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
       {minYear}年から{maxYear}年までの全{fmt(totalMeetings)}回を年ごとに並べています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
     </div>
     <div class="am-ro-actions" id="amRoActions">
-      <a class="am-ro-link" id="amPrimaryLink" href={withBase('/console/')}>
+      <a class="am-ro-link" id="amPrimaryLink" href={withBase('/timeline/')}>
         <span id="amPrimaryLinkText">年表を見る</span>
         <svg class="am-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
           <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
         </svg>
       </a>
-      <a class="am-ro-link is-secondary" id="amSecondaryLink" href={withBase('/console/')} style="display:none">
+      <a class="am-ro-link is-secondary" id="amSecondaryLink" href={withBase('/timeline/')} style="display:none">
         <span id="amSecondaryLinkText">この会議体の年表</span>
         <svg class="am-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
@@ -243,8 +91,6 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
       <button type="button" class="am-ro-clear" id="amRoClear" style="display:none">解除</button>
     </div>
   </div>
-
-  <script type="application/json" id="amData" set:html={payloadJson}></script>
 </section>
 
 <style>
@@ -619,13 +465,13 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
 (() => {
   const root = document.getElementById('about-archive');
   const canvas = document.getElementById('amCanvas') as HTMLCanvasElement | null;
-  const dataEl = document.getElementById('amData');
-  if (!root || !canvas || !dataEl || !dataEl.textContent) return;
+  if (!root || !canvas) return;
+  const mapUrl = root.getAttribute('data-map-url') || '/api/v1/archive-map.json';
 
-  const ctx = canvas.getContext('2d');
+  let started = false;
+  function bootMap(DATA: any) {
+  const ctx = canvas!.getContext('2d');
   if (!ctx) return;
-
-  const DATA = JSON.parse(dataEl.textContent);
   const roBadge = document.getElementById('amRoBadge');
   const roTag = document.getElementById('amRoTag');
   const roText = document.getElementById('amRoText');
@@ -1423,5 +1269,32 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
 
   setupDpr();
   setView('years', true);
+  } // end bootMap
+
+  function triggerLoad() {
+    if (started) return;
+    started = true;
+    fetch(mapUrl)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json) bootMap(json);
+      })
+      .catch(() => {});
+  }
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          triggerLoad();
+        }
+      },
+      { rootMargin: '640px 0px' },
+    );
+    io.observe(root);
+  } else {
+    triggerLoad();
+  }
 })();
 </script>

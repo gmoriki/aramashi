@@ -54,16 +54,47 @@ const bodyHtml = renderMeetingBodyMarkup({
   joinBase: withBase,
   headingTag: 'h1',
 });
+
+const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
+const pageAbsUrl = new URL(withBase(`/meetings/${meeting.id}/`), siteOrigin).toString();
+const primaryOfficial = meeting.materialsUrl || meeting.minutesUrl || meeting.noticeUrl || council?.indexUrl || '';
+const meetingJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '年表', item: new URL(withBase('/timeline/'), siteOrigin).toString() },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: meeting.councilName,
+        item: new URL(withBase(`/timeline/?council=${meeting.councilId}`), siteOrigin).toString(),
+      },
+      { '@type': 'ListItem', position: 3, name: sessLabel(meeting), item: pageAbsUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${meeting.councilFullName} ${sessLabel(meeting)} — ${meeting.headline}`,
+    description: meeting.summary[0] || meeting.headline,
+    url: pageAbsUrl,
+    inLanguage: 'ja',
+    ...(meeting.date ? { datePublished: meeting.date } : {}),
+    ...(primaryOfficial ? { isBasedOn: primaryOfficial } : {}),
+  },
+];
 ---
 
 <BaseLayout
   title={`${meeting.councilName} ${sessLabel(meeting)}`}
   description={meeting.summary[0] || meeting.headline}
   currentPath={`/meetings/${meeting.id}/`}
+  extraJsonLd={meetingJsonLd}
 >
   <main class="detail-shell">
     <nav class="crumb" aria-label="現在地">
-      <a href={withBase('/console/')}>年表</a>
+      <a href={withBase('/timeline/')}>年表</a>
       <span> / </span>
       {group && group.name !== meeting.councilName && (
         <>
@@ -71,7 +102,7 @@ const bodyHtml = renderMeetingBodyMarkup({
           <span> / </span>
         </>
       )}
-      <a href={withBase(`/console/?council=${meeting.councilId}#archive`)}>{meeting.councilName}</a>
+      <a href={withBase(`/timeline/?council=${meeting.councilId}#archive`)}>{meeting.councilName}</a>
       <span> / </span>
       <span class="tabular crumb-current">{sessLabel(meeting)}</span>
     </nav>

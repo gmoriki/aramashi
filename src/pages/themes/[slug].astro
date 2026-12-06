@@ -4,6 +4,8 @@ import ThemeRoadmap from '../../components/ThemeRoadmap.astro';
 import {
   dataset,
   formatDateMonthDay,
+  formatDateShort,
+  getThemeRegulatory,
   withBase,
   type Meeting,
   type PolicyTheme,
@@ -22,6 +24,8 @@ interface Props {
 
 const { theme } = Astro.props;
 const meetings = dataset.meetings.filter((m) => m.themes.includes(theme.slug));
+const regulatory = getThemeRegulatory(theme.slug);
+const hasRegulatory = regulatory.publicComments.length > 0 || regulatory.laws.length > 0;
 
 // Councils involved with counts, ordered by frequency
 const councilCounts = new Map<string, { id: string; name: string; count: number }>();
@@ -58,21 +62,67 @@ function sessLabel(m: Meeting): string {
   if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
   return `第${m.sessionNumber}回`;
 }
+
+const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
+const themeAbsUrl = new URL(withBase(`/themes/${theme.slug}/`), siteOrigin).toString();
+const themeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '年表', item: new URL(withBase('/timeline/'), siteOrigin).toString() },
+      { '@type': 'ListItem', position: 2, name: 'テーマ一覧', item: new URL(withBase('/themes/'), siteOrigin).toString() },
+      { '@type': 'ListItem', position: 3, name: theme.shortTitle, item: themeAbsUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: theme.title,
+    description: theme.description,
+    url: themeAbsUrl,
+    inLanguage: 'ja',
+  },
+];
 ---
 
 <BaseLayout
   title={theme.title}
   description={theme.description}
   currentPath={`/themes/${theme.slug}/`}
+  extraJsonLd={themeJsonLd}
 >
   <main class="detail-shell detail-shell-wide">
-    <nav class="crumb" aria-label="現在地">
-      <a href={withBase('/console/')}>年表</a>
-      <span> / </span>
-      <a href={withBase('/themes/')}>テーマ一覧</a>
-      <span> / </span>
-      <span class="crumb-current">{theme.shortTitle}</span>
-    </nav>
+    <div class="detail-crumb-bar">
+      <nav class="crumb" aria-label="現在地">
+        <a href={withBase('/timeline/')}>年表</a>
+        <span> / </span>
+        <a href={withBase('/themes/')}>テーマ一覧</a>
+        <span> / </span>
+        <span class="crumb-current">{theme.shortTitle}</span>
+      </nav>
+      <div class="doc-ai-tools no-print">
+        <button
+          type="button"
+          class="md-copy-btn"
+          data-copy-md={withBase(`/md/themes/${theme.slug}.md`)}
+          title="このテーマ全体の審議経緯と一次資料URLをまとめたMarkdownをコピー"
+        >
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+            <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+          </svg>
+          <span data-copy-md-label>AI用Markdownをコピー</span>
+        </button>
+        <a
+          class="md-raw-link tabular"
+          href={withBase(`/md/themes/${theme.slug}.md`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="クリーンMarkdown（.md）を別タブで開く"
+        >.md</a>
+      </div>
+    </div>
 
     <h1 class="detail-h1">{theme.title}</h1>
     <p class="detail-lead">{theme.description}</p>
@@ -109,10 +159,130 @@ function sessLabel(m: Meeting): string {
 
     <ThemeRoadmap theme={theme} meetings={meetings} />
 
+    {hasRegulatory && (
+      <section class="detail-section theme-reg-section" aria-label="関連する法令改正・パブリックコメント">
+        <div class="theme-archive-header">
+          <h2>関連する法令改正・パブリックコメント</h2>
+          <span class="theme-reg-source">出典：e-Gov 法令検索・パブリックコメント</span>
+        </div>
+
+        {regulatory.publicComments.length > 0 && (
+          <div class="theme-reg-group">
+            <div class="theme-reg-label">意見募集（パブリックコメント）</div>
+            <div class="doc-list">
+              {regulatory.publicComments.map((pcm) => {
+                const isOpen = pcm.status === 'open';
+                return (
+                  <a class="theme-reg-row" href={pcm.url} target="_blank" rel="noopener noreferrer">
+                    <div class="theme-reg-status">
+                      {isOpen ? (
+                        <span class="status-pending">
+                          <span class="dot-pending"></span>
+                          <span>意見募集中</span>
+                        </span>
+                      ) : (
+                        <span class="status-quiet">結果公示</span>
+                      )}
+                    </div>
+                    <div class="theme-reg-main">
+                      <div class="doc-title">{pcm.title}</div>
+                      <div class="doc-note tabular">
+                        {isOpen && pcm.deadlineDate && <span>締切：{pcm.deadlineDate}</span>}
+                        {!isOpen && pcm.resultDate && <span>公示日：{pcm.resultDate}</span>}
+                        {pcm.opinionCount && <span> · 提出意見 {pcm.opinionCount}件</span>}
+                        {pcm.ministryDept && <span> · {pcm.ministryDept}</span>}
+                      </div>
+                    </div>
+                    <span class="theme-reg-ext tabular">
+                      <span>e-Gov</span>
+                      <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 2.5h5v5" />
+                        <path d="M9.5 2.5L4 8" />
+                      </svg>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {regulatory.laws.length > 0 && (
+          <div class="theme-reg-group">
+            <div class="theme-reg-label">関連法令の改正履歴</div>
+            <div class="theme-law-list">
+              {regulatory.laws.map((law) => {
+                const latestRev = law.revisions[0];
+                const pastRevs = law.revisions.slice(1, 5);
+                return (
+                  <div class="theme-law-item">
+                    <div class="theme-law-head">
+                      <div class="theme-law-name-col">
+                        <a class="theme-law-title" href={law.officialUrl} target="_blank" rel="noopener noreferrer">
+                          <span>{law.title}</span>
+                          <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 2.5h5v5" />
+                            <path d="M9.5 2.5L4 8" />
+                          </svg>
+                        </a>
+                        <span class="theme-law-cat">{law.category}</span>
+                      </div>
+
+                      <div class="theme-law-rev-col">
+                        {latestRev ? (
+                          <>
+                            <div class="theme-law-rev-title">
+                              {latestRev.amendmentLawTitle || latestRev.amendmentLawNum}
+                            </div>
+                            <div class="theme-law-rev-meta tabular">
+                              <span>{latestRev.amendmentLawNum}</span>
+                              {latestRev.promulgateDate && (
+                                <span> · {formatDateShort(latestRev.promulgateDate)} 公布</span>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <span class="doc-note">改正履歴データ収録中</span>
+                        )}
+                      </div>
+
+                      <div class="theme-law-date-col tabular">
+                        <span class="theme-law-enf-date">{formatDateShort(law.latestEnforcementDate)}</span>
+                        <span class="theme-law-enf-sub">最新施行</span>
+                      </div>
+                    </div>
+
+                    {pastRevs.length > 0 && (
+                      <details class="theme-law-history">
+                        <summary class="theme-law-history-toggle tabular">
+                          直近の改正履歴（ほか{pastRevs.length}件）
+                        </summary>
+                        <div class="theme-law-history-rows">
+                          {pastRevs.map((rev) => (
+                            <div class="theme-law-history-row">
+                              <span class="theme-law-hist-date tabular">{formatDateShort(rev.enforcementDate)} 施行</span>
+                              <span class="theme-law-hist-title">
+                                {rev.amendmentLawTitle || rev.amendmentLawNum}
+                                {rev.amendmentLawTitle && rev.amendmentLawNum ? `（${rev.amendmentLawNum}）` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+    )}
+
     <section class="detail-section">
       <div class="theme-archive-header">
         <h2>関連会議の一覧（全{meetings.length}回）</h2>
-        <a href={withBase(`/console/?theme=${theme.slug}#archive`)} class="text-link tabular">
+        <a href={withBase(`/timeline/?theme=${theme.slug}#archive`)} class="text-link tabular">
           全体一覧で絞り込む
         </a>
       </div>

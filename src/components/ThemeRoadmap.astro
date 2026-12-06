@@ -50,9 +50,46 @@ const initialHtml = renderRoadmapMarkup({
   latestMeeting: meetings[0] || null,
 });
 
-// Single-source slim payload (no duplicated rows.items, no full PDF document arrays)
+// Embed ONLY recent records (>= 2025-01-01) as compact tuples for instant paint;
+// older 2001–2024 records lazy-load from shared /api/v1/archive-slim.json when user clicks 全期間 or a past year
+const ARCHIVE_CUTOFF = '2025-01-01';
+const councilIdxById = new Map(councilOrder.map((c, i) => [c.id, i]));
+const phaseIdxByName = new Map(dataset.phases.map((p, i) => [p, i]));
+const STATUS_CODES: Record<string, number> = {
+  published: 0,
+  pending: 1,
+  materials_only: 2,
+  scheduled: 3,
+};
+
+const packedRecentMeetings = meetings
+  .filter((m) => (m.date || '') >= ARCHIVE_CUTOFF)
+  .map((m) => {
+    const firstSummary = (m.summary || [])[0] || '';
+    const firstDiff = m.diffFromPrevious?.hasDiff ? m.diffFromPrevious.points?.[0] || '' : '';
+    return [
+      m.id,
+      councilIdxById.get(m.councilId) ?? 0,
+      m.sessionNumber,
+      m.termLabel || 0,
+      m.date,
+      m.headline,
+      m.hasDetailedSummary ? 1 : 0,
+      m.phase ? (phaseIdxByName.get(m.phase) ?? -1) : -1,
+      m.hasDetailedSummary ? [] : (m.agenda || []).slice(0, 3),
+      STATUS_CODES[m.minutesStatus] ?? m.minutesStatus,
+      m.minutesType || 0,
+      firstDiff ? [m.diffFromPrevious.previousRef || '', firstDiff] : 0,
+      (m.documents || []).length,
+      firstSummary || 0,
+    ];
+  });
+
 const clientPayload = {
   base: withBase('/'),
+  themeSlug: theme.slug,
+  archiveCutoff: ARCHIVE_CUTOFF,
+  archiveUrl: withBase('/api/v1/archive-slim.json'),
   todayIso,
   phases: dataset.phases,
   councils: councilOrder.map((c) => ({
@@ -60,25 +97,7 @@ const clientPayload = {
     name: c.name,
     indexUrl: c.indexUrl,
   })),
-  meetings: meetings.map((m) => ({
-    id: m.id,
-    councilId: m.councilId,
-    councilName: m.councilName,
-    sessionNumber: m.sessionNumber,
-    termLabel: m.termLabel || null,
-    date: m.date,
-    headline: m.headline,
-    hasDetailedSummary: m.hasDetailedSummary,
-    phase: m.phase,
-    agenda: m.hasDetailedSummary ? [] : (m.agenda || []).slice(0, 3),
-    minutesStatus: m.minutesStatus,
-    minutesType: m.minutesType,
-    diffFromPrevious: m.diffFromPrevious?.hasDiff
-      ? { hasDiff: true, previousRef: m.diffFromPrevious.previousRef, points: m.diffFromPrevious.points.slice(0, 1) }
-      : { hasDiff: false, previousRef: '', points: [] },
-    docCount: (m.documents || []).length,
-    summary: (m.summary || []).slice(0, 1),
-  })),
+  packedMeetings: packedRecentMeetings,
 };
 ---
 
@@ -135,28 +154,89 @@ const clientPayload = {
 
   if (dataEl && container && tooltip) {
     const payload = JSON.parse(dataEl.textContent || '{}');
-    const meetings: any[] = payload.meetings || [];
-    const meetingMap = new Map(meetings.map((m: any) => [m.id, m]));
+    const STATUS_NAMES = ['published', 'pending', 'materials_only', 'scheduled'];
     const todayIso = payload.todayIso || '2026-12-05';
     const phases: string[] = payload.phases || [];
+    const councils: any[] = payload.councils || [];
 
-    const allRows: RoadmapRowInput[] = (payload.councils || []).map((c: any) => {
-      const items = meetings
-        .filter((m: any) => m.councilId === c.id)
-        .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+    const meetings: any[] = (payload.packedMeetings || []).map((r: any[]) => {
+      const c = councils[r[1]] || {};
+      const pIdx = r[7];
+      const stRaw = r[9];
+      const diffTuple = r[11];
       return {
-        id: c.id,
-        title: c.name,
-        phase: '',
-        sub: '',
-        stageIdx: -1,
-        href: c.indexUrl,
-        external: true,
-        futureDate: '',
-        futureLabel: '',
-        items,
+        id: r[0],
+        councilId: c.id || '',
+        councilName: c.name || '',
+        sessionNumber: r[2],
+        termLabel: r[3] || null,
+        date: r[4],
+        headline: r[5],
+        hasDetailedSummary: Boolean(r[6]),
+        phase: pIdx >= 0 ? phases[pIdx] || '' : '',
+        agenda: r[8] || [],
+        minutesStatus: typeof stRaw === 'number' ? STATUS_NAMES[stRaw] || 'published' : stRaw,
+        minutesType: r[10] || null,
+        diffFromPrevious: diffTuple
+          ? { hasDiff: true, previousRef: diffTuple[0] || '', points: [diffTuple[1]] }
+          : { hasDiff: false, previousRef: '', points: [] },
+        docCount: r[12] || 0,
+        summary: r[13] ? [r[13]] : [],
       };
     });
+    const meetingMap = new Map<string, any>(meetings.map((m: any) => [m.id, m]));
+
+    function rebuildRows(): RoadmapRowInput[] {
+      return councils.map((c: any) => {
+        const items = meetings
+          .filter((m: any) => m.councilId === c.id)
+          .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+        return {
+          id: c.id,
+          title: c.name,
+          phase: '',
+          sub: '',
+          stageIdx: -1,
+          href: c.indexUrl,
+          external: true,
+          futureDate: '',
+          futureLabel: '',
+          items,
+        };
+      });
+    }
+
+    let allRows: RoadmapRowInput[] = rebuildRows();
+    let archiveLoaded = !payload.archiveUrl;
+    let archivePromise: Promise<void> | null = null;
+
+    function ensureThemeArchive(onDone: () => void) {
+      if (archiveLoaded) {
+        onDone();
+        return;
+      }
+      if (!archivePromise) {
+        archivePromise = fetch(payload.archiveUrl)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((json) => {
+            const hist: any[] = json?.meetings || [];
+            for (const m of hist) {
+              if (meetingMap.has(m.id)) continue;
+              if (!Array.isArray(m.themes) || !m.themes.includes(payload.themeSlug)) continue;
+              meetings.push(m);
+              meetingMap.set(m.id, m);
+            }
+            allRows = rebuildRows();
+            archiveLoaded = true;
+          })
+          .catch(() => {
+            archivePromise = null;
+          });
+      }
+      archivePromise.then(() => {
+        if (archiveLoaded) onDone();
+      });
+    }
 
     bindRoadmapTooltips(container, tooltip, meetingMap, phases);
 
@@ -192,6 +272,12 @@ const clientPayload = {
 
     function rerender(win: RoadmapWindow) {
       currentWindow = win;
+      const needsHist =
+        !archiveLoaded &&
+        (win === 'all' || (/^\d{4}$/.test(win) && win < (payload.archiveCutoff || '2025-01-01').slice(0, 4)));
+      if (needsHist) {
+        ensureThemeArchive(() => rerender(currentWindow));
+      }
       scrollApi.destroy();
       const filteredRows = allRows.filter(
         (r) => filterMeetingsByWindow(r.items, currentWindow, todayIso).length > 0

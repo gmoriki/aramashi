@@ -50,7 +50,6 @@ export interface RoadmapRenderOptions {
   axis: 'theme' | 'council';
   windowMode?: RoadmapWindow;
   showFooter?: boolean;
-  showTutorialAction?: boolean;
   showMilestoneColumn?: boolean;
   filterablePhases?: boolean;
   activePhase?: string;
@@ -758,7 +757,6 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
     axis,
     windowMode = 'recent3m',
     showFooter = true,
-    showTutorialAction = false,
     showMilestoneColumn = true,
     filterablePhases = false,
     activePhase = '',
@@ -1020,14 +1018,6 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               : '各日付にカーソルを合わせると要点・前回からの変化が表示されます。クリックで詳細を開きます。'
           }
         </div>
-        ${
-          showTutorialAction
-            ? `<button type="button" class="rm-tutorial-trigger" data-open-tutorial="true">
-                <span class="rm-tutorial-sq" aria-hidden="true"></span>
-                <span>2つの軸・おすすめ設定</span>
-              </button>`
-            : ''
-        }
       </div>
     `
     : '';
@@ -1105,6 +1095,296 @@ export function renderMobilePeekInner(m: RoadmapMeetingItem | null, axis: 'theme
   `;
 }
 
+export interface MobileThemeChip {
+  slug: string;
+  shortTitle: string;
+  title: string;
+  nextMilestone?: { date: string; label?: string } | null;
+}
+
+export interface FeedRenderOptions {
+  meetings: RoadmapMeetingItem[];
+  totalScopedCount?: number;
+  hasActiveFilters?: boolean;
+  isLoadingArchive?: boolean;
+  todayIso: string;
+  windowMode?: RoadmapWindow;
+  readIds?: Set<string>;
+  newMeetingIds?: Set<string>;
+  themes?: MobileThemeChip[];
+  activeTheme?: string;
+  activeCouncil?: string;
+  councilGroupById?: Record<string, string>;
+  councilOfficialUrl?: string;
+  councilOfficialLabel?: string;
+  limit?: number;
+  basePath?: string;
+}
+
+function fmtFeedRelativeDate(iso: string, todayIso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  const t = /^(\d{4})-(\d{2})-(\d{2})/.exec(todayIso || '');
+  if (!m) return iso || '';
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (t) {
+    const msItem = Date.UTC(y, mo - 1, d);
+    const msToday = Date.UTC(Number(t[1]), Number(t[2]) - 1, Number(t[3]));
+    const diffDays = Math.round((msToday - msItem) / 86400000);
+    if (diffDays === 0) return '今日';
+    if (diffDays === 1) return '昨日';
+    if (diffDays > 1 && diffDays <= 6) return `${diffDays}日前`;
+    if (y === Number(t[1])) return `${mo}/${d}`;
+  }
+  return `${y}/${mo}/${d}`;
+}
+
+function councilAvatarInfo(councilId: string, councilName: string, groupId?: string): { glyph: string; cls: string } {
+  if (groupId === 'diet' || councilId === 'diet-mext') return { glyph: '国', cls: 'is-diet' };
+  if (groupId === 'chukyo') return { glyph: '中', cls: 'is-chukyo' };
+  if (groupId === 'statutory') return { glyph: '科', cls: 'is-statutory' };
+  if (groupId === 'cabinet') {
+    if (councilName.includes('財務')) return { glyph: '財', cls: 'is-cabinet' };
+    return { glyph: '内', cls: 'is-cabinet' };
+  }
+  if (groupId === 'mext-panels') return { glyph: '文', cls: 'is-mext' };
+  return { glyph: (councilName || '会').slice(0, 1), cls: 'is-mext' };
+}
+
+/**
+ * Shared X/Twitter-inspired Airy Chronological Feed (Desktop 660px column + Mobile full-bleed):
+ * - Generous whitespace & open left avatar gutter (40px round monogram)
+ * - Natural reading rhythm: author + handle·time -> unwrapped headline -> paragraph break -> 2-3 line summary
+ * - Quote-post style card for diffFromPrevious; quiet monochrome icon meta row
+ */
+export function renderFeedMarkup(opts: FeedRenderOptions): string {
+  const {
+    meetings,
+    totalScopedCount = 0,
+    hasActiveFilters = false,
+    isLoadingArchive = false,
+    todayIso,
+    windowMode = 'recent3m',
+    readIds,
+    newMeetingIds,
+    themes = [],
+    activeTheme = '',
+    activeCouncil = '',
+    councilGroupById = {},
+    councilOfficialUrl = '',
+    councilOfficialLabel = '公式ページ',
+    limit = 60,
+    basePath = '/',
+  } = opts;
+
+  const nw = normalizeWindowMode(windowMode);
+  const allMeetings = meetings
+    .filter((m) => m.minutesStatus !== 'scheduled')
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.sessionNumber - a.sessionNumber);
+
+  // 1. X-style Underline Topic Tabs (or concise council bar when inspecting 1 council)
+  let topBarHtml = '';
+  if (activeCouncil) {
+    topBarHtml = `
+      <div class="xfeed-subbar">
+        <span class="xfeed-council-count tabular">${allMeetings.length}回の記録</span>
+        ${
+          councilOfficialUrl
+            ? `<a class="xfeed-official-link" href="${escHtml(councilOfficialUrl)}" target="_blank" rel="noopener noreferrer"><span>${escHtml(councilOfficialLabel)}</span><svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5"/><path d="M9.5 2.5L4 8"/></svg></a>`
+            : ''
+        }
+      </div>
+    `;
+  } else if (themes.length > 0) {
+    topBarHtml = `
+      <div class="xfeed-tabbar-wrap">
+        <div class="xfeed-tabbar" role="tablist" aria-label="テーマ">
+          <button type="button" class="xfeed-tab" data-feed-theme="" role="tab" aria-selected="${activeTheme === ''}">すべて</button>
+          ${themes
+            .map(
+              (t) => `
+            <button
+              type="button"
+              class="xfeed-tab"
+              data-feed-theme="${escHtml(t.slug)}"
+              role="tab"
+              aria-selected="${activeTheme === t.slug}"
+            >${escHtml(t.shortTitle)}</button>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Quiet Next Milestone Banner (Only when a specific theme is selected)
+  let milestoneHtml = '';
+  if (!activeCouncil && activeTheme) {
+    const tObj = themes.find((t) => t.slug === activeTheme);
+    if (tObj?.nextMilestone?.date) {
+      const themeUrl = `${basePath.replace(/\/?$/, '/')}themes/${encodeURIComponent(tObj.slug)}/`;
+      milestoneHtml = `
+        <div class="xfeed-milestone">
+          <div class="xfeed-milestone-head">
+            <span class="xfeed-milestone-date tabular">今後の予定 · ${escHtml(tObj.nextMilestone.date)}</span>
+            <a class="xfeed-milestone-link" href="${escHtml(themeUrl)}">テーマ解説 →</a>
+          </div>
+          ${tObj.nextMilestone.label ? `<div class="xfeed-milestone-text">${escHtml(tObj.nextMilestone.label)}</div>` : ''}
+        </div>
+      `;
+    }
+  }
+
+  if (isLoadingArchive && !allMeetings.length) {
+    return `
+      <div class="xfeed-root">
+        ${topBarHtml}
+        ${milestoneHtml}
+        <div class="mfeed-empty">
+          <p>過去の会議記録を読み込んでいます…</p>
+        </div>
+      </div>
+    `;
+  }
+
+  if (!allMeetings.length) {
+    const hasOutsidePeriod = nw !== 'all' && totalScopedCount > 0;
+    return `
+      <div class="xfeed-root">
+        ${topBarHtml}
+        ${milestoneHtml}
+        <div class="mfeed-empty">
+          ${
+            hasOutsidePeriod
+              ? `<p>この期間（${escHtml(windowModeLabel(nw))}）の開催記録はありません。</p>
+                 <button type="button" class="flow-more-btn" data-jump-window="all">全期間を表示</button>`
+              : hasActiveFilters
+                ? `<p>現在の絞り込み条件に一致する会議はありません。</p>
+                   <button type="button" class="flow-more-btn" data-feed-reset-filters="true">絞り込みを解除</button>`
+                : `<p>条件に一致する会議が見つかりませんでした。</p>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  const shownMeetings = allMeetings.slice(0, limit);
+  const remaining = Math.max(0, allMeetings.length - shownMeetings.length);
+  const currentYear = (todayIso || '2026-01-01').slice(0, 4);
+  let lastYear = currentYear;
+
+  const postsHtml = shownMeetings
+    .map((m, idx) => {
+      const itemYear = (m.date || '').slice(0, 4);
+      let yearSep = '';
+      if (itemYear && itemYear !== lastYear && (idx > 0 || itemYear !== currentYear)) {
+        yearSep = `<div class="xfeed-year-sep tabular"><span>${escHtml(itemYear)}年</span></div>`;
+      }
+      if (itemYear) lastYear = itemYear;
+
+      const isPending = m.minutesStatus === 'pending';
+      const isMaterialsOnly = m.minutesStatus === 'materials_only';
+      const isRead = readIds ? readIds.has(m.id) : false;
+      const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
+      const sess = sessionText(m);
+      const relTime = fmtFeedRelativeDate(m.date, todayIso);
+      const av = councilAvatarInfo(m.councilId, m.councilName, councilGroupById[m.councilId]);
+      const summaryText = m.summary && m.summary[0] ? m.summary[0] : '';
+      const diffPoint = m.diffFromPrevious?.hasDiff && m.diffFromPrevious.points?.[0] ? m.diffFromPrevious.points[0] : '';
+      const docCount = typeof m.docCount === 'number' ? m.docCount : (m.documents || []).length;
+
+      return `${yearSep}
+        <button
+          type="button"
+          class="xfeed-post"
+          data-feed-open-meeting="${escHtml(m.id)}"
+          data-meeting-id="${escHtml(m.id)}"
+          data-pending="${isPending}"
+          data-read="${isRead}"
+        >
+          <span class="xfeed-avatar-col" aria-hidden="true">
+            <span class="xfeed-avatar ${av.cls}">${escHtml(av.glyph)}</span>
+            ${isPending || (isNew && !isRead) ? `<span class="xfeed-av-dot${isPending ? ' is-pending' : ' is-new'}"></span>` : ''}
+          </span>
+
+          <span class="xfeed-body">
+            <span class="xfeed-head">
+              <span class="xfeed-author">${escHtml(m.councilName)}</span>
+              <span class="xfeed-handle tabular">${sess ? `${escHtml(sess)} · ` : ''}${escHtml(relTime)}</span>
+            </span>
+
+            <span class="xfeed-headline">${escHtml(m.headline)}</span>
+
+            ${summaryText ? `<span class="xfeed-summary">${escHtml(summaryText)}</span>` : ''}
+
+            ${
+              diffPoint
+                ? `
+                  <span class="xfeed-quote">
+                    <span class="xfeed-quote-k">前回からの変化</span>
+                    <span class="xfeed-quote-v">${escHtml(diffPoint)}</span>
+                  </span>
+                `
+                : ''
+            }
+
+            <span class="xfeed-meta-row">
+              ${
+                isPending
+                  ? '<span class="xfeed-meta-item is-pending"><i class="xfeed-meta-dot" aria-hidden="true"></i>資料公開</span>'
+                  : isMaterialsOnly
+                    ? '<span class="xfeed-meta-item">資料のみ</span>'
+                    : '<span class="xfeed-meta-item">議事録済</span>'
+              }
+              ${
+                docCount > 0
+                  ? `<span class="xfeed-meta-item tabular">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4.5 2.5h5l3 3v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M9.5 2.5v3h3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                      </svg>
+                      ${docCount}
+                    </span>`
+                  : ''
+              }
+              ${m.phase ? `<span class="xfeed-meta-item">${escHtml(m.phase)}</span>` : ''}
+            </span>
+          </span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const loadMoreHtml =
+    remaining > 0
+      ? `
+        <div class="mfeed-more-wrap">
+          <button type="button" class="flow-more-btn" data-feed-load-more="true">
+            さらに表示（残り ${remaining}回）
+          </button>
+        </div>
+      `
+      : '';
+
+  return `
+    <div class="xfeed-root">
+      ${topBarHtml}
+      ${milestoneHtml}
+      <div class="xfeed-stream">
+        ${postsHtml}
+      </div>
+      ${loadMoreHtml}
+    </div>
+  `;
+}
+
+/**
+ * Clean Mobile Swimlane Timeline (<= 767px when user selects "線表"):
+ * - Fixes category intrusion completely: .rm-mob-lane-head sits on an opaque header strip above .rm-mob-track,
+ *   and vertical month bands & today line render strictly inside .rm-mob-track.
+ */
 export function renderMobileTimelineMarkup(
   opts: RoadmapRenderOptions & { selectedMeetingId?: string | null }
 ): string {
@@ -1124,7 +1404,6 @@ export function renderMobileTimelineMarkup(
   const nw = normalizeWindowMode(windowMode);
   const scale = buildTimelineScale(todayIso, nw, false, rows, true);
 
-  // Pick initial active meeting for the bottom peek readout
   const allVisible = rows
     .flatMap((r) => filterMeetingsByWindow(r.items, nw, todayIso))
     .filter((m) => m.minutesStatus !== 'scheduled');
@@ -1155,7 +1434,7 @@ export function renderMobileTimelineMarkup(
     )
     .join('');
 
-  const bandsRowHtml = scale.bands
+  const bandsTrackHtml = scale.bands
     .map(
       (b, idx) => `
       <div
@@ -1169,111 +1448,107 @@ export function renderMobileTimelineMarkup(
   let maxNodeRatio = 0;
 
   const renderedLanes = rows.map((row) => {
-      const visibleItems = filterMeetingsByWindow(row.items, nw, todayIso).filter(
-        (m) => m.minutesStatus !== 'scheduled'
-      );
-      const positioned = layoutRowNodes(visibleItems, scale);
+    const visibleItems = filterMeetingsByWindow(row.items, nw, todayIso).filter(
+      (m) => m.minutesStatus !== 'scheduled'
+    );
+    const positioned = layoutRowNodes(visibleItems, scale);
 
-      if (positioned.length) {
-        maxNodeRatio = Math.max(maxNodeRatio, positioned[positioned.length - 1].x / scale.designWidth);
-      }
+    if (positioned.length) {
+      maxNodeRatio = Math.max(maxNodeRatio, positioned[positioned.length - 1].x / scale.designWidth);
+    }
 
-      const firstPct = positioned.length ? (positioned[0].x / scale.designWidth) * 100 : 0;
-      const lastPct = positioned.length ? (positioned[positioned.length - 1].x / scale.designWidth) * 100 : 0;
-      const hasBottom = positioned.some((p) => p.lane === 'bottom');
+    const firstPct = positioned.length ? (positioned[0].x / scale.designWidth) * 100 : 0;
+    const lastPct = positioned.length ? (positioned[positioned.length - 1].x / scale.designWidth) * 100 : 0;
+    const hasBottom = positioned.some((p) => p.lane === 'bottom');
 
-      const nodesHtml = positioned
-        .map(({ m, x, lane }, i) => {
-          const isLatest = i === positioned.length - 1;
-          const isSelected = m.id === activeId;
-          const isCouncilMatch = !isSelected && Boolean(activeCouncilId && m.councilId === activeCouncilId);
-          const isRead = readIds ? readIds.has(m.id) : false;
-          const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
-          const leftPct = (x / scale.designWidth) * 100;
-          const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
-          const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
+    const nodesHtml = positioned
+      .map(({ m, x, lane }, i) => {
+        const isLatest = i === positioned.length - 1;
+        const isSelected = m.id === activeId;
+        const isCouncilMatch = !isSelected && Boolean(activeCouncilId && m.councilId === activeCouncilId);
+        const isRead = readIds ? readIds.has(m.id) : false;
+        const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
+        const leftPct = (x / scale.designWidth) * 100;
+        const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
+        const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
 
-          return `
-            <button
-              type="button"
-              class="rm-mob-node"
-              data-mob-node="true"
-              data-meeting-id="${escHtml(m.id)}"
-              data-council-id="${escHtml(m.councilId)}"
-              data-pending="${m.minutesStatus === 'pending'}"
-              data-latest="${isLatest}"
-              data-selected="${isSelected}"
-              ${isCouncilMatch ? 'data-council-match="true"' : ''}
-              data-read="${isRead}"
-              data-new="${isNew}"
-              data-lane="${lane}"
-              style="left:${leftPct.toFixed(3)}%;"
-              aria-label="${escHtml(`${isNew ? '新着 ' : ''}${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
-            >
-              <span class="rm-mob-ntick" aria-hidden="true"></span>
-              <span class="rm-mob-nlabel">
-                <span class="rm-mob-ndate tabular">${escHtml(dateLabel)}${isNew && !isRead ? '<span class="rm-new-dot" aria-hidden="true"></span>' : ''}</span>
-                <span class="rm-mob-ncue">${escHtml(cueLabel)}</span>
-              </span>
-            </button>
-          `;
-        })
-        .join('');
+        return `
+          <button
+            type="button"
+            class="rm-mob-node"
+            data-mob-node="true"
+            data-meeting-id="${escHtml(m.id)}"
+            data-council-id="${escHtml(m.councilId)}"
+            data-pending="${m.minutesStatus === 'pending'}"
+            data-latest="${isLatest}"
+            data-selected="${isSelected}"
+            ${isCouncilMatch ? 'data-council-match="true"' : ''}
+            data-read="${isRead}"
+            data-new="${isNew}"
+            data-lane="${lane}"
+            style="left:${leftPct.toFixed(3)}%;"
+            aria-label="${escHtml(`${isNew ? '新着 ' : ''}${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
+          >
+            <span class="rm-mob-ntick" aria-hidden="true"></span>
+            <span class="rm-mob-nlabel">
+              <span class="rm-mob-ndate tabular">${escHtml(dateLabel)}${isNew && !isRead ? '<span class="rm-new-dot" aria-hidden="true"></span>' : ''}</span>
+              <span class="rm-mob-ncue">${escHtml(cueLabel)}</span>
+            </span>
+          </button>
+        `;
+      })
+      .join('');
 
-      const mobRowHasNew = newMeetingIds
-        ? positioned.some(({ m }) => newMeetingIds.has(m.id) && !(readIds && readIds.has(m.id)))
-        : false;
+    const dueChip =
+      showMilestoneColumn && scale.showToday && row.futureDate
+        ? `<span class="rm-mob-lane-due tabular">予定 ${escHtml(row.futureDate)}</span>`
+        : '';
 
-      const dueChip =
-        showMilestoneColumn && scale.showToday && row.futureDate
-          ? `<span class="rm-mob-lane-due tabular">予定 ${escHtml(row.futureDate)}</span>`
-          : '';
+    const mobLatestPhased = axis === 'council' ? [...visibleItems].reverse().find((m) => Boolean(m.phase)) : null;
+    const mobPhase = mobLatestPhased?.phase || '';
+    const mobStageIdx = mobPhase ? opts.phases.indexOf(mobPhase) : -1;
+    const mobPhaseHtml =
+      axis === 'council' && mobPhase && mobStageIdx >= 0
+        ? `<span class="rm-mob-lane-phase">${statusGlyphSvg(mobStageIdx)}<span>${escHtml(mobPhase)}</span></span>`
+        : '';
 
-      const mobLatestPhased = axis === 'council' ? [...visibleItems].reverse().find((m) => Boolean(m.phase)) : null;
-      const mobPhase = mobLatestPhased?.phase || '';
-      const mobStageIdx = mobPhase ? opts.phases.indexOf(mobPhase) : -1;
-      const mobPhaseHtml =
-        axis === 'council' && mobPhase && mobStageIdx >= 0
-          ? `<span class="rm-mob-lane-phase">${statusGlyphSvg(mobStageIdx)}<span>${escHtml(mobPhase)}</span></span>`
-          : '';
-
-      return {
-        isEmpty: positioned.length === 0,
-        html: `
-        <div
-          class="rm-mob-lane"
-          data-has-bottom="${hasBottom}"
-          data-empty="${positioned.length === 0}"
-          data-priority="${Boolean(row.isPriority)}"
-        >
-          ${bandsRowHtml}
-          ${scale.showToday ? '<div class="rm-mob-now-line" aria-hidden="true"></div>' : ''}
-          <div class="rm-mob-lane-head">
-            <div class="rm-mob-lane-head-left">
-              ${row.isPriority ? '<span class="rm-priority-sq" aria-hidden="true"></span>' : ''}
-              <a
-                class="rm-mob-lane-title"
-                href="${escHtml(row.href)}"
-                ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
-              >${escHtml(row.title)}</a>
-              ${mobPhaseHtml}
-            </div>
-            ${dueChip}
+    return {
+      isEmpty: positioned.length === 0,
+      html: `
+      <div
+        class="rm-mob-lane rm-mob-lane-clean"
+        data-has-bottom="${hasBottom}"
+        data-empty="${positioned.length === 0}"
+        data-priority="${Boolean(row.isPriority)}"
+      >
+        <div class="rm-mob-lane-head rm-mob-lane-head-clean">
+          <div class="rm-mob-lane-head-left">
+            ${row.isPriority ? '<span class="rm-priority-sq" aria-hidden="true"></span>' : ''}
+            <a
+              class="rm-mob-lane-title"
+              href="${escHtml(row.href)}"
+              ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+            >${escHtml(row.title)}</a>
+            ${mobPhaseHtml}
           </div>
-
-          <div class="rm-mob-track">
-            <div class="rm-mob-rail-base"></div>
-            ${
-              positioned.length > 0
-                ? `<div class="rm-mob-rail-ribbon" style="left:${firstPct.toFixed(3)}%;width:${Math.max(1.2, lastPct - firstPct).toFixed(3)}%;"></div>`
-                : '<span class="rm-mob-empty-track">開催なし</span>'
-            }
-            ${nodesHtml}
-          </div>
+          ${dueChip}
         </div>
-      `,
-      };
-    });
+
+        <div class="rm-mob-track rm-mob-track-clean">
+          ${bandsTrackHtml}
+          ${scale.showToday ? '<div class="rm-mob-now-line" aria-hidden="true"></div>' : ''}
+          <div class="rm-mob-rail-base"></div>
+          ${
+            positioned.length > 0
+              ? `<div class="rm-mob-rail-ribbon" style="left:${firstPct.toFixed(3)}%;width:${Math.max(1.2, lastPct - firstPct).toFixed(3)}%;"></div>`
+              : '<span class="rm-mob-empty-track">開催なし</span>'
+          }
+          ${nodesHtml}
+        </div>
+      </div>
+    `,
+    };
+  });
 
   const mobActive = renderedLanes.filter((l) => !l.isEmpty);
   const mobInactive = renderedLanes.filter((l) => l.isEmpty);

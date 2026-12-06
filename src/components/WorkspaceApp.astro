@@ -1,5 +1,4 @@
 ---
-import OnboardingTutorialModal from './OnboardingTutorialModal.astro';
 import { dataset, formatDateShort, safeJsonForScript, withBase } from '../lib/data';
 
 const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
@@ -8,34 +7,69 @@ const updatedDate = formatDateShort(todayIso);
 // 2-tier static split: embed ONLY recent 2 years (>= 2025-01-01) inline for instant first paint (~25KB gzip);
 // historical 2001–2024 records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
 const ARCHIVE_CUTOFF = '2025-01-01';
-const slimMeetings = dataset.meetings
+const slimCouncils = dataset.councils.map((c) => ({
+  id: c.id,
+  groupId: c.groupId,
+  shortLabel: c.shortLabel || '',
+  name: c.name,
+  fullName: c.fullName,
+  indexUrl: c.indexUrl,
+  category: c.category,
+  meetingCount: c.meetingCount,
+  pendingCount: c.pendingCount,
+  latestDate: c.latestDate,
+  earliestDate: c.earliestDate || '',
+}));
+const councilIdxById = new Map(slimCouncils.map((c, i) => [c.id, i]));
+const themeIdxBySlug = new Map(dataset.themes.map((t, i) => [t.slug, i]));
+const phaseIdxByName = new Map(dataset.phases.map((p, i) => [p, i]));
+const deptIdxByName = new Map(dataset.departments.map((d, i) => [d, i]));
+const STATUS_CODES: Record<string, number> = {
+  published: 0,
+  pending: 1,
+  materials_only: 2,
+  scheduled: 3,
+};
+
+// Compact tuple encoding removes repeated property names & council strings across 330+ items
+const packedMeetings = dataset.meetings
   .filter((m) => (m.date || '') >= ARCHIVE_CUTOFF)
   .map((m) => {
     const firstSummary = (m.summary || [])[0] || '';
     const firstDiff = m.diffFromPrevious?.hasDiff ? m.diffFromPrevious.points?.[0] || '' : '';
     const shortAgenda = m.hasDetailedSummary ? [] : (m.agenda || []).slice(0, 3);
-    return {
-      id: m.id,
-      councilId: m.councilId,
-      councilName: m.councilName,
-      councilFullName: m.councilFullName,
-      sessionNumber: m.sessionNumber,
-      termLabel: m.termLabel || null,
-      date: m.date,
-      headline: m.headline,
-      hasDetailedSummary: m.hasDetailedSummary,
-      enrichedAt: m.enrichedAt || null,
-      phase: m.phase,
-      themes: m.themes,
-      minutesStatus: m.minutesStatus,
-      minutesType: m.minutesType,
-      docCount: (m.documents || []).length,
-      agenda: shortAgenda,
-      summary: firstSummary ? [firstSummary] : [],
-      diffFromPrevious: firstDiff
-        ? { hasDiff: true, previousRef: m.diffFromPrevious.previousRef || '', points: [firstDiff] }
-        : { hasDiff: false, previousRef: '', points: [] },
-    };
+    const cIdx = councilIdxById.get(m.councilId) ?? 0;
+    const pIdx = m.phase ? (phaseIdxByName.get(m.phase) ?? -1) : -1;
+    const tIdxs = (m.themes || [])
+      .map((s) => themeIdxBySlug.get(s))
+      .filter((i): i is number => i !== undefined);
+    const dIdxs = (m.departments || [])
+      .map((d) => deptIdxByName.get(d))
+      .filter((i): i is number => i !== undefined);
+    const actionSearch = (m.actionItems || [])
+      .map((a) => `${a.dept || ''} ${a.action || ''} ${a.deadline || ''}`)
+      .join(' ')
+      .trim();
+    const stCode = STATUS_CODES[m.minutesStatus] ?? m.minutesStatus;
+    return [
+      m.id,
+      cIdx,
+      m.sessionNumber,
+      m.termLabel || 0,
+      m.date,
+      m.headline,
+      m.hasDetailedSummary ? 1 : 0,
+      pIdx,
+      tIdxs,
+      stCode,
+      m.minutesType || 0,
+      (m.documents || []).length,
+      shortAgenda,
+      firstSummary || 0,
+      firstDiff ? [m.diffFromPrevious.previousRef || '', firstDiff] : 0,
+      dIdxs.length ? dIdxs : 0,
+      actionSearch || 0,
+    ];
   });
 
 const payload = {
@@ -46,8 +80,12 @@ const payload = {
   archiveCutoff: ARCHIVE_CUTOFF,
   archiveUrl: withBase('/api/v1/archive-slim.json'),
   visualsUrl: withBase('/api/v1/visuals.json'),
-  councilGroups: dataset.councilGroups,
-  councils: dataset.councils,
+  councilGroups: dataset.councilGroups.map((g) => ({
+    id: g.id,
+    name: g.name,
+    councilIds: g.councilIds,
+  })),
+  councils: slimCouncils,
   themes: dataset.themes.map((t) => ({
     slug: t.slug,
     title: t.title,
@@ -56,28 +94,16 @@ const payload = {
     nextMilestone: t.nextMilestone,
   })),
   phases: dataset.phases,
+  departments: dataset.departments,
   stats: dataset.stats,
-  meetings: slimMeetings,
+  packedMeetings,
 };
 ---
 
-<!-- Shared Period & Axis Popover -->
-<div id="period-popover" class="period-popover hidden" role="dialog" aria-label="表示期間と表示軸">
-  <div class="period-pop-mobile-axis">
-    <span class="period-pop-label">表示軸</span>
-    <div class="segmented-quiet" role="group" aria-label="年表の軸（モバイル）">
-      <button type="button" class="seg-quiet-btn" data-axis="theme" aria-pressed="true">テーマ別</button>
-      <button type="button" class="seg-quiet-btn" data-axis="council" aria-pressed="false">会議体別</button>
-    </div>
-  </div>
+<!-- Shared Period Popover -->
+<div id="period-popover" class="period-popover hidden" role="dialog" aria-label="表示期間">
   <div class="period-pop-label">表示期間</div>
   <div id="period-pop-list" class="period-pop-list"></div>
-  <div class="period-pop-foot">
-    <button type="button" class="period-pop-tut-btn" data-open-tutorial="true">
-      <span class="rm-tutorial-sq" aria-hidden="true"></span>
-      <span>2つの軸・おすすめ設定をひらく</span>
-    </button>
-  </div>
 </div>
 
 <!-- Searchable Council Combobox Popover (Linear / Stripe Option A) -->
@@ -95,98 +121,16 @@ const payload = {
 <main class="workspace-shell" id="workspace-root">
   <h1 id="ws-title" class="sr-only">いま動いている議論</h1>
 
-  <!-- Compact Single-Line Instrument Toolbar (Option A: zero chip wall, zero description banner) -->
-  <div id="ws-toolbar" class="ws-toolbar">
-    <div class="ws-toolbar-left">
-      <div id="council-combo" class="council-combo" data-active="false">
-        <button
-          type="button"
-          id="council-trigger"
-          class="council-trigger"
-          aria-haspopup="listbox"
-          aria-expanded="false"
-          aria-controls="council-popover"
-        >
-          <span class="council-trigger-k">会議体</span>
-          <span id="council-trigger-val" class="council-trigger-v">すべて</span>
-          <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-        <button type="button" id="council-clear-btn" class="council-clear hidden" aria-label="会議体の絞り込みを解除" title="解除">×</button>
-      </div>
+  <!-- Active Filter Chips Strip (Only visible when any filter is active) -->
+  <div id="active-filters" class="active-filters ws-active-filters hidden"></div>
 
-      <button
-        type="button"
-        id="period-trigger-desktop"
-        class="period-trigger tabular"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-controls="period-popover"
-      >
-        <span data-period-label>直近3ヶ月</span>
-        <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
+  <!-- View 1: X/Twitter-Inspired Airy Chronological Feed (Desktop 660px column + Mobile default) -->
+  <section id="panel-feed" class="hidden" aria-label="フィード">
+    <div id="feed-root"></div>
+  </section>
 
-      <div id="axis-segmented" class="segmented-quiet" role="group" aria-label="年表の軸">
-        <button type="button" class="seg-quiet-btn" data-axis="theme" aria-pressed="true">テーマ別</button>
-        <button type="button" class="seg-quiet-btn" data-axis="council" aria-pressed="false">会議体別</button>
-      </div>
-
-      <div id="active-filters" class="active-filters hidden"></div>
-    </div>
-
-    <div class="ws-toolbar-right">
-      <div class="rm-key-filters" role="group" aria-label="公開状況で絞り込み（凡例）">
-        <button type="button" class="rm-key-pill" data-key-status="published" aria-pressed="false" title="議事録公開済のみ表示">
-          <span class="rm-key-swatch is-published" aria-hidden="true"></span>
-          <span>議事録済</span>
-        </button>
-        <button type="button" class="rm-key-pill" data-key-status="pending" aria-pressed="false" title="資料公開（議事録前）のみ表示">
-          <span class="rm-key-swatch is-pending" aria-hidden="true"></span>
-          <span>議事録前</span>
-        </button>
-      </div>
-      <span id="ws-meta-inline" class="ws-meta-inline tabular"></span>
-      <a id="ws-official-link" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式ページ</a>
-      <div id="rm-pan-group" class="pan-group hidden" role="group" aria-label="時間軸を左右へ移動">
-        <button type="button" class="pan-btn" data-pan="left" aria-label="過去へ移動" title="過去へ ([)">‹</button>
-        <button type="button" class="pan-btn pan-today" data-pan="today" title="今日へ戻る (T)">今日</button>
-        <button type="button" class="pan-btn" data-pan="right" aria-label="新しい方へ移動" title="新しい方へ (])">›</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Compact Council Picker & Active Filters -->
-  <div id="mobile-council-strip" class="mobile-council-strip">
-    <div id="council-combo-mobile" class="council-combo" data-active="false">
-      <button
-        type="button"
-        id="council-trigger-mobile"
-        class="council-trigger"
-        aria-haspopup="listbox"
-        aria-expanded="false"
-        aria-controls="council-popover"
-      >
-        <span class="council-trigger-k">会議体</span>
-        <span id="council-trigger-val-mobile" class="council-trigger-v">すべて</span>
-        <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-      <button type="button" id="council-clear-btn-mobile" class="council-clear hidden" aria-label="会議体の絞り込みを解除">×</button>
-    </div>
-    <div class="mobile-strip-right">
-      <a id="ws-official-link-mobile" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式</a>
-      <button type="button" id="ws-tutorial-btn-mobile" class="ws-tutorial-link-mobile" data-open-tutorial="true">案内・設定</button>
-    </div>
-  </div>
-  <div id="active-filters-mobile" class="active-filters active-filters-mobile hidden"></div>
-
-  <!-- View 1: Desktop Policy Roadmap + Mobile Touch-Native Swimlane Timeline -->
-  <section id="panel-timeline" aria-label="時系列年表">
+  <!-- View 2: Desktop Policy Roadmap + Mobile Touch-Native Swimlane Timeline -->
+  <section id="panel-timeline" aria-label="線表年表">
     <div id="roadmap-root" class="rm-desktop-only"></div>
     <div id="roadmap-mobile-root" class="rm-mobile-only"></div>
     <div id="timeline-empty" class="empty-state hidden"></div>
@@ -232,63 +176,18 @@ const payload = {
   <div id="col-filter-popover" class="col-filter-popover hidden" role="dialog" aria-label="列フィルタ"></div>
 </main>
 
-<!-- Hover Detail Popup -->
-<div id="roadmap-tooltip" class="rm-tooltip" data-visible="false" role="tooltip" aria-hidden="true"></div>
-
-<!-- Floating Command Dock (Distilled 4-Element Console: 年表 | 一覧 | 検索 | 絞込 | 設定) -->
+<!-- Floating Mini Dock (4-Element Console: フィード | 線表 | 一覧表 | 検索) -->
 <div class="cmd-dock-wrap" id="cmd-dock-wrap">
-  <!-- Filter Popover -->
-  <div id="dock-filter-popover" class="dock-popover hidden" role="dialog" aria-label="絞り込み条件">
-    <div class="dock-popover-head">
-      <span>表示条件の絞り込み</span>
-      <button type="button" id="dock-filter-close" class="sheet-action">閉じる</button>
-    </div>
+  <nav class="cmd-dock cmd-dock-mini" aria-label="表示切替と検索">
+    <button type="button" class="dock-btn" data-dock-view="feed" aria-selected="false" title="フィード (1)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="2.5" y="2.75" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+        <rect x="2.5" y="9" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+      </svg>
+      <span>フィード</span>
+    </button>
 
-    <div class="dock-filter-group">
-      <div class="dock-filter-label">収録内容・公開状況</div>
-      <div class="dock-chips" id="dock-status-chips">
-        <button type="button" class="dock-chip" data-f-status="" aria-pressed="true">すべて</button>
-        <button type="button" class="dock-chip" data-f-status="detailed" aria-pressed="false">要点あり</button>
-        <button type="button" class="dock-chip" data-f-status="pending" aria-pressed="false">資料公開中</button>
-        <button type="button" class="dock-chip" data-f-status="materials_only" aria-pressed="false">資料のみ収録</button>
-        <button type="button" class="dock-chip" data-f-status="published" aria-pressed="false">議事録済</button>
-      </div>
-    </div>
-
-    <div class="dock-filter-group">
-      <div class="dock-filter-label">審議の局面</div>
-      <div class="dock-chips" id="dock-phase-chips">
-        <button type="button" class="dock-chip" data-f-phase="" aria-pressed="true">すべて</button>
-        {dataset.phases.map((p) => (
-          <button type="button" class="dock-chip" data-f-phase={p} aria-pressed="false">{p}</button>
-        ))}
-      </div>
-    </div>
-
-    <div class="dock-filter-group">
-      <div class="dock-filter-label">テーマ</div>
-      <div class="dock-chips" id="dock-theme-chips">
-        <button type="button" class="dock-chip" data-f-theme="" aria-pressed="true">すべて</button>
-        {dataset.themes.map((t) => (
-          <button type="button" class="dock-chip" data-f-theme={t.slug} aria-pressed="false">{t.shortTitle}</button>
-        ))}
-      </div>
-    </div>
-
-    <div class="dock-popover-foot">
-      <label class="dock-check-label">
-        <input type="checkbox" id="dock-unread-only" />
-        <span>未確認のみ表示</span>
-      </label>
-      <div class="dock-popover-foot-actions">
-        <button type="button" id="dock-reset-filters" class="sheet-action">すべて戻す</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Dock Bar -->
-  <nav class="cmd-dock" aria-label="表示切替と操作">
-    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="時系列 (1)">
+    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="線表 (2)">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.4" />
         <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.6" />
@@ -296,25 +195,16 @@ const payload = {
         <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.4" />
         <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.6" />
       </svg>
-      <span>時系列</span>
+      <span>線表</span>
     </button>
 
-    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧表 (2)">
+    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧表 (3)">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
         <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" stroke-width="1.4" />
         <line x1="2.5" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.4" />
       </svg>
       <span>一覧表</span>
-    </button>
-
-    <button type="button" class="dock-btn" data-dock-view="visuals" aria-selected="false" title="図解 (3)">
-      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="2.5" y="9" width="3" height="4.5" stroke="currentColor" stroke-width="1.35" />
-        <rect x="6.5" y="6" width="3" height="7.5" stroke="currentColor" stroke-width="1.35" />
-        <rect x="10.5" y="2.5" width="3" height="11" stroke="currentColor" stroke-width="1.35" />
-      </svg>
-      <span>図解</span>
     </button>
 
     <span class="dock-sep" aria-hidden="true"></span>
@@ -326,25 +216,6 @@ const payload = {
       </svg>
       <span>検索</span>
       <span class="dock-kbd">⌘K</span>
-    </button>
-
-    <button type="button" class="dock-btn" id="dock-filter-btn" aria-expanded="false" title="絞り込み">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
-        <line x1="4.5" y1="8" x2="11.5" y2="8" stroke="currentColor" stroke-width="1.4" />
-        <line x1="6.5" y1="12" x2="9.5" y2="12" stroke="currentColor" stroke-width="1.4" />
-      </svg>
-      <span>絞込</span>
-      <span id="dock-filter-pip" class="dock-dot hidden" aria-hidden="true"></span>
-    </button>
-
-    <button type="button" class="dock-btn dock-desktop-only" id="dock-settings-btn" title="表示設定 (⌘,)">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
-        <path d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />
-      </svg>
-      <span>設定</span>
-      <span class="dock-kbd">⌘,</span>
     </button>
   </nav>
 </div>
@@ -411,14 +282,6 @@ const payload = {
     </div>
 
     <div class="settings-controls settings-controls-single">
-      <div class="settings-tut-callout">
-        <div class="settings-tut-copy">
-          <div class="settings-tut-title">2つの整理軸とおすすめ設定</div>
-          <div class="settings-tut-sub">会議体とテーマの違い、分野別の初期設定を案内します</div>
-        </div>
-        <button type="button" class="flow-more-btn settings-tut-btn" data-open-tutorial="true">案内をひらく</button>
-      </div>
-
       <div class="settings-group">
         <div class="settings-label">年表の初期軸</div>
         <div class="segmented-fill segmented-sm">
@@ -445,52 +308,41 @@ const payload = {
       </div>
 
       <div class="settings-group">
-        <div class="settings-label">表示のゆとり</div>
+        <div class="settings-label">表示密度</div>
         <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">ゆとり</button>
+          <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">標準</button>
           <button type="button" class="seg-btn" data-pref-density="compact" aria-pressed="false">コンパクト</button>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-label">ホバー時の詳細ポップアップ</div>
-        <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-hover="popup" aria-pressed="true">表示する</button>
-          <button type="button" class="seg-btn" data-pref-hover="off" aria-pressed="false">オフ</button>
         </div>
       </div>
 
       <div class="settings-shortcuts">
         <div class="settings-label">ショートカット</div>
         <div class="shortcut-grid tabular">
-          <span><kbd>1</kbd> 時系列 / <kbd>2</kbd> 一覧表 / <kbd>3</kbd> 図解</span>
+          <span><kbd>1</kbd> フィード / <kbd>2</kbd> 線表 / <kbd>3</kbd> 一覧表 / <kbd>4</kbd> 図解</span>
           <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
+          <span><kbd>⌘\</kbd> サイドバー開閉</span>
           <span><kbd>[</kbd> <kbd>]</kbd> 時間軸移動</span>
           <span><kbd>T</kbd> 今日へ</span>
-          <span><kbd>D</kbd> 外観切替</span>
-          <span><kbd>⌘,</kbd> 設定</span>
+          <span><kbd>D</kbd> 外観切替 / <kbd>⌘,</kbd> 設定</span>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<OnboardingTutorialModal />
-
 <script id="workspace-data" type="application/json" set:html={safeJsonForScript(payload)} />
 
 <script>
   import {
-    loadOnboardingState,
     loadUserPrefs,
     saveUserPrefs,
     type UserPrefs,
   } from '../lib/onboarding';
   import {
-    bindRoadmapTooltips,
     filterMeetingsByWindow,
     initRoadmapViewport,
     normalizeWindowMode,
+    renderFeedMarkup,
     renderMobilePeekInner,
     renderMobileTimelineMarkup,
     renderRoadmapMarkup,
@@ -505,41 +357,101 @@ const payload = {
     renderSessionScrubberMarkup,
     type DetailMeeting,
   } from '../lib/meetingDetail';
-  import {
-    mountVisualsGallery,
-    type VisualsGalleryApi,
-    type VisualsPayload,
+  import type {
+    VisualsGalleryApi,
+    VisualsPayload,
   } from '../lib/visualsGallery';
 
   const rawEl = document.getElementById('workspace-data');
   if (!rawEl) throw new Error('workspace-data missing');
   const DATA = JSON.parse(rawEl.textContent || '{}');
+  const STATUS_NAMES = ['published', 'pending', 'materials_only', 'scheduled'];
+  if (Array.isArray(DATA.packedMeetings)) {
+    DATA.meetings = DATA.packedMeetings.map((row: any[]) => {
+      const c = DATA.councils[row[1]] || {};
+      const pIdx = row[7];
+      const tIdxs: number[] = row[8] || [];
+      const stRaw = row[9];
+      const diffTuple = row[14];
+      const dIdxs: number[] = Array.isArray(row[15]) ? row[15] : [];
+      return {
+        id: row[0],
+        councilId: c.id || '',
+        councilName: c.name || '',
+        councilFullName: c.fullName || '',
+        sessionNumber: row[2],
+        termLabel: row[3] || null,
+        date: row[4],
+        headline: row[5],
+        hasDetailedSummary: Boolean(row[6]),
+        phase: pIdx >= 0 ? DATA.phases[pIdx] || '' : '',
+        themes: tIdxs.map((ti) => DATA.themes[ti]?.slug).filter(Boolean),
+        departments: dIdxs.map((di) => DATA.departments?.[di]).filter(Boolean),
+        minutesStatus: typeof stRaw === 'number' ? STATUS_NAMES[stRaw] || 'published' : stRaw,
+        minutesType: row[10] || null,
+        docCount: row[11] || 0,
+        agenda: row[12] || [],
+        summary: row[13] ? [row[13]] : [],
+        diffFromPrevious: diffTuple
+          ? { hasDiff: true, previousRef: diffTuple[0] || '', points: [diffTuple[1]] }
+          : { hasDiff: false, previousRef: '', points: [] },
+        actionSearch: row[16] || '',
+      };
+    });
+    delete DATA.packedMeetings;
+  }
 
-  const READ_KEY = 'mitooshi:reads:v1';
-  const PREF_KEY = 'mitooshi:prefs:v1';
+  const READ_KEY = 'aramashi:reads:v1';
+  const LEGACY_READ_KEY = 'mitooshi:reads:v1';
 
   const groupById = new Map<string, any>(DATA.councilGroups.map((g: any) => [g.id, g]));
   const councilById = new Map<string, any>(DATA.councils.map((c: any) => [c.id, c]));
+  const councilGroupById: Record<string, string> = Object.fromEntries(
+    DATA.councils.map((c: any) => [c.id, c.groupId || ''])
+  );
   const themeBySlug = new Map<string, any>(DATA.themes.map((t: any) => [t.slug, t]));
   const meetingById = new Map<string, any>(DATA.meetings.map((m: any) => [m.id, m]));
   const fullMeetingCache = new Map<string, DetailMeeting>();
 
-  // Pre-compute compact lowercase search haystack once at startup (only ~330 recent items on initial load!)
+  function normText(s: unknown): string {
+    return String(s ?? '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .trim();
+  }
+
+  function tokenizeQuery(raw: string): string[] {
+    const n = normText(raw);
+    return n ? n.split(/[\s　]+/).filter(Boolean) : [];
+  }
+
+  function matchesTokens(haystack: string, tokens: string[]): boolean {
+    if (!tokens.length) return true;
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (!haystack.includes(tokens[i])) return false;
+    }
+    return true;
+  }
+
+  // Pre-compute compact NFKC-normalized search haystack once at startup (only ~330 recent items on initial load!)
   const searchIndexById = new Map<string, string>();
   function indexMeeting(m: any) {
     searchIndexById.set(
       m.id,
-      [
-        m.headline,
-        m.councilName,
-        m.councilFullName,
-        m.date,
-        ...(m.summary || []),
-        ...(m.agenda || []),
-        ...(m.diffFromPrevious?.points || []),
-      ]
-        .join(' ')
-        .toLowerCase()
+      normText(
+        [
+          m.headline,
+          m.councilName,
+          m.councilFullName,
+          m.date,
+          m.phase,
+          ...(m.departments || []),
+          ...(m.summary || []),
+          ...(m.agenda || []),
+          ...(m.diffFromPrevious?.points || []),
+          m.actionSearch || '',
+        ].join(' ')
+      )
     );
   }
   for (const m of DATA.meetings) {
@@ -603,6 +515,7 @@ const payload = {
       const c = councilById.get(state.council);
       if (c?.earliestDate && c.earliestDate < (DATA.archiveCutoff || '2025-01-01')) return true;
     }
+    if (state.dept) return true;
     return false;
   }
 
@@ -660,7 +573,23 @@ const payload = {
     return `<span class="status-pending">資料公開</span>`;
   }
 
-  let readIds = new Set<string>(loadJson(READ_KEY, []));
+  function loadReadIds(): string[] {
+    try {
+      let s = localStorage.getItem(READ_KEY);
+      if (s === null) {
+        s = localStorage.getItem(LEGACY_READ_KEY);
+        if (s !== null) {
+          localStorage.setItem(READ_KEY, s);
+          localStorage.removeItem(LEGACY_READ_KEY);
+        }
+      }
+      return s ? JSON.parse(s) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  let readIds = new Set<string>(loadReadIds());
   let prefs: UserPrefs = loadUserPrefs();
 
   const LEGACY_GROUP_MAP: Record<string, string> = {
@@ -673,13 +602,14 @@ const payload = {
   const ARCHIVE_PAGE_SIZE = 80;
 
   const state = {
-    view: 'timeline' as 'timeline' | 'archive' | 'visuals',
+    view: 'timeline' as 'feed' | 'timeline' | 'archive' | 'visuals',
     group: 'all',
     council: '',
     axis: prefs.defaultAxis as 'theme' | 'council',
     rmWindow: prefs.defaultPeriod as RoadmapWindow,
     query: '',
     theme: '',
+    dept: '',
     phase: '',
     status: '',
     year: '',
@@ -693,28 +623,25 @@ const payload = {
 
   // DOM References
   const catRail = document.getElementById('cat-rail')!;
+  const sbFiltersSection = document.getElementById('sb-filters-section');
+  const sbFilterChipsHost = document.getElementById('sb-filter-chips-host');
+  const sbTopbarControls = document.getElementById('ws-topbar-controls');
+  const wsTopbarContext = document.getElementById('ws-topbar-context');
+  const wsTopbarVisualsTitle = document.getElementById('ws-topbar-visuals-title');
   const councilCombo = document.getElementById('council-combo')!;
   const councilTrigger = document.getElementById('council-trigger')!;
   const councilTriggerVal = document.getElementById('council-trigger-val')!;
   const councilClearBtn = document.getElementById('council-clear-btn')!;
-  const mobileCouncilStrip = document.getElementById('mobile-council-strip')!;
-  const councilComboMobile = document.getElementById('council-combo-mobile')!;
-  const councilTriggerMobile = document.getElementById('council-trigger-mobile')!;
-  const councilTriggerValMobile = document.getElementById('council-trigger-val-mobile')!;
-  const councilClearBtnMobile = document.getElementById('council-clear-btn-mobile')!;
   const councilPopover = document.getElementById('council-popover')!;
   const councilPopInput = document.getElementById('council-pop-input') as HTMLInputElement;
   const councilPopList = document.getElementById('council-pop-list')!;
   const axisSegmented = document.getElementById('axis-segmented')!;
   const wsOfficialLink = document.getElementById('ws-official-link') as HTMLAnchorElement;
-  const wsOfficialLinkMobile = document.getElementById('ws-official-link-mobile') as HTMLAnchorElement;
 
   const wsTitle = document.getElementById('ws-title')!;
-  const wsToolbar = document.getElementById('ws-toolbar')!;
   const wsMetaInline = document.getElementById('ws-meta-inline')!;
   const wsThemeBtn = document.getElementById('ws-theme-btn');
   const activeFiltersEl = document.getElementById('active-filters')!;
-  const activeFiltersMobileEl = document.getElementById('active-filters-mobile')!;
 
   const periodTriggerDesktop = document.getElementById('period-trigger-desktop')!;
   const periodTriggerMobile = document.getElementById('period-trigger-mobile')!;
@@ -722,6 +649,8 @@ const payload = {
   const periodPopList = document.getElementById('period-pop-list')!;
   const periodLabelEls = Array.from(document.querySelectorAll('[data-period-label]'));
 
+  const panelFeed = document.getElementById('panel-feed')!;
+  const feedRoot = document.getElementById('feed-root')!;
   const panelTimeline = document.getElementById('panel-timeline')!;
   const panelArchive = document.getElementById('panel-archive')!;
   const panelVisuals = document.getElementById('panel-visuals')!;
@@ -744,24 +673,26 @@ const payload = {
     requestAnimationFrame(() => requestAnimationFrame(() => attempt(5)));
   }
 
-  function ensureVisualsMounted() {
+  function ensureVisualsMounted(shouldScrollHash = false) {
     if (visualsApi) {
       visualsApi.setScope({ group: state.group, council: state.council });
       requestAnimationFrame(() => {
         visualsApi?.redraw();
-        scrollToVisualsHash();
+        if (shouldScrollHash) scrollToVisualsHash();
       });
       return;
     }
     if (visualsLoading) return;
     visualsLoading = true;
     visualsRoot.innerHTML = '<div class="vg-loading-state">図解データを読み込んでいます…</div>';
-    fetch(DATA.visualsUrl)
-      .then((res) => {
+    Promise.all([
+      import('../lib/visualsGallery'),
+      fetch(DATA.visualsUrl).then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<VisualsPayload>;
-      })
-      .then((payload) => {
+      }),
+    ])
+      .then(([{ mountVisualsGallery }, payload]) => {
         visualsLoading = false;
         visualsApi = mountVisualsGallery({
           container: visualsRoot,
@@ -819,7 +750,6 @@ const payload = {
   const roadmapRoot = document.getElementById('roadmap-root')!;
   const roadmapMobileRoot = document.getElementById('roadmap-mobile-root')!;
   const timelineEmpty = document.getElementById('timeline-empty')!;
-  const roadmapTooltip = document.getElementById('roadmap-tooltip')!;
   const rmPanGroup = document.getElementById('rm-pan-group')!;
   const axisBtns = Array.from(document.querySelectorAll('[data-axis]'));
 
@@ -836,10 +766,6 @@ const payload = {
 
   const dockViewBtns = Array.from(document.querySelectorAll('[data-dock-view]'));
   const dockSearchBtn = document.getElementById('dock-search-btn')!;
-  const dockFilterBtn = document.getElementById('dock-filter-btn')!;
-  const dockFilterPip = document.getElementById('dock-filter-pip')!;
-  const dockFilterPopover = document.getElementById('dock-filter-popover')!;
-  const dockFilterClose = document.getElementById('dock-filter-close')!;
   const dockUnreadOnly = document.getElementById('dock-unread-only') as HTMLInputElement;
   const dockResetFilters = document.getElementById('dock-reset-filters')!;
   const dockSettingsBtn = document.getElementById('dock-settings-btn')!;
@@ -862,6 +788,7 @@ const payload = {
 
   const mobileMq = window.matchMedia('(max-width: 767px)');
   let lastWasMobile = mobileMq.matches;
+  let feedLimit = 60;
 
   // Quiet HUD Toast
   let hudTimer: number | null = null;
@@ -886,9 +813,6 @@ const payload = {
     document.querySelectorAll('[data-pref-density]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-density') === prefs.density))
     );
-    document.querySelectorAll('[data-pref-hover]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-hover') === prefs.hoverMode))
-    );
     document.querySelectorAll('[data-pref-axis]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-axis') === prefs.defaultAxis))
     );
@@ -902,10 +826,11 @@ const payload = {
     applyPrefs();
   }
 
-  // Bind hover tooltips once on #roadmap-root
-  const tooltipApi = bindRoadmapTooltips(roadmapRoot, roadmapTooltip, meetingById, DATA.phases || [], {
-    getHoverMode: () => prefs.hoverMode,
+  window.addEventListener('aramashi-hud', (e: Event) => {
+    const msg = (e as CustomEvent<string>)?.detail;
+    if (msg) showHud(msg);
   });
+  const tooltipApi = { hide: () => {} };
 
   let scrollApi: RoadmapScrollApi | null = null;
   let mobileScrollApi: RoadmapScrollApi | null = null;
@@ -926,7 +851,7 @@ const payload = {
   }
 
   function getScopedMeetings(ignoreYear = false): any[] {
-    const q = state.query.trim().toLowerCase();
+    const qTokens = tokenizeQuery(state.query);
     const grp = state.group !== 'all' ? groupById.get(state.group) : null;
     const groupSet = grp ? new Set<string>(grp.councilIds) : null;
 
@@ -934,6 +859,7 @@ const payload = {
       if (state.council && m.councilId !== state.council) return false;
       if (!state.council && groupSet && !groupSet.has(m.councilId)) return false;
       if (state.theme && !(m.themes || []).includes(state.theme)) return false;
+      if (state.dept && !(m.departments || []).includes(state.dept)) return false;
       if (state.phase && m.phase !== state.phase) return false;
       if (!ignoreYear && state.year && !(m.date || '').startsWith(state.year)) return false;
       if (state.status === 'detailed' && !m.hasDetailedSummary) return false;
@@ -941,16 +867,16 @@ const payload = {
       if (state.status === 'materials_only' && m.minutesStatus !== 'materials_only') return false;
       if (state.status === 'published' && m.minutesStatus !== 'published') return false;
       if (state.unreadOnly && readIds.has(m.id)) return false;
-      if (q) {
+      if (qTokens.length) {
         const hay = searchIndexById.get(m.id) || '';
-        if (!hay.includes(q)) return false;
+        if (!matchesTokens(hay, qTokens)) return false;
       }
       return true;
     });
   }
 
   function hasActiveFilters(): boolean {
-    return Boolean(state.status || state.phase || state.theme || state.unreadOnly || state.query);
+    return Boolean(state.status || state.phase || state.dept || state.theme || state.unreadOnly || state.query);
   }
 
   function officialAgencyLabel(c: any): string {
@@ -972,33 +898,31 @@ const payload = {
   let councilPopActiveIdx = 0;
 
   function renderCouncilPopoverList(rawQuery = '') {
-    const q = rawQuery.trim().toLowerCase();
-    const grp = state.group !== 'all' ? groupById.get(state.group) : null;
-    const list = getGroupCouncils();
-    const filtered = q
-      ? list.filter((c: any) => `${c.name} ${c.shortLabel || ''} ${c.fullName} ${c.category || ''}`.toLowerCase().includes(q))
+    const qTokens = tokenizeQuery(rawQuery);
+    const list = DATA.councils;
+    const filtered = qTokens.length
+      ? list.filter((c: any) =>
+          matchesTokens(normText(`${c.name} ${c.shortLabel || ''} ${c.fullName} ${c.category || ''}`), qTokens)
+        )
       : list;
 
     councilPopFlat = [];
     const htmlParts: string[] = [];
 
     if (!q) {
-      councilPopFlat.push({ id: '', label: grp ? `${grp.name}すべて` : 'すべての会議体' });
+      councilPopFlat.push({ id: '', label: 'すべての会議体' });
       htmlParts.push(`
-        <button type="button" class="council-pop-opt" role="option" data-pop-council="" data-pop-idx="0" aria-selected="${state.council === ''}">
-          <span class="council-pop-name">${escHtml(grp ? `${grp.name}すべて` : 'すべての会議体')}</span>
+        <button type="button" class="council-pop-opt" role="option" data-pop-council="" data-pop-idx="0" aria-selected="${state.council === '' && state.group === 'all'}">
+          <span class="council-pop-name">すべての会議体</span>
           <span class="council-pop-cnt tabular">${list.length}会議体</span>
         </button>
       `);
     }
 
-    // Group by councilGroup when in 'all', or by category when inside a single group
+    // Group by councilGroup so all 49 councils are always searchable & reachable
     const grouped = new Map<string, any[]>();
     for (const c of filtered) {
-      const key =
-        state.group === 'all'
-          ? groupById.get(c.groupId)?.name || 'その他'
-          : (c.category || 'その他').split('・')[0];
+      const key = groupById.get(c.groupId)?.name || 'その他';
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key)!.push(c);
     }
@@ -1039,7 +963,6 @@ const payload = {
   function closeCouncilPopover() {
     councilPopover.classList.add('hidden');
     councilTrigger.setAttribute('aria-expanded', 'false');
-    councilTriggerMobile.setAttribute('aria-expanded', 'false');
   }
 
   function toggleCouncilPopover(anchorBtn: HTMLElement) {
@@ -1071,70 +994,81 @@ const payload = {
   }
 
   function renderCouncilNav() {
+    const isVisuals = state.view === 'visuals';
+    const hasChildNode = Boolean(
+      state.council && catRail.querySelector(`[data-tree-council="${CSS.escape(state.council)}"]`)
+    );
     catRail.querySelectorAll('[data-group]').forEach((btn) => {
-      btn.setAttribute('aria-selected', String(btn.getAttribute('data-group') === state.group));
+      const g = btn.getAttribute('data-group');
+      btn.setAttribute('aria-selected', String(!isVisuals && g === state.group && (!state.council || !hasChildNode)));
     });
+    catRail.querySelectorAll('[data-tree-council]').forEach((btn) => {
+      const cid = btn.getAttribute('data-tree-council');
+      btn.setAttribute('aria-selected', String(!isVisuals && Boolean(state.council && cid === state.council)));
+    });
+    if (state.council) {
+      const activeEl = catRail.querySelector(`[data-tree-council="${CSS.escape(state.council)}"]`);
+      const parentGroup = activeEl?.getAttribute('data-tree-parent');
+      if (parentGroup) {
+        const groupWrap = catRail.querySelector(`[data-tree-group="${CSS.escape(parentGroup)}"]`);
+        if (groupWrap) {
+          groupWrap.setAttribute('data-expanded', 'true');
+          groupWrap.querySelector('[data-tree-toggle]')?.setAttribute('aria-expanded', 'true');
+        }
+      }
+    }
 
     const councils = getGroupCouncils();
     const hidePicker = councils.length <= 1;
-    councilCombo.classList.toggle('hidden', hidePicker);
-    mobileCouncilStrip.classList.toggle('hidden', hidePicker && !state.council);
 
     const activeCouncil = state.council ? councilById.get(state.council) : null;
     const grp = state.group !== 'all' ? groupById.get(state.group) : null;
     const labelText = activeCouncil
       ? activeCouncil.name
       : grp
-        ? `すべて（${councils.length}）`
-        : `すべて（${councils.length}）`;
+        ? grp.name
+        : 'すべての会議体';
 
     councilTriggerVal.textContent = labelText;
-    councilTriggerValMobile.textContent = activeCouncil ? activeCouncil.shortLabel || activeCouncil.name : `すべて（${councils.length}）`;
     const isActive = Boolean(activeCouncil);
-    councilCombo.setAttribute('data-active', String(isActive));
-    councilComboMobile.setAttribute('data-active', String(isActive));
-    councilClearBtn.classList.toggle('hidden', !isActive);
-    councilClearBtnMobile.classList.toggle('hidden', !isActive);
+    const hasScope = Boolean(activeCouncil || state.group !== 'all');
+    councilCombo.setAttribute('data-active', String(hasScope));
+    councilClearBtn.classList.toggle('hidden', !hasScope);
 
-    // Hide redundant Theme/Council axis switch when viewing a single council or single-council group (Diet)
-    axisSegmented.classList.toggle('hidden', isActive || hidePicker);
+    // Hide redundant Theme/Council axis switch when not in timeline, or viewing a single council/group
+    axisSegmented.classList.toggle('hidden', state.view !== 'timeline' || isActive || hidePicker);
 
-    // Inline official page link right inside the single toolbar (no separate description banner!)
+    // Inline official page link right inside the single topbar
     if (activeCouncil?.indexUrl) {
       const agencyTxt = officialAgencyLabel(activeCouncil);
       wsOfficialLink.href = activeCouncil.indexUrl;
       wsOfficialLink.textContent = agencyTxt;
       wsOfficialLink.classList.remove('hidden');
-      wsOfficialLinkMobile.href = activeCouncil.indexUrl;
-      wsOfficialLinkMobile.textContent = agencyTxt;
-      wsOfficialLinkMobile.classList.remove('hidden');
     } else {
       wsOfficialLink.classList.add('hidden');
-      wsOfficialLinkMobile.classList.add('hidden');
     }
   }
 
   function renderActiveFilterChips() {
     const chips: { key: string; label: string }[] = [];
     if (state.status === 'detailed') chips.push({ key: 'status', label: '要点あり' });
-    else if (state.status === 'pending') chips.push({ key: 'status', label: '資料公開中' });
-    else if (state.status === 'materials_only') chips.push({ key: 'status', label: '資料のみ収録' });
+    else if (state.status === 'pending') chips.push({ key: 'status', label: '資料公開' });
+    else if (state.status === 'materials_only') chips.push({ key: 'status', label: '資料のみ' });
     else if (state.status === 'published') chips.push({ key: 'status', label: '議事録済' });
     if (state.phase) chips.push({ key: 'phase', label: `局面：${state.phase}` });
-    if (state.theme) {
+    if (state.dept) chips.push({ key: 'dept', label: `部署：${state.dept}` });
+    if (state.theme && !(state.view === 'feed' && !state.council)) {
       const t = themeBySlug.get(state.theme);
       chips.push({ key: 'theme', label: `テーマ：${t ? t.shortTitle : state.theme}` });
     }
     if (state.unreadOnly) chips.push({ key: 'unread', label: '未確認のみ' });
     if (state.query) chips.push({ key: 'query', label: `検索：「${state.query}」` });
 
-    dockFilterPip.classList.toggle('hidden', chips.length === 0);
+    dockResetFilters.classList.toggle('hidden', chips.length === 0);
 
-    if (!chips.length) {
+    if (!chips.length || (state.view !== 'timeline' && state.view !== 'feed')) {
       activeFiltersEl.classList.add('hidden');
       activeFiltersEl.innerHTML = '';
-      activeFiltersMobileEl.classList.add('hidden');
-      activeFiltersMobileEl.innerHTML = '';
       return;
     }
 
@@ -1153,8 +1087,6 @@ const payload = {
     `;
     activeFiltersEl.classList.remove('hidden');
     activeFiltersEl.innerHTML = chipsHtml;
-    activeFiltersMobileEl.classList.remove('hidden');
-    activeFiltersMobileEl.innerHTML = chipsHtml;
   }
 
   function syncFilterPopoverUi() {
@@ -1163,6 +1095,9 @@ const payload = {
     );
     document.querySelectorAll('[data-f-phase]').forEach((b) =>
       b.setAttribute('aria-pressed', String((b.getAttribute('data-f-phase') || '') === state.phase))
+    );
+    document.querySelectorAll('[data-f-dept]').forEach((b) =>
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-dept') || '') === state.dept))
     );
     document.querySelectorAll('[data-f-theme]').forEach((b) =>
       b.setAttribute('aria-pressed', String((b.getAttribute('data-f-theme') || '') === state.theme))
@@ -1175,6 +1110,7 @@ const payload = {
     if (state.group !== 'all') params.set('group', state.group);
     if (state.council) params.set('council', state.council);
     if (state.theme) params.set('theme', state.theme);
+    if (state.dept) params.set('dept', state.dept);
     if (state.phase) params.set('phase', state.phase);
     if (state.status) params.set('status', state.status);
     if (state.query) params.set('q', state.query);
@@ -1182,19 +1118,28 @@ const payload = {
       const nw = normalizeWindowMode(state.rmWindow);
       if (nw !== 'recent3m') params.set('period', nw);
       if (state.axis !== 'theme') params.set('axis', state.axis);
+    } else if (state.view === 'feed') {
+      const nw = normalizeWindowMode(state.rmWindow);
+      if (nw !== 'recent3m') params.set('period', nw);
     } else if (state.view === 'archive') {
       if (state.year) params.set('year', state.year);
     }
     const qs = params.toString();
     const curHash = window.location.hash;
     const hash =
-      state.view === 'archive'
-        ? '#archive'
-        : state.view === 'visuals'
-          ? curHash.startsWith('#vg-plate-')
-            ? curHash
-            : '#visuals'
-          : '';
+      state.view === 'feed'
+        ? '#feed'
+        : state.view === 'timeline'
+          ? mobileMq.matches
+            ? '#timeline'
+            : ''
+          : state.view === 'archive'
+            ? '#archive'
+            : state.view === 'visuals'
+              ? curHash.startsWith('#vg-plate-')
+                ? curHash
+                : '#visuals'
+              : '';
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${hash}`);
   }
 
@@ -1207,8 +1152,12 @@ const payload = {
       state.view = 'visuals';
     } else if (window.location.hash === '#archive' || vParam === 'archive') {
       state.view = 'archive';
-    } else {
+    } else if (window.location.hash === '#feed' || vParam === 'feed') {
+      state.view = 'feed';
+    } else if (window.location.hash === '#timeline' || vParam === 'timeline') {
       state.view = 'timeline';
+    } else {
+      state.view = mobileMq.matches ? 'feed' : 'timeline';
     }
     openSearchOnBoot = params.get('search') === '1';
 
@@ -1234,6 +1183,7 @@ const payload = {
     if (axis === 'council' || axis === 'theme') state.axis = axis;
 
     state.theme = params.get('theme') || '';
+    state.dept = params.get('dept') || '';
     state.phase = params.get('phase') || '';
     state.status = params.get('status') || '';
     state.year = params.get('year') || '';
@@ -1246,18 +1196,7 @@ const payload = {
     const effectiveAxis = state.council ? 'council' : state.axis;
 
     if (effectiveAxis === 'theme') {
-      const priorityList: string[] = Array.isArray(prefs.priorityThemes) ? prefs.priorityThemes : [];
-      const priorityRank = new Map<string, number>(priorityList.map((slug, idx) => [slug, idx]));
-      const orderedThemes =
-        !state.theme && priorityRank.size > 0
-          ? [...DATA.themes].sort((a: any, b: any) => {
-              const ra = priorityRank.has(a.slug) ? priorityRank.get(a.slug)! : 999;
-              const rb = priorityRank.has(b.slug) ? priorityRank.get(b.slug)! : 999;
-              return ra - rb;
-            })
-          : DATA.themes;
-
-      return orderedThemes
+      return DATA.themes
         .filter((t: any) => !state.theme || t.slug === state.theme)
         .map((t: any) => {
           const items = scopedMeetings
@@ -1272,7 +1211,6 @@ const payload = {
             href: joinBase(`/themes/${t.slug}/`),
             futureDate: t.nextMilestone?.date || '',
             futureLabel: t.nextMilestone?.label || '',
-            isPriority: !state.theme && priorityRank.has(t.slug),
             items,
           };
         })
@@ -1323,6 +1261,7 @@ const payload = {
     const recent6Count = filterMeetingsByWindow(scoped, 'recent6m', DATA.todayIso).length;
     const allCount = filterMeetingsByWindow(scoped, 'all', DATA.todayIso).length;
     const years: string[] = DATA.stats?.years || [];
+    const cutoffYear = Number((DATA.archiveCutoff || '2025-01-01').slice(0, 4));
 
     const recentHtml = `
       <div class="period-pop-recent">
@@ -1336,7 +1275,7 @@ const payload = {
         </button>
         <button type="button" class="period-opt" data-rm-window="all" aria-pressed="${nw === 'all'}">
           <span>全期間</span>
-          <span class="period-opt-count tabular">${allCount}回</span>
+          <span class="period-opt-count tabular">${archiveLoaded ? `${allCount}回` : '読込中…'}</span>
         </button>
       </div>
     `;
@@ -1346,6 +1285,8 @@ const payload = {
       <div class="period-pop-years">
         ${years
           .map((y) => {
+            const isHistorical = Number(y) < cutoffYear;
+            const pendingArchive = isHistorical && !archiveLoaded;
             const cnt = filterMeetingsByWindow(scoped, y, DATA.todayIso).length;
             return `
               <button
@@ -1353,10 +1294,10 @@ const payload = {
                 class="period-year-opt tabular"
                 data-rm-window="${escHtml(y)}"
                 aria-pressed="${nw === y}"
-                ${cnt === 0 ? 'data-empty="true"' : ''}
+                ${!pendingArchive && cnt === 0 ? 'data-empty="true"' : ''}
               >
                 <span>${escHtml(y)}年</span>
-                <span class="period-opt-count">${cnt}</span>
+                <span class="period-opt-count">${pendingArchive ? '—' : cnt}</span>
               </button>
             `;
           })
@@ -1379,8 +1320,16 @@ const payload = {
       closePeriodPopover();
       return;
     }
+    window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'period' } }));
     closeCouncilPopover();
     renderPeriodPopover(getScopedMeetings(true));
+    if (!archiveLoaded) {
+      ensureArchiveLoaded(() => {
+        if (!periodPopover.classList.contains('hidden')) {
+          renderPeriodPopover(getScopedMeetings(true));
+        }
+      });
+    }
     const rect = anchorBtn.getBoundingClientRect();
     const isMobile = window.innerWidth <= 767;
     const popW = isMobile ? Math.min(344, window.innerWidth - 24) : Math.min(312, window.innerWidth - 20);
@@ -1392,6 +1341,69 @@ const payload = {
     periodPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
     periodPopover.classList.remove('hidden');
     anchorBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function updatePeriodMeta(scoped: any[], inPeriod: any[], nw: RoadmapWindow) {
+    const periodLabel = windowModeLabel(nw);
+    periodLabelEls.forEach((el) => {
+      el.textContent = periodLabel;
+    });
+    if (state.council && nw === 'all') {
+      const c = councilById.get(state.council);
+      const span =
+        c?.earliestDate && c?.latestDate
+          ? c.earliestDate.slice(0, 4) === c.latestDate.slice(0, 4)
+            ? `${c.earliestDate.slice(0, 4)}年`
+            : `${c.earliestDate.slice(0, 4)}〜${c.latestDate.slice(0, 4)}年`
+          : '';
+      wsMetaInline.textContent = span ? `${inPeriod.length}回（${span}）` : `${inPeriod.length}回`;
+    } else {
+      wsMetaInline.textContent = `${inPeriod.length}回`;
+    }
+    renderPeriodPopover(scoped);
+  }
+
+  function renderFeed() {
+    const nw = normalizeWindowMode(state.rmWindow);
+    const scoped = getScopedMeetings(true);
+    const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
+    updatePeriodMeta(scoped, inPeriod, nw);
+
+    const prevTabScroll = feedRoot.querySelector('.xfeed-tabbar')?.scrollLeft ?? 0;
+    const activeCouncilObj = state.council ? councilById.get(state.council) : null;
+    feedRoot.innerHTML = renderFeedMarkup({
+      meetings: inPeriod,
+      totalScopedCount: scoped.length,
+      hasActiveFilters: hasActiveFilters(),
+      isLoadingArchive: needsHistoricalArchive(),
+      todayIso: DATA.todayIso,
+      windowMode: nw,
+      readIds,
+      newMeetingIds,
+      themes: DATA.themes,
+      activeTheme: state.theme,
+      activeCouncil: state.council,
+      councilGroupById,
+      councilOfficialUrl: activeCouncilObj?.indexUrl || '',
+      councilOfficialLabel: activeCouncilObj ? officialAgencyLabel(activeCouncilObj) : '公式ページ',
+      limit: feedLimit,
+      basePath: DATA.base,
+    });
+
+    const nextTabbar = feedRoot.querySelector('.xfeed-tabbar') as HTMLElement | null;
+    if (nextTabbar) {
+      nextTabbar.scrollLeft = prevTabScroll;
+      const activeTab = nextTabbar.querySelector('.xfeed-tab[aria-selected="true"]') as HTMLElement | null;
+      if (activeTab) {
+        const rLeft = nextTabbar.scrollLeft;
+        const rRight = rLeft + nextTabbar.clientWidth;
+        const cLeft = activeTab.offsetLeft;
+        const cRight = cLeft + activeTab.offsetWidth;
+        if (cLeft < rLeft + 12 || cRight > rRight - 12) {
+          nextTabbar.scrollLeft = Math.max(0, cLeft - (nextTabbar.clientWidth - activeTab.offsetWidth) / 2);
+        }
+      }
+    }
   }
 
   function renderTimeline() {
@@ -1414,25 +1426,7 @@ const payload = {
     const scoped = getScopedMeetings(true);
     const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
     const periodLabel = windowModeLabel(nw);
-    periodLabelEls.forEach((el) => {
-      el.textContent = periodLabel;
-    });
-    if (state.council) {
-      const c = councilById.get(state.council);
-      const span =
-        c?.earliestDate && c?.latestDate
-          ? c.earliestDate.slice(0, 4) === c.latestDate.slice(0, 4)
-            ? `${c.earliestDate.slice(0, 4)}年`
-            : `${c.earliestDate.slice(0, 4)}〜${c.latestDate.slice(0, 4)}年`
-          : '';
-      wsMetaInline.textContent = span ? `${inPeriod.length}回（${span}）` : `${inPeriod.length}回`;
-    } else {
-      wsMetaInline.textContent = `${inPeriod.length}回`;
-    }
-    document.querySelectorAll<HTMLButtonElement>('[data-key-status]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(state.status === btn.getAttribute('data-key-status')));
-    });
-    renderPeriodPopover(scoped);
+    updatePeriodMeta(scoped, inPeriod, nw);
 
     const rows = buildRoadmapRows(scoped);
 
@@ -1458,7 +1452,6 @@ const payload = {
       axis: effectiveAxis,
       windowMode: nw,
       showFooter: true,
-      showTutorialAction: true,
       showMilestoneColumn: effectiveAxis === 'theme',
       filterablePhases: true,
       activePhase: state.phase,
@@ -1467,29 +1460,19 @@ const payload = {
       latestMeeting: inPeriod[0] || scoped[0] || null,
     };
 
-    // Single-viewport DOM rendering: never build both 26-year desktop and mobile trees simultaneously
     if (mobileMq.matches) {
       roadmapRoot.innerHTML = '';
       roadmapMobileRoot.innerHTML = renderMobileTimelineMarkup({
         ...renderOpts,
         selectedMeetingId: state.selectedMobId,
       });
-      const peekEl = roadmapMobileRoot.querySelector('#rm-mob-peek');
-      const renderedMobId = peekEl?.getAttribute('data-peek-meeting-id') || '';
-      if (renderedMobId) state.selectedMobId = renderedMobId;
-
-      mobileScrollApi = initRoadmapViewport(roadmapMobileRoot, (st) => {
-        const todayBtn = roadmapMobileRoot.querySelector('[data-mob-jump-today]') as HTMLButtonElement | null;
-        if (todayBtn) {
-          todayBtn.classList.toggle('is-away', st.canRight);
-          todayBtn.disabled = !st.canRight;
-        }
-      });
-    } else {
-      roadmapMobileRoot.innerHTML = '';
-      roadmapRoot.innerHTML = renderRoadmapMarkup(renderOpts);
-      scrollApi = initRoadmapViewport(roadmapRoot, syncPanButtons);
+      mobileScrollApi = initRoadmapViewport(roadmapMobileRoot);
+      return;
     }
+
+    roadmapMobileRoot.innerHTML = '';
+    roadmapRoot.innerHTML = renderRoadmapMarkup(renderOpts);
+    scrollApi = initRoadmapViewport(roadmapRoot, syncPanButtons);
   }
 
   function closeColFilterPopover() {
@@ -1557,9 +1540,9 @@ const payload = {
       `;
     } else if (col === 'phase') {
       bodyHtml = `
-        <div class="col-pop-title">ステータスで絞り込む</div>
+        <div class="col-pop-title">局面で絞り込む</div>
         <div class="col-pop-list">
-          <button type="button" class="col-pop-opt" data-col-apply="phase" data-val="" aria-pressed="${state.phase === ''}">すべてのステータス</button>
+          <button type="button" class="col-pop-opt" data-col-apply="phase" data-val="" aria-pressed="${state.phase === ''}">すべての局面</button>
           ${DATA.phases
             .map(
               (p: string, idx: number) =>
@@ -1623,14 +1606,14 @@ const payload = {
     });
 
     const hasFilter = Boolean(
-      state.query || state.theme || state.council || state.status || state.year || state.phase || state.unreadOnly || state.group !== 'all'
+      state.query || state.theme || state.dept || state.council || state.status || state.year || state.phase || state.unreadOnly || state.group !== 'all'
     );
 
-    wsMetaInline.textContent = `${list.length}回 · ${DATA.updatedDate} 更新`;
+    wsMetaInline.textContent = '';
     archiveCount.textContent = hasFilter ? `${DATA.meetings.length}回中 ${list.length}回` : `全${list.length}回`;
     archiveReset.classList.toggle('hidden', !hasFilter);
 
-    // Active column filter summary chips (includes group when active without a specific council)
+    // Active column filter summary chips (includes group & unreadOnly)
     const chips: { key: string; label: string }[] = [];
     if (state.year) chips.push({ key: 'year', label: `開催年：${state.year}年` });
     if (state.council) {
@@ -1644,16 +1627,18 @@ const payload = {
       const t = themeBySlug.get(state.theme);
       chips.push({ key: 'theme', label: `テーマ：${t?.shortTitle || state.theme}` });
     }
-    if (state.phase) chips.push({ key: 'phase', label: `ステータス：${state.phase}` });
+    if (state.phase) chips.push({ key: 'phase', label: `局面：${state.phase}` });
+    if (state.dept) chips.push({ key: 'dept', label: `部署：${state.dept}` });
     if (state.status) {
       const sMap: Record<string, string> = {
         pending: '資料公開',
-        materials_only: '資料のみ収録',
+        materials_only: '資料のみ',
         published: '議事録済',
         detailed: '要点あり',
       };
       chips.push({ key: 'status', label: `公開状況：${sMap[state.status] || state.status}` });
     }
+    if (state.unreadOnly) chips.push({ key: 'unread', label: '未確認のみ' });
     if (chips.length) {
       archiveActiveChips.classList.remove('hidden');
       archiveActiveChips.innerHTML = chips
@@ -1728,7 +1713,7 @@ const payload = {
           <span>${activeThemeObj ? escHtml(activeThemeObj.shortTitle) : 'テーマ'}</span><span class="th-caret">▾</span>
         </button>
         <button type="button" class="th-filter-btn" data-col-filter="phase" data-active="${Boolean(state.phase)}" aria-haspopup="true" aria-expanded="false">
-          <span>${state.phase ? escHtml(state.phase) : 'ステータス'}</span><span class="th-caret">▾</span>
+          <span>${state.phase ? escHtml(state.phase) : '局面'}</span><span class="th-caret">▾</span>
         </button>
         <button type="button" class="th-filter-btn" data-col-filter="status" data-active="${Boolean(state.status)}" aria-haspopup="true" aria-expanded="false">
           <span>${state.status ? escHtml(statusLabelMap[state.status] || state.status) : '公開状況'}</span><span class="th-caret">▾</span>
@@ -1779,7 +1764,7 @@ const payload = {
             <th class="col-title"><span class="th-plain">議題・要点</span></th>
             <th class="col-phase">
               <button type="button" class="th-filter-btn" data-col-filter="phase" data-active="${Boolean(state.phase)}" aria-haspopup="true" aria-expanded="false">
-                <span>${state.phase ? escHtml(state.phase) : 'ステータス'}</span><span class="th-caret">▾</span>
+                <span>${state.phase ? escHtml(state.phase) : '局面'}</span><span class="th-caret">▾</span>
               </button>
             </th>
             <th class="col-pub">
@@ -1829,21 +1814,25 @@ const payload = {
     syncHeaderTitle();
     applyPrefs();
 
+    const isFeed = state.view === 'feed';
     const isTimeline = state.view === 'timeline';
     const isArchive = state.view === 'archive';
     const isVisuals = state.view === 'visuals';
 
+    panelFeed.classList.toggle('hidden', !isFeed);
     panelTimeline.classList.toggle('hidden', !isTimeline);
     panelArchive.classList.toggle('hidden', !isArchive);
     panelVisuals.classList.toggle('hidden', !isVisuals);
-    wsToolbar.classList.toggle('hidden', !isTimeline);
-    mobileCouncilStrip.classList.toggle('hidden', isVisuals);
-    periodTriggerMobile.classList.toggle('hidden', !isTimeline);
-    dockFilterBtn.classList.toggle('hidden', isVisuals);
-    if (isVisuals) closeFilterPopover();
+    sbTopbarControls?.classList.toggle('hidden', !(isTimeline || isFeed));
     if (!isTimeline) {
+      rmPanGroup.classList.add('hidden');
+    }
+    wsTopbarContext?.classList.toggle('hidden', isVisuals);
+    wsTopbarVisualsTitle?.classList.toggle('hidden', !isVisuals);
+    sbFiltersSection?.classList.toggle('hidden', isVisuals);
+    periodTriggerMobile.classList.toggle('hidden', !(isTimeline || isFeed));
+    if (!(isTimeline || isFeed)) {
       closePeriodPopover();
-      closeCouncilPopover();
     }
     if (!isArchive) closeColFilterPopover();
 
@@ -1851,7 +1840,10 @@ const payload = {
       b.setAttribute('aria-selected', String(b.getAttribute('data-dock-view') === state.view))
     );
 
-    if (isTimeline) {
+    if (isFeed) {
+      tooltipApi.hide();
+      renderFeed();
+    } else if (isTimeline) {
       renderTimeline();
     } else if (isArchive) {
       tooltipApi.hide();
@@ -1862,10 +1854,30 @@ const payload = {
     }
   }
 
+  let lastSheetTrigger: HTMLElement | null = null;
+  let lastCmdTrigger: HTMLElement | null = null;
+  let lastSettingsTrigger: HTMLElement | null = null;
+
+  function captureActiveElement(excludeRoot: HTMLElement): HTMLElement | null {
+    const el = document.activeElement;
+    return el instanceof HTMLElement && el !== document.body && !excludeRoot.contains(el) ? el : null;
+  }
+
+  function restoreTriggerFocus(el: HTMLElement | null) {
+    if (el && el.isConnected) {
+      try {
+        el.focus({ preventScroll: true });
+      } catch {}
+    }
+  }
+
   // Center Document Detail Sheet (on-demand full detail from /api/v1/meetings/{id}.json)
   async function openSheet(meetingId: string) {
     const slim = meetingById.get(meetingId);
     if (!slim) return;
+    if (!state.activeSheetId) {
+      lastSheetTrigger = captureActiveElement(sheetBackdrop);
+    }
     tooltipApi.hide();
     closeFilterPopover();
     state.activeSheetId = meetingId;
@@ -1965,6 +1977,9 @@ const payload = {
     }
     // Only re-render when unread-only filter requires hiding the read item (preserves timeline scroll!)
     if (state.unreadOnly) render();
+    const toFocus = lastSheetTrigger;
+    lastSheetTrigger = null;
+    restoreTriggerFocus(toFocus);
   }
 
   // Quick Search (⌘K)
@@ -1972,6 +1987,7 @@ const payload = {
   let cmdEntries: { label: string; sub: string; action: () => void; group: string }[] = [];
 
   function openCmd() {
+    lastCmdTrigger = captureActiveElement(cmdBackdrop);
     tooltipApi.hide();
     closeFilterPopover();
     cmdBackdrop.setAttribute('data-open', 'true');
@@ -1989,39 +2005,39 @@ const payload = {
   function closeCmd() {
     cmdBackdrop.setAttribute('data-open', 'false');
     cmdBackdrop.setAttribute('aria-hidden', 'true');
+    const toFocus = lastCmdTrigger;
+    lastCmdTrigger = null;
+    restoreTriggerFocus(toFocus);
   }
 
   function openSettings() {
+    lastSettingsTrigger = captureActiveElement(settingsBackdrop);
     tooltipApi.hide();
     closeFilterPopover();
     applyPrefs();
     settingsBackdrop.setAttribute('data-open', 'true');
     settingsBackdrop.setAttribute('aria-hidden', 'false');
+    setTimeout(() => settingsClose.focus(), 20);
   }
 
   function closeSettings() {
     settingsBackdrop.setAttribute('data-open', 'false');
     settingsBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  function toggleFilterPopover() {
-    const open = dockFilterPopover.classList.contains('hidden');
-    dockFilterPopover.classList.toggle('hidden', !open);
-    dockFilterBtn.setAttribute('aria-expanded', String(open));
-    if (open) syncFilterPopoverUi();
+    const toFocus = lastSettingsTrigger;
+    lastSettingsTrigger = null;
+    restoreTriggerFocus(toFocus);
   }
 
   function closeFilterPopover() {
-    dockFilterPopover.classList.add('hidden');
-    dockFilterBtn.setAttribute('aria-expanded', 'false');
+    // Filters live inline inside the collapsible left sidebar
   }
 
   function renderCmdList(rawQ: string) {
-    const q = rawQ.trim().toLowerCase();
+    const qTokens = tokenizeQuery(rawQ);
     const list: typeof cmdEntries = [];
 
     DATA.themes.forEach((t: any) => {
-      if (!q || t.title.toLowerCase().includes(q) || t.shortTitle.toLowerCase().includes(q)) {
+      if (!qTokens.length || matchesTokens(normText(`${t.title} ${t.shortTitle}`), qTokens)) {
         list.push({
           group: 'テーマ',
           label: t.title,
@@ -2034,9 +2050,28 @@ const payload = {
       }
     });
 
-    if (q) {
+    if (qTokens.length) {
+      (DATA.departments || []).forEach((d: string) => {
+        if (matchesTokens(normText(`部署 関係部署 実務 ${d}`), qTokens)) {
+          list.push({
+            group: '関係部署で絞り込み',
+            label: d,
+            sub: '部署フィルタ',
+            action: () => {
+              closeCmd();
+              if (state.view === 'visuals') state.view = mobileMq.matches ? 'feed' : 'timeline';
+              state.dept = d;
+              state.archiveLimit = ARCHIVE_PAGE_SIZE;
+              syncUrlState();
+              render();
+              showHud(`部署「${d}」で絞り込み`);
+            },
+          });
+        }
+      });
+
       DATA.councils.forEach((c: any) => {
-        if (`${c.name} ${c.fullName} ${c.category}`.toLowerCase().includes(q)) {
+        if (matchesTokens(normText(`${c.name} ${c.shortLabel || ''} ${c.fullName} ${c.category}`), qTokens)) {
           list.push({
             group: '会議体',
             label: c.fullName,
@@ -2052,8 +2087,8 @@ const payload = {
 
     DATA.meetings
       .filter((m: any) => {
-        if (!q) return m.hasDetailedSummary;
-        return (searchIndexById.get(m.id) || '').includes(q);
+        if (!qTokens.length) return m.hasDetailedSummary;
+        return matchesTokens(searchIndexById.get(m.id) || '', qTokens);
       })
       .slice(0, 14)
       .forEach((m: any) => {
@@ -2087,12 +2122,16 @@ const payload = {
   }
 
   function selectCouncil(councilId: string) {
+    if (state.view === 'visuals') {
+      state.view = mobileMq.matches ? 'feed' : 'timeline';
+    }
     state.council = councilId;
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    feedLimit = 60;
     if (councilId) {
       const c = councilById.get(councilId);
       if (c?.groupId) state.group = c.groupId;
-      if (state.view === 'timeline') {
+      if (state.view === 'timeline' || state.view === 'feed') {
         const nw = normalizeWindowMode(state.rmWindow);
         if (nw === 'recent3m' || nw === 'recent6m') {
           state.rmWindow = 'all';
@@ -2101,6 +2140,7 @@ const payload = {
         }
       }
     } else {
+      state.group = 'all';
       if (autoAllForCouncil) {
         state.rmWindow = prefs.defaultPeriod;
         state.axis = prefs.defaultAxis;
@@ -2115,17 +2155,29 @@ const payload = {
   mobileMq.addEventListener('change', () => {
     if (mobileMq.matches !== lastWasMobile) {
       lastWasMobile = mobileMq.matches;
+      renderActiveFilterChips();
       if (state.view === 'timeline') renderTimeline();
     }
   });
 
   catRail.addEventListener('click', (e) => {
-    const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-group]');
+    const target = e.target instanceof Element ? e.target : null;
+    const councilBtn = target?.closest('[data-tree-council]');
+    if (councilBtn) {
+      const cid = councilBtn.getAttribute('data-tree-council') || '';
+      if (cid) selectCouncil(cid);
+      return;
+    }
+    const btn = target?.closest('[data-group]');
     if (!btn) return;
     const g = btn.getAttribute('data-group') || 'all';
+    if (state.view === 'visuals') {
+      state.view = mobileMq.matches ? 'feed' : 'timeline';
+    }
     state.group = g;
     state.council = '';
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    feedLimit = 60;
     if (autoAllForCouncil) {
       state.rmWindow = prefs.defaultPeriod;
       state.axis = prefs.defaultAxis;
@@ -2140,21 +2192,14 @@ const payload = {
   });
   councilTrigger.addEventListener('click', (e) => {
     e.stopPropagation();
+    window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'council' } }));
     toggleCouncilPopover(councilTrigger);
-  });
-  councilTriggerMobile.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleCouncilPopover(councilTriggerMobile);
   });
 
   function clearSelectedCouncil() {
     selectCouncil('');
   }
   councilClearBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    clearSelectedCouncil();
-  });
-  councilClearBtnMobile.addEventListener('click', (e) => {
     e.stopPropagation();
     clearSelectedCouncil();
   });
@@ -2173,6 +2218,7 @@ const payload = {
   councilPopInput.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       closeCouncilPopover();
       return;
     }
@@ -2211,11 +2257,13 @@ const payload = {
     if (key === 'all') {
       state.status = '';
       state.phase = '';
+      state.dept = '';
       state.theme = '';
       state.unreadOnly = false;
       state.query = '';
     } else if (key === 'status') state.status = '';
     else if (key === 'phase') state.phase = '';
+    else if (key === 'dept') state.dept = '';
     else if (key === 'theme') state.theme = '';
     else if (key === 'unread') state.unreadOnly = false;
     else if (key === 'query') state.query = '';
@@ -2223,7 +2271,6 @@ const payload = {
     render();
   }
   activeFiltersEl.addEventListener('click', handleFilterClearClick);
-  activeFiltersMobileEl.addEventListener('click', handleFilterClearClick);
 
   periodTriggerDesktop.addEventListener('pointerenter', () => {
     if (!archiveLoaded) ensureArchiveLoaded();
@@ -2243,13 +2290,15 @@ const payload = {
     if (!btn) return;
     autoAllForCouncil = false;
     state.rmWindow = normalizeWindowMode(btn.getAttribute('data-rm-window'));
+    feedLimit = 60;
     closePeriodPopover();
     syncUrlState();
     syncHeaderTitle();
+    const rerenderCurrent = () => (state.view === 'feed' ? renderFeed() : renderTimeline());
     if (needsHistoricalArchive()) {
-      ensureArchiveLoaded(() => renderTimeline());
+      ensureArchiveLoaded(rerenderCurrent);
     }
-    renderTimeline();
+    rerenderCurrent();
   });
 
   document.addEventListener('click', (e) => {
@@ -2257,11 +2306,8 @@ const payload = {
     if (!periodPopover.classList.contains('hidden') && !t?.closest('#period-popover, #period-trigger-desktop, #period-trigger-mobile')) {
       closePeriodPopover();
     }
-    if (!councilPopover.classList.contains('hidden') && !t?.closest('#council-popover, #council-trigger, #council-trigger-mobile')) {
+    if (!councilPopover.classList.contains('hidden') && !t?.closest('#council-popover, #council-trigger')) {
       closeCouncilPopover();
-    }
-    if (!dockFilterPopover.classList.contains('hidden') && !t?.closest('#dock-filter-popover, #dock-filter-btn')) {
-      closeFilterPopover();
     }
     if (!colFilterPopover.classList.contains('hidden') && !t?.closest('#col-filter-popover, [data-col-filter]')) {
       closeColFilterPopover();
@@ -2279,25 +2325,78 @@ const payload = {
     showHud(next === 'dark' ? 'ダーク外観' : 'ライト外観');
   });
 
+  feedRoot.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+
+    const themeBtn = t.closest('[data-feed-theme]');
+    if (themeBtn) {
+      const slug = themeBtn.getAttribute('data-feed-theme') || '';
+      state.theme = slug && state.theme === slug ? '' : slug;
+      feedLimit = 60;
+      syncUrlState();
+      render();
+      return;
+    }
+
+    const jumpBtn = t.closest('[data-jump-window]');
+    if (jumpBtn) {
+      state.rmWindow = normalizeWindowMode(jumpBtn.getAttribute('data-jump-window'));
+      feedLimit = 60;
+      syncUrlState();
+      syncHeaderTitle();
+      if (needsHistoricalArchive()) {
+        ensureArchiveLoaded(() => renderFeed());
+      }
+      renderFeed();
+      return;
+    }
+
+    const resetBtn = t.closest('[data-feed-reset-filters]');
+    if (resetBtn) {
+      state.status = '';
+      state.phase = '';
+      state.theme = '';
+      state.unreadOnly = false;
+      state.query = '';
+      feedLimit = 60;
+      syncUrlState();
+      render();
+      return;
+    }
+
+    const moreBtn = t.closest('[data-feed-load-more]');
+    if (moreBtn) {
+      feedLimit += 60;
+      renderFeed();
+      return;
+    }
+
+    const postBtn = t.closest('[data-feed-open-meeting]');
+    if (postBtn) {
+      const mid = postBtn.getAttribute('data-feed-open-meeting') || '';
+      if (mid) openSheet(mid);
+    }
+  });
+
   roadmapMobileRoot.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
 
-    const axisBtn = t.closest('[data-mob-axis]');
-    if (axisBtn) {
-      const nextAxis = (axisBtn.getAttribute('data-mob-axis') || 'theme') as 'theme' | 'council';
-      if (state.axis !== nextAxis || (nextAxis === 'theme' && state.council)) {
-        state.axis = nextAxis;
-        if (nextAxis === 'theme' && state.council) state.council = '';
-        syncUrlState();
-        render();
+    const axBtn = t.closest('[data-mob-axis]');
+    if (axBtn) {
+      state.axis = (axBtn.getAttribute('data-mob-axis') || 'theme') as 'theme' | 'council';
+      if (state.axis === 'theme' && state.council) {
+        state.council = '';
       }
+      syncUrlState();
+      render();
       return;
     }
 
-    const todayBtn = t.closest('[data-mob-jump-today]');
-    if (todayBtn) {
+    if (t.closest('[data-mob-jump-today]')) {
       mobileScrollApi?.jumpToToday();
+      showHud('今日へ移動');
       return;
     }
 
@@ -2308,9 +2407,9 @@ const payload = {
       return;
     }
 
-    const nodeBtn = t.closest('[data-mob-node]');
-    if (nodeBtn) {
-      const mid = nodeBtn.getAttribute('data-meeting-id') || '';
+    const node = t.closest('[data-mob-node]');
+    if (node) {
+      const mid = node.getAttribute('data-meeting-id') || '';
       if (!mid) return;
       if (state.selectedMobId === mid) {
         openSheet(mid);
@@ -2318,26 +2417,18 @@ const payload = {
       }
       state.selectedMobId = mid;
       const m = meetingById.get(mid);
-      if (!m) return;
-      const cid = m.councilId || '';
+      const cid = m?.councilId || '';
       roadmapMobileRoot.querySelectorAll('[data-mob-node]').forEach((el) => {
         const elId = el.getAttribute('data-meeting-id');
         const elCid = el.getAttribute('data-council-id');
-        const isSel = elId === mid;
-        el.setAttribute('data-selected', String(isSel));
-        if (!isSel && cid && elCid === cid) {
-          el.setAttribute('data-council-match', 'true');
-        } else {
-          el.removeAttribute('data-council-match');
-        }
+        el.setAttribute('data-selected', String(elId === mid));
+        if (elId !== mid && cid && elCid === cid) el.setAttribute('data-council-match', 'true');
+        else el.removeAttribute('data-council-match');
       });
-      const peek = roadmapMobileRoot.querySelector('#rm-mob-peek') as HTMLElement | null;
-      if (peek) {
-        peek.setAttribute('data-peek-meeting-id', mid);
-        peek.innerHTML = renderMobilePeekInner(m, state.council ? 'council' : state.axis);
-        peek.classList.remove('is-updated');
-        void peek.offsetWidth;
-        peek.classList.add('is-updated');
+      const peekEl = roadmapMobileRoot.querySelector('#rm-mob-peek');
+      if (peekEl && m) {
+        peekEl.setAttribute('data-peek-meeting-id', mid);
+        peekEl.innerHTML = renderMobilePeekInner(m, state.council ? 'council' : state.axis);
       }
     }
   });
@@ -2458,8 +2549,10 @@ const payload = {
       state.group = 'all';
     } else if (k === 'group') state.group = 'all';
     else if (k === 'theme') state.theme = '';
+    else if (k === 'dept') state.dept = '';
     else if (k === 'phase') state.phase = '';
     else if (k === 'status') state.status = '';
+    else if (k === 'unread') state.unreadOnly = false;
     syncUrlState();
     render();
   });
@@ -2496,6 +2589,7 @@ const payload = {
     state.council = '';
     state.query = '';
     state.theme = '';
+    state.dept = '';
     state.phase = '';
     state.status = '';
     state.year = '';
@@ -2510,7 +2604,10 @@ const payload = {
   dockViewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-dock-view');
-      state.view = (next === 'archive' || next === 'visuals' ? next : 'timeline');
+      state.view =
+        next === 'feed' || next === 'archive' || next === 'visuals' || next === 'timeline'
+          ? next
+          : 'timeline';
       state.archiveLimit = ARCHIVE_PAGE_SIZE;
       closeFilterPopover();
       syncUrlState();
@@ -2520,23 +2617,16 @@ const payload = {
   });
 
   dockSearchBtn.addEventListener('click', openCmd);
-  document.querySelectorAll<HTMLButtonElement>('[data-key-status]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-key-status') || '';
-      state.status = state.status === target ? '' : target;
-      syncUrlState();
-      render();
-    });
-  });
-
-  dockFilterBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleFilterPopover();
-  });
-  dockFilterClose.addEventListener('click', closeFilterPopover);
   dockSettingsBtn.addEventListener('click', openSettings);
 
-  dockFilterPopover.addEventListener('click', (e) => {
+  window.addEventListener('aramashi-close-popovers', (e: Event) => {
+    const except = (e as CustomEvent)?.detail?.except;
+    if (except !== 'council') closeCouncilPopover();
+    if (except !== 'period') closePeriodPopover();
+    if (except !== 'col') closeColFilterPopover();
+  });
+
+  sbFilterChipsHost?.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     const sBtn = t?.closest('[data-f-status]');
     if (sBtn) {
@@ -2554,12 +2644,29 @@ const payload = {
       render();
       return;
     }
+    const dBtn = t?.closest('[data-f-dept]');
+    if (dBtn) {
+      state.dept = dBtn.getAttribute('data-f-dept') || '';
+      state.archiveLimit = ARCHIVE_PAGE_SIZE;
+      syncUrlState();
+      render();
+      return;
+    }
     const tBtn = t?.closest('[data-f-theme]');
     if (tBtn) {
       state.theme = tBtn.getAttribute('data-f-theme') || '';
       state.archiveLimit = ARCHIVE_PAGE_SIZE;
       syncUrlState();
       render();
+    }
+  });
+
+  // Redraw timeline / canvas visuals when sidebar toggles width
+  window.addEventListener('aramashi-sidebar-toggle', () => {
+    if (state.view === 'visuals') {
+      visualsApi?.redraw();
+    } else if (state.view === 'timeline') {
+      renderTimeline();
     }
   });
 
@@ -2573,6 +2680,7 @@ const payload = {
   dockResetFilters.addEventListener('click', () => {
     state.status = '';
     state.phase = '';
+    state.dept = '';
     state.theme = '';
     state.unreadOnly = false;
     state.query = '';
@@ -2627,60 +2735,7 @@ const payload = {
     }
   });
 
-  document.addEventListener('click', (e) => {
-    const t = e.target instanceof Element ? e.target : null;
-    const tutBtn = t?.closest('[data-open-tutorial]');
-    if (!tutBtn) return;
-    e.preventDefault();
-    closeSettings();
-    closePeriodPopover();
-    closeCouncilPopover();
-    closeFilterPopover();
-    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: 1 } }));
-  });
-
-  window.addEventListener('aramashi-tutorial-apply', (e: Event) => {
-    const custom = e as CustomEvent<{
-      prefs: UserPrefs;
-      jumpTarget?: { councilId?: string; themeSlug?: string } | null;
-    }>;
-    prefs = loadUserPrefs();
-    const jt = custom.detail?.jumpTarget;
-    if (jt?.councilId && councilById.has(jt.councilId)) {
-      state.view = 'timeline';
-      state.theme = '';
-      selectCouncil(jt.councilId);
-      return;
-    }
-    if (jt?.themeSlug && themeBySlug.has(jt.themeSlug)) {
-      state.view = 'timeline';
-      state.group = 'all';
-      state.council = '';
-      state.axis = 'theme';
-      state.theme = jt.themeSlug;
-      state.rmWindow = prefs.defaultPeriod;
-      autoAllForCouncil = false;
-      syncUrlState();
-      render();
-      showHud(`テーマ「${themeBySlug.get(jt.themeSlug)?.shortTitle || ''}」を表示`);
-      return;
-    }
-    state.view = 'timeline';
-    state.council = '';
-    state.theme = '';
-    state.axis = prefs.defaultAxis;
-    state.rmWindow = prefs.defaultPeriod;
-    autoAllForCouncil = false;
-    syncUrlState();
-    render();
-    showHud('おすすめ設定を適用しました');
-  });
-
-  window.addEventListener('aramashi-tutorial-dismissed', () => {
-    showHud('案内は下部や設定・「あらましについて」から開けます');
-  });
-
-  window.addEventListener('mitooshi-prefs-change', (e: any) => {
+  window.addEventListener('aramashi-prefs-change', (e: any) => {
     prefs = loadUserPrefs();
     if (e?.detail?.theme) {
       prefs.theme = e.detail.theme;
@@ -2776,23 +2831,22 @@ const payload = {
     if (item) cmdEntries[Number(item.getAttribute('data-cmd-idx'))]?.action();
   });
 
-  window.addEventListener('open-quick-search', openCmd);
   window.addEventListener('open-visuals-plate', () => {
     state.view = 'visuals';
+    syncUrlState();
     render();
-    scrollToVisualsHash();
+    ensureVisualsMounted(true);
   });
   window.addEventListener('hashchange', () => {
     readInitialUrlState();
     render();
+    if (state.view === 'visuals') ensureVisualsMounted(true);
   });
 
   // Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-    const tutOpen = document.getElementById('tutorial-backdrop')?.getAttribute('data-open') === 'true';
-    if (tutOpen) return;
 
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -2843,32 +2897,34 @@ const payload = {
         closePeriodPopover();
         return;
       }
-      if (!dockFilterPopover.classList.contains('hidden')) {
-        closeFilterPopover();
-        return;
-      }
     }
 
     if (typing || state.activeSheetId || settingsBackdrop.getAttribute('data-open') === 'true') return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey) {
+    if (e.key === '/') {
       e.preventDefault();
       openCmd();
     } else if (e.key === '1') {
+      state.view = 'feed';
+      syncUrlState();
+      render();
+      showHud('フィード');
+    } else if (e.key === '2') {
       state.view = 'timeline';
       syncUrlState();
       render();
-      showHud('時系列');
-    } else if (e.key === '2') {
+      showHud('線表');
+    } else if (e.key === '3') {
       state.view = 'archive';
       syncUrlState();
       render();
-      showHud('一覧・検索');
-    } else if (e.key === '3') {
+      showHud('一覧表');
+    } else if (e.key === '4') {
       state.view = 'visuals';
       syncUrlState();
       render();
-      showHud('図解');
+      showHud('図解ギャラリー');
     } else if (e.key === '[' && state.view === 'timeline' && scrollApi) {
       scrollApi.panBy(-1);
     } else if (e.key === ']' && state.view === 'timeline' && scrollApi) {
@@ -2883,30 +2939,10 @@ const payload = {
     }
   });
 
-  const bootParams = new URLSearchParams(window.location.search);
-  const forceTutorial = bootParams.get('tutorial') === '1';
-  const bootTutStep = Number(bootParams.get('step') || '1') || 1;
-  const hasDeepLinkParams = Boolean(
-    bootParams.get('council') ||
-      bootParams.get('group') ||
-      bootParams.get('q') ||
-      bootParams.get('theme') ||
-      bootParams.get('phase') ||
-      bootParams.get('status') ||
-      bootParams.get('year') ||
-      bootParams.get('view') ||
-      window.location.hash
-  );
-
   readInitialUrlState();
   render();
   if (openSearchOnBoot) {
     openCmd();
     syncUrlState();
-  } else if (forceTutorial) {
-    syncUrlState();
-    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: bootTutStep } }));
-  } else if (!hasDeepLinkParams && !loadOnboardingState()) {
-    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: 1 } }));
   }
 </script>

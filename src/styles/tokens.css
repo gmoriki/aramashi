@@ -77,7 +77,9 @@
   --page-margin: clamp(20px, 5vw, 64px);
   --page-margin-mobile: var(--space-4);     /* 16px mobile horizontal margin */
   --masthead-h: 48px;
-  --masthead-gap-desktop: var(--space-6);   /* 24px breathing room below top menu (/console) */
+  --sidebar-w: 264px;
+  --sidebar-bg: #f4f7f4;
+  --masthead-gap-desktop: var(--space-5);   /* 20px breathing room below top bar (/console) */
   --masthead-gap-mobile: var(--space-3);    /* 12px breathing room below mobile rail */
   --detail-top-desktop: var(--space-12);    /* 48px top breathing room on editorial pages */
   --toolbar-gap: var(--space-4);            /* 16px breathing room above timeline frame */
@@ -123,6 +125,7 @@ html[data-theme='dark'] {
   --surface-2: #1c2520;
   --surface-3: #26332c;
   --future-bg: #111814;
+  --sidebar-bg: #111814;
   --rail-ribbon: #283830;
   --month-band: rgba(231, 238, 234, 0.024);
   --row-hover: rgba(92, 196, 152, 0.036);

@@ -13,14 +13,14 @@ const maxYear = dataset.stats.maxDate ? dataset.stats.maxDate.slice(0, 4) : '202
 >
   <main class="detail-shell detail-shell-wide">
     <nav class="crumb" aria-label="現在地">
-      <a href={withBase('/console/')}>年表</a>
+      <a href={withBase('/timeline/')}>年表</a>
       <span> / </span>
       <span class="crumb-current">テーマ一覧</span>
     </nav>
 
     <h1 class="detail-h1">テーマ一覧</h1>
     <p class="detail-lead">
-      中教審・文部科学省の検討会・国会審議にまたがる議論を6つのテーマで束ねています（{minYear}〜{maxYear}年）。各テーマを開くと、関係する会議体の記録を年ごとに遡れます。
+      中教審・文部科学省の検討会・国会審議にまたがる議論を6つのテーマで束ねています（{minYear}〜{maxYear}年）。「テーマ」は省庁の公式区分ではなく、複数の会議体を横断して論点を追うために「あらまし」が独自に設定した整理軸です。
     </p>
 
     <div class="theme-row-list">

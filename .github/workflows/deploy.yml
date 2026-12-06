@@ -72,6 +72,16 @@ jobs:
             home_code=$(curl -sS "${auth_args[@]}" -o /dev/null -w "%{http_code}" https://aramashi.app/)
             [ "$home_code" = "200" ] || { echo "Expected 200 for /, got $home_code"; return 1; }
 
+            tl_code=$(curl -sS "${auth_args[@]}" -o /dev/null -w "%{http_code}" https://aramashi.app/timeline/)
+            [ "$tl_code" = "200" ] || { echo "Expected 200 for /timeline/, got $tl_code"; return 1; }
+
+            con_code=$(curl -sS "${auth_args[@]}" -o /dev/null -w "%{http_code}" https://aramashi.app/console)
+            [ "$con_code" = "301" ] || { echo "Expected 301 for /console -> /timeline/, got $con_code"; return 1; }
+
+            feed_hdr=$(curl -sS "${auth_args[@]}" -D - -o /dev/null https://aramashi.app/feed.xml)
+            echo "$feed_hdr" | grep -iqE "^HTTP/[0-9.]+ 200" || { echo "Expected 200 for /feed.xml"; return 1; }
+            echo "$feed_hdr" | grep -iq "charset=utf-8" || { echo "Missing charset=utf-8 on /feed.xml"; echo "$feed_hdr"; return 1; }
+
             llms_hdr=$(curl -sS "${auth_args[@]}" -D - -o /dev/null https://aramashi.app/llms.txt)
             echo "$llms_hdr" | grep -iqE "^HTTP/[0-9.]+ 200" || { echo "Expected 200 for /llms.txt"; return 1; }
             echo "$llms_hdr" | grep -iq "charset=utf-8" || { echo "Missing charset=utf-8 on /llms.txt"; echo "$llms_hdr"; return 1; }

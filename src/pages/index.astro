@@ -1,249 +1,626 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { dataset, withBase } from '../lib/data';
+import { dataset, safeJsonForScript, withBase } from '../lib/data';
+import { renderInitialGalaxySvg } from '../lib/lpGalaxyEngine';
 
-const consoleUrl = withBase('/console/');
+const timelineUrl = withBase('/timeline/');
+const description = '大学関係者のための高等教育政策ログ';
+const fullTitle = `${dataset.site.title} — ${dataset.site.subtitle}`;
+const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
+const canonicalUrl = new URL(withBase('/'), siteOrigin).toString();
+const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
+const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
+const initialGalaxySvg = renderInitialGalaxySvg('poster-artwork poster-artwork-ssr');
+
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: dataset.site.title,
+  alternateName: 'aramashi.app',
+  url: canonicalUrl,
+  description: dataset.site.subtitle,
+  inLanguage: 'ja',
+  author: {
+    '@type': 'Person',
+    name: '森木銀河',
+    alternateName: 'gmoriki',
+    url: 'https://gmoriki.com/',
+  },
+};
 ---
 
-<BaseLayout
-  title={dataset.site.title}
-  description="大学関係者のための高等教育政策ログ"
-  currentPath="/"
-  minimalChrome={true}
->
-  <script is:inline define:vars={{ consoleUrl }}>
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const prefs = JSON.parse(localStorage.getItem('mitooshi:prefs:v1') || '{}');
-      if (prefs.skipLp && params.get('lp') !== '1') {
-        window.location.replace(consoleUrl);
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091510" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="森木銀河 (gmoriki)" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content={dataset.site.title} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
+    <link rel="alternate" type="application/atom+xml" title={`${dataset.site.title} 更新フィード`} href={withBase('/feed.xml')} />
+    <link rel="prefetch" href={timelineUrl} />
+    <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
+
+    <script is:inline define:vars={{ timelineUrl }}>
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let rawPrefs = localStorage.getItem('aramashi:prefs:v1');
+        if (rawPrefs === null) {
+          rawPrefs = localStorage.getItem('mitooshi:prefs:v1');
+          if (rawPrefs !== null) {
+            localStorage.setItem('aramashi:prefs:v1', rawPrefs);
+            localStorage.removeItem('mitooshi:prefs:v1');
+          }
+        }
+        const prefs = JSON.parse(rawPrefs || '{}');
+        if (prefs.skipLp && params.get('lp') !== '1') {
+          window.location.replace(timelineUrl);
+        } else if (prefs.pinLpCampus) {
+          document.documentElement.setAttribute('data-lp-pinned', 'true');
+        }
+      } catch {}
+    </script>
+
+    <!-- Non-render-blocking web fonts (zero first-paint delay) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&family=Shippori+Mincho:wght@500&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&family=Shippori+Mincho:wght@500&display=swap"
+      />
+    </noscript>
+
+    <!-- Self-contained critical LP styles (eliminates 172KB blocking global.css waterfall) -->
+    <style is:inline>
+      :root {
+        --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+        --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'YuMincho', serif;
+        --r-xs: 4px;
+        --r-sm: 6px;
+        --r-md: 8px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
-    } catch {}
-  </script>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100dvh;
+        background: #091510;
+        color: #e7eeea;
+        font-family: var(--font-sans);
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings: 'palt' 1;
+        overflow-x: clip;
+      }
+      body { display: flex; flex-direction: column; }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; color: inherit; }
 
-  <main
-    class="poster-lp"
-    id="poster-lp"
-    data-assembled="false"
-    data-hover="false"
-    data-console-url={consoleUrl}
-  >
-    <div class="poster-inner">
-      <header class="poster-top">
-        <button
-          type="button"
-          id="lp-pin-btn"
-          class="poster-pin-btn"
-          aria-pressed="false"
-          aria-label="図の整列を固定"
-          title="図の整列を固定"
-        >
-          <span class="poster-pin-dot" aria-hidden="true"></span>
-          <span id="lp-pin-label">整列固定</span>
-        </button>
-      </header>
+      .poster-lp {
+        position: relative;
+        flex: 1;
+        min-height: 100dvh;
+        background: #091510;
+        color: #e7eeea;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .poster-lp::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(231, 238, 234, 0.065) 1px, transparent 1px);
+        background-size: 20px 20px;
+        pointer-events: none;
+      }
+      .poster-inner {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1140px;
+        min-height: 100dvh;
+        padding: 28px 36px 40px;
+        display: flex;
+        flex-direction: column;
+      }
+      .poster-top {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .poster-pin-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: rgba(231, 238, 234, 0.56);
+        background: rgba(231, 238, 234, 0.04);
+        border: 1px solid rgba(231, 238, 234, 0.16);
+        padding: 5px 11px;
+        border-radius: var(--r-sm);
+        cursor: pointer;
+        min-width: 60px;
+        transition: color 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
+      }
+      .poster-pin-btn:hover {
+        color: #f4f7f5;
+        border-color: rgba(231, 238, 234, 0.34);
+        background: rgba(231, 238, 234, 0.08);
+      }
+      .poster-pin-btn[aria-pressed='true'] {
+        color: #5cc498;
+        border-color: rgba(92, 196, 152, 0.48);
+        background: rgba(22, 89, 64, 0.36);
+      }
+      .poster-pin-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.55;
+        transition: opacity 160ms var(--ease), box-shadow 160ms var(--ease);
+      }
+      .poster-pin-btn[aria-pressed='true'] .poster-pin-dot {
+        opacity: 1;
+        box-shadow: 0 0 6px rgba(92, 196, 152, 0.7);
+      }
+      .poster-stage {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px 0 48px;
+        text-align: center;
+      }
+      .poster-focus-core {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: fit-content;
+        max-width: min(556px, 94vw);
+        padding: 4px 16px 6px;
+      }
+      .poster-artwork-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        display: inline-grid;
+        place-items: center;
+        color: #e7eeea;
+        padding: 2px 4px;
+        border-radius: var(--r-md);
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .poster-artwork-btn > * {
+        grid-area: 1 / 1;
+      }
+      .poster-artwork {
+        width: min(520px, 90vw);
+        max-width: 100%;
+        aspect-ratio: 540 / 236;
+        height: auto;
+        display: block;
+      }
+      html[data-lp-pinned='true'] .poster-artwork-ssr,
+      .poster-artwork-btn[data-canvas-ready='true'] .poster-artwork-ssr {
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .poster-identity-tap {
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .poster-center-identity {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 560px;
+      }
+      .poster-title {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: clamp(2.15rem, 4vw, 2.85rem);
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-indent: 0.18em;
+        line-height: 1.15;
+        color: #f4f7f5;
+      }
+      .poster-copy {
+        margin: 14px 0 0;
+        font-size: 1rem;
+        font-weight: 400;
+        color: #bfd0c6;
+        letter-spacing: 0.03em;
+        line-height: 1.6;
+      }
+      .poster-entry {
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .poster-enter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 46px;
+        padding: 0 28px;
+        border-radius: var(--r-sm);
+        border: 1px solid #f2f5f1;
+        background: #f2f5f1;
+        color: #0b1f16;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+      }
+      .poster-enter-btn:hover {
+        background: #ffffff;
+        border-color: #ffffff;
+      }
+      .poster-enter-arrow {
+        transition: transform 180ms var(--ease);
+      }
+      .poster-enter-btn:hover .poster-enter-arrow {
+        transform: translateX(3px);
+      }
+      .poster-skip-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: transparent;
+        padding: 5px 8px;
+        border-radius: var(--r-xs);
+        font-size: 12.5px;
+        color: #82968a;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+        transition: color 130ms var(--ease);
+      }
+      .poster-skip-box {
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        border: 1px solid #596f62;
+        background: transparent;
+        position: relative;
+        transition: background-color 130ms var(--ease), border-color 130ms var(--ease);
+      }
+      .poster-skip-btn[aria-pressed='true'] .poster-skip-box {
+        border-color: #5cc498;
+        background: #5cc498;
+      }
+      .poster-skip-btn[aria-pressed='true'] .poster-skip-box::after {
+        content: '';
+        position: absolute;
+        left: 3.5px;
+        top: 1px;
+        width: 4px;
+        height: 7.5px;
+        border: solid #071f16;
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+      }
+      .poster-skip-btn:hover,
+      .poster-skip-btn[aria-pressed='true'] {
+        color: #d1e0d7;
+      }
+      .poster-colophon {
+        margin-top: auto;
+        padding-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 10px;
+        font-size: 11.5px;
+        color: rgba(231, 238, 234, 0.56);
+        letter-spacing: 0.01em;
+      }
+      .poster-colophon a {
+        color: rgba(231, 238, 234, 0.72);
+        text-decoration: none;
+        transition: color 120ms var(--ease);
+      }
+      .poster-colophon a:hover {
+        color: #e7eeea;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 767px) {
+        .poster-inner { padding: 18px 16px 24px; }
+        .poster-stage { gap: 12px; padding: 12px 0 28px; }
+        .poster-focus-core { gap: 16px; padding: 6px 8px; }
+        .poster-artwork { width: min(372px, 94vw); }
+        .poster-colophon { flex-direction: column; gap: 6px; }
+        .poster-colophon-sep-primary { display: none; }
+        .poster-colophon-links { display: inline-flex; align-items: center; gap: 10px; }
+      }
+    </style>
+  </head>
 
-      <div class="poster-stage" id="poster-stage">
-        <div class="poster-focus-core" id="lp-focus-core">
+  <body>
+    <main
+      class="poster-lp"
+      id="poster-lp"
+      data-assembled="false"
+      data-hover="false"
+      data-timeline-url={timelineUrl}
+    >
+      <div class="poster-inner">
+        <header class="poster-top">
           <button
             type="button"
-            class="poster-artwork-btn"
-            id="lp-artwork-trigger"
+            id="lp-pin-btn"
+            class="poster-pin-btn"
             aria-pressed="false"
-            aria-label="循環する渦巻銀河を大学の線図へ収束し、クリックであらましをひらく"
-            title="クリックしてあらましをひらく"
+            aria-label="図の整列を固定"
+            title="図の整列を固定"
           >
-            <canvas
-              id="lp-galaxy-canvas"
-              class="poster-artwork poster-artwork-canvas"
-              width="540"
-              height="236"
-              role="img"
-              aria-label="渦巻銀河のように循環する光の粒子が、並木道・日本の大学時計台・線表の順に結像する図"
-            ></canvas>
+            <span class="poster-pin-dot" aria-hidden="true"></span>
+            <span id="lp-pin-label">整列固定</span>
           </button>
+        </header>
 
-          <div class="poster-center-identity">
-            <div class="poster-identity-tap" id="lp-identity-tap">
-              <h1 class="poster-title">{dataset.site.title}</h1>
-              <p class="poster-copy">大学関係者のための高等教育政策ログ</p>
-            </div>
+        <div class="poster-stage" id="poster-stage">
+          <div class="poster-focus-core" id="lp-focus-core">
+            <button
+              type="button"
+              class="poster-artwork-btn"
+              id="lp-artwork-trigger"
+              aria-pressed="false"
+              aria-label="循環する渦巻銀河を大学の線図へ収束し、クリックであらましをひらく"
+              title="クリックしてあらましをひらく"
+            >
+              <Fragment set:html={initialGalaxySvg} />
+              <canvas
+                id="lp-galaxy-canvas"
+                class="poster-artwork poster-artwork-canvas"
+                width="540"
+                height="236"
+                role="img"
+                aria-label="渦巻銀河のように循環する光の粒子が、並木道・日本の大学時計台・線表の順に結像する図"
+              ></canvas>
+            </button>
 
-            <div class="poster-entry">
-              <a href={consoleUrl} class="poster-enter-btn" id="lp-enter-btn">
-                <span>あらましをひらく</span>
-                <svg class="poster-enter-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                  <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
-                </svg>
-              </a>
+            <div class="poster-center-identity">
+              <div class="poster-identity-tap" id="lp-identity-tap">
+                <h1 class="poster-title">{dataset.site.title}</h1>
+                <p class="poster-copy">{description}</p>
+              </div>
+
+              <div class="poster-entry">
+                <a href={timelineUrl} class="poster-enter-btn" id="lp-enter-btn">
+                  <span>あらましをひらく</span>
+                  <svg class="poster-enter-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
+
+          <button type="button" id="lp-skip-btn" class="poster-skip-btn" aria-pressed="false">
+            <span class="poster-skip-box" aria-hidden="true"></span>
+            <span>次回から直接ひらく</span>
+          </button>
         </div>
 
-        <button type="button" id="lp-skip-btn" class="poster-skip-btn" aria-pressed="false">
-          <span class="poster-skip-box" aria-hidden="true"></span>
-          <span>次回から直接ひらく</span>
-        </button>
+        <footer class="poster-colophon" aria-label="サイト情報">
+          <span class="poster-colophon-creator">
+            <span>制作</span>
+            <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="poster-creator-link" aria-label="gmoriki（森木銀河）の公式サイトへ">
+              <img src={withBase('/gmoriki-wordmark-dark.svg')} alt="gmoriki" class="poster-creator-wordmark" width="44" height="15" decoding="async" />
+              <span>森木銀河</span>
+            </a>
+          </span>
+          <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>
+          <span class="poster-colophon-links">
+            <a href={withBase('/about/')}>あらましについて</a>
+            <span class="poster-colophon-sep" aria-hidden="true">·</span>
+            <a href={withBase('/terms/')}>利用規約・プライバシー</a>
+          </span>
+        </footer>
       </div>
+    </main>
 
-      <footer class="poster-colophon" aria-label="サイト情報">
-        <span>制作：<a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">森木銀河（gmoriki）</a></span>
-        <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>
-        <span class="poster-colophon-links">
-          <a href={withBase('/about/')}>あらましについて</a>
-          <span class="poster-colophon-sep" aria-hidden="true">·</span>
-          <a href={withBase('/terms/')}>利用規約・プライバシー</a>
-        </span>
-      </footer>
-    </div>
-  </main>
+    <script>
+      import { initLpGalaxy } from '../lib/lpGalaxyEngine';
 
-  <script>
-    import { initLpGalaxy } from '../lib/lpGalaxyEngine';
+      const PREF_KEY = 'aramashi:prefs:v1';
+      const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
+      type LpPrefs = { skipLp?: boolean; pinLpCampus?: boolean; [key: string]: unknown };
 
-    const PREF_KEY = 'mitooshi:prefs:v1';
-    type LpPrefs = { skipLp?: boolean; pinLpCampus?: boolean; [key: string]: unknown };
-
-    function getPrefs(): LpPrefs {
-      try {
-        return JSON.parse(localStorage.getItem(PREF_KEY) || '{}') as LpPrefs;
-      } catch {
-        return {};
+      function getPrefs(): LpPrefs {
+        try {
+          let raw = localStorage.getItem(PREF_KEY);
+          if (raw === null) {
+            raw = localStorage.getItem(LEGACY_PREF_KEY);
+            if (raw !== null) {
+              localStorage.setItem(PREF_KEY, raw);
+              localStorage.removeItem(LEGACY_PREF_KEY);
+            }
+          }
+          return JSON.parse(raw || '{}') as LpPrefs;
+        } catch {
+          return {};
+        }
       }
-    }
 
-    function setPrefs(patch: LpPrefs): void {
-      try {
-        localStorage.setItem(PREF_KEY, JSON.stringify({ ...getPrefs(), ...patch }));
-      } catch {}
-    }
-
-    const lpRoot = document.getElementById('poster-lp');
-    const consoleUrl = lpRoot?.getAttribute('data-console-url') || '/console/';
-    const pinBtn = document.getElementById('lp-pin-btn');
-    const pinLabel = document.getElementById('lp-pin-label');
-    const skipBtn = document.getElementById('lp-skip-btn');
-    const focusCore = document.getElementById('lp-focus-core');
-    const artworkTrigger = document.getElementById('lp-artwork-trigger');
-    const identityTap = document.getElementById('lp-identity-tap');
-    const canvas = document.getElementById('lp-galaxy-canvas') as HTMLCanvasElement | null;
-
-    const prefs = getPrefs();
-    const fineHoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let isPinned = Boolean(prefs.pinLpCampus);
-    let isTapped = false;
-    let isHovered = false;
-    let isFocused = false;
-
-    const galaxy = canvas ? initLpGalaxy(canvas, isPinned) : null;
-
-    function syncVisualState(): void {
-      const assembled = isPinned || isTapped;
-      const hovering = isHovered || isFocused;
-      lpRoot?.setAttribute('data-assembled', String(assembled));
-      lpRoot?.setAttribute('data-hover', String(hovering));
-      artworkTrigger?.setAttribute('aria-pressed', String(assembled));
-      if (pinBtn && pinLabel) {
-        pinBtn.setAttribute('aria-pressed', String(assembled));
-        pinLabel.textContent = assembled ? '整列固定中' : '整列固定';
+      function setPrefs(patch: LpPrefs): void {
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify({ ...getPrefs(), ...patch }));
+        } catch {}
       }
-      galaxy?.setAssembled(assembled || hovering);
-    }
 
-    function syncSkipUi(on: boolean): void {
-      if (!skipBtn) return;
-      skipBtn.setAttribute('aria-pressed', String(on));
-    }
+      const lpRoot = document.getElementById('poster-lp');
+      const timelineUrl = lpRoot?.getAttribute('data-timeline-url') || '/timeline/';
+      const pinBtn = document.getElementById('lp-pin-btn');
+      const pinLabel = document.getElementById('lp-pin-label');
+      const skipBtn = document.getElementById('lp-skip-btn');
+      const focusCore = document.getElementById('lp-focus-core');
+      const artworkTrigger = document.getElementById('lp-artwork-trigger');
+      const identityTap = document.getElementById('lp-identity-tap');
+      const canvas = document.getElementById('lp-galaxy-canvas') as HTMLCanvasElement | null;
 
-    function toggleTapConvergence(): void {
-      if (isPinned) {
-        isPinned = false;
-        isTapped = false;
-        setPrefs({ pinLpCampus: false });
-      } else {
-        isTapped = !isTapped;
+      const prefs = getPrefs();
+      const fineHoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+      let isPinned = Boolean(prefs.pinLpCampus);
+      let isTapped = false;
+      let isHovered = false;
+      let isFocused = false;
+
+      const galaxy = canvas ? initLpGalaxy(canvas, isPinned) : null;
+
+      function syncVisualState(): void {
+        const assembled = isPinned || isTapped;
+        const hovering = isHovered || isFocused;
+        lpRoot?.setAttribute('data-assembled', String(assembled));
+        lpRoot?.setAttribute('data-hover', String(hovering));
+        artworkTrigger?.setAttribute('aria-pressed', String(assembled));
+        if (pinBtn && pinLabel) {
+          pinBtn.setAttribute('aria-pressed', String(assembled));
+          pinLabel.textContent = assembled ? '整列固定中' : '整列固定';
+        }
+        galaxy?.setAssembled(assembled || hovering);
       }
-      if (!isTapped) {
+
+      function syncSkipUi(on: boolean): void {
+        if (!skipBtn) return;
+        skipBtn.setAttribute('aria-pressed', String(on));
+      }
+
+      function toggleTapConvergence(): void {
+        if (isPinned) {
+          isPinned = false;
+          isTapped = false;
+          setPrefs({ pinLpCampus: false });
+        } else {
+          isTapped = !isTapped;
+        }
+        if (!isTapped) {
+          isHovered = false;
+          isFocused = false;
+        }
+        syncVisualState();
+      }
+
+      focusCore?.addEventListener('mouseenter', () => {
+        if (!fineHoverMq.matches) return;
+        isHovered = true;
+        syncVisualState();
+      });
+      focusCore?.addEventListener('mouseleave', () => {
+        if (!fineHoverMq.matches) return;
         isHovered = false;
-        isFocused = false;
-      }
-      syncVisualState();
-    }
-
-    // Desktop fine pointer: hover tight center core (galaxy + title + CTA) to converge
-    focusCore?.addEventListener('mouseenter', () => {
-      if (!fineHoverMq.matches) return;
-      isHovered = true;
-      syncVisualState();
-    });
-    focusCore?.addEventListener('mouseleave', () => {
-      if (!fineHoverMq.matches) return;
-      isHovered = false;
-      syncVisualState();
-    });
-    focusCore?.addEventListener('focusin', () => {
-      if (!fineHoverMq.matches) return;
-      isFocused = true;
-      syncVisualState();
-    });
-    focusCore?.addEventListener('focusout', (e) => {
-      const rel = e.relatedTarget instanceof Node ? e.relatedTarget : null;
-      if (focusCore && (!rel || !focusCore.contains(rel))) {
-        isFocused = false;
         syncVisualState();
-      }
-    });
+      });
+      focusCore?.addEventListener('focusin', () => {
+        if (!fineHoverMq.matches) return;
+        isFocused = true;
+        syncVisualState();
+      });
+      focusCore?.addEventListener('focusout', (e) => {
+        const rel = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+        if (focusCore && (!rel || !focusCore.contains(rel))) {
+          isFocused = false;
+          syncVisualState();
+        }
+      });
 
-    // Click converged university diagram to enter main console; otherwise converge first (mobile tap)
-    artworkTrigger?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isConverged = isPinned || isTapped || isHovered || isFocused;
-      if (isConverged) {
-        window.location.href = consoleUrl;
-        return;
-      }
-      toggleTapConvergence();
-    });
-    identityTap?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleTapConvergence();
-    });
+      artworkTrigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isConverged = isPinned || isTapped || isHovered || isFocused;
+        if (isConverged) {
+          window.location.href = timelineUrl;
+          return;
+        }
+        toggleTapConvergence();
+      });
+      identityTap?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTapConvergence();
+      });
 
-    // Tap outside core disperses transient tap convergence back into circulating spiral galaxy
-    lpRoot?.addEventListener('click', (e) => {
-      const t = e.target instanceof Element ? e.target : null;
-      if (!t || t.closest('#lp-focus-core, #lp-pin-btn, #lp-skip-btn, .poster-colophon')) return;
-      if (isTapped && !isPinned) {
+      lpRoot?.addEventListener('click', (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        if (!t || t.closest('#lp-focus-core, #lp-pin-btn, #lp-skip-btn, .poster-colophon')) return;
+        if (isTapped && !isPinned) {
+          isTapped = false;
+          syncVisualState();
+        }
+      });
+
+      syncVisualState();
+      syncSkipUi(Boolean(prefs.skipLp));
+
+      pinBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = !(isPinned || isTapped);
+        isPinned = next;
         isTapped = false;
+        setPrefs({ pinLpCampus: next });
         syncVisualState();
-      }
-    });
+      });
 
-    syncVisualState();
-    syncSkipUi(Boolean(prefs.skipLp));
+      skipBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = !Boolean(getPrefs().skipLp);
+        setPrefs({ skipLp: next });
+        syncSkipUi(next);
+      });
 
-    pinBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const next = !(isPinned || isTapped);
-      isPinned = next;
-      isTapped = false;
-      setPrefs({ pinLpCampus: next });
-      syncVisualState();
-    });
-
-    skipBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const next = !Boolean(getPrefs().skipLp);
-      setPrefs({ skipLp: next });
-      syncSkipUi(next);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      const t = e.target;
-      if (t instanceof HTMLElement && (t.tagName === 'BUTTON' || t.tagName === 'A')) return;
-      window.location.href = consoleUrl;
-    });
-  </script>
-</BaseLayout>
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        const t = e.target;
+        if (t instanceof HTMLElement && (t.tagName === 'BUTTON' || t.tagName === 'A')) return;
+        window.location.href = timelineUrl;
+      });
+    </script>
+  </body>
+</html>

@@ -7,6 +7,7 @@ import { dataset, withBase } from '../lib/data';
   title="ページが見つかりません"
   description={`${dataset.site.title} — お探しのページは移動または削除された可能性があります。`}
   currentPath="/404/"
+  noindex={true}
 >
   <main class="detail-shell notfound-shell">
     <div class="notfound-code tabular">404</div>
@@ -15,7 +16,7 @@ import { dataset, withBase } from '../lib/data';
       URLが変わったか、該当する記録が存在しない可能性があります。
     </p>
     <div class="notfound-actions">
-      <a href={withBase('/console/')} class="src-btn is-primary">年表を開く</a>
+      <a href={withBase('/timeline/')} class="src-btn is-primary">年表を開く</a>
       <a href={withBase('/themes/')} class="text-link">テーマ一覧</a>
       <a href={withBase('/')} class="text-link">トップへ</a>
     </div>

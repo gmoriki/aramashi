@@ -9,6 +9,8 @@ interface Props {
   currentPath?: string;
   minimalChrome?: boolean;
   workspaceChrome?: boolean;
+  noindex?: boolean;
+  extraJsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -17,7 +19,10 @@ const {
   currentPath = '/',
   minimalChrome = false,
   workspaceChrome = false,
+  noindex = false,
+  extraJsonLd,
 } = Astro.props;
+const extraJsonLdList = extraJsonLd ? (Array.isArray(extraJsonLd) ? extraJsonLd : [extraJsonLd]) : [];
 
 const fullTitle =
   title === dataset.site.title ? `${title} — ${dataset.site.subtitle}` : `${title} | ${dataset.site.title}`;
@@ -25,16 +30,21 @@ const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
 const recentUpdates = dataset.recentUpdates;
 const latestUpdateKey = recentUpdates?.latestEnrichedAt || dataset.collectedAt || dataset.generatedAt || '';
 const lastCollectedLabel = formatDateTimeShort(recentUpdates?.collectedAt || dataset.collectedAt || '');
-const latestEnrichedDay = recentUpdates?.latestEnrichedDate || '';
 const updateDays = (recentUpdates?.days || []).slice(0, 3);
 const recentHeldMeetings = (recentUpdates?.recentMeetings || []).slice(0, 4);
-const updateCoverage = recentUpdates?.coverage;
 const daily14 = recentUpdates?.daily14 || [];
 const daily14Max = Math.max(1, ...daily14.map((d) => d.enrichedCount + d.meetingCount));
 const latestDayCount = updateDays[0]?.count || 0;
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
 const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
+const councilById = new Map(dataset.councils.map((c) => [c.id, c]));
+const councilGroupsWithItems = dataset.councilGroups.map((g) => ({
+  ...g,
+  councils: g.councilIds
+    .map((id) => councilById.get(id))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c)),
+}));
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -53,7 +63,7 @@ const siteJsonLd = {
 ---
 
 <!doctype html>
-<html lang="ja" data-theme="light">
+<html lang="ja" data-theme="light" data-sidebar={workspaceChrome ? 'open' : 'collapsed'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,12 +71,16 @@ const siteJsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="森木銀河 (gmoriki)" />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
     <meta property="og:site_name" content={dataset.site.title} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />
@@ -79,16 +93,37 @@ const siteJsonLd = {
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
+    <link rel="alternate" type="application/atom+xml" title={`${dataset.site.title} 更新フィード`} href={withBase('/feed.xml')} />
     <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
+    {extraJsonLdList.map((ld) => (
+      <script type="application/ld+json" set:html={safeJsonForScript(ld)} />
+    ))}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
-    <script is:inline>
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600&display=swap"
+      />
+    </noscript>
+    <script is:inline define:vars={{ workspaceChrome }}>
       try {
-        const raw = localStorage.getItem('mitooshi:prefs:v1');
+        let raw = localStorage.getItem('aramashi:prefs:v1');
+        if (raw === null) {
+          raw = localStorage.getItem('mitooshi:prefs:v1');
+          if (raw !== null) {
+            localStorage.setItem('aramashi:prefs:v1', raw);
+            localStorage.removeItem('mitooshi:prefs:v1');
+          }
+        }
         if (raw) {
           const p = JSON.parse(raw);
           if (p.theme === 'dark' || p.theme === 'light') {
@@ -97,339 +132,656 @@ const siteJsonLd = {
           if (p.density === 'compact' || p.density === 'comfortable') {
             document.documentElement.setAttribute('data-density', p.density);
           }
+          if (workspaceChrome && typeof p.sidebarCollapsed === 'boolean') {
+            document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
+          }
         }
       } catch {}
     </script>
   </head>
   <body>
-    {!minimalChrome && (
-      <header class="ws-masthead">
-        <div class="ws-masthead-inner">
-          <a href={withBase('/?lp=1')} class="brand">
-            <BrandMark size={22} class="brand-mark-sm" />
-            <span>{dataset.site.title}</span>
-          </a>
+    {minimalChrome ? (
+      <slot />
+    ) : (
+      <div class="app-shell" id="app-shell">
+        <a href="#main-content" class="skip-link">本文へスキップ</a>
+        <div class="sb-backdrop" id="sb-backdrop" aria-hidden="true"></div>
 
-          {workspaceChrome ? (
-            <nav id="cat-rail" class="cat-rail" role="tablist" aria-label="所管機関とテーマ">
-              <button type="button" class="cat-group-tab" data-group="all" role="tab" aria-selected="true">
-                <span>すべて</span>
-              </button>
-              {dataset.councilGroups.map((g) => (
-                <button type="button" class="cat-group-tab" data-group={g.id} role="tab" aria-selected="false">
-                  <span>{g.name}</span>
-                </button>
-              ))}
-              <span class="ws-rail-sep" aria-hidden="true"></span>
-              <a
-                href={withBase('/themes/')}
-                class="cat-group-tab"
-                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
-              >
-                <span>テーマ一覧</span>
+        <!-- Left Collapsible Sidebar -->
+        <aside class="app-sidebar" id="app-sidebar" aria-label="ナビゲーションと絞り込み">
+          <div class="sb-inner">
+            <div class="sb-head">
+              <a href={withBase('/?lp=1')} class="brand sb-brand">
+                <BrandMark size={22} class="brand-mark-sm" />
+                <span>{dataset.site.title}</span>
               </a>
-              <a
-                href={withBase('/about/')}
-                class="cat-group-tab ws-rail-mobile-only"
-                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
-              >
-                <span>あらましについて</span>
-              </a>
-            </nav>
-          ) : (
-            <nav class="cat-rail" aria-label="所管機関とテーマ">
-              <a href={withBase('/console/')} class="cat-group-tab">
-                <span>すべて</span>
-              </a>
-              {dataset.councilGroups.map((g) => (
-                <a href={withBase(`/console/?group=${g.id}`)} class="cat-group-tab">
-                  <span>{g.name}</span>
-                </a>
-              ))}
-              <span class="ws-rail-sep" aria-hidden="true"></span>
-              <a
-                href={withBase('/themes/')}
-                class="cat-group-tab"
-                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
-              >
-                <span>テーマ一覧</span>
-              </a>
-              <a
-                href={withBase('/about/')}
-                class="cat-group-tab ws-rail-mobile-only"
-                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
-              >
-                <span>あらましについて</span>
-              </a>
-            </nav>
-          )}
-
-          <div class="ws-masthead-right">
-            {workspaceChrome && (
               <button
                 type="button"
-                id="period-trigger-mobile"
-                class="period-trigger period-trigger-mobile tabular"
-                aria-haspopup="true"
-                aria-expanded="false"
-                aria-controls="period-popover"
+                id="sb-collapse-btn"
+                class="sb-icon-btn"
+                title="サイドバーを閉じる (⌘\)"
+                aria-label="サイドバーを閉じる"
               >
-                <span data-period-label>直近3ヶ月</span>
-                <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.35" />
+                  <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.35" />
                 </svg>
               </button>
-            )}
+            </div>
 
-            <a
-              href={withBase('/about/')}
-              class="ws-quiet-link ws-about-link"
-              aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
-                <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
-              </svg>
-              <span>あらましについて</span>
-            </a>
+            <!-- Scrollable Upper Area: Council Tree + Calm Filters -->
+            <div class="sb-scroll">
+              <div class="sb-section">
+                <div class="sb-section-label">所管機関</div>
 
-            <span class="ws-masthead-sep" aria-hidden="true"></span>
+                <nav id="cat-rail" class="sb-tree" aria-label="所管機関と会議体">
+                  {workspaceChrome ? (
+                    <button
+                      type="button"
+                      class="sb-item sb-item-all"
+                      data-group="all"
+                      aria-selected="true"
+                    >
+                      <span class="sb-item-text">すべての会議体</span>
+                    </button>
+                  ) : (
+                    <a href={withBase('/timeline/')} class="sb-item sb-item-all">
+                      <span class="sb-item-text">すべての会議体</span>
+                    </a>
+                  )}
 
-            <div class="updates-trigger-wrap">
-              <button
-                type="button"
-                id="updates-trigger-btn"
-                class="updates-trigger-btn"
-                aria-haspopup="true"
-                aria-expanded="false"
-                aria-controls="updates-popover"
-                aria-label="更新履歴を開く"
-                title={`更新履歴（最終巡回 ${lastCollectedLabel}）`}
+                  {councilGroupsWithItems.map((g) => {
+                    const councils = g.councils;
+                    const hasMultiple = councils.length > 1;
+                    return (
+                      <div class="sb-tree-group" data-tree-group={g.id} data-expanded="false">
+                        <div class="sb-tree-row">
+                          {hasMultiple ? (
+                            <button
+                              type="button"
+                              class="sb-caret-btn"
+                              data-tree-toggle={g.id}
+                              aria-expanded="false"
+                              aria-label={`${g.name}の会議体を展開`}
+                            >
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </button>
+                          ) : (
+                            <span class="sb-caret-spacer" aria-hidden="true"></span>
+                          )}
+
+                          {workspaceChrome ? (
+                            <button
+                              type="button"
+                              class="sb-item sb-group-btn"
+                              data-group={g.id}
+                              aria-selected="false"
+                            >
+                              <span class="sb-item-text">{g.name}</span>
+                            </button>
+                          ) : (
+                            <a href={withBase(`/timeline/?group=${g.id}`)} class="sb-item sb-group-btn">
+                              <span class="sb-item-text">{g.name}</span>
+                            </a>
+                          )}
+                        </div>
+
+                        {hasMultiple && (
+                          <div class="sb-tree-children" data-tree-children={g.id}>
+                            {councils.map((c) =>
+                              workspaceChrome ? (
+                                <button
+                                  type="button"
+                                  class="sb-child-item"
+                                  data-tree-council={c.id}
+                                  data-tree-parent={g.id}
+                                  aria-selected="false"
+                                  title={c.fullName}
+                                >
+                                  <span class="sb-item-text">{c.name}</span>
+                                </button>
+                              ) : (
+                                <a
+                                  href={withBase(`/timeline/?council=${c.id}`)}
+                                  class="sb-child-item"
+                                  title={c.fullName}
+                                >
+                                  <span class="sb-item-text">{c.name}</span>
+                                </a>
+                              ),
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              {workspaceChrome && (
+                <div class="sb-section sb-section-divider" id="sb-filters-section">
+                  <div class="sb-section-head">
+                    <span class="sb-section-label">絞り込み</span>
+                    <button type="button" id="dock-reset-filters" class="sb-mini-action hidden">
+                      解除
+                    </button>
+                  </div>
+
+                  <label class="sb-check-row">
+                    <input type="checkbox" id="dock-unread-only" class="sb-checkbox" />
+                    <span>未確認のみ</span>
+                  </label>
+
+                  <details class="sb-accordion" id="sb-more-filters">
+                    <summary class="sb-accordion-summary">
+                      <span>公開状況・局面・部署・テーマ</span>
+                      <svg class="sb-acc-caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </summary>
+
+                    <div class="sb-accordion-body" id="sb-filter-chips-host">
+                      <div class="sb-subfilter-group">
+                        <div class="sb-subfilter-label">公開状況</div>
+                        <div class="dock-chips" id="dock-status-chips">
+                          <button type="button" class="dock-chip" data-f-status="" aria-pressed="true">すべて</button>
+                          <button type="button" class="dock-chip" data-f-status="detailed" aria-pressed="false">要点あり</button>
+                          <button type="button" class="dock-chip" data-f-status="pending" aria-pressed="false">資料公開</button>
+                          <button type="button" class="dock-chip" data-f-status="materials_only" aria-pressed="false">資料のみ</button>
+                          <button type="button" class="dock-chip" data-f-status="published" aria-pressed="false">議事録済</button>
+                        </div>
+                      </div>
+
+                      <div class="sb-subfilter-group">
+                        <div class="sb-subfilter-label">局面</div>
+                        <div class="dock-chips" id="dock-phase-chips">
+                          <button type="button" class="dock-chip" data-f-phase="" aria-pressed="true">すべて</button>
+                          {dataset.phases.map((p) => (
+                            <button type="button" class="dock-chip" data-f-phase={p} aria-pressed="false">{p}</button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div class="sb-subfilter-group">
+                        <div class="sb-subfilter-label">関係部署</div>
+                        <div class="dock-chips" id="dock-dept-chips">
+                          <button type="button" class="dock-chip" data-f-dept="" aria-pressed="true">すべて</button>
+                          {dataset.departments.map((d) => (
+                            <button type="button" class="dock-chip" data-f-dept={d} aria-pressed="false">{d}</button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div class="sb-subfilter-group">
+                        <div class="sb-subfilter-label">テーマ</div>
+                        <div class="dock-chips" id="dock-theme-chips">
+                          <button type="button" class="dock-chip" data-f-theme="" aria-pressed="true">すべて</button>
+                          {dataset.themes.map((t) => (
+                            <button type="button" class="dock-chip" data-f-theme={t.slug} aria-pressed="false">{t.shortTitle}</button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              )}
+            </div>
+
+            <!-- Anchored Lower Utility Navigation -->
+            <div class="sb-bottom-nav">
+              {workspaceChrome ? (
+                <button
+                  type="button"
+                  class="sb-nav-item sb-visuals-feature"
+                  id="sb-visuals-btn"
+                  data-dock-view="visuals"
+                  aria-selected="false"
+                  title="図解ギャラリー (4)"
+                >
+                  <span class="sb-visuals-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="9" width="3" height="5" rx="0.6" fill="currentColor" opacity="0.45" />
+                      <rect x="6.5" y="5.5" width="3" height="8.5" rx="0.6" fill="currentColor" opacity="0.72" />
+                      <rect x="11" y="2" width="3" height="12" rx="0.6" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span class="sb-visuals-copy">
+                    <span class="sb-visuals-title">図解ギャラリー</span>
+                    <span class="sb-visuals-sub">26年の推移を5図で一望</span>
+                  </span>
+                  <span class="sb-visuals-arrow" aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <a href={withBase('/timeline/?view=visuals')} class="sb-nav-item sb-visuals-feature">
+                  <span class="sb-visuals-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="9" width="3" height="5" rx="0.6" fill="currentColor" opacity="0.45" />
+                      <rect x="6.5" y="5.5" width="3" height="8.5" rx="0.6" fill="currentColor" opacity="0.72" />
+                      <rect x="11" y="2" width="3" height="12" rx="0.6" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span class="sb-visuals-copy">
+                    <span class="sb-visuals-title">図解ギャラリー</span>
+                    <span class="sb-visuals-sub">26年の推移を5図で一望</span>
+                  </span>
+                  <span class="sb-visuals-arrow" aria-hidden="true">→</span>
+                </a>
+              )}
+
+              <a
+                href={withBase('/themes/')}
+                class="sb-nav-item"
+                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
               >
-                <span class="updates-bell-wrap" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2.5" y="3" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                  <line x1="5" y1="6.2" x2="11" y2="6.2" stroke="currentColor" stroke-width="1.3" />
+                  <line x1="5" y1="9.2" x2="9.5" y2="9.2" stroke="currentColor" stroke-width="1.3" />
+                </svg>
+                <span class="sb-item-text">テーマ一覧</span>
+              </a>
+
+              <a
+                href={withBase('/about/')}
+                class="sb-nav-item"
+                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                  <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
+                </svg>
+                <span class="sb-item-text">あらましについて</span>
+              </a>
+
+              {workspaceChrome && (
+                <button
+                  type="button"
+                  id="dock-settings-btn"
+                  class="sb-nav-item"
+                  title="表示設定 (⌘,)"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
                     <path
-                      d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.02-.58 3.22-1.22 4.02a.65.65 0 0 0 .5 1.06h8.94a.65.65 0 0 0 .5-1.06c-.64-.8-1.22-2-1.22-4.02A3.75 3.75 0 0 0 8 2Z"
+                      d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linecap="square"
+                    />
+                  </svg>
+                  <span class="sb-item-text">表示設定</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Right Column: Single-Row Topbar + Content (+ Footer on Editorial Pages Only) -->
+        <div class="app-main" id="app-main">
+          <header class="app-topbar" id="app-topbar">
+            <div class="app-topbar-inner">
+              <div class="app-topbar-left">
+                <button
+                  type="button"
+                  id="sb-expand-btn"
+                  class="sb-expand-btn"
+                  title="サイドバーを開く (⌘\)"
+                  aria-label="サイドバーを開く"
+                  aria-controls="app-sidebar"
+                  aria-expanded={workspaceChrome ? 'true' : 'false'}
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4" />
+                    <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                  <span class="sb-expand-label">サイドバー</span>
+                </button>
+
+                <a href={withBase('/?lp=1')} class="brand app-topbar-brand">
+                  <BrandMark size={20} class="brand-mark-sm" />
+                  <span>{dataset.site.title}</span>
+                </a>
+
+                <span class="app-topbar-divider" aria-hidden="true"></span>
+
+                {workspaceChrome ? (
+                  <>
+                    <div class="app-topbar-context" id="ws-topbar-context">
+                      <div id="council-combo" class="council-combo" data-active="false">
+                        <button
+                          type="button"
+                          id="council-trigger"
+                          class="tb-scope-trigger"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                          aria-controls="council-popover"
+                          title="会議体を切り替え"
+                        >
+                          <span id="council-trigger-val" class="tb-scope-val">すべての会議体</span>
+                          <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          id="council-clear-btn"
+                          class="council-clear hidden"
+                          aria-label="絞り込みを解除"
+                          title="すべてに戻す"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <a id="ws-official-link" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">
+                        公式ページ
+                      </a>
+                      <span id="ws-meta-inline" class="ws-meta-inline tabular"></span>
+                    </div>
+                    <span id="ws-topbar-visuals-title" class="app-topbar-page-title hidden">図解ギャラリー</span>
+                  </>
+                ) : (
+                  <span class="app-topbar-page-title">{title !== dataset.site.title ? title : ''}</span>
+                )}
+              </div>
+
+              <div class="app-topbar-right">
+                {workspaceChrome && (
+                  <div class="app-topbar-controls" id="ws-topbar-controls">
+                    <div id="axis-segmented" class="segmented-quiet" role="group" aria-label="年表の軸">
+                      <button type="button" class="seg-quiet-btn" data-axis="theme" aria-pressed="true">テーマ別</button>
+                      <button type="button" class="seg-quiet-btn" data-axis="council" aria-pressed="false">会議体別</button>
+                    </div>
+
+                    <button
+                      type="button"
+                      id="period-trigger-desktop"
+                      class="period-trigger tabular"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-controls="period-popover"
+                    >
+                      <span data-period-label>直近3ヶ月</span>
+                      <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+
+                    <div id="rm-pan-group" class="pan-group hidden" role="group" aria-label="時間軸を左右へ移動">
+                      <button type="button" class="pan-btn" data-pan="left" aria-label="過去へ移動" title="過去へ ([)">‹</button>
+                      <button type="button" class="pan-btn pan-today" data-pan="today" title="今日へ戻る (T)">今日</button>
+                      <button type="button" class="pan-btn" data-pan="right" aria-label="新しい方へ移動" title="新しい方へ (])">›</button>
+                    </div>
+
+                    <button
+                      type="button"
+                      id="period-trigger-mobile"
+                      class="period-trigger period-trigger-mobile tabular"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-controls="period-popover"
+                    >
+                      <span data-period-label>直近3ヶ月</span>
+                      <svg class="period-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+
+                    <span class="ws-masthead-sep" aria-hidden="true"></span>
+                  </div>
+                )}
+
+                <!-- Alert / Updates Bell: Always pinned at top-right -->
+                <div class="updates-trigger-wrap">
+                  <button
+                    type="button"
+                    id="updates-trigger-btn"
+                    class="updates-trigger-btn"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="updates-popover"
+                    aria-label="更新履歴を開く"
+                    title={`更新履歴（最終更新 ${lastCollectedLabel}）`}
+                  >
+                    <span class="updates-bell-wrap" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path
+                          d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.02-.58 3.22-1.22 4.02a.65.65 0 0 0 .5 1.06h8.94a.65.65 0 0 0 .5-1.06c-.64-.8-1.22-2-1.22-4.02A3.75 3.75 0 0 0 8 2Z"
+                          stroke="currentColor"
+                          stroke-width="1.35"
+                          stroke-linejoin="round"
+                        />
+                        <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                      </svg>
+                      <span class="updates-alert-dot"></span>
+                    </span>
+                    <span class="updates-trigger-label">更新</span>
+                  </button>
+
+                  <div id="updates-popover" class="updates-popover hidden" role="dialog" aria-label="更新履歴">
+                    <div class="updates-pop-head">
+                      <div class="updates-pop-title">更新履歴</div>
+                      <div class="updates-pop-status tabular">
+                        <span class="updates-status-dot" aria-hidden="true"></span>
+                        <span id="updates-pop-status-text">{lastCollectedLabel} 巡回</span>
+                      </div>
+                    </div>
+
+                    {daily14.length > 0 && (
+                      <div class="updates-pop-summary tabular">
+                        <div class="updates-mini-viz">
+                          <div class="updates-spark-block">
+                            <div class="updates-spark-head">
+                              <span class="updates-spark-label">直近14日の動き</span>
+                              <span class="updates-spark-legend">
+                                <span><i class="updates-leg-dot is-ai"></i>要点追加</span>
+                                <span><i class="updates-leg-dot is-hold"></i>会議開催</span>
+                              </span>
+                            </div>
+                            <div class="updates-spark-bars" role="img" aria-label="直近14日間の要点追加と会議開催数の推移">
+                              {daily14.map((d) => {
+                                const total = d.enrichedCount + d.meetingCount;
+                                const hHold = d.meetingCount > 0 ? Math.max(14, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
+                                const hAi = d.enrichedCount > 0 ? Math.max(18, Math.round((d.enrichedCount / daily14Max) * 100)) : 0;
+                                return (
+                                  <span
+                                    class="updates-spark-col"
+                                    title={`${d.date}: 要点追加 +${d.enrichedCount}件 / 開催 ${d.meetingCount}件`}
+                                  >
+                                    <span class="updates-spark-stack">
+                                      {hAi > 0 && <span class="updates-spark-seg is-ai" style={`height:${Math.min(100, hAi)}%;`}></span>}
+                                      {hHold > 0 && <span class="updates-spark-seg is-hold" style={`height:${Math.min(100, hHold)}%;`}></span>}
+                                      {total === 0 && <span class="updates-spark-seg is-zero"></span>}
+                                    </span>
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div class="updates-viz-link-row">
+                            <span class="updates-total-meta">毎朝 04:00 頃に自動更新</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div class="updates-pop-body">
+                      {updateDays.length > 0 && (
+                        <div class="updates-pop-section">
+                          <div class="updates-pop-sec-head">
+                            <span class="updates-pop-sec-label">要点まとめの追加</span>
+                            {latestDayCount > 0 && <span class="updates-pop-sec-badge tabular">最新 +{latestDayCount}件</span>}
+                          </div>
+                          {updateDays.map((day, idx) => {
+                            const limit = idx === 0 ? 5 : 2;
+                            const shown = day.items.slice(0, limit);
+                            const rest = day.count - shown.length;
+                            return (
+                              <div class="updates-day-group">
+                                <div class="updates-day-head tabular">
+                                  <span>{formatMonthDayJa(day.date)}</span>
+                                  <span class="updates-day-count">+{day.count}件</span>
+                                </div>
+                                <ul class="updates-item-list">
+                                  {shown.map((item) => (
+                                    <li>
+                                      <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
+                                        <div class="updates-item-meta">
+                                          <span class="updates-item-council">{item.councilName}</span>
+                                          <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}開催</span>
+                                        </div>
+                                        <div class="updates-item-headline">{item.headline}</div>
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                                {rest > 0 && (
+                                  <div class="updates-day-rest tabular">ほか {rest}件に要点まとめを追加</div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {recentHeldMeetings.length > 0 && (
+                        <div class="updates-pop-section">
+                          <div class="updates-pop-sec-head">
+                            <span class="updates-pop-sec-label">直近の開催会議</span>
+                            <span class="updates-pop-sec-badge is-subtle tabular">最新 {recentHeldMeetings.length}件</span>
+                          </div>
+                          <ul class="updates-item-list">
+                            {recentHeldMeetings.map((item) => (
+                              <li>
+                                <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
+                                  <div class="updates-item-meta">
+                                    <span class="updates-item-council">{item.councilName}</span>
+                                    <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}</span>
+                                    {item.hasDetailedSummary && <span class="updates-mini-tag">要点あり</span>}
+                                  </div>
+                                  <div class="updates-item-headline">{item.headline}</div>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="updates-pop-foot">
+                      <a href={withBase('/timeline/?view=archive')} class="updates-foot-link" data-updates-close>すべての会議を見る →</a>
+                      <a href={withBase('/feed.xml')} class="updates-foot-link" target="_blank" rel="noopener noreferrer">Atomフィード</a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Theme Toggle: Sun in dark mode, Moon in light mode -->
+                <button
+                  type="button"
+                  id={workspaceChrome ? 'ws-theme-btn' : 'theme-toggle-btn'}
+                  class="icon-btn ws-theme-btn ws-theme-ghost"
+                  title="外観切替 (D)"
+                  aria-label="外観切替"
+                >
+                  <svg class="theme-ico-moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M12.5 9.8A5 5 0 0 1 6.2 3.5a5.2 5.2 0 1 0 6.3 6.3Z"
                       stroke="currentColor"
                       stroke-width="1.35"
                       stroke-linejoin="round"
                     />
-                    <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
                   </svg>
-                  <span class="updates-alert-dot"></span>
-                </span>
-                <span class="updates-trigger-label">更新</span>
-              </button>
+                  <svg class="theme-ico-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4" />
+                    <path
+                      d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linecap="square"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </header>
 
-              <div id="updates-popover" class="updates-popover hidden" role="dialog" aria-label="更新履歴">
-                <div class="updates-pop-head">
-                  <div class="updates-pop-title">更新履歴</div>
-                  <div class="updates-pop-status tabular">
-                    <span class="updates-status-dot" aria-hidden="true"></span>
-                    <span>{lastCollectedLabel} 巡回済</span>
+          <div class="app-content" id="main-content" tabindex="-1">
+            <slot />
+          </div>
+
+          {!workspaceChrome && (
+            <footer class="site-footer">
+              <div class="footer-inner">
+                <div class="footer-grid">
+                  <div class="footer-identity">
+                    <a href={withBase('/?lp=1')} class="footer-brand">
+                      <BrandMark size={20} />
+                      <span class="footer-wordmark">{dataset.site.title}</span>
+                    </a>
+                    <p class="footer-lead">
+                      非公式の高等教育政策ログ。判断や引用は必ず公式資料をご確認ください。
+                    </p>
                   </div>
-                </div>
 
-                {daily14.length > 0 && (
-                  <div class="updates-pop-summary tabular">
-                    <div class="updates-mini-viz">
-                      <div class="updates-spark-block">
-                        <div class="updates-spark-head">
-                          <span class="updates-spark-label">直近14日の動き</span>
-                          <span class="updates-spark-legend">
-                            <span><i class="updates-leg-dot is-ai"></i>要点追加</span>
-                            <span><i class="updates-leg-dot is-hold"></i>会議開催</span>
-                          </span>
-                        </div>
-                        <div class="updates-spark-bars" role="img" aria-label="直近14日間の要点追加と会議開催数の推移">
-                          {daily14.map((d) => {
-                            const total = d.enrichedCount + d.meetingCount;
-                            const hHold = d.meetingCount > 0 ? Math.max(14, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
-                            const hAi = d.enrichedCount > 0 ? Math.max(18, Math.round((d.enrichedCount / daily14Max) * 100)) : 0;
-                            return (
-                              <span
-                                class="updates-spark-col"
-                                title={`${d.date}: 要点追加 +${d.enrichedCount}件 / 開催 ${d.meetingCount}件`}
-                              >
-                                <span class="updates-spark-stack">
-                                  {hAi > 0 && <span class="updates-spark-seg is-ai" style={`height:${Math.min(100, hAi)}%;`}></span>}
-                                  {hHold > 0 && <span class="updates-spark-seg is-hold" style={`height:${Math.min(100, hHold)}%;`}></span>}
-                                  {total === 0 && <span class="updates-spark-seg is-zero"></span>}
-                                </span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div class="updates-viz-link-row">
-                        <span class="updates-total-meta">毎朝 04:00 頃に自動巡回</span>
-                        <a href={withBase('/console/?view=visuals#vg-plate-5')} class="updates-viz-detail-link" data-updates-close>更新の推移を図解で見る →</a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div class="updates-pop-body">
-                  {updateDays.length > 0 && (
-                    <div class="updates-pop-section">
-                      <div class="updates-pop-sec-head">
-                        <span class="updates-pop-sec-label">要点まとめの追加</span>
-                        {latestDayCount > 0 && <span class="updates-pop-sec-badge tabular">最新 +{latestDayCount}件</span>}
-                      </div>
-                      {updateDays.map((day, idx) => {
-                        const limit = idx === 0 ? 5 : 2;
-                        const shown = day.items.slice(0, limit);
-                        const rest = day.count - shown.length;
-                        const isLatestDay = day.date === latestEnrichedDay;
-                        return (
-                          <div class="updates-day-group">
-                            <div class="updates-day-head tabular">
-                              <span>{formatMonthDayJa(day.date)}</span>
-                              <span class="updates-day-count">+{day.count}件</span>
-                            </div>
-                            <ul class="updates-item-list">
-                              {shown.map((item) => (
-                                <li>
-                                  <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
-                                    <div class="updates-item-meta">
-                                      <span class="updates-item-council">{item.councilName}</span>
-                                      <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}開催</span>
-                                    </div>
-                                    <div class="updates-item-headline">{item.headline}</div>
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
-                            {rest > 0 && (
-                              <div class="updates-day-rest tabular">ほか {rest}件に要点まとめを追加</div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {recentHeldMeetings.length > 0 && (
-                    <div class="updates-pop-section">
-                      <div class="updates-pop-sec-head">
-                        <span class="updates-pop-sec-label">直近の開催会議</span>
-                        <span class="updates-pop-sec-badge is-subtle tabular">最新 {recentHeldMeetings.length}件</span>
-                      </div>
-                      <ul class="updates-item-list">
-                        {recentHeldMeetings.map((item) => (
-                          <li>
-                            <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
-                              <div class="updates-item-meta">
-                                <span class="updates-item-council">{item.councilName}</span>
-                                <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}</span>
-                                {item.hasDetailedSummary && <span class="updates-mini-tag">要点あり</span>}
-                              </div>
-                              <div class="updates-item-headline">{item.headline}</div>
-                            </a>
-                          </li>
-                        ))}
+                  <div class="footer-cols">
+                    <div class="footer-col">
+                      <div class="footer-col-title">案内</div>
+                      <ul class="footer-list">
+                        <li><a href={withBase('/about/')}>あらましについて</a></li>
+                        <li><a href={withBase('/terms/')}>利用規約・プライバシー</a></li>
+                        <li><a href={withBase('/feed.xml')}>更新フィード（Atom）</a></li>
                       </ul>
                     </div>
-                  )}
+
+                    <div class="footer-col">
+                      <div class="footer-col-title">一次出典・データ</div>
+                      <ul class="footer-list">
+                        <li><a href="https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm" target="_blank" rel="noopener noreferrer">文部科学省 審議会</a></li>
+                        <li><a href="https://warp.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国立国会図書館 WARP</a></li>
+                        <li><a href="https://kokkai.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国会会議録検索</a></li>
+                        <li><a href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer">GitHub（MCP・公開データ）</a></li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="updates-pop-foot">
-                  <a href={withBase('/console/?view=archive')} class="updates-foot-link" data-updates-close>すべての会議を見る →</a>
-                  <a href={withBase('/console/?view=visuals#vg-plate-5')} class="updates-foot-link" data-updates-close>更新の図解 →</a>
+                <div class="footer-colophon">
+                  <div class="footer-creator">
+                    <span class="footer-creator-label">制作</span>
+                    <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="footer-creator-name" aria-label="gmoriki（森木銀河）の公式サイトへ">
+                      <img src={withBase('/gmoriki-wordmark-light.svg')} alt="gmoriki" class="footer-creator-wordmark footer-creator-wordmark--light" width="50" height="17" decoding="async" />
+                      <img src={withBase('/gmoriki-wordmark-dark.svg')} alt="" aria-hidden="true" class="footer-creator-wordmark footer-creator-wordmark--dark" width="50" height="17" decoding="async" />
+                      <span class="footer-creator-person">森木銀河</span>
+                    </a>
+                  </div>
+                  <span class="footer-copy tabular">© 2026 gmoriki</span>
                 </div>
               </div>
-            </div>
-
-            <button
-              type="button"
-              id={workspaceChrome ? 'ws-theme-btn' : 'theme-toggle-btn'}
-              class="icon-btn ws-theme-btn ws-theme-ghost"
-              title="外観切替 (D)"
-              aria-label="外観切替"
-            >
-              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4" />
-                <path
-                  d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="square"
-                />
-              </svg>
-            </button>
-          </div>
+            </footer>
+          )}
         </div>
-      </header>
+      </div>
     )}
 
-    <slot />
-
-    {!minimalChrome && (
-      <footer class="site-footer">
-        <div class="footer-inner">
-          <div class="footer-grid">
-            <div class="footer-identity">
-              <a href={withBase('/?lp=1')} class="footer-brand">
-                <BrandMark size={20} />
-                <span class="footer-wordmark">{dataset.site.title}</span>
-              </a>
-              <p class="footer-lead">
-                非公式の高等教育政策ログ。判断や引用は必ず公式資料をご確認ください。
-              </p>
-            </div>
-
-            <div class="footer-cols">
-              <div class="footer-col">
-                <div class="footer-col-title">案内</div>
-                <ul class="footer-list">
-                  <li><a href={withBase('/about/')}>あらましについて</a></li>
-                  <li><a href={withBase('/terms/')}>利用規約・プライバシー</a></li>
-                </ul>
-              </div>
-
-              <div class="footer-col">
-                <div class="footer-col-title">一次出典・データ</div>
-                <ul class="footer-list">
-                  <li><a href="https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/index.htm" target="_blank" rel="noopener noreferrer">文部科学省 審議会</a></li>
-                  <li><a href="https://warp.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国立国会図書館 WARP</a></li>
-                  <li><a href="https://kokkai.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国会会議録検索</a></li>
-                  <li><a href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer">GitHub（MCP・公開データ）</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="footer-colophon">
-            <div class="footer-creator">
-              <span class="footer-creator-label">制作</span>
-              <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="footer-creator-name">森木銀河（gmoriki）</a>
-              <span class="footer-socials">
-                <a href="https://note.com/pogohopper8" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="note" title="note">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M0 .279c4.623 0 10.953-.235 15.498-.117 6.099.156 8.39 2.813 8.468 9.374.077 3.71 0 14.335 0 14.335h-6.598c0-9.296.04-10.83 0-13.759-.078-2.578-.814-3.807-2.795-4.041-2.097-.235-7.975-.04-7.975-.04v17.84H0Z" />
-                  </svg>
-                </a>
-                <a href="https://speakerdeck.com/gmoriki" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Speaker Deck" title="Speaker Deck">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M10.025 13.875H4.687a4.688 4.688 0 0 1 0-9.375h5.338a4.688 4.688 0 0 1 0 9.375Zm0-6.563H4.687a1.875 1.875 0 0 0 0 3.75h5.338a1.875 1.875 0 0 0 0-3.75Zm9.288 12.188h-5.338a4.688 4.688 0 0 1 0-9.375h5.338a4.688 4.688 0 0 1 0 9.375Zm0-6.563h-5.338a1.875 1.875 0 0 0 0 3.75h5.338a1.875 1.875 0 0 0 0-3.75Z" />
-                  </svg>
-                </a>
-              </span>
-            </div>
-            <span class="footer-copy tabular">© 2026 gmoriki</span>
-          </div>
-        </div>
-      </footer>
-    )}
-
-    <script define:vars={{ consoleUrl: withBase('/console/'), latestUpdateKey }}>
-      const PREF_KEY = 'mitooshi:prefs:v1';
-      const UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
+    <script define:vars={{ timelineUrl: withBase('/timeline/'), latestUpdateKey, workspaceChrome }}>
+      const PREF_KEY = 'aramashi:prefs:v1';
+      const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
+      const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
+      const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
       function readPrefs() {
         try {
-          return JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+          let raw = localStorage.getItem(PREF_KEY);
+          if (raw === null) {
+            raw = localStorage.getItem(LEGACY_PREF_KEY);
+            if (raw !== null) {
+              localStorage.setItem(PREF_KEY, raw);
+              localStorage.removeItem(LEGACY_PREF_KEY);
+            }
+          }
+          return JSON.parse(raw || '{}');
         } catch {
           return {};
         }
@@ -440,7 +792,7 @@ const siteJsonLd = {
           localStorage.setItem(PREF_KEY, JSON.stringify(next));
         } catch {}
         if (next.theme) document.documentElement.setAttribute('data-theme', next.theme);
-        window.dispatchEvent(new CustomEvent('mitooshi-prefs-change', { detail: next }));
+        window.dispatchEvent(new CustomEvent('aramashi-prefs-change', { detail: next }));
       }
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
@@ -448,27 +800,143 @@ const siteJsonLd = {
         writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
       });
 
+      // Sidebar Open / Collapse & Mobile Drawer Controller
+      const sidebarEl = document.getElementById('app-sidebar');
+      const sbCollapseBtn = document.getElementById('sb-collapse-btn');
+      const sbExpandBtn = document.getElementById('sb-expand-btn');
+      const sbBackdrop = document.getElementById('sb-backdrop');
+      const drawerMq = window.matchMedia('(max-width: 960px)');
+
+      function emitSidebarResize() {
+        window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
+        }, 220);
+      }
+
+      function syncSidebarInert() {
+        if (!sidebarEl) return;
+        const open = isSidebarOpen();
+        sidebarEl.inert = !open;
+        sbExpandBtn?.setAttribute('aria-expanded', String(open));
+      }
+
+      function setSidebarOpen(open, persist = true) {
+        if (drawerMq.matches) {
+          document.documentElement.setAttribute('data-sidebar-mobile', open ? 'open' : 'closed');
+        } else {
+          document.documentElement.setAttribute('data-sidebar', open ? 'open' : 'collapsed');
+          if (persist && workspaceChrome) {
+            writePrefs({ sidebarCollapsed: !open });
+          }
+          emitSidebarResize();
+        }
+        syncSidebarInert();
+      }
+
+      function isSidebarOpen() {
+        if (drawerMq.matches) {
+          return document.documentElement.getAttribute('data-sidebar-mobile') === 'open';
+        }
+        return document.documentElement.getAttribute('data-sidebar') !== 'collapsed';
+      }
+
+      if (sidebarEl) {
+        syncSidebarInert();
+        drawerMq.addEventListener('change', syncSidebarInert);
+
+        sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false));
+        sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true));
+        sbBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+
+        sidebarEl.addEventListener('click', (e) => {
+          const target = e.target instanceof Element ? e.target : null;
+          const toggleBtn = target?.closest('[data-tree-toggle]');
+          if (toggleBtn) {
+            e.stopPropagation();
+            const gid = toggleBtn.getAttribute('data-tree-toggle');
+            const groupEl = sidebarEl.querySelector(`[data-tree-group="${gid}"]`);
+            if (groupEl) {
+              const next = groupEl.getAttribute('data-expanded') !== 'true';
+              groupEl.setAttribute('data-expanded', String(next));
+              toggleBtn.setAttribute('aria-expanded', String(next));
+            }
+            return;
+          }
+          if (drawerMq.matches && target?.closest('.sb-item, .sb-child-item, .sb-nav-item')) {
+            setSidebarOpen(false, false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+            e.preventDefault();
+            setSidebarOpen(!isSidebarOpen());
+            return;
+          }
+          if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {
+            const hasBlockingOverlay = Boolean(
+              document.querySelector(
+                '#updates-popover:not(.hidden), #council-popover:not(.hidden), #period-popover:not(.hidden), .cmd-backdrop[data-open="true"], .sheet-backdrop[data-open="true"]'
+              )
+            );
+            if (!hasBlockingOverlay) {
+              e.stopPropagation();
+              setSidebarOpen(false, false);
+            }
+          }
+        });
+      }
+
+      // Updates Bell Popover
       const updatesBtn = document.getElementById('updates-trigger-btn');
       const updatesPop = document.getElementById('updates-popover');
+      const updatesStatusText = document.getElementById('updates-pop-status-text');
       if (updatesBtn && updatesPop) {
         let seenKey = '';
         try {
           seenKey = localStorage.getItem(UPDATES_SEEN_KEY) || '';
+          if (!seenKey) {
+            const legacySeen = localStorage.getItem(LEGACY_UPDATES_SEEN_KEY) || '';
+            if (legacySeen) {
+              seenKey = legacySeen;
+              localStorage.setItem(UPDATES_SEEN_KEY, legacySeen);
+              localStorage.removeItem(LEGACY_UPDATES_SEEN_KEY);
+            }
+          }
         } catch {}
-        if (latestUpdateKey && seenKey !== latestUpdateKey) {
+        const hasUnseen = Boolean(latestUpdateKey && seenKey !== latestUpdateKey);
+        if (hasUnseen) {
           updatesBtn.setAttribute('data-unread', 'true');
+        } else if (updatesStatusText && seenKey) {
+          updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
         }
 
         function setUpdatesOpen(open) {
+          if (open) {
+            window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'updates' } }));
+          }
           updatesPop.classList.toggle('hidden', !open);
           updatesBtn.setAttribute('aria-expanded', String(open));
           if (open && latestUpdateKey) {
+            const wasUnread = updatesBtn.getAttribute('data-unread') === 'true';
             updatesBtn.setAttribute('data-unread', 'false');
+            if (updatesStatusText && !wasUnread && !(updatesStatusText.textContent || '').startsWith('確認済')) {
+              updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
+            }
             try {
               localStorage.setItem(UPDATES_SEEN_KEY, latestUpdateKey);
             } catch {}
+          } else if (!open && updatesStatusText && !(updatesStatusText.textContent || '').startsWith('確認済')) {
+            updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
           }
         }
+
+        window.addEventListener('aramashi-close-popovers', (e) => {
+          if (e.detail?.except !== 'updates' && !updatesPop.classList.contains('hidden')) {
+            setUpdatesOpen(false);
+          }
+        });
 
         updatesBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -504,6 +972,8 @@ const siteJsonLd = {
 
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && !updatesPop.classList.contains('hidden')) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
             setUpdatesOpen(false);
             updatesBtn.focus();
           }
@@ -515,10 +985,44 @@ const siteJsonLd = {
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.getElementById('workspace-root')) {
           e.preventDefault();
-          window.location.href = `${consoleUrl}?search=1`;
+          window.location.href = `${timelineUrl}?search=1`;
         } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey && !document.getElementById('workspace-root')) {
           const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
           writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+        }
+      });
+
+      // Shared 1-Click Clean Markdown Copy (Meetings, Detail Sheet, Themes)
+      const mdCache = new Map();
+      document.addEventListener('click', async (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        const btn = target?.closest('[data-copy-md]');
+        if (!btn) return;
+        const mdUrl = btn.getAttribute('data-copy-md');
+        if (!mdUrl) return;
+        const labelEl = btn.querySelector('[data-copy-md-label]');
+        const origLabel = labelEl?.getAttribute('data-orig-label') || labelEl?.textContent || 'AI用Markdownをコピー';
+        if (labelEl && !labelEl.hasAttribute('data-orig-label')) {
+          labelEl.setAttribute('data-orig-label', origLabel);
+        }
+        try {
+          let text = mdCache.get(mdUrl);
+          if (!text) {
+            const res = await fetch(mdUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            text = await res.text();
+            mdCache.set(mdUrl, text);
+          }
+          await navigator.clipboard.writeText(text);
+          btn.setAttribute('data-copied', 'true');
+          if (labelEl) labelEl.textContent = 'コピーしました';
+          window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: 'AI用Markdownをコピーしました' }));
+          window.setTimeout(() => {
+            btn.removeAttribute('data-copied');
+            if (labelEl) labelEl.textContent = origLabel;
+          }, 1800);
+        } catch {
+          window.open(mdUrl, '_blank', 'noopener');
         }
       });
     </script>

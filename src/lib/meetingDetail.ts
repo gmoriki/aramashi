@@ -558,7 +558,30 @@ export function renderMeetingBodyMarkup(opts: {
 
   return `
     <div class="doc-hero">
-      <div class="doc-kicker">${escHtml(kickerText)}</div>
+      <div class="doc-kicker-row">
+        <div class="doc-kicker">${escHtml(kickerText)}</div>
+        <div class="doc-ai-tools no-print">
+          <button
+            type="button"
+            class="md-copy-btn"
+            data-copy-md="${escHtml(joinBase(`/md/meetings/${m.id}.md`))}"
+            title="手元のAIや議事メモにそのまま貼れる出典URL付きMarkdownをコピー"
+          >
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+              <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <span data-copy-md-label>AI用Markdownをコピー</span>
+          </button>
+          <a
+            class="md-raw-link tabular"
+            href="${escHtml(joinBase(`/md/meetings/${m.id}.md`))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="クリーンMarkdown（.md）を別タブで開く"
+          >.md</a>
+        </div>
+      </div>
       <${headingTag} id="${headingTag === 'h2' ? 'sheet-title' : 'detail-title'}" class="${titleClass}">${escHtml(m.headline)}</${headingTag}>
 
       <div class="meta-table-wrap">

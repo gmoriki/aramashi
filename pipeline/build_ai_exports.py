@@ -27,6 +27,7 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
@@ -393,6 +394,85 @@ def render_llms_full_txt(dataset: dict, site_origin: str, base_path: str) -> str
     return "\n".join(lines)
 
 
+def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
+    site_title = dataset.get("site", {}).get("title", "あらまし")
+    site_sub = dataset.get("site", {}).get("subtitle", "高等教育政策ログ")
+    feed_url = abs_url(site_origin, base_path, "feed.xml")
+    home_url = abs_url(site_origin, base_path, "timeline/")
+    updated_iso = dataset.get("collectedAt") or dataset.get("generatedAt") or "2026-12-06T00:00:00+09:00"
+
+    def sort_key(m: dict) -> tuple[str, str]:
+        enr = m.get("enrichedAt") or ""
+        dt = m.get("date") or ""
+        return (enr[:10] if enr else dt, dt)
+
+    recent_items = [
+        m for m in dataset.get("meetings", []) if m.get("date") and (m.get("hasDetailedSummary") or m.get("date", "") >= "2025-10-01")
+    ]
+    recent_items.sort(key=sort_key, reverse=True)
+    recent_items = recent_items[:30]
+
+    lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja">',
+        f"  <title>{xml_escape(f'{site_title} — {site_sub}')}</title>",
+        f"  <subtitle>{xml_escape('高等教育政策の審議会・検討会・国会・法令改正の更新ログ（非公式・一次資料URL付き）')}</subtitle>",
+        f'  <link href="{xml_escape(feed_url)}" rel="self" type="application/atom+xml" />',
+        f'  <link href="{xml_escape(home_url)}" rel="alternate" type="text/html" />',
+        f"  <id>{xml_escape(abs_url(site_origin, base_path, ''))}</id>",
+        f"  <updated>{xml_escape(updated_iso)}</updated>",
+        "  <author><name>森木銀河 (gmoriki)</name><uri>https://gmoriki.com/</uri></author>",
+        f"  <rights>{xml_escape(ATTRIBUTION['officialAffiliation'])}</rights>",
+    ]
+
+    for m in recent_items:
+        mid = m["id"]
+        page_url = abs_url(site_origin, base_path, f"meetings/{mid}/")
+        off_url = primary_official_url(m)
+        dt = m.get("date") or "2026-01-01"
+        entry_updated = m.get("enrichedAt") or f"{dt}T09:00:00+09:00"
+        title_str = f"[{m['councilName']} {session_label(m)}] {m.get('headline', '')}"
+
+        body_parts: list[str] = [
+            f"開催日: {dt} / 公開状況: {status_label_ja(m)}",
+        ]
+        if off_url:
+            body_parts.append(f"公式一次資料: {off_url}")
+        if m.get("hasDetailedSummary") and m.get("summary"):
+            body_parts.append("【要点（AI補助による二次整理）】")
+            for s in m["summary"][:3]:
+                body_parts.append(f"・{s}")
+            diff = m.get("diffFromPrevious") or {}
+            if diff.get("hasDiff") and diff.get("points"):
+                body_parts.append("【前回からの変化】")
+                for p in diff["points"][:2]:
+                    body_parts.append(f"・{p}")
+        elif m.get("agenda"):
+            body_parts.append("【公式議題】")
+            for a in m["agenda"][:4]:
+                body_parts.append(f"・{a}")
+        body_parts.append(f"※ {ATTRIBUTION['usageNotice']}")
+        summary_txt = "\n".join(body_parts)
+
+        lines.extend([
+            "  <entry>",
+            f"    <title>{xml_escape(title_str)}</title>",
+            f'    <link href="{xml_escape(page_url)}" rel="alternate" type="text/html" />',
+        ])
+        if off_url:
+            lines.append(f'    <link href="{xml_escape(off_url)}" rel="related" title="公式一次資料" />')
+        lines.extend([
+            f"    <id>{xml_escape(page_url)}</id>",
+            f"    <updated>{xml_escape(entry_updated)}</updated>",
+            f"    <published>{xml_escape(f'{dt}T00:00:00+09:00')}</published>",
+            f'    <summary type="text">{xml_escape(summary_txt)}</summary>',
+            "  </entry>",
+        ])
+
+    lines.append("</feed>\n")
+    return "\n".join(lines)
+
+
 def main() -> None:
     if not DATASET_PATH.exists():
         print(f"[error] {DATASET_PATH} not found. Run build_dataset.py first.", file=sys.stderr)
@@ -430,7 +510,11 @@ def main() -> None:
         "councilSessionsTemplate": join_base(base_path, "api/v1/councils/{id}/sessions.json"),
         "meetings": join_base(base_path, "api/v1/meetings.json"),
         "meetingDetailTemplate": join_base(base_path, "api/v1/meetings/{id}.json"),
+        "archiveSlim": join_base(base_path, "api/v1/archive-slim.json"),
+        "archiveMap": join_base(base_path, "api/v1/archive-map.json"),
+        "visuals": join_base(base_path, "api/v1/visuals.json"),
         "actions": join_base(base_path, "api/v1/actions.json"),
+        "atomFeed": join_base(base_path, "feed.xml"),
         "llmsTxt": join_base(base_path, "llms.txt"),
         "llmsFullTxt": join_base(base_path, "llms-full.txt"),
         "themeMarkdownTemplate": join_base(base_path, "md/themes/{slug}.md"),
@@ -642,6 +726,7 @@ def main() -> None:
                 "hasDetailedSummary": bool(m.get("hasDetailedSummary")),
                 "phase": m.get("phase") or "",
                 "themes": m.get("themes") or [],
+                "departments": m.get("departments") or [],
                 "minutesStatus": m.get("minutesStatus") or "materials_only",
                 "minutesType": m.get("minutesType"),
                 "docCount": len(m.get("documents") or []),
@@ -707,16 +792,18 @@ def main() -> None:
             encoding="utf-8",
         )
 
-    # 6. llms.txt & llms-full.txt & sitemap.xml
+    # 6. llms.txt & llms-full.txt & feed.xml & sitemap.xml
     llms_txt = render_llms_txt(dataset, site_origin, base_path, has_regulatory=regulatory_data is not None)
     llms_full_txt = render_llms_full_txt(dataset, site_origin, base_path)
+    atom_xml = render_atom_feed(dataset, site_origin, base_path)
     (PUBLIC_DIR / "llms.txt").write_text(llms_txt, encoding="utf-8")
     (PUBLIC_DIR / "llms-full.txt").write_text(llms_full_txt, encoding="utf-8")
+    (PUBLIC_DIR / "feed.xml").write_text(atom_xml, encoding="utf-8")
 
     today_mod = (collected_at[:10] if collected_at else "") or "2026-12-05"
     url_entries: list[tuple[str, str, str]] = [
         (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
-        (f"{site_origin}{join_base(base_path, 'console/')}", today_mod, "0.9"),
+        (f"{site_origin}{join_base(base_path, 'timeline/')}", today_mod, "0.9"),
         (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
         (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
         (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),

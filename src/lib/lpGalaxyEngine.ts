@@ -5,8 +5,10 @@ export interface LpGalaxyController {
   destroy: () => void;
 }
 
-const LOGICAL_W = 540;
-const LOGICAL_H = 236;
+export const LOGICAL_W = 540;
+export const LOGICAL_H = 236;
+export const INITIAL_SIM_TIME = 24.0;
+
 const OFFSET_X = 10;
 const OFFSET_Y = 10;
 const CX = LOGICAL_W / 2;
@@ -28,10 +30,30 @@ const PERSP_D = 820;
 // Stationary density-wave parameters: pattern rotates gently while voxel stars continuously circulate faster
 const OMEGA_P = 0.085; // ~74s per pattern revolution
 const WIND = 2.55; // logarithmic spiral winding
-const SQUIRCLE_P = 3.8; // subtle architectural angularity in orbital geometry (2=circle, >2=squared corners)
+const SQUIRCLE_P = 3.8; // subtle architectural angularity in orbital geometry
 
 const CONVERGE_DURATION = 1.05; // seconds (0 -> 1)
 const DISPERSE_DURATION = 0.88; // seconds (1 -> 0)
+
+// Precomputed LUT for squircleRadius over [0, PI/2) — eliminates ~3,000 Math.pow calls per frame
+const SQUIRCLE_LUT_BITS = 9;
+const SQUIRCLE_LUT_SIZE = 1 << SQUIRCLE_LUT_BITS; // 512
+const SQUIRCLE_LUT_MASK = SQUIRCLE_LUT_SIZE - 1;
+const HALF_PI = Math.PI * 0.5;
+const INV_HALF_PI_LUT = SQUIRCLE_LUT_SIZE / HALF_PI;
+const SQUIRCLE_LUT = new Float32Array(SQUIRCLE_LUT_SIZE);
+for (let i = 0; i < SQUIRCLE_LUT_SIZE; i++) {
+  const a = (i / SQUIRCLE_LUT_SIZE) * HALF_PI;
+  const c = Math.abs(Math.cos(a));
+  const s = Math.abs(Math.sin(a));
+  SQUIRCLE_LUT[i] = Math.pow(Math.pow(c, SQUIRCLE_P) + Math.pow(s, SQUIRCLE_P), -1 / SQUIRCLE_P) * 0.94;
+}
+
+function squircleRadiusFast(theta: number): number {
+  const a = theta + Math.PI * 0.25;
+  const idx = ((Math.floor(a * INV_HALF_PI_LUT) % SQUIRCLE_LUT_SIZE) + SQUIRCLE_LUT_SIZE) & SQUIRCLE_LUT_MASK;
+  return SQUIRCLE_LUT[idx];
+}
 
 type OrbitKind = 'bulge' | 'arm-core' | 'arm-soft' | 'halo';
 // 0=crisp micro-square, 1=beacon block (square aura + 4-way pixel glint), 2=hollow wire voxel, 3=beveled 2-tone block
@@ -50,6 +72,8 @@ interface OrbitParams {
   colIdx: 0 | 1 | 2 | 3;
   twSpeed: number;
   twPhase: number;
+  armBaseR: number;
+  sqEnv: number;
 }
 
 interface ArchItem extends OrbitParams {
@@ -97,6 +121,11 @@ interface OrbitEval {
   alpha: number;
 }
 
+interface GalaxyModel {
+  archItems: ArchItem[];
+  dustBlocks: DustBlock[];
+}
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -118,44 +147,33 @@ function smoothstep(e0: number, e1: number, x: number): number {
 }
 
 function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
+  const inv = 1 - t;
+  return 1 - inv * inv * inv;
 }
 
 function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function squircleRadius(theta: number): number {
-  const a = theta + Math.PI * 0.25;
-  const c = Math.abs(Math.cos(a));
-  const s = Math.abs(Math.sin(a));
-  const raw = Math.pow(Math.pow(c, SQUIRCLE_P) + Math.pow(s, SQUIRCLE_P), -1 / SQUIRCLE_P);
-  return raw * 0.94;
-}
-
-function armBaseAngle(r: number, t: number): number {
-  // Trailing spiral: stars orbit counterclockwise (+theta), outer arms trail behind (-theta)
-  return OMEGA_P * t - WIND * Math.log(1 + r / 20);
+  if (t < 0.5) return 4 * t * t * t;
+  const k = -2 * t + 2;
+  return 1 - (k * k * k) * 0.5;
 }
 
 function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval {
   const phi = p.phi0 + p.omega * t;
-  const armA = armBaseAngle(p.r, t);
+  const armA = OMEGA_P * t - p.armBaseR;
   const delta = phi - armA;
 
-  // Strictly monotonic nested density-wave mapping:
-  // voxel blocks circulate endlessly through the spiral arms without reversing or winding up.
   const d1 = delta - p.jam1 * Math.sin(2 * delta);
   const d2 = d1 - p.jam2 * Math.sin(2 * d1);
   const theta = armA + d2 + p.angleJitter;
 
   const armPresence = Math.max(0, Math.cos(2 * d2));
-  const sqEnv = smoothstep(20, 68, p.r);
-  const sqScale = 1 + (squircleRadius(theta - OMEGA_P * t * 0.35) - 1) * sqEnv;
+  const sqScale = 1 + (squircleRadiusFast(theta - OMEGA_P * t * 0.35) - 1) * p.sqEnv;
   const rEff = p.r * sqScale * (1 + p.radBreath * Math.cos(2 * delta));
 
-  const X = rEff * Math.cos(theta);
-  const Y = rEff * Math.sin(theta);
+  const cosTh = Math.cos(theta);
+  const sinTh = Math.sin(theta);
+  const X = rEff * cosTh;
+  const Y = rEff * sinTh;
   const Z = p.zOff;
 
   const y1 = Y * COS_TILT - Z * SIN_TILT;
@@ -168,13 +186,14 @@ function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval
   const sx = CX + x2 * persp;
   const sy = CY + y2 * persp;
 
-  const txL = -Math.sin(theta);
-  const tyL = Math.cos(theta);
-  const ty1 = tyL * COS_TILT;
+  const txL = -sinTh;
+  const ty1 = cosTh * COS_TILT;
   const tx2 = txL * COS_ROLL - ty1 * SIN_ROLL;
   const ty2 = txL * SIN_ROLL + ty1 * COS_ROLL;
 
-  const armBoost = p.inArms ? 0.42 + 0.84 * Math.pow(armPresence, 1.3) : 1.0;
+  // Fast x^1.25 approximation replaces Math.pow(armPresence, 1.3)
+  const armPow = armPresence > 0 ? armPresence * Math.sqrt(Math.sqrt(armPresence)) : 0;
+  const armBoost = p.inArms ? 0.42 + 0.84 * armPow : 1.0;
   const depthAlpha = clamp(0.74 + (z1 / 215) * 0.3, 0.48, 1.12);
   const twinkle = 0.86 + 0.14 * Math.sin(t * p.twSpeed + p.twPhase);
 
@@ -188,14 +207,10 @@ function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval
   };
 }
 
-export function initLpGalaxy(
-  canvas: HTMLCanvasElement,
-  initialAssembled: boolean,
-): LpGalaxyController {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    return { setAssembled: () => {}, destroy: () => {} };
-  }
+let cachedModel: GalaxyModel | null = null;
+
+function getGalaxyModel(): GalaxyModel {
+  if (cachedModel) return cachedModel;
 
   const rand = mulberry32(20261205);
   const randNorm = (): number => {
@@ -212,7 +227,6 @@ export function initLpGalaxy(
     colIdx: 0 | 1 | 2 | 3,
     kindTag: OrbitKind,
   ): OrbitParams {
-    // Keplerian differential rotation: inner blocks orbit faster, outer blocks glide calmly
     const omega = 0.66 / Math.pow(r / 36 + 0.78, 0.68);
     const armEnv = smoothstep(10, 34, r) * (1 - 0.24 * smoothstep(148, 192, r));
 
@@ -265,10 +279,11 @@ export function initLpGalaxy(
       colIdx,
       twSpeed: 0.85 + rand() * 1.9,
       twPhase: rand() * Math.PI * 2,
+      armBaseR: WIND * Math.log(1 + r / 20),
+      sqEnv: smoothstep(20, 68, r),
     };
   }
 
-  // 1. Parse all 264 architectural campus primitives and bind each to a galactic voxel orbit
   const parsed = CAMPUS_GEOMETRY.map((rec: CampusPrimitive) => {
     const [kind, a, b, c, d, sw, colIdx, opacity, dashed, beacon, dIn] = rec;
     let tx = 0;
@@ -327,7 +342,6 @@ export function initLpGalaxy(
     };
   });
 
-  // Uniform initial azimuths ordered by target angle: stationary galaxy + graceful convergence
   const order = parsed.map((_, i) => i).sort((a, b) => parsed[a].targetAng - parsed[b].targetAng);
   const uniformPhi = new Array<number>(parsed.length);
   for (let rank = 0; rank < order.length; rank++) {
@@ -344,35 +358,30 @@ export function initLpGalaxy(
     let bStyle: BlockStyle = 0;
 
     if (p.beacon) {
-      // Clock face & spire lamp orbit inside the luminous golden core as beacon blocks
       r = 5 + rand() * 14;
       tag = 'bulge';
       size = 3.6 * SIZE_SCALE;
       baseAlpha = 0.94;
       bStyle = 1;
     } else if (p.kind === 1) {
-      // Campus window frames echo as hollow wireframe voxel cubes inside the galaxy
       r = 26 + rand() * 88;
       tag = 'arm-core';
       size = 4.7 * SIZE_SCALE;
       baseAlpha = 0.8;
       bStyle = 2;
     } else if (p.dIn >= 380) {
-      // Act 3 (Horizon timeline): outer sweeping spiral arms
       r = 98 + rand() * 76;
       tag = rand() < 0.7 ? 'arm-core' : 'arm-soft';
       size = (p.colIdx === 0 ? 2.4 : 3.4) * SIZE_SCALE;
       baseAlpha = p.colIdx === 0 ? 0.8 : 0.92;
       bStyle = p.colIdx !== 0 ? 1 : rand() < 0.38 ? 3 : 0;
     } else if (p.dIn >= 180) {
-      // Act 2 (Clock tower & flanking wings): inner-mid spiral arms
       r = 22 + rand() * 78;
       tag = rand() < 0.72 ? 'arm-core' : 'arm-soft';
       size = (rand() < 0.52 ? 2.4 : 3.4) * SIZE_SCALE;
       baseAlpha = 0.84;
       bStyle = rand() < 0.44 ? 3 : 0;
     } else {
-      // Act 1 (Campus avenue & trees): grand spiral arms
       r = 32 + rand() * 128;
       tag = rand() < 0.72 ? 'arm-core' : 'arm-soft';
       size = (p.colIdx === 0 ? 2.4 : 3.4) * SIZE_SCALE;
@@ -413,11 +422,9 @@ export function initLpGalaxy(
     };
   });
 
-  // 2. Build ~715 crisp voxel companion blocks (pure angular geometry, zero bands or round blurs)
   const dustBlocks: DustBlock[] = [];
   const GOLDEN = 2.399963229728653;
 
-  // 2a. Core bulge (140 micro-blocks: warm ivory & amber heart)
   for (let i = 0; i < 140; i++) {
     const r = Math.pow(rand(), 1.7) * 40 + 1.4;
     const phi0 = (i * GOLDEN + rand() * 0.25) % (Math.PI * 2);
@@ -449,7 +456,6 @@ export function initLpGalaxy(
     });
   }
 
-  // 2b. Primary spiral ridge voxel blocks (360)
   for (let i = 0; i < 360; i++) {
     const r = 16 + Math.pow(rand(), 0.88) * 162;
     const phi0 = (i * GOLDEN + rand() * 0.22) % (Math.PI * 2);
@@ -474,7 +480,6 @@ export function initLpGalaxy(
     });
   }
 
-  // 2c. Secondary spiral apron (160 crisp micro-squares)
   for (let i = 0; i < 160; i++) {
     const r = 22 + Math.pow(rand(), 0.94) * 160;
     const phi0 = (i * GOLDEN + 1.1 + rand() * 0.28) % (Math.PI * 2);
@@ -493,7 +498,6 @@ export function initLpGalaxy(
     });
   }
 
-  // 2d. Sparse outer field halo (55 crisp micro-squares dissolving into the pine grid)
   for (let i = 0; i < 55; i++) {
     const r = 60 + rand() * 126;
     const phi0 = (i * GOLDEN + 2.2) % (Math.PI * 2);
@@ -508,6 +512,97 @@ export function initLpGalaxy(
       fadeSpan: 0.34 + rand() * 0.18,
     });
   }
+
+  cachedModel = { archItems, dustBlocks };
+  return cachedModel;
+}
+
+/**
+ * Generates an instant 0ms first-paint SVG snapshot at INITIAL_SIM_TIME,
+ * batched into 12 compact <path> elements so the galaxy is immediately visible
+ * in the initial HTML packet before any JS downloads or executes.
+ */
+export function renderInitialGalaxySvg(className = 'poster-artwork poster-artwork-ssr'): string {
+  const { archItems, dustBlocks } = getGalaxyModel();
+  // 4 colors x 3 opacity tiers (0.28, 0.58, 0.90) + wireframe stroke path
+  const TIER_ALPHAS = [0.28, 0.58, 0.9] as const;
+  const buckets: string[][] = Array.from({ length: 12 }, () => []);
+  const wireBuckets: string[][] = Array.from({ length: 4 }, () => []);
+
+  const f1 = (n: number) => Math.round(n * 10) / 10;
+
+  const pushBlock = (
+    x: number,
+    y: number,
+    size: number,
+    colIdx: 0 | 1 | 2 | 3,
+    alpha: number,
+    bStyle: BlockStyle,
+  ) => {
+    if (alpha <= 0.05 || x < -8 || x > LOGICAL_W + 8 || y < -8 || y > LOGICAL_H + 8) return;
+    const px = Math.round(x * 2) * 0.5;
+    const py = Math.round(y * 2) * 0.5;
+    const s = Math.max(1.2, f1(size));
+    const x0 = f1(px - s * 0.5);
+    const y0 = f1(py - s * 0.5);
+
+    if (bStyle === 2) {
+      wireBuckets[colIdx].push(`M${x0} ${y0}h${s}v${s}h-${s}z`);
+      return;
+    }
+
+    const tier = alpha < 0.42 ? 0 : alpha < 0.74 ? 1 : 2;
+    buckets[colIdx * 3 + tier].push(`M${x0} ${y0}h${s}v${s}h-${s}z`);
+
+    if (bStyle === 1 && alpha >= 0.5) {
+      const aura = f1(s + 3.4);
+      const ax0 = f1(px - aura * 0.5);
+      const ay0 = f1(py - aura * 0.5);
+      buckets[colIdx * 3 + 0].push(`M${ax0} ${ay0}h${aura}v${aura}h-${aura}z`);
+    }
+  };
+
+  for (let i = 0; i < dustBlocks.length; i++) {
+    const s = dustBlocks[i];
+    const o = evalOrbit(s, INITIAL_SIM_TIME);
+    pushBlock(o.x, o.y, s.size * o.persp, s.colIdx, o.alpha, s.bStyle);
+  }
+
+  for (let i = 0; i < archItems.length; i++) {
+    const it = archItems[i];
+    const o = evalOrbit(it, INITIAL_SIM_TIME);
+    pushBlock(o.x, o.y, it.size * o.persp, it.colIdx, o.alpha, it.bStyle);
+  }
+
+  const paths: string[] = [];
+  for (let colIdx = 0; colIdx < 4; colIdx++) {
+    const col = COLORS[colIdx];
+    for (let tier = 0; tier < 3; tier++) {
+      const segs = buckets[colIdx * 3 + tier];
+      if (segs.length > 0) {
+        paths.push(`<path fill="${col}" fill-opacity="${TIER_ALPHAS[tier]}" d="${segs.join('')}"/>`);
+      }
+    }
+    if (wireBuckets[colIdx].length > 0) {
+      paths.push(
+        `<path fill="none" stroke="${col}" stroke-opacity="0.72" stroke-width="1" d="${wireBuckets[colIdx].join('')}"/>`,
+      );
+    }
+  }
+
+  return `<svg class="${className}" viewBox="0 0 ${LOGICAL_W} ${LOGICAL_H}" width="${LOGICAL_W}" height="${LOGICAL_H}" aria-hidden="true" focusable="false">${paths.join('')}</svg>`;
+}
+
+export function initLpGalaxy(
+  canvas: HTMLCanvasElement,
+  initialAssembled: boolean,
+): LpGalaxyController {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return { setAssembled: () => {}, destroy: () => {} };
+  }
+
+  const { archItems, dustBlocks } = getGalaxyModel();
 
   const evalBuf = new Array<{ x: number; y: number; u: number }>(archItems.length);
   for (let i = 0; i < archItems.length; i++) {
@@ -537,13 +632,11 @@ export function initLpGalaxy(
     const col = COLORS[colIdx];
     const shade = SHADE_COLORS[colIdx];
 
-    // Half-pixel alignment keeps edges razor-sharp while preserving silky 60fps orbital motion
     const px = Math.round(x * 2) * 0.5;
     const py = Math.round(y * 2) * 0.5;
     const half = size * 0.5;
 
     if (bStyle === 2) {
-      // Hollow architectural wireframe voxel cube (echoes campus windows & grid)
       g.globalAlpha = alpha * 0.9;
       g.strokeStyle = col;
       g.lineWidth = 1.0;
@@ -556,7 +649,6 @@ export function initLpGalaxy(
     }
 
     if (bStyle === 1) {
-      // Bright beacon block: crisp square aura + 4-way 1px square glint + beveled voxel face
       const aura = size + 3.6;
       g.globalAlpha = alpha * 0.16;
       g.fillStyle = col;
@@ -586,7 +678,6 @@ export function initLpGalaxy(
     }
 
     if (bStyle === 3) {
-      // Two-tone Minecraft-style beveled mini voxel block (lit top face + shaded base + corner pixel glint)
       g.globalAlpha = alpha * 0.84;
       g.fillStyle = shade;
       g.fillRect(px - half, py - half, size, size);
@@ -599,7 +690,6 @@ export function initLpGalaxy(
       return;
     }
 
-    // Crisp solid micro-square block
     g.globalAlpha = alpha;
     g.fillStyle = col;
     g.fillRect(px - half, py - half, size, size);
@@ -610,7 +700,6 @@ export function initLpGalaxy(
     const g = ctx!;
     g.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // 1. Render companion voxel blocks (zero bands, zero round blurs, pure crisp square clusters)
     if (masterT < 0.78) {
       g.save();
       for (let i = 0; i < dustBlocks.length; i++) {
@@ -629,7 +718,6 @@ export function initLpGalaxy(
       g.restore();
     }
 
-    // 2a. Architectural elements in orbiting voxel block phase
     g.save();
     for (let i = 0; i < archItems.length; i++) {
       const it = archItems[i];
@@ -657,7 +745,6 @@ export function initLpGalaxy(
     }
     g.restore();
 
-    // 2b. Architectural elements in crisp drafting phase (campus avenue, clock tower, horizon timeline)
     if (masterT > 0.04) {
       g.save();
       g.lineCap = 'square';
@@ -716,7 +803,8 @@ export function initLpGalaxy(
   let reducedMotion = reducedMq.matches;
   let targetMorph = reducedMotion || initialAssembled ? 1 : 0;
   let masterT = targetMorph;
-  let simTime = Math.random() * 60;
+  // Start seamlessly from the exact same orbital phase rendered in the SSR SVG
+  let simTime = INITIAL_SIM_TIME;
   let rafId = 0;
   let lastTs = 0;
   let destroyed = false;
@@ -814,6 +902,8 @@ export function initLpGalaxy(
   reducedMq.addEventListener?.('change', onReducedChange);
 
   renderFrame(simTime, masterT);
+  canvas.dataset.ready = 'true';
+  canvas.parentElement?.setAttribute('data-canvas-ready', 'true');
   ensureRunning();
 
   return {

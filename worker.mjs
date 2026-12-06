@@ -125,8 +125,10 @@ function wantsHtmlLogin(request, pathname) {
     pathname.startsWith('/md/') ||
     pathname === '/llms.txt' ||
     pathname === '/llms-full.txt' ||
+    pathname === '/feed.xml' ||
     pathname === '/sitemap.xml' ||
     pathname === '/robots.txt' ||
+    pathname === '/manifest.webmanifest' ||
     pathname.endsWith('.png') ||
     pathname.endsWith('.svg') ||
     pathname.endsWith('.json') ||
@@ -296,6 +298,16 @@ function unauthorizedLoginHtmlResponse(nextPath, errorMessage = '') {
   });
 }
 
+function isCorsDataEndpoint(pathname) {
+  return (
+    pathname.startsWith('/api/v1/') ||
+    pathname.startsWith('/md/') ||
+    pathname === '/llms.txt' ||
+    pathname === '/llms-full.txt' ||
+    pathname === '/feed.xml'
+  );
+}
+
 function ensureUtf8ContentType(pathname, headers) {
   const cur = (headers.get('Content-Type') || '').toLowerCase();
   if (pathname === '/llms.txt' || pathname === '/llms-full.txt' || (pathname.startsWith('/md/') && pathname.endsWith('.md'))) {
@@ -306,20 +318,72 @@ function ensureUtf8ContentType(pathname, headers) {
     if (!cur.includes('charset=')) {
       headers.set('Content-Type', 'application/json; charset=utf-8');
     }
+  } else if (pathname === '/feed.xml') {
+    headers.set('Content-Type', 'application/atom+xml; charset=utf-8');
+  } else if (pathname === '/sitemap.xml') {
+    if (!cur.includes('charset=')) {
+      headers.set('Content-Type', 'application/xml; charset=utf-8');
+    }
+  } else if (pathname === '/manifest.webmanifest') {
+    headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+  }
+}
+
+function applyPublicHeaders(pathname, headers) {
+  ensureUtf8ContentType(pathname, headers);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (pathname.startsWith('/_astro/')) {
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (isCorsDataEndpoint(pathname)) {
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+  } else if (pathname === '/sitemap.xml') {
+    headers.set('Cache-Control', 'public, max-age=3600');
+  } else if (
+    pathname === '/favicon.svg' ||
+    pathname === '/og.png' ||
+    pathname === '/apple-touch-icon.png' ||
+    pathname === '/manifest.webmanifest'
+  ) {
+    headers.set('Cache-Control', 'public, max-age=604800');
   }
 }
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
     const expectedCreds = typeof env?.PREVIEW_BASIC_AUTH === 'string' ? env.PREVIEW_BASIC_AUTH.trim() : '';
 
     // 一般公開モード（シークレット未設定時）
     if (!expectedCreds) {
-      return env.ASSETS.fetch(request);
+      if (pathname === '/console' || pathname === '/console/') {
+        return Response.redirect(`${url.origin}/timeline/${url.search}`, 301);
+      }
+      if (request.method === 'OPTIONS' && isCorsDataEndpoint(pathname)) {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Accept',
+            'Access-Control-Max-Age': '86400',
+          },
+        });
+      }
+      const pubRes = await env.ASSETS.fetch(request);
+      const pubHeaders = new Headers(pubRes.headers);
+      applyPublicHeaders(pathname, pubHeaders);
+      return new Response(pubRes.body, {
+        status: pubRes.status,
+        statusText: pubRes.statusText,
+        headers: pubHeaders,
+      });
     }
-
-    const url = new URL(request.url);
-    const pathname = url.pathname;
 
     // ログアウト処理
     if (pathname === LOGOUT_PATH && request.method === 'POST') {
@@ -367,18 +431,33 @@ export default {
     const basicOk = cookieOk || (await hasValidBasicAuth(request, expectedCreds));
 
     if (!basicOk) {
-      const nextTarget = `${pathname}${url.search}`;
+      const targetPath = pathname === '/console' || pathname === '/console/' ? '/timeline/' : pathname;
+      const nextTarget = `${targetPath}${url.search}`;
       if (wantsHtmlLogin(request, pathname)) {
         return unauthorizedLoginHtmlResponse(nextTarget);
       }
       return unauthorizedApiResponse();
     }
 
+    if (pathname === '/console' || pathname === '/console/') {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `/timeline/${url.search}`,
+          ...BASE_PRIVATE_HEADERS,
+        },
+      });
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     const headers = new Headers(assetRes.headers);
     ensureUtf8ContentType(pathname, headers);
     headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    headers.set('Cache-Control', 'private, no-store');
+    if (pathname.startsWith('/_astro/')) {
+      headers.set('Cache-Control', 'private, max-age=31536000, immutable');
+    } else {
+      headers.set('Cache-Control', 'private, no-store');
+    }
 
     return new Response(assetRes.body, {
       status: assetRes.status,
