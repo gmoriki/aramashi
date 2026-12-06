@@ -784,7 +784,41 @@ function applyPublicHeaders(pathname, headers, status = 200) {
   }
 }
 
+export async function triggerDailyUpdateWorkflow(env, fetchImpl = fetch) {
+  const token = typeof env?.WORKFLOW_DISPATCH_TOKEN === 'string' ? env.WORKFLOW_DISPATCH_TOKEN.trim() : '';
+  if (!token) {
+    throw new Error('WORKFLOW_DISPATCH_TOKEN is not configured on Cloudflare Workers');
+  }
+  const repo = (typeof env?.GITHUB_REPO === 'string' && env.GITHUB_REPO.trim()) || 'gmoriki/aramashi';
+  const workflow = (typeof env?.GITHUB_WORKFLOW === 'string' && env.GITHUB_WORKFLOW.trim()) || 'daily-update.yml';
+  const ref = (typeof env?.GITHUB_REF === 'string' && env.GITHUB_REF.trim()) || 'main';
+  const endpoint = `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`;
+  const res = await fetchImpl(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'aramashi-worker-cron',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ ref }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`GitHub workflow_dispatch failed (${res.status}): ${detail.slice(0, 300)}`);
+  }
+  return { ok: true, status: res.status, repo, workflow, ref };
+}
+
 export default {
+  async scheduled(controller, env) {
+    const result = await triggerDailyUpdateWorkflow(env);
+    console.log(
+      `[cron:${controller?.cron || 'manual'}] dispatched ${result.repo}/${result.workflow}@${result.ref} (${result.status})`,
+    );
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const pathname = url.pathname;

@@ -75,6 +75,16 @@ jobs:
             printf 'y\n' | npx --yes wrangler@4 secret delete PREVIEW_BASIC_AUTH || true
           fi
 
+      - name: Sync workflow dispatch token secret (when provided)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WORKFLOW_DISPATCH_TOKEN: ${{ secrets.WORKFLOW_DISPATCH_TOKEN }}
+        run: |
+          if [ -n "${WORKFLOW_DISPATCH_TOKEN:-}" ]; then
+            printf '%s' "$WORKFLOW_DISPATCH_TOKEN" | npx --yes wrangler@4 secret put WORKFLOW_DISPATCH_TOKEN
+          fi
+
       - name: Smoke-test live endpoints on aramashi.app
         env:
           PREVIEW_BASIC_AUTH: ${{ secrets.PREVIEW_BASIC_AUTH }}

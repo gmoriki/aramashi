@@ -1,9 +1,8 @@
 name: Daily Policy Data Update
 
 on:
-  schedule:
-    # 毎日 04:00 JST (19:00 UTC) に公開情報を確認・更新
-    - cron: '0 19 * * *'
+  # 定期実行（毎日 04:00 JST / 19:00 UTC）は Cloudflare Workers の Cron Trigger（wrangler.jsonc / worker.mjs）から
+  # workflow_dispatch 経由で起動する（GitHub Actions の schedule 遅延・スキップ回避のため）
   workflow_dispatch:
     inputs:
       force_resummarize:
