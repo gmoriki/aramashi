@@ -4,11 +4,11 @@
     "subtitle": "大学関係者のための高等教育政策ログ",
     "disclaimer": "文部科学省・内閣府・内閣官房・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-06T00:27:11+09:00",
-  "collectedAt": "2026-12-06T00:24:55+09:00",
+  "generatedAt": "2026-12-06T09:49:22+09:00",
+  "collectedAt": "2026-12-06T09:42:00+09:00",
   "stats": {
     "meetingCount": 2376,
-    "detailedCount": 45,
+    "detailedCount": 55,
     "pendingMinutesCount": 21,
     "materialsOnlyCount": 39,
     "publishedMinutesCount": 2314,
@@ -1016,6 +1016,7 @@
         "daigaku-bunkakai-194",
         "kokuritsu-5ki-wg-1",
         "shitsu-hosho-12",
+        "kyodou-kyoten-12",
         "senshu-shitsu-39",
         "kokuritsu-hyoka-82",
         "daigakuin-127",
@@ -1304,7 +1305,7 @@
         "daigaku-bunkakai-6",
         "chukyo-soukai-12"
       ],
-      "meetingCount": 293,
+      "meetingCount": 294,
       "latestDate": "2026-12-02",
       "earliestDate": "2001-12-20"
     },
@@ -1332,6 +1333,8 @@
         "kokuritsu-5ki-wg-1",
         "zaisei-shingi-20261022",
         "kokuritsu-kaikei-1",
+        "chukyo-kihonkeikaku-1",
+        "kyodou-kyoten-12",
         "daigaku-byoin-1",
         "kokuritsu-hyoka-82",
         "kosen-kinou-4",
@@ -1682,7 +1685,7 @@
         "kokuritsu-bunkakai-1",
         "gakujutsu-bunkakai-11"
       ],
-      "meetingCount": 357,
+      "meetingCount": 359,
       "latestDate": "2026-12-03",
       "earliestDate": "2003-10-02"
     },
@@ -2241,7 +2244,6 @@
         "kenkyuhi-7",
         "kosen-kinou-6",
         "daigaku-bunkakai-193",
-        "kyodou-kyoten-12",
         "kosen-kinou-5",
         "daigaku-bunkakai-192",
         "daigakuin-127",
@@ -2832,7 +2834,7 @@
         "gakujutsu-bunkakai-2",
         "gakujutsu-bunkakai-1"
       ],
-      "meetingCount": 596,
+      "meetingCount": 595,
       "latestDate": "2026-11-30",
       "earliestDate": "2001-03-07"
     },
@@ -3905,11 +3907,18 @@
       "termLabel": null,
       "date": "2026-11-24",
       "heading": "第2回【開催日時:令和8年11月24日(火曜日)13時00分~15時30分】",
-      "headline": "2040年以降の社会像について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "第5期教育振興基本計画へ、2040年以降の社会像を検討",
+      "hasDetailedSummary": true,
+      "summary": [
+        "「2040年以降の社会像について」を議題とし、鈴木寛氏および藻谷浩介氏の発表資料と、第1回部会における主な意見の資料が配付された。",
+        "第5期教育振興基本計画は大学の中長期経営や教育改革の前提となるため、2040年以降の社会像に関する国の検討動向を早期に把握しておく必要がある。",
+        "現時点では議事録未公開で資料本文も未確認のため、公式PDFと今後の議事録を通じて第1回意見や有識者発表の具体的内容を確認したい。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "法人・経営",
+        "IR・評価"
+      ],
       "themes": [
         "chi-no-sowa"
       ],
@@ -3925,29 +3934,44 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo18/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "第1回（2026-10-19）",
+        "points": [
+          "第1回の部会設置・第4期計画の進捗確認・第5期計画諮問に続き、今回は「2040年以降の社会像」へ議題が移った。",
+          "鈴木寛氏・藻谷浩介氏による発表資料が新たに配付され、将来像に関する具体的な検討が始まった。",
+          "第1回部会における主な意見をまとめた参考資料1が提示された。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "第1回の主な意見と有識者2名の発表資料PDFを確認し、第5期計画の初期論点を把握する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "IR・評価",
+          "action": "2040年以降の社会像に関する国の見通しを、自大学の中長期計画・将来構想の参照情報として整理する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "(資料1)鈴木寛氏御発表資料",
           "url": "https://www.mext.go.jp/content/r20261124-mxt_soseisk01-000053466_1.pdf",
           "size": "4.0MB",
-          "note": ""
+          "note": "2040年以降の社会像に関する鈴木寛氏の発表資料。PDF本文で具体論点を確認"
         },
         {
           "title": "(資料2)藻谷浩介氏御発表資料",
           "url": "https://www.mext.go.jp/content/20261124-mxt_soseisk01-000053466_2.pdf",
           "size": "562KB",
-          "note": ""
+          "note": "2040年以降の社会像に関する藻谷浩介氏の発表資料。PDF本文で具体論点を確認"
         },
         {
           "title": "(参考資料1)第1回教育振興基本計画部会における主な御意見",
           "url": "https://www.mext.go.jp/content/20261124-mxt_soseisk01-000053466_3.pdf",
           "size": "279KB",
-          "note": ""
+          "note": "第1回部会での委員意見の整理資料。第5期計画策定に向けた初期の関心事項を確認"
         }
       ],
       "referenceLinks": [],
@@ -4561,14 +4585,21 @@
       "termLabel": null,
       "date": "2026-11-04",
       "heading": "第1回【開催日時:令和8年 11 月4日(水曜日)15 時 00 分~17 時 00 分】",
-      "headline": "「機能強化を先導する評価指標」及び「卓越した評価指標」について／第5期中期目標・中期計画の素案の審議について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "第5期中期目標の評価指標基準を議論、総会へ諮る方針",
+      "hasDetailedSummary": true,
+      "summary": [
+        "第1回WGで「機能強化を先導する評価指標」と「卓越した評価指標」の指定基準等を議論し、修正は座長一任の上で評価委員会総会に諮る方針を確認しました。",
+        "各国立大学法人等にとって、第5期中期目標・中期計画の素案作成や新たな評価指標への対応、業務実績評価に向けた学内体制の検討に直結する内容です。",
+        "今後は評価指標の指定基準等が総会を経て各法人へ周知される予定であり、第5期中期目標・中期計画の素案審議や業務実績評価の具体的な検討動向が注目されます。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "IR・評価",
+        "法人・経営"
+      ],
       "themes": [
-        "university-finance",
-        "quality-assurance"
+        "quality-assurance",
+        "university-finance"
       ],
       "agenda": [
         "座長の選任について",
@@ -4589,10 +4620,25 @@
         "previousRef": "",
         "points": []
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "評価委員会総会後に周知される評価指標の指定基準等を確認し、第5期素案検討に反映する",
+          "deadline": "総会周知後・随時"
+        },
+        {
+          "dept": "IR・評価",
+          "action": "第5期業務実績評価や先導的・卓越した評価指標の検討動向を注視し、データ整備要件を確認する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [],
       "referenceLinks": [],
-      "minutesHighlights": []
+      "minutesHighlights": [
+        "第5期中期目標・中期計画における「機能強化を先導する評価指標」及び「卓越した評価指標」の指定基準等について議論が行われた。",
+        "評価指標に関する資料の修正は座長一任とし、国立大学法人評価委員会総会に諮った上で各法人へ周知することが確認された。",
+        "第5期中期目標・中期計画の素案の審議及び第5期における国立大学法人等の業務実績評価について意見交換が行われた。"
+      ]
     },
     {
       "id": "diet-shu-122205124X00320261030",
@@ -5395,11 +5441,17 @@
       "termLabel": null,
       "date": "2026-10-20",
       "heading": "第1回【開催日時:令和8年10月20日(火曜日)13時30分~15時00分】",
-      "headline": "主査の選出について／出資の財源に係る会計処理について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "国立大学法人会計基準、出資財源・有価証券の会計処理を検討",
+      "hasDetailedSummary": true,
+      "summary": [
+        "令和8年度第1回会議では、主査の選出に加え、出資の財源に係る会計処理、有価証券に係る会計処理、その他軽微な修正の4点が議題とされた。",
+        "国立大学法人の財務・会計実務において、出資に伴う財源の扱いや有価証券の会計処理、基準の軽微な修正に関する検討内容の確認が必要となる。",
+        "配付資料1〜4および公開済みの議事録本文で具体的な論点や修正内容を確認し、国立大学法人会計基準等の今後の検討動向を注視する必要がある。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "法人・経営"
+      ],
       "themes": [
         "university-finance"
       ],
@@ -5421,31 +5473,42 @@
         "previousRef": "",
         "points": []
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "資料2〜4の本文を確認し、自法人の出資財源や有価証券の会計処理への影響を把握する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "公開済みの議事録で検討の方向性や今後の改訂予定を確認する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "資料1 国立大学法人会計基準等検討会議について",
           "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_1.pdf",
           "size": "128KB",
-          "note": ""
+          "note": "本会議の位置づけや検討体制など、令和8年度の運営概要を確認できる資料"
         },
         {
           "title": "資料2 出資の財源に係る会計処理について",
           "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_2.pdf",
           "size": "407KB",
-          "note": ""
+          "note": "出資の財源に関する会計処理の論点や取り扱いを確認する資料"
         },
         {
           "title": "資料3 有価証券に係る会計処理について",
           "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_3.pdf",
           "size": "649KB",
-          "note": ""
+          "note": "有価証券の会計処理に関する論点や取り扱いを確認する資料"
         },
         {
           "title": "資料4 その他軽微な修正について",
           "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_4.pdf",
           "size": "336KB",
-          "note": ""
+          "note": "会計基準等におけるその他軽微な修正項目の内容を確認する資料"
         }
       ],
       "referenceLinks": [],
@@ -5461,13 +5524,22 @@
       "termLabel": null,
       "date": "2026-10-19",
       "heading": "第1回【開催日時:令和8年10月19日(月曜日)15時00分~17時00分】",
-      "headline": "第4期教育振興基本計画の進捗状況について／第5期教育振興基本計画の諮問について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "第5期教育振興基本計画を諮問、第4期計画の進捗状況も確認",
+      "hasDetailedSummary": true,
+      "summary": [
+        "教育振興基本計画部会（第13期〜）の第1回として、部会長の選任等に加え、第4期計画の進捗状況と第5期計画の策定に係る諮問が議題となった。",
+        "第4期計画期間中の教育改革の動向や進捗状況、第5期計画の諮問内容は、大学の中長期計画や経営・評価の方向性を確認する基礎資料となる。",
+        "資料5「今後について(イメージ)」や第144回総会の主な意見が配付されており、第5期計画の策定に向けた今後の審議の進み方が注目される。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "法人・経営",
+        "IR・評価",
+        "教務"
+      ],
       "themes": [
-        "chi-no-sowa"
+        "chi-no-sowa",
+        "university-finance"
       ],
       "agenda": [
         "部会長の選任等について",
@@ -5486,7 +5558,23 @@
         "previousRef": "",
         "points": []
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "資料4-1・4-2の諮問内容と資料5の今後の進め方を確認し、自大学の中長期計画との接点を整理する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "IR・評価",
+          "action": "資料3-1・3-2で第4期計画の進捗状況を確認し、自大学の指標や自己点検・評価の参考にする",
+          "deadline": "随時"
+        },
+        {
+          "dept": "教務",
+          "action": "資料2で第4期計画期間中の教育改革の動向を確認し、学内の教育改善施策との整合性を点検する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "(資料1‐1)教育振興基本計画部会の設置について",
@@ -5510,13 +5598,13 @@
           "title": "(資料2)第4期教育振興基本計画計画中の教育改革の動向について",
           "url": "https://www.mext.go.jp/content/20261019-mxt_soseisk01-000052566_4.pdf",
           "size": "1.5MB",
-          "note": ""
+          "note": "第4期計画期間中の教育改革の主な動向を整理した資料。政策背景の確認に有用。"
         },
         {
           "title": "(資料3‐1)第4期教育振興基本計画の進捗状況について(概要)",
           "url": "https://www.mext.go.jp/content/20261019-mxt_soseisk01-000052566_5.pdf",
           "size": "841KB",
-          "note": ""
+          "note": "現行の第4期計画における施策の進捗状況を俯瞰し、自大学の取組と照合できる。"
         },
         {
           "title": "(資料3‐2)第4期教育振興基本計画の進捗状況について",
@@ -5528,7 +5616,7 @@
           "title": "(資料4‐1)第5期教育振興基本計画の策定について(諮問)(概要)",
           "url": "https://www.mext.go.jp/content/20261019-mxt_soseisk01-000052566_7.pdf",
           "size": "682KB",
-          "note": ""
+          "note": "第5期教育振興基本計画の策定に向けた諮問の全体像を短時間で把握できる概要資料。"
         },
         {
           "title": "(資料4‐2)第5期教育振興基本計画の策定について(諮問)",
@@ -5540,13 +5628,13 @@
           "title": "(資料4‐3)第144回中央教育審議会総会における主な御意見",
           "url": "https://www.mext.go.jp/content/20261019-mxt_soseisk01-000052566_9.pdf",
           "size": "247KB",
-          "note": ""
+          "note": "中教審総会で示された論点や意見の傾向を把握し、今後の審議の注目点を確認できる。"
         },
         {
           "title": "(資料5)今後について(イメージ)",
           "url": "https://www.mext.go.jp/content/20261019-mxt_soseisk01-000052566_10.pdf",
           "size": "134KB",
-          "note": ""
+          "note": "部会における第5期計画策定の今後の進め方やスケジュール感を確認するための資料。"
         },
         {
           "title": "(参考資料1)中央教育審議会令及び中央教育審議会運営規則(抄)",
@@ -5661,13 +5749,22 @@
       "termLabel": null,
       "date": "2026-10-08",
       "heading": "第12回【開催日時:令和8年10月8日(木曜日)9時30分~11時30分】",
-      "headline": "令和9年度概算要求の状況について／国立大学の共同利用・共同研究拠点等の期末評価等に向けて",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "国立大学・共同研究拠点の期末評価用調書修正案と概算要求",
+      "hasDetailedSummary": true,
+      "summary": [
+        "令和9年度概算要求の状況と、国立大学の共同利用・共同研究拠点等の期末評価等に向けた議論が議題となり、期末評価用調書の修正案等が提示された。",
+        "国立大学の拠点担当部署では、期末評価用調書の修正箇所一覧や項目と評価の観点の整理表、第4期中間評価要項等と併せて評価対応の要点を確認する必要がある。",
+        "今後のスケジュール（予定）も配付されており、議事録は未公開のため、配付資料の公式PDFから日程や調書修正の詳細を確認することが注目点となる。"
+      ],
+      "phase": "中間まとめ・素案",
+      "departments": [
+        "研究支援",
+        "IR・評価",
+        "法人・経営"
+      ],
       "themes": [
-        "graduate-kosen"
+        "quality-assurance",
+        "university-finance"
       ],
       "agenda": [
         "令和9年度概算要求の状況について",
@@ -5682,35 +5779,55 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/054/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "前回（第11回・2026-06-22）",
+        "points": [
+          "前回の期末評価及び新規認定に向けた検討から進み、今回は期末評価用調書の修正案と修正箇所一覧が提示された。",
+          "第11回での主な意見や期末用調書の項目と評価の観点の整理表、今後のスケジュール（予定）が新たに配付資料に加わった。",
+          "議題として新たに令和9年度概算要求の状況が取り上げられた。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "研究支援",
+          "action": "期末評価用調書の修正案と修正箇所一覧を確認し、拠点ごとの準備事項を把握する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "IR・評価",
+          "action": "調書の項目と評価の観点の整理表や今後のスケジュール（予定）を確認する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "令和9年度概算要求の状況に関する資料を確認し、拠点運営の予算動向を把握する",
+          "deadline": "次年度準備"
+        }
+      ],
       "documents": [
         {
           "title": "【資料1】令和9年度概算要求の状況について",
           "url": "https://www.mext.go.jp/content/20261005-mxt_gakkikan-000052359_1.pdf",
           "size": "5.0MB",
-          "note": ""
+          "note": "令和9年度概算要求における共同利用・共同研究拠点等の関連状況を確認する資料。"
         },
         {
           "title": "【資料2】国立大学の共同利用・共同研究拠点等の期末評価用調書の修正案",
           "url": "https://www.mext.go.jp/content/20261005-mxt_gakkikan-000052359_002.pdf",
           "size": "828KB",
-          "note": ""
+          "note": "国立大学の拠点向け期末評価用調書の修正案本体を確認するための資料。"
         },
         {
           "title": "【資料3】期末評価用調書の修正箇所一覧",
           "url": "https://www.mext.go.jp/content/20261005-mxt_gakkikan-000052359_03.pdf",
           "size": "432KB",
-          "note": ""
+          "note": "期末評価用調書の変更点を一覧で把握し、従来からの修正箇所を確認する資料。"
         },
         {
           "title": "【資料4】今後のスケジュール(予定)",
           "url": "https://www.mext.go.jp/content/20261005-mxt_gakkikan-000052359_4.pdf",
           "size": "416KB",
-          "note": ""
+          "note": "期末評価等に向けた今後の予定を確認し、学内の準備日程を組むための資料。"
         },
         {
           "title": "【参考資料1】第11回共同利用・共同研究拠点等に関する作業部会(R8.6.22)での主なご意見",
@@ -5722,7 +5839,7 @@
           "title": "【参考資料2】期末用調書の項目と評価の観点の整理表",
           "url": "https://www.mext.go.jp/content/20261005-mxt_gakkikan-000052359_6.pdf",
           "size": "948KB",
-          "note": ""
+          "note": "期末用調書の各項目と評価の観点の対応関係を確認するための整理表。"
         },
         {
           "title": "【参考資料3】第4期・令和6年度実施中間評価要項及び新規認定要項の概要",
@@ -5762,11 +5879,19 @@
       "termLabel": null,
       "date": "2026-10-02",
       "heading": "第39回【開催日時:令和8年10月2日(金曜日)10時30分~12時30分】",
-      "headline": "専修学校を取り巻く現状について／専修学校における遠隔授業と通信制課程について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "専修学校の遠隔授業・通信制課程とサテライト施設の在り方を議論",
+      "hasDetailedSummary": true,
+      "summary": [
+        "専修学校の質保証・向上とりまとめや概算要求等の現状確認に加え、医療関係職種の状況、遠隔授業・通信制課程、サテライト施設の在り方が議題となりました。",
+        "専修学校を併設する学校法人や、医療系養成・遠隔教育・サテライト展開に関わる教務・経営企画・情報部門にとって、隣接する高等教育機関の制度動向を把握する材料になります。",
+        "議事録は未公開で資料本文も未収載のため、公開済みのとりまとめ資料や概算要求資料、通信課程の事例報告・遠隔授業関連資料の一次確認が今後の注目点です。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "教務",
+        "情報・AI",
+        "法人・経営"
+      ],
       "themes": [
         "quality-assurance"
       ],
@@ -5783,11 +5908,31 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shougai/027/index.htm",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "第38回（2026-03-10）",
+        "points": [
+          "前回の「今後の専修学校における質保証・向上に向けてとりまとめ案」が、今回は「とりまとめ」として配付された。",
+          "新たに「設置要綱・委員名簿」および「専修学校関係概算要求等について」が配付資料に加わった。",
+          "議題が質保証とりまとめ素案の検討から、医療関係職種の状況や専門学校通信課程の事例報告、サテライト施設・遠隔授業等の在り方の検討へ移行した。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "専修学校の質保証とりまとめと概算要求資料を確認し、法人内連携や周辺動向を把握する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "教務",
+          "action": "専修学校の遠隔授業・通信課程・サテライト施設の検討資料を確認し、制度動向を追う",
+          "deadline": "随時"
+        },
+        {
+          "dept": "情報・AI",
+          "action": "遠隔授業や通信制課程に関する事例報告・制度資料を確認し、教育配信体制の参考にする",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "専修学校の質保証・向上に関する調査研究協力者会議(第39回)議事次第",
@@ -5811,31 +5956,31 @@
           "title": "【資料2-2】今後の専修学校における質保証・向上に向けてとりまとめ",
           "url": "https://www.mext.go.jp/content/20261002-mxt_syogai01-000052329_03.pdf",
           "size": "321KB",
-          "note": ""
+          "note": "質保証・向上の最終とりまとめ内容を確認（概要は資料2-1）"
         },
         {
           "title": "【資料2-3】専修学校関係概算要求等について",
           "url": "https://www.mext.go.jp/content/20261002-mxt_syogai01-000052329_004.pdf",
           "size": "3.1MB",
-          "note": ""
+          "note": "専修学校に関連する最新の予算要求・支援施策の方向性を確認"
         },
         {
           "title": "【資料3-1】医療関係職種の学校養成所をとりまく状況について",
           "url": "https://www.mext.go.jp/content/20261002-mxt_syogai01-000052329_55.pdf",
           "size": "1.6MB",
-          "note": ""
+          "note": "医療系職種の養成機関を取り巻く現状と課題の整理を確認"
         },
         {
           "title": "【資料3-2】専門学校通信課程の事例報告(新潟医療福祉カレッジ)",
           "url": "https://www.mext.go.jp/content/20261002-mxt_syogai01-000052329_05.pdf",
           "size": "344KB",
-          "note": ""
+          "note": "医療福祉分野における専門学校通信課程の具体的な運用事例を確認"
         },
         {
           "title": "【資料3-3】専修学校におけるサテライト施設や遠隔授業等の在り方について",
           "url": "https://www.mext.go.jp/content/20261002-mxt_syogai01-000052329_777.pdf",
           "size": "2.1MB",
-          "note": ""
+          "note": "サテライト施設や遠隔授業に関する制度・運用上の論点を確認"
         },
         {
           "title": "【参考資料1】公開取り扱い",
@@ -6095,11 +6240,19 @@
       "termLabel": null,
       "date": "2026-09-30",
       "heading": "第163回【開催日時:令和8年9月30日(水曜日)10時00分~12時00分】",
-      "headline": "免許法認定講習等について／高校改革の取組について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "免許法認定講習や社会人入職拡大、大学教職課程の認定審査を議論",
+      "hasDetailedSummary": true,
+      "summary": [
+        "免許法認定講習等や高校改革、社会人等の入職拡大に加え、令和8年度の大学教職課程認定に関する審査および答申（案）が議題として扱われた。",
+        "教職課程を有する大学では、課程認定審査の答申案や兵庫教育大学の免許法認定講習等の事例、特別免許状等の活用動向を実務の参考として確認する必要がある。",
+        "前回「案」であった教職員集団形成の「審議のまとめ」が参考資料として配付されており、今後は高校改革や社会人入職拡大など個別論点の具体化が注目される。"
+      ],
+      "phase": "進捗フォロー・審査",
+      "departments": [
+        "教務",
+        "FD・SD",
+        "法人・経営"
+      ],
       "themes": [
         "faculty-staff-sd"
       ],
@@ -6118,11 +6271,36 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/002/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "前回（第162回・2026-08-25）",
+        "points": [
+          "前回「審議のまとめ(案)」として議論された「多様な専門性を有する質の高い教職員集団の形成を加速するための方策について」が、今回は「審議のまとめ」として参考資料に掲載された。",
+          "前回の「高校生段階からの教師志望者の掘り起こし」から、今回は免許法認定講習等、高校改革、社会人等の入職拡大へと個別テーマの議論が展開された。",
+          "令和8年度の教員免許状授与の所要資格を得させるための大学課程認定に関する審査および答申（案）が新たに議題となった。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "教務",
+          "action": "令和8年度大学教職課程認定の審査・答申案と自大学の課程状況を確認",
+          "deadline": "次年度準備"
+        },
+        {
+          "dept": "教務",
+          "action": "免許法認定講習等の事務局資料と他大学事例を確認し開講等を検討",
+          "deadline": "随時"
+        },
+        {
+          "dept": "FD・SD",
+          "action": "教職員集団形成の「審議のまとめ」概要を教職課程関係教職員へ共有",
+          "deadline": "随時"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "高校改革や社会人入職拡大の動向を把握し地域連携や養成方針を検討",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "議事次第(第163回)",
@@ -6134,13 +6312,13 @@
           "title": "【資料1-1】事務局資料(免許法認定講習等について)",
           "url": "https://www.mext.go.jp/content/20260930-kyoikushokuin-000052037_1-1.pdf",
           "size": "559KB",
-          "note": ""
+          "note": "免許法認定講習等に関する制度状況や論点の整理を確認する。"
         },
         {
           "title": "【資料1-2】中学校技術科教員ライセンスセミナーの取組(兵庫教育大学提出資料)",
           "url": "https://www.mext.go.jp/content/20260930-kyoikushokuin-000052037_1-2.pdf",
           "size": "1.9MB",
-          "note": ""
+          "note": "兵庫教育大学による中学校技術科教員向けセミナーの取組事例を参照する。"
         },
         {
           "title": "【資料2】事務局資料(高校改革の取組について)",
@@ -6152,7 +6330,7 @@
           "title": "【資料3-1】事務局資料(社会人等の教師としての入職の拡大について)",
           "url": "https://www.mext.go.jp/content/20260930-kyoikushokuin-000052037_3-1.pdf",
           "size": "859KB",
-          "note": ""
+          "note": "社会人等の教師としての入職拡大に向けた事務局資料を確認する。"
         },
         {
           "title": "【資料3-2】事務局資料(特別免許状・臨時免許状の授与事務について)",
@@ -6176,7 +6354,7 @@
           "title": "【資料4-2】教員の免許状授与の所要資格を得させるための大学の課程の認定について (答申) (案)",
           "url": "https://www.mext.go.jp/content/20260930-kyoikushokuin-000052037_4-2.pdf",
           "size": "281KB",
-          "note": ""
+          "note": "令和8年度に向けた大学教職課程の認定に関する答申案を確認する。"
         },
         {
           "title": "【参考資料1】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ)",
@@ -6188,7 +6366,7 @@
           "title": "【参考資料2】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ)【概要】",
           "url": "https://www.mext.go.jp/content/20260930-kyoikushokuin-000052037_6_1.pdf",
           "size": "479KB",
-          "note": ""
+          "note": "取りまとめられた教職員集団形成方策の全体像を短時間で把握する。"
         },
         {
           "title": "【参考資料3】『Education at a Glance 2026』カントリーノートについて",
@@ -6951,11 +7129,19 @@
       "termLabel": null,
       "date": "2026-08-25",
       "heading": "第162回【開催日時:令和8年8月25日(火曜日)10時00分~12時00分】",
-      "headline": "高校生段階からの教師志望者の掘り起こしについて",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "質の高い教職員集団形成の審議まとめ案と高校生の志望者掘り起こし",
+      "hasDetailedSummary": true,
+      "summary": [
+        "第162回教員養成部会では、質の高い教職員集団の形成を加速する方策の「審議のまとめ（案）」および高校生段階からの教師志望者の掘り起こしが議題とされた。",
+        "教職課程や教員免許制度、幼稚園教諭養成課程に関する短期大学団体の要望資料も示されており、教務部門での課程運営や入試部門での志望者確保の検討に関わる議題である。",
+        "前回の「たたき台」から「審議のまとめ（案）」へ進捗しており、今後確定するまとめの内容や制度見直しの方向性を踏まえ、各大学・短期大学での対応準備が注目される。"
+      ],
+      "phase": "中間まとめ・素案",
+      "departments": [
+        "教務",
+        "入試",
+        "法人・経営"
+      ],
       "themes": [
         "faculty-staff-sd"
       ],
@@ -6972,11 +7158,31 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo3/002/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "第161回（2026-07-23）",
+        "points": [
+          "「多様な専門性を有する質の高い教職員集団の形成を加速するための方策について」の資料が、前回の「審議のまとめ（たたき台）」から「審議のまとめ（案）」へ進んだ。",
+          "新たに「高校生段階からの教師志望者の掘り起こしについて」が議題および配付資料として加わった。",
+          "全国公立短期大学協会および日本私立短期大学協会から、今後の教職課程・幼稚園教諭養成課程や教員免許制度に関する要望書が参考資料として提出された。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "教務",
+          "action": "審議のまとめ（案）と概要を確認し、教職課程・免許制度の変更見込みを整理する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "入試",
+          "action": "資料1を確認し、高校生段階からの教員志望者発掘に向けた高大連携施策を検討する",
+          "deadline": "次年度準備"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "短期大学団体の要望書や基礎資料を踏まえ、自校の養成課程の将来方針を確認する",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "議事次第(第162回)",
@@ -6988,19 +7194,19 @@
           "title": "【資料1】高校生段階からの教員志望者の掘り起こしについて",
           "url": "https://www.mext.go.jp/content/20260825-kyoikushokuin-00051468_1.pdf",
           "size": "4.9MB",
-          "note": ""
+          "note": "高校段階での志望者発掘の方向性を確認し、入試広報や高大連携の参考とする"
         },
         {
           "title": "【資料2-1】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ(案))",
           "url": "https://www.mext.go.jp/content/20260825-kyoikushokuin-00051468_2-1.pdf",
           "size": "219KB",
-          "note": ""
+          "note": "たたき台から更新された審議まとめ案の本文を確認し、教職課程への影響を把握する"
         },
         {
           "title": "【資料2-2】多様な専門性を有する質の高い教職員集団の形成を加速するための方策について(審議のまとめ(案))【概要】",
           "url": "https://www.mext.go.jp/content/20260825-kyoikushokuin-00051468_2-2.pdf",
           "size": "445KB",
-          "note": ""
+          "note": "審議まとめ案の全体像と主要論点を短時間で把握するための概要資料"
         },
         {
           "title": "【参考資料1】教員免許制度等に係る基礎資料",
@@ -7012,13 +7218,13 @@
           "title": "【参考資料2】「今後の教職課程や教員免許制度について(要望)」全国公立短期大学協会",
           "url": "https://www.mext.go.jp/content/20260825-kyoikushokuin-00051468_4.pdf",
           "size": "96KB",
-          "note": ""
+          "note": "公立短期大学の立場からの教職課程・免許制度に関する課題認識と要望を確認"
         },
         {
           "title": "【参考資料3】「今後の幼稚園教諭養成課程及び教員免許制度の在り方について(要望)」日本私立短期大学協会",
           "url": "https://www.mext.go.jp/content/20260825-kyoikushokuin-00051468_5.pdf",
           "size": "165KB",
-          "note": ""
+          "note": "私立短期大学における幼稚園教諭養成課程や免許制度に関する要望内容を確認"
         },
         {
           "title": "【参考資料4】佐々木委員提出資料",
@@ -7283,11 +7489,18 @@
       "termLabel": null,
       "date": "2026-08-17",
       "heading": "第4回【開催日時:令和8年8月17日(月曜日)14時00分~16時00分】",
-      "headline": "委員発表(国立高専運営費交付金等)／中間整理案",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "高専機能強化の中間整理案と国立高専運営費交付金を議論",
+      "hasDetailedSummary": true,
+      "summary": [
+        "第4回検討会では、国立高専の現状と課題・運営費交付金等に関する委員発表が行われ、高専の機能強化に向けた中間整理案が議論されました。",
+        "国立高専の運営費交付金や機能強化パッケージの方向性が扱われており、高専の経営企画・財務や教育体制のあり方に関わる内容となっています。",
+        "前回の骨子案から中間整理案へと検討が進んでおり、今後確定する中間整理の内容や関連施策の方向性を引き続き確認する必要があります。"
+      ],
+      "phase": "中間まとめ・素案",
+      "departments": [
+        "法人・経営",
+        "教務"
+      ],
       "themes": [
         "graduate-kosen",
         "university-finance"
@@ -7305,11 +7518,26 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/136/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "前回（第3回・2026-07-30）",
+        "points": [
+          "中間整理の検討段階が、前回の「骨子案」から今回の「中間整理(案)」へと具体化。",
+          "委員発表のテーマが、前回の新たな領域（農業・コンテンツ）や教員養成から、国立高専の運営費交付金や現状・課題へ移行。",
+          "参考資料として「高等専門学校の機能強化パッケージ(仮称)」の方向性に関する資料が新たに配付。"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "法人・経営",
+          "action": "中間整理(案)と国立高専の現状・課題の資料を確認し、自校の運営・財務課題を整理する。",
+          "deadline": "随時"
+        },
+        {
+          "dept": "教務",
+          "action": "中間整理(案)と機能強化パッケージ(仮称)の方向性から、教育・体制面への影響を確認する。",
+          "deadline": "随時"
+        }
+      ],
       "documents": [
         {
           "title": "議事次第",
@@ -7321,13 +7549,13 @@
           "title": "【資料1】発表資料(国立高専の現状と課題について)",
           "url": "https://www.mext.go.jp/content/20260817-mxt_senmon01-000051606_02r.pdf",
           "size": "5.9MB",
-          "note": ""
+          "note": "国立高専の現状や課題、運営費交付金等に関する委員発表の内容を確認する資料。"
         },
         {
           "title": "【資料2】高等専門学校の機能強化に関する中間整理(案)",
           "url": "https://www.mext.go.jp/content/20260817-mxt_senmon01-000051606_03rr.pdf",
           "size": "740KB",
-          "note": ""
+          "note": "これまでの議論を踏まえた高専機能強化の中間整理案の全体像を把握する中核資料。"
         },
         {
           "title": "【参考資料1】高等専門学校の機能強化に関する検討会設置要綱",
@@ -7345,7 +7573,7 @@
           "title": "【参考資料3】「高等専門学校の機能強化パッケージ(仮称)」の方向性について",
           "url": "https://www.mext.go.jp/content/20260817-mxt_senmon01-000051606_06.pdf",
           "size": "1.2MB",
-          "note": ""
+          "note": "高専の機能強化に向けた施策パッケージ(仮称)の方向性を確認するための参考資料。"
         },
         {
           "title": "【参考資料4】高等専門学校の現状等について",
@@ -7373,11 +7601,19 @@
       "termLabel": null,
       "date": "2026-08-07",
       "heading": "第6回【開催日時:令和8年8月7日(金曜日)16時00分~18時00分】",
-      "headline": "SPReAD第2回公募の応募状況について(報告)／AI 研究開発力の強化について",
-      "hasDetailedSummary": false,
-      "summary": [],
-      "phase": "",
-      "departments": [],
+      "headline": "次世代研究インフラWG新設案とAI研究開発力強化を議論",
+      "hasDetailedSummary": true,
+      "summary": [
+        "SPReAD第2回公募の応募状況報告に加え、AI研究開発力の強化や次世代研究インフラ構築に係る新WG設置案、令和9年度概算要求（非公開）が議題となりました。",
+        "AIを活用した科学研究の公募動向や研究インフラ整備の方向性は、大学の研究支援体制や計算基盤・情報環境の中長期計画、外部資金獲得戦略に直結します。",
+        "新たに設置が提案された下部組織（WG）の具体的な検討内容と、非公開で議論が続く令和9年度概算要求の公表内容が今後の大学実務における注目点です。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "研究支援",
+        "情報・AI",
+        "法人・経営"
+      ],
       "themes": [
         "ax-generative-ai",
         "graduate-kosen"
@@ -7396,35 +7632,55 @@
       "sourceIndexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/index.html",
       "sourceArchive": null,
       "diffFromPrevious": {
-        "hasDiff": false,
-        "previousRef": "",
-        "points": []
+        "hasDiff": true,
+        "previousRef": "第5回（2026-06-29）",
+        "points": [
+          "SPReAD公募の報告が第1回から第2回応募状況へと進捗した",
+          "前回の計算基盤等の動向調査報告に続き、次世代研究インフラ構築に係る新たなWG（下部組織）の設置案が提示された",
+          "新たに「AI研究開発力の強化」が議題となり、令和9年度概算要求の検討（非公開）が継続された"
+        ]
       },
-      "actionItems": [],
+      "actionItems": [
+        {
+          "dept": "研究支援",
+          "action": "SPReAD第2回の応募動向を確認し、次期公募や関連研究費に向けた学内支援体制を点検する",
+          "deadline": "随時"
+        },
+        {
+          "dept": "情報・AI",
+          "action": "次世代研究インフラWGの設置案を確認し、学内計算基盤・研究データ環境の整備方針と照合する",
+          "deadline": "次年度準備"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "令和9年度概算要求の公表に備え、AI研究分野への重点投資や体制強化の方向性を把握する",
+          "deadline": "次年度準備"
+        }
+      ],
       "documents": [
         {
           "title": "【資料1】SPReAD第2回の応募状況について",
           "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_001.pdf",
           "size": "1.6MB",
-          "note": ""
+          "note": "SPReAD第2回公募の応募状況や傾向を公式PDFで確認する"
         },
         {
           "title": "【資料2】AI研究開発力の強化について",
           "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_002.pdf",
           "size": "3.7MB",
-          "note": ""
+          "note": "AI研究開発力の強化に向けた国の方向性や施策論点を公式PDFで確認する"
         },
         {
           "title": "【資料3-1】AI for Science推進委員会における下部組織の設置について(案)",
           "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_003.pdf",
           "size": "116KB",
-          "note": ""
+          "note": "推進委員会の下部組織の設置目的や検討体制案を公式PDFで確認する"
         },
         {
           "title": "【資料3-2】次世代研究インフラ構築に係る新たなワーキンググループの設置について",
           "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_004.pdf",
           "size": "1.3MB",
-          "note": ""
+          "note": "次世代研究インフラ構築に関する新WGの役割や検討課題を公式PDFで確認する"
         },
         {
           "title": "【参考資料】AI for Science推進委員会の設置について",

@@ -1,0 +1,81 @@
+{
+  "headline": "次世代研究インフラWG新設案とAI研究開発力強化を議論",
+  "summary": [
+    "SPReAD第2回公募の応募状況報告に加え、AI研究開発力の強化や次世代研究インフラ構築に係る新WG設置案、令和9年度概算要求（非公開）が議題となりました。",
+    "AIを活用した科学研究の公募動向や研究インフラ整備の方向性は、大学の研究支援体制や計算基盤・情報環境の中長期計画、外部資金獲得戦略に直結します。",
+    "新たに設置が提案された下部組織（WG）の具体的な検討内容と、非公開で議論が続く令和9年度概算要求の公表内容が今後の大学実務における注目点です。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "研究支援",
+    "情報・AI",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "graduate-kosen"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第5回（2026-06-29）",
+    "points": [
+      "SPReAD公募の報告が第1回から第2回応募状況へと進捗した",
+      "前回の計算基盤等の動向調査報告に続き、次世代研究インフラ構築に係る新たなWG（下部組織）の設置案が提示された",
+      "新たに「AI研究開発力の強化」が議題となり、令和9年度概算要求の検討（非公開）が継続された"
+    ]
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "SPReAD第2回の応募動向を確認し、次期公募や関連研究費に向けた学内支援体制を点検する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "情報・AI",
+      "action": "次世代研究インフラWGの設置案を確認し、学内計算基盤・研究データ環境の整備方針と照合する",
+      "deadline": "次年度準備"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "令和9年度概算要求の公表に備え、AI研究分野への重点投資や体制強化の方向性を把握する",
+      "deadline": "次年度準備"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1】SPReAD第2回の応募状況について",
+      "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_001.pdf",
+      "note": "SPReAD第2回公募の応募状況や傾向を公式PDFで確認する"
+    },
+    {
+      "title": "【資料2】AI研究開発力の強化について",
+      "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_002.pdf",
+      "note": "AI研究開発力の強化に向けた国の方向性や施策論点を公式PDFで確認する"
+    },
+    {
+      "title": "【資料3-1】AI for Science推進委員会における下部組織の設置について(案)",
+      "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_003.pdf",
+      "note": "推進委員会の下部組織の設置目的や検討体制案を公式PDFで確認する"
+    },
+    {
+      "title": "【資料3-2】次世代研究インフラ構築に係る新たなワーキンググループの設置について",
+      "url": "https://www.mext.go.jp/content/20260807-mxt_jyohoka01-000051488_004.pdf",
+      "note": "次世代研究インフラ構築に関する新WGの役割や検討課題を公式PDFで確認する"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "ai-for-science-6",
+  "contentHash": "763e3a866884",
+  "enrichedAt": "2026-12-06T09:49:21+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

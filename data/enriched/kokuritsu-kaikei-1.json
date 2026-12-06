@@ -1,0 +1,64 @@
+{
+  "headline": "国立大学法人会計基準、出資財源・有価証券の会計処理を検討",
+  "summary": [
+    "令和8年度第1回会議では、主査の選出に加え、出資の財源に係る会計処理、有価証券に係る会計処理、その他軽微な修正の4点が議題とされた。",
+    "国立大学法人の財務・会計実務において、出資に伴う財源の扱いや有価証券の会計処理、基準の軽微な修正に関する検討内容の確認が必要となる。",
+    "配付資料1〜4および公開済みの議事録本文で具体的な論点や修正内容を確認し、国立大学法人会計基準等の今後の検討動向を注視する必要がある。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "targetInstitutions": [
+    "国立大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "資料2〜4の本文を確認し、自法人の出資財源や有価証券の会計処理への影響を把握する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "公開済みの議事録で検討の方向性や今後の改訂予定を確認する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "資料1 国立大学法人会計基準等検討会議について",
+      "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_1.pdf",
+      "note": "本会議の位置づけや検討体制など、令和8年度の運営概要を確認できる資料"
+    },
+    {
+      "title": "資料2 出資の財源に係る会計処理について",
+      "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_2.pdf",
+      "note": "出資の財源に関する会計処理の論点や取り扱いを確認する資料"
+    },
+    {
+      "title": "資料3 有価証券に係る会計処理について",
+      "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_3.pdf",
+      "note": "有価証券の会計処理に関する論点や取り扱いを確認する資料"
+    },
+    {
+      "title": "資料4 その他軽微な修正について",
+      "url": "https://www.mext.go.jp/content/20261111-mxt_hojinka-000053215_4.pdf",
+      "note": "会計基準等におけるその他軽微な修正項目の内容を確認する資料"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "kokuritsu-kaikei-1",
+  "contentHash": "a1d041327148",
+  "enrichedAt": "2026-12-06T09:44:53+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
