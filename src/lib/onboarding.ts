@@ -26,6 +26,7 @@ export interface UserPrefs {
   hoverMode: 'popup' | 'off';
   skipLp: boolean;
   pinLpCampus?: boolean;
+  hideIntroModal?: boolean;
   defaultAxis: DisplayAxis;
   defaultPeriod: DisplayPeriod;
 }
@@ -35,6 +36,7 @@ export const DEFAULT_USER_PREFS: UserPrefs = {
   density: 'comfortable',
   hoverMode: 'popup',
   skipLp: false,
+  hideIntroModal: false,
   defaultAxis: 'theme',
   defaultPeriod: 'recent3m',
 };
@@ -48,6 +50,7 @@ export function loadUserPrefs(): UserPrefs {
       hoverMode: raw.hoverMode === 'off' ? 'off' : 'popup',
       skipLp: Boolean(raw.skipLp),
       pinLpCampus: Boolean(raw.pinLpCampus),
+      hideIntroModal: Boolean(raw.hideIntroModal),
       defaultAxis: raw.defaultAxis === 'council' ? 'council' : 'theme',
       defaultPeriod:
         raw.defaultPeriod === 'recent6m' || raw.defaultPeriod === 'all' ? raw.defaultPeriod : 'recent3m',

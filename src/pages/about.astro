@@ -81,11 +81,7 @@ const aiEndpoints = [
     <section class="about-hero-band" id="about-hero-band" aria-label="あらましについて">
       <div class="about-hero-inner">
         <div class="about-hero-bar">
-          <nav class="about-hero-crumb" aria-label="現在地">
-            <a href={withBase('/timeline/')}>年表</a>
-            <span aria-hidden="true">/</span>
-            <span class="is-current">あらましについて</span>
-          </nav>
+          <a class="about-hero-back" href={withBase('/timeline/')}>← 年表へ</a>
           <span class="about-beta-tag" aria-label="オープンベータ版">
             <span class="about-beta-code">OPEN BETA</span>
             <span>オープンベータ版</span>
@@ -150,7 +146,7 @@ const aiEndpoints = [
             data-about-mode="human"
           >
             <span class="about-mode-tab-kicker">FOR HUMANS</span>
-            <span class="about-mode-tab-title">人で使う</span>
+            <span class="about-mode-tab-title">人が使う</span>
             <span class="about-mode-tab-desc">ブラウザで年表・図解・公式資料を追う</span>
           </button>
 
@@ -164,10 +160,15 @@ const aiEndpoints = [
             data-about-mode="ai"
           >
             <span class="about-mode-tab-kicker">FOR AI &amp; DEVELOPERS</span>
-            <span class="about-mode-tab-title">AI で使う</span>
+            <span class="about-mode-tab-title">AI が使う</span>
             <span class="about-mode-tab-desc">リモート MCP・llms.txt・API で直接繋ぐ</span>
           </button>
         </div>
+      </div>
+
+      <!-- Shared Interactive Flow Diagram (highlights focus point per active mode) -->
+      <div class="about-shared-diagram">
+        <AboutFlowDiagram />
       </div>
 
       <!-- PANEL 1: FOR HUMANS -->
@@ -177,7 +178,6 @@ const aiEndpoints = [
         role="tabpanel"
         aria-labelledby="tab-human"
       >
-        <AboutFlowDiagram />
         <AboutArchiveMap />
 
         <div class="about-chunks">
@@ -548,6 +548,24 @@ const aiEndpoints = [
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .about-hero-back {
+      font-size: 12px;
+      color: rgba(231, 238, 234, 0.72);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 120ms ease;
+    }
+
+    .about-hero-back:hover {
+      color: #f4f7f5;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .about-shared-diagram {
+      margin-bottom: var(--space-10);
     }
 
     .about-beta-tag {
@@ -997,12 +1015,23 @@ const aiEndpoints = [
       if (panelHuman) panelHuman.hidden = isAi;
       if (panelAi) panelAi.hidden = !isAi;
 
+      window.dispatchEvent(new CustomEvent('aramashi-about-mode-change', { detail: { mode } }));
+
       if (updateUrl) {
         const nextHash = isAi ? '#ai' : '';
         const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
         window.history.replaceState(null, '', nextUrl);
       }
     }
+
+    window.addEventListener('aramashi-flow-scenario-change', (e) => {
+      const scenario = (e as CustomEvent<{ scenario?: string }>).detail?.scenario;
+      if (scenario === 'ai') {
+        setAboutMode('ai', true);
+      } else if (scenario === 'overview' || scenario === 'dept') {
+        setAboutMode('human', true);
+      }
+    });
 
     function detectInitialMode(): 'human' | 'ai' {
       const hash = window.location.hash.toLowerCase();

@@ -1,4 +1,5 @@
 ---
+import IntroOverviewModal from './IntroOverviewModal.astro';
 import { dataset, formatDateShort, safeJsonForScript, withBase } from '../lib/data';
 
 const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
@@ -315,6 +316,11 @@ const payload = {
         </div>
       </div>
 
+      <div class="settings-group">
+        <div class="settings-label">はじめての案内</div>
+        <button type="button" id="settings-open-intro" class="sheet-action">「あらまし」とは何かを表示</button>
+      </div>
+
       <div class="settings-shortcuts">
         <div class="settings-label">ショートカット</div>
         <div class="shortcut-grid tabular">
@@ -329,6 +335,8 @@ const payload = {
     </div>
   </div>
 </div>
+
+<IntroOverviewModal />
 
 <script id="workspace-data" type="application/json" set:html={safeJsonForScript(payload)} />
 
@@ -2743,6 +2751,11 @@ const payload = {
       return;
     }
     const t = e.target instanceof Element ? e.target : null;
+    if (t?.closest('#settings-open-intro')) {
+      closeSettings();
+      window.dispatchEvent(new CustomEvent('open-aramashi-intro'));
+      return;
+    }
     const th = t?.closest('[data-pref-theme]');
     if (th) {
       updatePrefs({ theme: (th.getAttribute('data-pref-theme') || 'light') as 'light' | 'dark' });

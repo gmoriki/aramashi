@@ -113,6 +113,15 @@ const COUNCIL_SHORT_CUE: Record<string, string> = {
   'diet-mext': '国会',
 };
 
+const THEME_TAG_LABEL: Record<string, string> = {
+  'quality-assurance': '質保証・評価',
+  'university-finance': '経営・交付金',
+  'chi-no-sowa': '大学制度改革',
+  'ax-generative-ai': '生成AI・DX',
+  'graduate-kosen': '大学院・科研費',
+  'faculty-staff-sd': '教職員・教職',
+};
+
 export function councilShortCue(councilId: string, councilName: string): string {
   if (COUNCIL_SHORT_CUE[councilId]) return COUNCIL_SHORT_CUE[councilId];
   return (councilName || '').replace(/^中教審\s*/, '').slice(0, 5);
@@ -916,6 +925,10 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
       const padLeftRatio = (scale.padLeftPx / scale.designWidth).toFixed(5);
       const usableRatio = (scale.usableSpanPx / scale.designWidth).toFixed(5);
 
+      const rowHasPending = positioned.some(({ m }) => m.minutesStatus === 'pending');
+      const displayTitle =
+        axis === 'theme' && row.id && THEME_TAG_LABEL[row.id] ? THEME_TAG_LABEL[row.id] : row.title;
+
       return {
         isEmpty: positioned.length === 0,
         html: `
@@ -924,16 +937,19 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           data-row-councils="${escHtml(rowCouncils)}"
           data-has-bottom="${hasBottom}"
           data-priority="${Boolean(row.isPriority)}"
+          data-has-pending="${rowHasPending}"
           style="grid-template-columns:${gridCols};"
         >
           <div class="rm-left">
             <a
-              class="rm-title"
+              class="${axis === 'theme' ? 'rm-title rm-theme-tag' : 'rm-title'}"
               href="${escHtml(row.href)}"
+              title="${escHtml(row.title)}"
               ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
             >
               ${row.isPriority ? '<span class="rm-priority-sq" title="おすすめ設定で上段に配置しているテーマ" aria-hidden="true"></span>' : ''}
-              <span>${escHtml(row.title)}</span>
+              ${axis === 'theme' ? `<span class="rm-theme-dot${rowHasPending ? ' is-pending' : ''}" aria-hidden="true"></span>` : ''}
+              <span>${escHtml(displayTitle)}</span>
             </a>
           </div>
 
@@ -1015,8 +1031,13 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           ${
             latestMeeting
               ? `最新：${escHtml(fmtDateDot(latestMeeting.date))}　${escHtml(latestMeeting.councilName)} ${escHtml(sessionText(latestMeeting))}　${escHtml(latestMeeting.headline)}`
-              : '各日付にカーソルを合わせると要点・前回からの変化が表示されます。クリックで詳細を開きます。'
+              : '各日付をクリックすると要点・前回からの変化・公式資料が開きます。'
           }
+        </div>
+        <div class="rm-legend" aria-label="線表の凡例">
+          <span class="rm-legend-item"><span class="rm-legend-swatch is-pending" aria-hidden="true"></span>議事録前の新着資料</span>
+          <span class="rm-legend-item"><span class="rm-legend-swatch is-published" aria-hidden="true"></span>議事録・要旨済</span>
+          <span class="rm-legend-item"><span class="rm-legend-dot" aria-hidden="true"></span>直近の更新</span>
         </div>
       </div>
     `
@@ -1040,7 +1061,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
 
       return `
     ${yearJumpHtml}
-    <div class="rm-frame" data-can-left="false" data-can-right="false" data-has-status="${showStatusCol}" data-has-right="${showRightCol}" data-sticky-right="${stickyRight}">
+    <div class="rm-frame" data-axis="${axis}" data-can-left="false" data-can-right="false" data-has-status="${showStatusCol}" data-has-right="${showRightCol}" data-sticky-right="${stickyRight}">
       <div
         class="rm-scroll"
         data-roadmap-scroll="true"

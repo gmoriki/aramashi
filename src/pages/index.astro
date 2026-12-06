@@ -391,6 +391,27 @@ const siteJsonLd = {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
+      .poster-colophon-creator {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .poster-creator-link {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
+      }
+      .poster-creator-wordmark {
+        display: block;
+        height: 15px;
+        width: auto;
+        opacity: 0.92;
+        transform: translateY(1.5px);
+        transition: opacity 120ms var(--ease);
+      }
+      .poster-creator-link:hover .poster-creator-wordmark {
+        opacity: 1;
+      }
       @media (max-width: 767px) {
         .poster-inner { padding: 18px 16px 24px; }
         .poster-stage { gap: 12px; padding: 12px 0 28px; }
@@ -478,9 +499,8 @@ const siteJsonLd = {
         <footer class="poster-colophon" aria-label="サイト情報">
           <span class="poster-colophon-creator">
             <span>制作</span>
-            <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="poster-creator-link" aria-label="gmoriki（森木銀河）の公式サイトへ">
+            <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="poster-creator-link" aria-label="gmorikiの公式サイトへ">
               <img src={withBase('/gmoriki-wordmark-dark.svg')} alt="gmoriki" class="poster-creator-wordmark" width="44" height="15" decoding="async" />
-              <span>森木銀河</span>
             </a>
           </span>
           <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>

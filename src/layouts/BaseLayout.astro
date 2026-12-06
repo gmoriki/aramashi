@@ -405,6 +405,28 @@ const siteJsonLd = {
                 <span class="sb-item-text">テーマ一覧</span>
               </a>
 
+              {workspaceChrome ? (
+                <button
+                  type="button"
+                  id="sb-intro-btn"
+                  class="sb-nav-item"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M6.75 6.1L10.25 8L6.75 9.9V6.1Z" fill="currentColor" />
+                  </svg>
+                  <span class="sb-item-text">「あらまし」とは何か</span>
+                </button>
+              ) : (
+                <a href={withBase('/timeline/?intro=1')} class="sb-nav-item">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M6.75 6.1L10.25 8L6.75 9.9V6.1Z" fill="currentColor" />
+                  </svg>
+                  <span class="sb-item-text">「あらまし」とは何か</span>
+                </a>
+              )}
+
               <a
                 href={withBase('/about/')}
                 class="sb-nav-item"
@@ -769,10 +791,9 @@ const siteJsonLd = {
                 <div class="footer-colophon">
                   <div class="footer-creator">
                     <span class="footer-creator-label">制作</span>
-                    <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="footer-creator-name" aria-label="gmoriki（森木銀河）の公式サイトへ">
+                    <a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer" class="footer-creator-name" aria-label="gmorikiの公式サイトへ">
                       <img src={withBase('/gmoriki-wordmark-light.svg')} alt="gmoriki" class="footer-creator-wordmark footer-creator-wordmark--light" width="50" height="17" decoding="async" />
                       <img src={withBase('/gmoriki-wordmark-dark.svg')} alt="" aria-hidden="true" class="footer-creator-wordmark footer-creator-wordmark--dark" width="50" height="17" decoding="async" />
-                      <span class="footer-creator-person">森木銀河</span>
                     </a>
                   </div>
                   <span class="footer-copy tabular">© 2026 gmoriki</span>

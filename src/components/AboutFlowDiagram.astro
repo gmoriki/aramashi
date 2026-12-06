@@ -471,6 +471,15 @@ const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
 
   .af-node {
     cursor: pointer;
+    transition: opacity var(--dur-base) var(--ease);
+  }
+
+  .about-flow.has-focus .af-node:not(.is-active) {
+    opacity: 0.42;
+  }
+
+  .about-flow.has-focus .af-node:not(.is-active):hover {
+    opacity: 0.85;
   }
 
   .af-node:hover .af-box {
@@ -479,7 +488,7 @@ const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
 
   .af-node.is-active .af-box {
     stroke: var(--bp-active);
-    stroke-width: 1.65;
+    stroke-width: 1.9;
   }
 
   .af-node.is-active .af-halo {
@@ -541,12 +550,16 @@ const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
     stroke-width: 1.15;
     stroke-linecap: square;
     stroke-linejoin: miter;
-    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease);
+    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease);
+  }
+
+  .about-flow.has-focus .af-edge:not(.is-active) {
+    opacity: 0.28;
   }
 
   .af-edge.is-active {
     stroke: var(--bp-active);
-    stroke-width: 1.6;
+    stroke-width: 1.85;
   }
 
   .af-edge-label {
@@ -980,6 +993,7 @@ const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
     const sc = SCENARIOS[scenarioKey];
     applyAccent(sc);
     clearVisuals();
+    root.classList.add('has-focus');
 
     if (inspectedNode && NODE_DETAILS[inspectedNode]) {
       const nodeEl = svg.querySelector(`[data-af-node="${inspectedNode}"]`);
@@ -1028,18 +1042,34 @@ const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
     el.style.opacity = String(Math.max(0, Math.min(1, fade)));
   }
 
+  function setScenario(nextKey) {
+    if (!SCENARIOS[nextKey]) return;
+    scenarioKey = nextKey;
+    inspectedNode = null;
+    stepIdx = 0;
+    stepStart = performance.now();
+    root.setAttribute('data-scenario', scenarioKey);
+    root.querySelectorAll('[data-af-scenario]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-af-scenario') === scenarioKey));
+    });
+    applyState();
+  }
+
   root.querySelectorAll('[data-af-scenario]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      scenarioKey = btn.getAttribute('data-af-scenario') || 'overview';
-      inspectedNode = null;
-      stepIdx = 0;
-      stepStart = performance.now();
-      root.setAttribute('data-scenario', scenarioKey);
-      root.querySelectorAll('[data-af-scenario]').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      applyState();
+      const next = btn.getAttribute('data-af-scenario') || 'overview';
+      setScenario(next);
+      window.dispatchEvent(new CustomEvent('aramashi-flow-scenario-change', { detail: { scenario: next } }));
     });
+  });
+
+  window.addEventListener('aramashi-about-mode-change', (e) => {
+    const mode = e?.detail?.mode;
+    if (mode === 'ai') {
+      if (scenarioKey !== 'ai') setScenario('ai');
+    } else if (mode === 'human') {
+      if (scenarioKey === 'ai') setScenario('overview');
+    }
   });
 
   if (playToggle) {

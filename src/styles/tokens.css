@@ -10,10 +10,10 @@
   --surface: #f2f5f1;
   --surface-2: #e7eeea;
   --surface-3: #dce5df;
-  --future-bg: #f4f7f4;
-  --rail-ribbon: #d5dfd8;
-  --month-band: rgba(22, 89, 64, 0.024);
-  --row-hover: rgba(22, 89, 64, 0.026);
+  --future-bg: #eef4f0;
+  --rail-ribbon: #b7d2c4;
+  --month-band: rgba(22, 89, 64, 0.048);
+  --row-hover: rgba(22, 89, 64, 0.032);
 
   /* 2. Ink Hierarchy (WCAG AA/AAA mathematically verified on --bg) */
   --ink-1: #171b18; /* 16.95:1 AAA — primary titles, dates, active controls (gmoriki.com ink) */
@@ -21,9 +21,9 @@
   --ink-3: #5f6d63; /*  5.30:1 AA  — metadata, captions, muted labels */
 
   /* 3. Structural Hairlines (gmoriki.com botanical hairlines) */
-  --grid-hairline: rgba(23, 27, 24, 0.13);
-  --line: #c6d1c7;
-  --line-strong: #a7b7a9;
+  --grid-hairline: rgba(22, 89, 64, 0.17);
+  --line: #c2cfc5;
+  --line-strong: #9cb0a0;
 
   /* 4. Brand Green (gmoriki.com #165940) & Semantic Signal */
   --brand: #165940;         /*  8.06:1 AAA on --bg, 7.02:1 AAA on #e7eeea */
@@ -88,11 +88,11 @@
   --dock-clearance: 96px;
 
   /* 9. Normalized Timeline Table Geometry (Entity | Status | Track | Upcoming) */
-  --rm-left-w: 224px;
-  --rm-status-w: 164px;
-  --rm-right-w: 232px;
+  --rm-left-w: 204px;
+  --rm-status-w: 156px;
+  --rm-right-w: 212px;
   --rm-row-h: 92px;
-  --rm-tick-h: 11px;
+  --rm-tick-h: 12px;
 
   /* 10. Concentric Architectural Radii (No full-pill radii) */
   --r-xs: 4px;
@@ -124,11 +124,11 @@ html[data-theme='dark'] {
   --surface: #141b17;
   --surface-2: #1c2520;
   --surface-3: #26332c;
-  --future-bg: #111814;
+  --future-bg: #121c17;
   --sidebar-bg: #111814;
-  --rail-ribbon: #283830;
-  --month-band: rgba(231, 238, 234, 0.024);
-  --row-hover: rgba(92, 196, 152, 0.036);
+  --rail-ribbon: rgba(92, 196, 152, 0.30);
+  --month-band: rgba(92, 196, 152, 0.045);
+  --row-hover: rgba(92, 196, 152, 0.042);
 
   /* 2. Ink Hierarchy (WCAG AA/AAA mathematically verified on --bg) */
   --ink-1: #f1f4f2; /* 17.07:1 AAA */
@@ -136,9 +136,9 @@ html[data-theme='dark'] {
   --ink-3: #85948a; /*  5.94:1 AA  */
 
   /* 3. Structural Hairlines */
-  --grid-hairline: rgba(231, 238, 234, 0.13);
-  --line: rgba(231, 238, 234, 0.20);
-  --line-strong: rgba(231, 238, 234, 0.34);
+  --grid-hairline: rgba(124, 212, 174, 0.18);
+  --line: rgba(231, 238, 234, 0.22);
+  --line-strong: rgba(231, 238, 234, 0.36);
 
   /* 4. Brand Green & Semantic Signal */
   --brand: #5cc498;         /*  8.82:1 AAA */
