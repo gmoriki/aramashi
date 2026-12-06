@@ -1,1129 +1,1095 @@
 ---
-import { dataset, withBase } from '../lib/data';
-
-const minYear = dataset.stats.minDate ? dataset.stats.minDate.slice(0, 4) : '2001';
-const maxYear = dataset.stats.maxDate ? dataset.stats.maxDate.slice(0, 4) : '2026';
-const councilCount = dataset.councils.length;
-const meetingCount = dataset.stats.meetingCount.toLocaleString('ja-JP');
-const documentCount = dataset.stats.documentCount.toLocaleString('ja-JP');
-const detailedCount = dataset.stats.detailedCount.toLocaleString('ja-JP');
-const pendingCount = dataset.stats.pendingMinutesCount.toLocaleString('ja-JP');
-const themeCount = dataset.themes.length;
-const deptCount = dataset.departments.length;
+import { withBase } from '../lib/data';
 
 const consoleHref = withBase('/timeline/');
-const themesHref = withBase('/themes/');
-const githubMcpHref = 'https://github.com/gmoriki/aramashi/tree/main/mcp';
 ---
 
-<section class="about-flow" id="about-flow" aria-label="あらましの使い方" data-scenario="overview">
-  <div class="af-head">
-    <h2 class="af-title">あらましの使い方</h2>
-    <div class="af-controls" aria-label="使い方の切替">
-      <div class="af-seg" role="group" aria-label="使い方の選択">
-        <button type="button" class="af-seg-btn" data-af-scenario="overview" aria-pressed="true">年表でたどる</button>
-        <button type="button" class="af-seg-btn" data-af-scenario="dept" aria-pressed="false">担当分野を絞る</button>
-        <button type="button" class="af-seg-btn" data-af-scenario="ai" aria-pressed="false">AIから参照する</button>
+<div class="about-flow-trigger-wrap" id="about-flow" data-mode="human">
+  <button
+    type="button"
+    class="af-trigger-btn"
+    id="afOpenBtn"
+    aria-haspopup="dialog"
+    aria-controls="afModalBackdrop"
+  >
+    <span class="af-trigger-dot" aria-hidden="true"></span>
+    <span class="af-trigger-label">動く図解でしくみを見る</span>
+    <span class="af-trigger-sub" id="afTriggerSub">国の公開資料 → あらまし → 大学関係者</span>
+    <span class="af-trigger-cta" aria-hidden="true">ひらく ↗</span>
+  </button>
+</div>
+
+<div
+  class="af-modal-backdrop"
+  id="afModalBackdrop"
+  data-open="false"
+  aria-hidden="true"
+>
+  <div
+    class="af-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="afModalTitle"
+    data-mode="human"
+    id="afModalDialog"
+  >
+    <div class="af-modal-head">
+      <div class="af-head-left">
+        <h2 class="af-title" id="afModalTitle">あらましのしくみ</h2>
+        <div class="af-mode-seg" role="tablist" aria-label="図解モードの切替">
+          <button type="button" class="af-seg-btn" data-af-mode="human" role="tab" aria-selected="true">
+            人が使う
+          </button>
+          <button type="button" class="af-seg-btn" data-af-mode="ai" role="tab" aria-selected="false">
+            AI が使う
+          </button>
+        </div>
       </div>
-      <button type="button" class="af-play-btn" id="afPlayToggle" aria-pressed="false" aria-label="動きの一時停止と再開">
-        <svg class="af-play-icon" id="afIconPause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-          <rect x="2" y="2" width="2.5" height="8" />
-          <rect x="7.5" y="2" width="2.5" height="8" />
-        </svg>
-        <svg class="af-play-icon" id="afIconPlay" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" style="display:none">
-          <path d="M 3 2 L 10 6 L 3 10 Z" />
-        </svg>
-        <span id="afPlayLabel">一時停止</span>
-      </button>
-    </div>
-  </div>
 
-  <!-- Quiet Orthogonal Blueprint Stage (adapts cleanly to Light Paper & Dark Pine Sumi) -->
-  <div class="af-blueprint-plate">
-    <div class="af-scroll">
-      <svg
-        class="af-svg"
-        id="afSvg"
-        viewBox="0 0 760 326"
+      <div class="af-controls">
+        <button type="button" class="af-ctrl-btn" id="afPlayToggle" aria-pressed="false" aria-label="動きの一時停止と再開">
+          <span id="afPlayLabel">一時停止</span>
+        </button>
+        <button type="button" class="af-ctrl-btn af-close-btn" id="afCloseBtn" aria-label="閉じる (Esc)">
+          <span>閉じる</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-stage" id="afStage" role="button" tabindex="0" aria-label="図をクリックして「人が使う」と「AI が使う」を切り替え">
+      <canvas
+        id="afCanvas"
+        class="af-canvas"
+        width="560"
+        height="248"
         role="img"
-        aria-label={`あらましの使い方図解。文部科学省の会議、国会審議、国立国会図書館WARPの過去資料を${meetingCount}回の年表にまとめ、年表での俯瞰、担当分野の絞り込み、AIからの参照に活用でき、原本確認は公式ページから行う流れを示す。`}
-      >
-        <defs>
-          <pattern id="af-dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="0.85" fill="var(--bp-dot)" />
-          </pattern>
-          <marker id="af-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 2 2 L 8.5 5 L 2 8" fill="none" stroke="var(--bp-wire-muted)" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
-          </marker>
-          <marker id="af-arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 2 2 L 8.5 5 L 2 8" fill="none" stroke="var(--bp-active)" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" />
-          </marker>
-          <filter id="af-phosphor" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <!-- 20px Architectural Dot-Matrix Ground -->
-        <rect x="0" y="0" width="760" height="326" fill="url(#af-dotgrid)" />
-
-        <!-- Quiet Column Headings + Hairlines (No nested zone boxes) -->
-        <text class="af-stage-heading" x="24" y="21">国の公開資料</text>
-        <line x1="24" y1="29" x2="206" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
-
-        <text class="af-stage-heading" x="264" y="21">あらまし</text>
-        <line x1="264" y1="29" x2="496" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
-
-        <text class="af-stage-heading" x="554" y="21">使い方</text>
-        <line x1="554" y1="29" x2="736" y2="29" stroke="var(--bp-hairline)" stroke-width="1" />
-
-        <!-- Strict 90° Orthogonal Wire Traces (58px open channels, Zero Crossings) -->
-        <g id="afEdges">
-          <!-- Left -> Center -->
-          <path id="af-e-mext-hub" class="af-edge" d="M 206 74 L 230 74 L 230 88 L 260 88" marker-end="url(#af-arr-muted)" />
-          <path id="af-e-diet-hub" class="af-edge" d="M 206 146 L 230 146 L 230 112 L 260 112" marker-end="url(#af-arr-muted)" />
-          <path id="af-e-warp-hub" class="af-edge" d="M 206 218 L 240 218 L 240 136 L 260 136" marker-end="url(#af-arr-muted)" />
-
-          <!-- Core -> Digest -->
-          <path id="af-e-hub-digest" class="af-edge" d="M 380 170 L 380 196" marker-end="url(#af-arr-muted)" />
-          <text id="af-lbl-hub-digest" class="af-edge-label" x="389" y="187">直近分を整理</text>
-
-          <!-- Center -> Right (Mirrored 3-port symmetry with Left 88/112/136 + independent digest rail) -->
-          <path id="af-e-hub-browse" class="af-edge" d="M 496 88 L 526 88 L 526 74 L 550 74" marker-end="url(#af-arr-muted)" />
-          <path id="af-e-hub-filter" class="af-edge" d="M 496 112 L 526 112 L 526 146 L 550 146" marker-end="url(#af-arr-muted)" />
-          <path id="af-e-hub-ai" class="af-edge" d="M 496 136 L 516 136 L 516 210 L 550 210" marker-end="url(#af-arr-muted)" />
-          <path id="af-e-digest-ai" class="af-edge" d="M 496 226 L 550 226" marker-end="url(#af-arr-muted)" />
-
-          <!-- Bottom Primary Source Return Rail -->
-          <path id="af-e-return" class="af-edge" d="M 645 246 L 645 302 L 115 302 L 115 250" marker-end="url(#af-arr-muted)" />
-          <line x1="264" y1="299" x2="264" y2="305" stroke="var(--bp-wire-muted)" stroke-width="1" stroke-linecap="square" opacity="0.55" />
-          <line x1="496" y1="299" x2="496" y2="305" stroke="var(--bp-wire-muted)" stroke-width="1" stroke-linecap="square" opacity="0.55" />
-          <text id="af-lbl-return" class="af-edge-label" x="380" y="292" text-anchor="middle">原本の確認や引用は文部科学省・国会・WARP の公式ページから行います</text>
-        </g>
-
-        <!-- Clean Wireframe Nodes -->
-        <g id="afNodes">
-          <!-- Left Column: Official Public Sources -->
-          <g class="af-node" data-af-node="mext" tabindex="0" role="button" aria-label="文部科学省の会議">
-            <rect class="af-halo" x="24" y="46" width="182" height="56" rx="0" />
-            <rect class="af-box" x="24" y="46" width="182" height="56" rx="0" />
-            <line x1="24" y1="47" x2="206" y2="47" stroke="var(--bp-top-hi)" stroke-width="1" />
-            <text class="af-node-title" x="115" y="70">文部科学省の会議</text>
-            <text class="af-node-sub" x="115" y="87">中教審・検討会・法人評価委</text>
-          </g>
-
-          <g class="af-node" data-af-node="diet" tabindex="0" role="button" aria-label="国会の審議">
-            <rect class="af-halo" x="24" y="118" width="182" height="56" rx="0" />
-            <rect class="af-box" x="24" y="118" width="182" height="56" rx="0" />
-            <line x1="24" y1="119" x2="206" y2="119" stroke="var(--bp-top-hi)" stroke-width="1" />
-            <text class="af-node-title" x="115" y="142">国会の審議</text>
-            <text class="af-node-sub" x="115" y="159">文部科学・文教委員会</text>
-          </g>
-
-          <g class="af-node" data-af-node="warp" tabindex="0" role="button" aria-label="国立国会図書館 WARP">
-            <rect class="af-halo" x="24" y="190" width="182" height="56" rx="0" />
-            <rect class="af-box is-dashed" x="24" y="190" width="182" height="56" rx="0" />
-            <text class="af-node-title" x="115" y="214">国立国会図書館 WARP</text>
-            <text class="af-node-sub" x="115" y="231">過去の審議会アーカイブ</text>
-          </g>
-
-          <!-- Center Column: Core Hub (LP Clock Tower + Timeline Meridian) -->
-          <g class="af-node" data-af-node="timeline" tabindex="0" role="button" aria-label="あらまし 年表">
-            <rect class="af-halo" x="264" y="46" width="232" height="124" rx="0" />
-            <rect class="af-box is-core" x="264" y="46" width="232" height="124" rx="0" />
-
-            <!-- Miniature LP Clock-Tower Wireframe -->
-            <g transform="translate(348, 53)" aria-hidden="true">
-              <line x1="32" y1="3" x2="32" y2="8" stroke="var(--bp-wire)" stroke-width="1.15" stroke-linecap="square" />
-              <rect class="af-glow" x="30.5" y="0.5" width="3" height="2.5" fill="var(--bp-amber)" />
-              <line x1="24" y1="8" x2="40" y2="8" stroke="var(--bp-wire)" stroke-width="1.2" stroke-linecap="square" />
-              <rect x="25" y="8" width="14" height="21" fill="none" stroke="var(--bp-wire)" stroke-width="1.2" />
-              <rect class="af-glow" x="28.5" y="11.5" width="7" height="7" fill="none" stroke="var(--bp-amber)" stroke-width="1.35" />
-              <path d="M 32 13.5 L 32 15.5 L 34 15.5" fill="none" stroke="var(--bp-amber)" stroke-width="1.1" stroke-linecap="square" />
-              <rect x="11" y="17" width="14" height="12" fill="none" stroke="var(--bp-wire)" stroke-width="1.1" />
-              <rect x="39" y="17" width="14" height="12" fill="none" stroke="var(--bp-wire)" stroke-width="1.1" />
-              <line x1="15" y1="20" x2="15" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
-              <line x1="20" y1="20" x2="20" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
-              <line x1="44" y1="20" x2="44" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
-              <line x1="49" y1="20" x2="49" y2="23" stroke="var(--bp-wire)" stroke-width="1" opacity="0.65" />
-              <line x1="2" y1="29" x2="62" y2="29" stroke="var(--bp-wire)" stroke-width="0.9" opacity="0.5" />
-              <rect x="4" y="23" width="2.2" height="2.2" fill="var(--bp-mint)" />
-              <rect x="57.8" y="23" width="2.2" height="2.2" fill="var(--bp-mint)" />
-            </g>
-
-            <text class="af-core-brand" x="380" y="103">あ ら ま し</text>
-
-            <!-- Miniature 2001-2026 LP Timeline Rail -->
-            <g aria-hidden="true">
-              <text class="af-rail-year" x="282" y="123" text-anchor="start">{minYear}</text>
-              <line x1="312" y1="120" x2="448" y2="120" stroke="var(--bp-wire-muted)" stroke-width="1" />
-              <line x1="328" y1="116" x2="328" y2="124" stroke="var(--bp-wire)" stroke-width="1.1" opacity="0.6" />
-              <line x1="354" y1="116" x2="354" y2="124" stroke="var(--bp-mint)" stroke-width="1.35" />
-              <line x1="380" y1="115" x2="380" y2="125" stroke="var(--bp-wire)" stroke-width="1.15" opacity="0.8" />
-              <line x1="406" y1="116" x2="406" y2="124" stroke="var(--bp-mint)" stroke-width="1.35" />
-              <line x1="432" y1="114" x2="432" y2="125" stroke="var(--bp-amber)" stroke-width="1.5" />
-              <rect class="af-glow" x="428.5" y="111.5" width="7" height="2" fill="var(--bp-amber)" />
-              <text class="af-rail-year" x="478" y="123" text-anchor="end">{maxYear}</text>
-            </g>
-
-            <text class="af-core-stat" x="380" y="150">{councilCount}会議体・{meetingCount}回を時系列で整理</text>
-          </g>
-
-          <!-- Center Lower: Recent Digest & Fresh Releases -->
-          <g class="af-node" data-af-node="digest" tabindex="0" role="button" aria-label="直近の要点と変化">
-            <rect class="af-halo" x="264" y="200" width="232" height="66" rx="0" />
-            <rect class="af-box" x="264" y="200" width="232" height="66" rx="0" />
-            <line x1="264" y1="201" x2="496" y2="201" stroke="var(--bp-top-hi)" stroke-width="1" />
-            <text class="af-node-title is-mint" x="380" y="222">直近の要点と変化（{detailedCount}回）</text>
-            <text class="af-node-sub" x="380" y="238">前回との違い・確認しておきたい実務</text>
-            <g aria-hidden="true">
-              <rect class="af-glow" x="303" y="248.5" width="4.5" height="4.5" fill="var(--bp-amber)" />
-            </g>
-            <text class="af-signal-text" x="385" y="254">議事録前の配付資料 {pendingCount}回も掲載</text>
-          </g>
-
-          <!-- Right Column: 3 Clear User Workflows -->
-          <g class="af-node" data-af-node="browse" tabindex="0" role="button" aria-label="年表で流れを追う">
-            <rect class="af-halo" x="554" y="46" width="182" height="56" rx="0" />
-            <rect class="af-box" x="554" y="46" width="182" height="56" rx="0" />
-            <line x1="554" y1="47" x2="736" y2="47" stroke="var(--bp-top-hi)" stroke-width="1" />
-            <text class="af-node-title" x="645" y="70">年表で流れを追う</text>
-            <text class="af-node-sub" x="645" y="87">会議体別・{themeCount}テーマ別</text>
-          </g>
-
-          <g class="af-node" data-af-node="filter" tabindex="0" role="button" aria-label="担当分野を絞り込む">
-            <rect class="af-halo" x="554" y="118" width="182" height="56" rx="0" />
-            <rect class="af-box" x="554" y="118" width="182" height="56" rx="0" />
-            <line x1="554" y1="119" x2="736" y2="119" stroke="var(--bp-top-hi)" stroke-width="1" />
-            <text class="af-node-title" x="645" y="142">担当分野を絞り込む</text>
-            <text class="af-node-sub" x="645" y="159">教務・IR・経営など{deptCount}区分</text>
-          </g>
-
-          <g class="af-node" data-af-node="ai" tabindex="0" role="button" aria-label="AIから参照する">
-            <rect class="af-halo" x="554" y="190" width="182" height="56" rx="0" />
-            <rect class="af-box is-private" x="554" y="190" width="182" height="56" rx="0" />
-            <text class="af-node-title is-mint" x="645" y="214">AIから参照する</text>
-            <text class="af-node-sub" x="645" y="231">Claude・ChatGPTなどから</text>
-          </g>
-        </g>
-
-        <!-- Traveling Square Signal Sparks -->
-        <g class="af-particles" aria-hidden="true">
-          <g id="afP1" style="opacity:0">
-            <rect x="-5.5" y="-5.5" width="11" height="11" fill="none" stroke="var(--bp-active)" stroke-width="1" opacity="0.48" />
-            <rect class="af-glow" x="-2.5" y="-2.5" width="5" height="5" fill="var(--bp-active)" />
-          </g>
-          <g id="afP2" style="opacity:0">
-            <rect x="-5.5" y="-5.5" width="11" height="11" fill="none" stroke="var(--bp-active)" stroke-width="1" opacity="0.48" />
-            <rect class="af-glow" x="-2.5" y="-2.5" width="5" height="5" fill="var(--bp-active)" />
-          </g>
-        </g>
-      </svg>
+        aria-label="国の公開資料・あらまし・大学関係者およびAIエージェントのピクトグラムと情報の流れを示す製図アニメーション"
+      ></canvas>
     </div>
-  </div>
-  <div class="af-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
 
-  <!-- Quiet Step Readout & Direct Link -->
-  <div class="af-status" aria-live="polite">
-    <div class="af-status-tag">
-      <span class="af-status-sq" aria-hidden="true"></span>
-      <span id="afStatusTitle">1 / 3 · 年表に並べる</span>
-    </div>
-    <div class="af-status-body">
-      <span id="afStatusDesc">
-        文部科学省の会議、国会審議、国立国会図書館 WARP の過去アーカイブを集め、{minYear}年からの流れをひとつの年表に並べています。
-      </span>
-      <a class="af-inline-link" id="afStatusLink" href={consoleHref}>
-        <span id="afStatusLinkText">年表を見る</span>
-        <svg class="af-link-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <div class="af-foot" aria-live="polite">
+      <p class="af-caption" id="afCaption">
+        国の会議資料を年表でつかみ、教務・IR・経営など担当の目で公式PDF原本へ戻ります。
+      </p>
+      <a class="af-inline-link" id="afActionLink" href={consoleHref}>
+        <span id="afActionText">年表をひらく</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
           <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
         </svg>
       </a>
     </div>
-    <div class="af-step-nav" id="afStepNav" aria-label="手順の切替"></div>
   </div>
-</section>
+</div>
 
 <style>
-  .about-flow {
-    /* Light Paper default: crisp orthogonal drafting on quiet surface */
-    --bp-bg: var(--surface);
-    --bp-panel: var(--bg);
-    --bp-panel-core: var(--bg);
-    --bp-top-hi: rgba(22, 89, 64, 0.12);
-    --bp-dot: rgba(22, 89, 64, 0.10);
-    --bp-wire: var(--ink-1);
-    --bp-wire-box: #b4c2b8;
-    --bp-wire-muted: #7b8a80;
-    --bp-hairline: #d2dcd4;
-    --bp-ink-sub: var(--ink-2);
-    --bp-mint: var(--brand);
-    --bp-mint-border: rgba(22, 89, 64, 0.5);
-    --bp-mint-halo: rgba(22, 89, 64, 0.20);
-    --bp-amber: var(--signal);
-    --bp-amber-text: var(--signal);
-    --bp-amber-halo: rgba(154, 71, 6, 0.20);
-    --bp-active: var(--bp-mint);
-    --bp-active-halo: var(--bp-mint-halo);
-
-    --af-active: var(--brand);
-    margin-top: 0;
-  }
-
-  /* Dark Mode: LP Deep Pine Sumi (#091510) */
-  :global(html[data-theme='dark']) .about-flow {
-    --bp-bg: #091510;
-    --bp-panel: rgba(14, 29, 22, 0.92);
-    --bp-panel-core: rgba(11, 27, 20, 0.98);
-    --bp-top-hi: rgba(231, 238, 234, 0.14);
-    --bp-dot: rgba(231, 238, 234, 0.085);
-    --bp-wire: #e7eeea;
-    --bp-wire-box: rgba(231, 238, 234, 0.28);
-    --bp-wire-muted: rgba(231, 238, 234, 0.42);
-    --bp-hairline: rgba(231, 238, 234, 0.16);
-    --bp-ink-sub: #a6b9ad;
-    --bp-mint: #5cc498;
-    --bp-mint-border: rgba(92, 196, 152, 0.52);
-    --bp-mint-halo: rgba(92, 196, 152, 0.34);
-    --bp-amber: #f59e0b;
-    --bp-amber-text: #fbbf24;
-    --bp-amber-halo: rgba(245, 158, 11, 0.36);
-  }
-
-  :global(html[data-theme='dark']) .af-glow {
-    filter: url(#af-phosphor);
-  }
-
-  .af-head {
+  /* Compact inline trigger bar */
+  .about-flow-trigger-wrap {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .af-trigger-btn {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm, 6px);
+    color: var(--ink-1);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+
+  .af-trigger-btn:hover {
+    border-color: var(--brand-border);
+    background: var(--surface-2);
+  }
+
+  .af-trigger-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .af-trigger-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--brand);
+    flex-shrink: 0;
+  }
+
+  .about-flow-trigger-wrap[data-mode='ai'] .af-trigger-dot {
+    background: var(--signal);
+  }
+
+  .af-trigger-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+
+  .af-trigger-sub {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .af-trigger-cta {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .about-flow-trigger-wrap[data-mode='ai'] .af-trigger-cta {
+    color: var(--signal);
+  }
+
+  /* Popup Modal */
+  .af-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(9, 21, 16, 0.56);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms var(--ease);
+  }
+
+  .af-modal-backdrop[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .af-modal-dialog {
+    width: min(720px, 100%);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: var(--r-md, 8px);
+    box-shadow: 0 20px 48px rgba(9, 21, 16, 0.28);
+    transform: translateY(6px) scale(0.99);
+    transition: transform 180ms var(--ease);
+  }
+
+  .af-modal-backdrop[data-open='true'] .af-modal-dialog {
+    transform: translateY(0) scale(1);
+  }
+
+  .af-modal-head {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-    margin-bottom: var(--space-4);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .af-head-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .af-title {
     margin: 0;
-    font-size: var(--text-section);
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    font-size: 0.9375rem;
+    font-weight: 600;
     color: var(--ink-1);
-    line-height: 1.3;
+    letter-spacing: 0.02em;
   }
 
-  .af-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .af-seg {
+  .af-mode-seg {
     display: inline-flex;
-    align-items: center;
     padding: 2px;
-    border-radius: 2px;
     background: var(--surface);
     border: 1px solid var(--line);
+    border-radius: var(--r-xs, 4px);
     gap: 2px;
   }
 
   .af-seg-btn {
     appearance: none;
-    border: 1px solid transparent;
+    border: none;
     background: transparent;
     color: var(--ink-2);
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 5px 12px;
-    border-radius: 1px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 3px;
     cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-    white-space: nowrap;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
   }
 
   .af-seg-btn:hover {
     color: var(--ink-1);
   }
 
-  .af-seg-btn[aria-pressed='true'] {
-    background: var(--bg);
+  .af-seg-btn[data-af-mode='human'][aria-selected='true'] {
+    background: var(--brand-soft);
     color: var(--brand);
-    font-weight: 700;
-    border-color: var(--brand-border);
   }
 
-  .af-seg-btn[data-af-scenario='dept'][aria-pressed='true'] {
+  .af-seg-btn[data-af-mode='ai'][aria-selected='true'] {
+    background: var(--signal-bg);
     color: var(--signal);
-    border-color: var(--signal-border);
   }
 
-  .af-play-btn {
+  :global(html[data-theme='dark']) .af-seg-btn[data-af-mode='ai'][aria-selected='true'] {
+    background: rgba(245, 158, 11, 0.16);
+  }
+
+  .af-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .af-ctrl-btn {
     appearance: none;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink-2);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 10px;
-    border-radius: 2px;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--r-xs, 4px);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
   }
 
-  .af-play-btn:hover {
-    border-color: var(--line-strong);
+  .af-ctrl-btn:hover {
+    border-color: var(--brand-border);
     color: var(--ink-1);
+    background: var(--surface-2);
   }
 
-  .af-seg-btn:focus-visible,
-  .af-play-btn:focus-visible,
-  :global(.af-step-dot:focus-visible),
-  :global(.af-reset-link:focus-visible),
-  .af-node:focus-visible {
+  .af-ctrl-btn[aria-pressed='true'] {
+    border-color: var(--brand-border);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .af-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 560 / 248;
+    background-color: var(--surface);
+    background-image: radial-gradient(var(--grid-hairline) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm, 6px);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  :global(html[data-theme='dark']) .af-stage {
+    background-color: #091510;
+    background-image: radial-gradient(rgba(231, 238, 234, 0.08) 1px, transparent 1px);
+  }
+
+  .af-stage:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
   }
 
-  .af-blueprint-plate {
-    background: var(--bp-bg);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    padding: 24px 28px 18px;
-    overflow: hidden;
+  .af-stage::before,
+  .af-stage::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 2;
   }
 
-  :global(html[data-theme='dark']) .af-blueprint-plate {
-    border-color: rgba(231, 238, 234, 0.14);
+  .af-stage::before {
+    top: 7px;
+    left: 7px;
+    border-top: 1px solid var(--brand-border);
+    border-left: 1px solid var(--brand-border);
   }
 
-  .af-scroll {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  .af-stage::after {
+    bottom: 7px;
+    right: 7px;
+    border-bottom: 1px solid var(--brand-border);
+    border-right: 1px solid var(--brand-border);
   }
 
-  .af-scroll-hint {
-    display: none;
-    font-size: 12px;
-    color: var(--ink-3);
-    text-align: right;
-    margin-top: 6px;
-  }
-
-  .af-svg {
+  .af-canvas {
     display: block;
     width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
-    height: auto;
-    min-width: 640px;
-    user-select: none;
+    height: 100%;
   }
 
-  .af-stage-heading {
-    fill: var(--bp-ink-sub);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  .af-box {
-    fill: var(--bp-panel);
-    stroke: var(--bp-wire-box);
-    stroke-width: 1;
-    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease);
-  }
-
-  .af-box.is-core {
-    fill: var(--bp-panel-core);
-    stroke: var(--bp-wire);
-    stroke-width: 1.45;
-  }
-
-  .af-box.is-dashed {
-    stroke-dasharray: 3 3;
-  }
-
-  .af-box.is-private {
-    stroke: var(--bp-mint-border);
-    stroke-dasharray: 4 3;
-  }
-
-  .af-halo {
-    fill: none;
-    stroke: transparent;
-    stroke-width: 4;
-    opacity: 0;
-    transition: opacity var(--dur-panel) var(--ease), stroke var(--dur-panel) var(--ease);
-    pointer-events: none;
-  }
-
-  .af-node {
-    cursor: pointer;
-    transition: opacity var(--dur-base) var(--ease);
-  }
-
-  .about-flow.has-focus .af-node:not(.is-active) {
-    opacity: 0.42;
-  }
-
-  .about-flow.has-focus .af-node:not(.is-active):hover {
-    opacity: 0.85;
-  }
-
-  .af-node:hover .af-box {
-    stroke: var(--bp-wire);
-  }
-
-  .af-node.is-active .af-box {
-    stroke: var(--bp-active);
-    stroke-width: 1.9;
-  }
-
-  .af-node.is-active .af-halo {
-    stroke: var(--bp-active-halo);
-    opacity: 1;
-  }
-
-  .af-core-brand {
-    fill: var(--bp-wire);
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-anchor: middle;
-  }
-
-  .af-rail-year {
-    fill: var(--bp-ink-sub);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 600;
-  }
-
-  .af-core-stat {
-    fill: var(--bp-mint);
-    font-size: 10.6px;
-    font-weight: 700;
-    text-anchor: middle;
-  }
-
-  .af-node-title {
-    fill: var(--bp-wire);
-    font-size: 11.8px;
-    font-weight: 700;
-    text-anchor: middle;
-  }
-
-  .af-node-title.is-mint {
-    fill: var(--bp-mint);
-  }
-
-  .af-node-sub {
-    fill: var(--bp-ink-sub);
-    font-size: 10px;
-    font-weight: 500;
-    text-anchor: middle;
-  }
-
-  .af-signal-text {
-    fill: var(--bp-amber-text);
-    font-size: 9.8px;
-    font-weight: 600;
-    text-anchor: middle;
-  }
-
-  .af-edge {
-    fill: none;
-    stroke: var(--bp-wire-muted);
-    stroke-width: 1.15;
-    stroke-linecap: square;
-    stroke-linejoin: miter;
-    transition: stroke var(--dur-base) var(--ease), stroke-width var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease);
-  }
-
-  .about-flow.has-focus .af-edge:not(.is-active) {
-    opacity: 0.28;
-  }
-
-  .af-edge.is-active {
-    stroke: var(--bp-active);
-    stroke-width: 1.85;
-  }
-
-  .af-edge-label {
-    fill: var(--bp-ink-sub);
-    font-size: 9.8px;
-    font-weight: 500;
-    transition: fill var(--dur-base) var(--ease);
-  }
-
-  .af-edge-label.is-active {
-    fill: var(--bp-active);
-    font-weight: 600;
-  }
-
-  /* Bottom Readout Strip — quiet hairline strip without boxed chrome */
-  .af-status {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    margin-top: var(--space-3);
-    padding: var(--space-3) 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .af-status-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--af-active);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .af-status-sq {
-    width: 7px;
-    height: 7px;
-    background: var(--af-active);
-    flex-shrink: 0;
-  }
-
-  .af-status-body {
+  .af-foot {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--ink-1);
-    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .af-caption {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+    flex: 1 1 320px;
   }
 
   .af-inline-link {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    margin-left: 0;
-    font-size: 12.5px;
-    font-weight: 700;
+    gap: 5px;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--brand);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
     white-space: nowrap;
-  }
-
-  .af-link-arrow {
     flex-shrink: 0;
   }
 
-  .af-step-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  :global(.af-step-dot) {
-    appearance: none;
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
-    color: var(--ink-2);
-    width: 24px;
-    height: 24px;
-    border-radius: 0;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-  }
-
-  :global(.af-step-dot[aria-current='step']) {
-    background: var(--af-active);
-    border-color: var(--af-active);
-    color: var(--now-fg);
-  }
-
-  :global(.af-reset-link) {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--brand);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 2px 4px;
+  .af-inline-link:hover {
     text-decoration: underline;
-    text-underline-offset: 2px;
-    white-space: nowrap;
+    text-underline-offset: 3px;
   }
 
-  @media (max-width: 720px) {
-    .af-blueprint-plate {
-      padding: 12px 12px 10px;
-    }
-
-    .af-scroll-hint {
-      display: block;
-    }
-
-    .af-status {
-      grid-template-columns: 1fr;
-      gap: 8px;
-      padding: var(--space-3) 0;
-    }
-
-    .af-inline-link {
-      margin-left: 0;
-      margin-top: 4px;
-    }
+  .af-modal-dialog[data-mode='ai'] .af-inline-link {
+    color: var(--signal);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .about-flow *,
-    .about-flow *::before,
-    .about-flow *::after {
-      transition: none !important;
+  @media (max-width: 640px) {
+    .af-trigger-sub {
+      display: none;
     }
-  }
-
-  @media print {
-    .af-controls,
-    .af-step-nav,
-    .af-particles,
-    .af-scroll-hint {
-      display: none !important;
+    .af-modal-dialog {
+      padding: 12px;
     }
-    .af-blueprint-plate {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+    .af-caption {
+      font-size: 0.8rem;
     }
   }
 </style>
 
-<script define:vars={{ minYear, maxYear, councilCount, meetingCount, documentCount, detailedCount, pendingCount, themeCount, deptCount, consoleHref, themesHref, githubMcpHref }}>
-(() => {
-  const root = document.getElementById('about-flow');
-  const svg = document.getElementById('afSvg');
-  if (!root || !svg) return;
-
-  const p1 = document.getElementById('afP1');
-  const p2 = document.getElementById('afP2');
-  const statusTitle = document.getElementById('afStatusTitle');
-  const statusDesc = document.getElementById('afStatusDesc');
-  const statusLink = document.getElementById('afStatusLink');
-  const statusLinkText = document.getElementById('afStatusLinkText');
-  const stepNav = document.getElementById('afStepNav');
+<script is:inline define:vars={{ consoleHref }}>
+(function () {
+  const triggerWrap = document.getElementById('about-flow');
+  const openBtn = document.getElementById('afOpenBtn');
+  const triggerSub = document.getElementById('afTriggerSub');
+  const backdrop = document.getElementById('afModalBackdrop');
+  const dialog = document.getElementById('afModalDialog');
+  const stageEl = document.getElementById('afStage');
+  const canvas = document.getElementById('afCanvas');
+  const captionEl = document.getElementById('afCaption');
+  const actionLink = document.getElementById('afActionLink');
+  const actionText = document.getElementById('afActionText');
+  const closeBtn = document.getElementById('afCloseBtn');
   const playToggle = document.getElementById('afPlayToggle');
-  const iconPause = document.getElementById('afIconPause');
-  const iconPlay = document.getElementById('afIconPlay');
   const playLabel = document.getElementById('afPlayLabel');
+  const segBtns = Array.from(document.querySelectorAll('[data-af-mode]'));
 
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!triggerWrap || !openBtn || !backdrop || !dialog || !canvas || !stageEl) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-  const NODE_DETAILS = {
-    mext: {
-      title: '文部科学省の会議',
-      desc: '中央教育審議会、文部科学省の検討会、科学技術・学術審議会、国立大学法人評価委員会の公式ページから開催情報と配付資料のリンクを収録しています。',
-      href: consoleHref + '?group=chukyo',
-      linkText: '中教審の年表を見る'
+  const PALETTES = {
+    light: {
+      colors: ['#26302a', '#165940', '#9a4706', '#5f6d63'],
+      shades: ['#697870', '#0f3d2b', '#7c3605', '#9aa8a0'],
+      glow: 'rgba(154, 71, 6, 0.32)',
     },
-    diet: {
-      title: '国会の審議',
-      desc: '衆議院文部科学委員会・参議院文教科学委員会の高等教育に関する審議を、審議会の動きと同じ年表で並べて見られます。',
-      href: consoleHref + '?group=diet',
-      linkText: '国会の記録を見る'
+    dark: {
+      colors: ['#e7eeea', '#5cc498', '#f59e0b', '#b6c2ba'],
+      shades: ['#8ea398', '#267856', '#b36604', '#7a8a80'],
+      glow: 'rgba(245, 158, 11, 0.72)',
     },
-    warp: {
-      title: '国立国会図書館 WARP',
-      desc: `文部科学省の現行サイトから消えた過去の審議会ページも、国立国会図書館のWebアーカイブ（WARP）の公式URLから${minYear}年分までさかのぼれます。`,
-      href: consoleHref,
-      linkText: '全期間の年表を見る'
-    },
-    timeline: {
-      title: 'あらまし',
-      desc: `${councilCount}会議体・全${meetingCount}回（${minYear}〜${maxYear}年）と公式資料リンク${documentCount}件を時系列に並べています。個別の会議体を選ぶと初回から最新回まで一覧できます。`,
-      href: consoleHref,
-      linkText: '年表を見る'
-    },
-    digest: {
-      title: `直近の要点と変化（${detailedCount}回）`,
-      desc: `直近の主要会議${detailedCount}回には要点と前回からの変化、確認しておきたい実務を添えています。議事録が公開される前の配付資料${pendingCount}回も琥珀色の印で見分けられます。`,
-      href: consoleHref,
-      linkText: '直近の会議を見る'
-    },
-    browse: {
-      title: '年表で流れを追う',
-      desc: `会議体ごとの全期間年表と${themeCount}つの政策テーマ別一覧を切り替えながら、複数会議にまたがる議論の流れと今後の予定をたどれます。`,
-      href: themesHref,
-      linkText: 'テーマ一覧を見る'
-    },
-    filter: {
-      title: '担当分野を絞り込む',
-      desc: `教務、入試、IR・評価、FD・SD、情報・AI、研究支援、法人・経営の${deptCount}区分で絞り込み、自分の部署に関わる議題だけを抜き出せます。`,
-      href: consoleHref,
-      linkText: '年表で絞り込む'
-    },
-    ai: {
-      title: 'AIから参照する',
-      desc: '読み取り専用MCPサーバーと静的データ（llms.txt・JSON・Markdown）を用意しています。お使いの Claude や ChatGPT、Gemini などから公式URL付きで読み込めるため、あらまし側へ学内文書を預けずに下調べができます。',
-      href: githubMcpHref,
-      linkText: 'GitHub で接続方法を見る'
-    }
   };
 
-  const SCENARIOS = {
-    overview: {
-      bpColor: 'var(--bp-mint)',
-      bpHalo: 'var(--bp-mint-halo)',
-      uiColor: 'var(--brand)',
-      steps: [
-        {
-          label: '1 / 3 · 年表に並べる',
-          desc: `文部科学省の会議、国会審議、国立国会図書館 WARP の過去アーカイブを集め、${minYear}年からの流れをひとつの年表に並べています。`,
-          href: consoleHref,
-          linkText: '年表を見る',
-          nodes: ['mext', 'diet', 'warp', 'timeline'],
-          edges: ['af-e-mext-hub', 'af-e-diet-hub', 'af-e-warp-hub'],
-          labels: [],
-          particles: [{ edge: 'af-e-mext-hub' }, { edge: 'af-e-warp-hub' }]
-        },
-        {
-          label: '2 / 3 · 流れと予定を追う',
-          desc: `登録は不要です。会議体ごとの全期間表示や${themeCount}つのテーマ別一覧で、審議の経緯と今後の予定をブラウザからたどれます。`,
-          href: themesHref,
-          linkText: 'テーマ一覧を見る',
-          nodes: ['timeline', 'browse'],
-          edges: ['af-e-hub-browse'],
-          labels: [],
-          particles: [{ edge: 'af-e-hub-browse' }]
-        },
-        {
-          label: '3 / 3 · 公式ページで原本確認',
-          desc: '原本のPDFは再配布せず、公式の配付資料や議事録ページへ直接リンクしています。学内資料に引用する際は、公式ページで原本を確認できます。',
-          href: consoleHref,
-          linkText: '年表で資料を見る',
-          nodes: ['browse', 'mext', 'warp'],
-          edges: ['af-e-return'],
-          labels: ['af-lbl-return'],
-          particles: [{ edge: 'af-e-return' }]
-        }
-      ]
-    },
-    dept: {
-      bpColor: 'var(--bp-amber)',
-      bpHalo: 'var(--bp-amber-halo)',
-      uiColor: 'var(--signal)',
-      steps: [
-        {
-          label: '1 / 3 · 要点と新着資料を見る',
-          desc: `直近の主要会議（${detailedCount}回）には要点と前回からの変化、確認しておきたい実務を添えています。議事録が公開される前の配付資料も琥珀色の印で見分けられます。`,
-          href: consoleHref,
-          linkText: '直近の会議を見る',
-          nodes: ['timeline', 'digest'],
-          edges: ['af-e-hub-digest'],
-          labels: ['af-lbl-hub-digest'],
-          particles: [{ edge: 'af-e-hub-digest' }]
-        },
-        {
-          label: '2 / 3 · 自分の部署で絞り込む',
-          desc: `教務、入試、IR・評価、FD・SD、情報・AI、研究支援、法人・経営の${deptCount}区分で絞り込み、自分の部署に関わる議題だけを抜き出せます。`,
-          href: consoleHref,
-          linkText: '年表で絞り込む',
-          nodes: ['timeline', 'filter'],
-          edges: ['af-e-hub-filter'],
-          labels: [],
-          particles: [{ edge: 'af-e-hub-filter' }]
-        },
-        {
-          label: '3 / 3 · 該当する公式資料を開く',
-          desc: '気になる会議を開くと公式の配付資料一覧がまとまっており、省令案や基準の文言をそのまま原本で確認できます。',
-          href: consoleHref,
-          linkText: '年表を見る',
-          nodes: ['filter', 'mext'],
-          edges: ['af-e-return'],
-          labels: ['af-lbl-return'],
-          particles: [{ edge: 'af-e-return' }]
-        }
-      ]
-    },
-    ai: {
-      bpColor: 'var(--bp-mint)',
-      bpHalo: 'var(--bp-mint-halo)',
-      uiColor: 'var(--brand)',
-      steps: [
-        {
-          label: '1 / 3 · AI向けデータを読む',
-          desc: '収録データと直近の要点・変化を、AIがそのまま読み取れる形式（読み取り専用MCP・llms.txt・JSON・Markdown）でも公開しています。',
-          href: githubMcpHref,
-          linkText: 'GitHub で仕様を見る',
-          nodes: ['timeline', 'digest', 'ai'],
-          edges: ['af-e-hub-ai', 'af-e-digest-ai'],
-          labels: [],
-          particles: [{ edge: 'af-e-hub-ai' }, { edge: 'af-e-digest-ai' }]
-        },
-        {
-          label: '2 / 3 · 学内規程と照らし合わせる',
-          desc: 'お使いの AI（Claude・ChatGPT・Gemini など）から読み込めば、あらまし側へ学内文書を預けずに、文部科学省の動向と学内の規程や計画書を並べて確認できます。',
-          href: githubMcpHref,
-          linkText: 'GitHub で MCP 設定を見る',
-          nodes: ['ai'],
-          edges: ['af-e-digest-ai'],
-          labels: [],
-          particles: [{ edge: 'af-e-digest-ai' }]
-        },
-        {
-          label: '3 / 3 · 元の資料を直接確かめる',
-          desc: 'AI向けデータにも公式ページと配付資料のURLを含めています。学内資料に使う前に、元の資料を直接確かめられます。',
-          href: githubMcpHref,
-          linkText: 'GitHub で公開データ案内を見る',
-          nodes: ['ai', 'mext', 'diet'],
-          edges: ['af-e-return'],
-          labels: ['af-lbl-return'],
-          particles: [{ edge: 'af-e-return' }]
-        }
-      ]
-    }
-  };
-
-  let scenarioKey = 'overview';
-  let stepIdx = 0;
-  let playing = !prefersReduced;
-  let inspectedNode = null;
-  let stepStart = performance.now();
-  let inViewport = true;
-  const STEP_MS = 2900;
-
-  function applyAccent(sc) {
-    root.style.setProperty('--bp-active', sc.bpColor);
-    root.style.setProperty('--bp-active-halo', sc.bpHalo);
-    root.style.setProperty('--af-active', sc.uiColor);
+  function getPalette() {
+    const theme = document.documentElement.getAttribute('data-theme');
+    if (theme === 'dark') return PALETTES.dark;
+    if (theme === 'light') return PALETTES.light;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? PALETTES.dark : PALETTES.light;
   }
 
-  function updatePlayBtn() {
-    if (!playToggle) return;
-    playToggle.setAttribute('aria-pressed', String(!playing));
-    if (iconPause) iconPause.style.display = playing ? 'block' : 'none';
-    if (iconPlay) iconPlay.style.display = playing ? 'none' : 'block';
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => {
+    const inv = 1 - clamp(t, 0, 1);
+    return 1 - inv * inv * inv;
+  };
+  const easeInOutCubic = (t) => {
+    const k = clamp(t, 0, 1);
+    return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) * 0.5;
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const line = (x1, y1, x2, y2, opts = {}) => ({ kind: 0, a: x1, b: y1, c: x2, d: y2, ...opts });
+  const rect = (x, y, w, h, opts = {}) => ({ kind: 1, a: x, b: y, c: w, d: h, ...opts });
+  const box = (x, y, w, h, opts = {}) => ({ kind: 2, a: x, b: y, c: w, d: h, ...opts });
+
+  function drawVoxelBlock(pal, x, y, size, colIdx, alpha, bStyle) {
+    if (alpha <= 0.015) return;
+    const col = pal.colors[colIdx] || pal.colors[0];
+    const shade = pal.shades[colIdx] || pal.shades[0];
+    const px = Math.round(x * 2) * 0.5;
+    const py = Math.round(y * 2) * 0.5;
+    const half = size * 0.5;
+
+    if (bStyle === 2) {
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.0;
+      ctx.strokeRect(px - half, py - half, size, size);
+      const core = Math.max(1.2, size * 0.28);
+      ctx.globalAlpha = alpha * 0.54;
+      ctx.fillStyle = col;
+      ctx.fillRect(px - core * 0.5, py - core * 0.5, core, core);
+      return;
+    }
+
+    if (bStyle === 1) {
+      const aura = size + 3.4;
+      ctx.globalAlpha = alpha * 0.16;
+      ctx.fillStyle = col;
+      ctx.fillRect(px - aura * 0.5, py - aura * 0.5, aura, aura);
+      if (size >= 3.0) {
+        const tick = Math.max(1.2, size * 0.34);
+        const gap = half + 1.0;
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.fillRect(px - tick * 0.5, py - gap - tick, tick, tick);
+        ctx.fillRect(px - tick * 0.5, py + gap, tick, tick);
+        ctx.fillRect(px - gap - tick, py - tick * 0.5, tick, tick);
+        ctx.fillRect(px + gap, py - tick * 0.5, tick, tick);
+      }
+      ctx.globalAlpha = alpha * 0.92;
+      ctx.fillStyle = shade;
+      ctx.fillRect(px - half, py - half, size, size);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.fillRect(px - half, py - half, size, size * 0.72);
+      return;
+    }
+
+    if (bStyle === 3) {
+      ctx.globalAlpha = alpha * 0.84;
+      ctx.fillStyle = shade;
+      ctx.fillRect(px - half, py - half, size, size);
+      ctx.globalAlpha = alpha * 0.96;
+      ctx.fillStyle = col;
+      ctx.fillRect(px - half, py - half, size, size * 0.62);
+      return;
+    }
+
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.fillRect(px - half, py - half, size, size);
+  }
+
+  function drawLabel(pal, x, y, text, colIdx, alpha, align, size, jp) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = jp
+      ? `600 ${size}px 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif`
+      : `600 ${size}px 'JetBrains Mono', ui-monospace, monospace`;
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.colors[colIdx] || pal.colors[0];
+    ctx.fillText(text, Math.round(x), Math.round(y));
+    ctx.restore();
+  }
+
+  function drawArrowHead(pal, x, y, dir, colIdx, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = pal.colors[colIdx] || pal.colors[0];
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    if (dir === 'right') {
+      ctx.moveTo(x - 5, y - 3.5); ctx.lineTo(x, y); ctx.lineTo(x - 5, y + 3.5);
+    } else if (dir === 'left') {
+      ctx.moveTo(x + 5, y - 3.5); ctx.lineTo(x, y); ctx.lineTo(x + 5, y + 3.5);
+    } else if (dir === 'up') {
+      ctx.moveTo(x - 3.5, y + 5); ctx.lineTo(x, y); ctx.lineTo(x + 3.5, y + 5);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function addPersonPictogram(arr, cx, baseY, s, col, accentCol, delay) {
+    arr.push(rect(cx - 6 * s, baseY - 40 * s, 12 * s, 12 * s, { sw: 1.4, col, op: 0.95, delay }));
+    arr.push(box(cx - 3 * s, baseY - 35 * s, 2 * s, 2 * s, { col: accentCol, op: 0.95, delay: delay + 0.04 }));
+    arr.push(box(cx + 1.5 * s, baseY - 35 * s, 2 * s, 2 * s, { col: accentCol, op: 0.95, delay: delay + 0.04 }));
+    arr.push(rect(cx - 10 * s, baseY - 25 * s, 20 * s, 15 * s, { sw: 1.4, col, op: 0.92, delay: delay + 0.03 }));
+    arr.push(box(cx - 2 * s, baseY - 20 * s, 4 * s, 5 * s, { col: accentCol, op: 0.85, delay: delay + 0.06 }));
+    arr.push(line(cx - 4.5 * s, baseY - 10 * s, cx - 4.5 * s, baseY, { sw: 1.6, col, op: 0.88, delay: delay + 0.07 }));
+    arr.push(line(cx + 4.5 * s, baseY - 10 * s, cx + 4.5 * s, baseY, { sw: 1.6, col, op: 0.88, delay: delay + 0.07 }));
+  }
+
+  function addAiBotPictogram(arr, cx, baseY, s, col, eyeCol, delay) {
+    arr.push(line(cx, baseY - 48 * s, cx, baseY - 40 * s, { sw: 1.35, col, op: 0.95, delay }));
+    arr.push(box(cx - 2.5 * s, baseY - 52 * s, 5 * s, 4 * s, { col, op: 1.0, beacon: 1, delay: delay + 0.02 }));
+    arr.push(rect(cx - 12 * s, baseY - 40 * s, 24 * s, 17 * s, { sw: 1.5, col, op: 0.96, delay: delay + 0.03 }));
+    arr.push(box(cx - 15 * s, baseY - 34 * s, 3 * s, 6 * s, { col, op: 0.8, delay: delay + 0.05 }));
+    arr.push(box(cx + 12 * s, baseY - 34 * s, 3 * s, 6 * s, { col, op: 0.8, delay: delay + 0.05 }));
+    arr.push(box(cx - 6 * s, baseY - 33 * s, 3.5 * s, 3.5 * s, { col: eyeCol, op: 1.0, delay: delay + 0.06 }));
+    arr.push(box(cx + 2.5 * s, baseY - 33 * s, 3.5 * s, 3.5 * s, { col: eyeCol, op: 1.0, delay: delay + 0.06 }));
+    arr.push(rect(cx - 9 * s, baseY - 20 * s, 18 * s, 14 * s, { sw: 1.35, col: 0, op: 0.88, delay: delay + 0.07 }));
+    arr.push(line(cx - 5 * s, baseY - 14 * s, cx + 5 * s, baseY - 14 * s, { sw: 1.3, col: eyeCol, op: 0.9, delay: delay + 0.09 }));
+    arr.push(line(cx - 5 * s, baseY - 10 * s, cx + 2 * s, baseY - 10 * s, { sw: 1.1, col, op: 0.8, delay: delay + 0.1 }));
+    arr.push(line(cx - 7 * s, baseY - 2 * s, cx + 7 * s, baseY - 2 * s, { sw: 1.5, col: 0, op: 0.82, delay: delay + 0.11 }));
+  }
+
+  function buildSharedBackbone() {
+    const p = [];
+    p.push(rect(24, 52, 104, 126, { sw: 1.2, col: 0, op: 0.35, delay: 0.02 }));
+    p.push(line(52, 78, 100, 78, { sw: 1.4, col: 0, op: 0.9, delay: 0.04 }));
+    p.push(line(60, 72, 92, 72, { sw: 1.3, col: 0, op: 0.85, delay: 0.05 }));
+    p.push(line(68, 67, 84, 67, { sw: 1.2, col: 0, op: 0.78, delay: 0.06 }));
+    [57, 69, 83, 95].forEach((x) => {
+      p.push(line(x, 78, x, 106, { sw: 1.4, col: 0, op: 0.85, delay: 0.07 }));
+    });
+    p.push(line(48, 106, 104, 106, { sw: 1.4, col: 0, op: 0.9, delay: 0.08 }));
+    p.push(rect(54, 118, 44, 24, { sw: 1.2, col: 0, op: 0.78, delay: 0.09 }));
+    p.push(line(61, 126, 90, 126, { sw: 1.1, col: 0, op: 0.65, delay: 0.1 }));
+    p.push(line(61, 132, 84, 132, { sw: 1.1, col: 1, op: 0.85, delay: 0.11 }));
+    p.push(box(86, 134, 6, 4, { col: 2, op: 0.95, beacon: 1, delay: 0.12 }));
+    p.push(line(128, 114, 174, 114, { sw: 1.35, col: 1, op: 0.82, delay: 0.12 }));
+
+    p.push(rect(176, 44, 150, 142, { sw: 1.5, col: 1, op: 0.9, delay: 0.04 }));
+    p.push(line(251, 56, 251, 64, { sw: 1.2, col: 0, op: 0.92, delay: 0.06 }));
+    p.push(box(249, 53, 4, 3, { col: 2, op: 0.98, beacon: 1, delay: 0.07 }));
+    p.push(rect(241, 64, 20, 30, { sw: 1.25, col: 0, op: 0.92, delay: 0.08 }));
+    p.push(rect(246, 69, 10, 10, { sw: 1.25, col: 2, op: 0.98, beacon: 1, delay: 0.09 }));
+    p.push(rect(225, 76, 16, 18, { sw: 1.1, col: 0, op: 0.78, delay: 0.1 }));
+    p.push(rect(261, 76, 16, 18, { sw: 1.1, col: 0, op: 0.78, delay: 0.1 }));
+    p.push(line(214, 94, 288, 94, { sw: 1.0, col: 0, op: 0.45, delay: 0.11 }));
+    p.push(line(192, 116, 310, 116, { sw: 1.3, col: 0, op: 0.48, delay: 0.12 }));
+    [206, 232, 258, 282].forEach((tx, idx) => {
+      p.push(line(tx, 110, tx, 122, { sw: 1.6, col: idx === 3 ? 2 : idx === 1 ? 1 : 0, op: 0.92, beacon: idx === 3 ? 1 : 0, delay: 0.13 + idx * 0.02 }));
+    });
+    return p;
+  }
+
+  function buildHumanPrimitives() {
+    const p = [...buildSharedBackbone()];
+    p.push(rect(192, 138, 118, 34, { sw: 1.15, col: 1, op: 0.78, delay: 0.22 }));
+    p.push(box(200, 148, 5, 5, { col: 1, op: 0.95, delay: 0.25 }));
+    p.push(line(210, 150, 294, 150, { sw: 1.2, col: 0, op: 0.75, delay: 0.27 }));
+    p.push(line(210, 160, 276, 160, { sw: 1.1, col: 0, op: 0.5, delay: 0.29 }));
+    p.push(line(326, 114, 374, 114, { sw: 1.4, col: 1, op: 0.88, delay: 0.24 }));
+    p.push(rect(376, 44, 160, 142, { sw: 1.25, col: 1, op: 0.55, delay: 0.18 }));
+    addPersonPictogram(p, 412, 144, 0.82, 0, 1, 0.3);
+    addPersonPictogram(p, 456, 146, 1.04, 1, 2, 0.24);
+    addPersonPictogram(p, 500, 144, 0.82, 0, 1, 0.34);
+    p.push(line(390, 148, 522, 148, { sw: 1.1, col: 0, op: 0.42, delay: 0.36 }));
+    p.push(line(456, 186, 456, 218, { sw: 1.25, col: 2, op: 0.82, dashed: 1, delay: 0.42 }));
+    p.push(line(76, 218, 456, 218, { sw: 1.25, col: 2, op: 0.82, dashed: 1, delay: 0.44 }));
+    p.push(line(76, 218, 76, 180, { sw: 1.25, col: 2, op: 0.82, dashed: 1, delay: 0.46 }));
+    return p;
+  }
+
+  function buildAiPrimitives() {
+    const p = [...buildSharedBackbone()];
+    p.push(rect(192, 138, 118, 16, { sw: 1.25, col: 2, op: 0.92, beacon: 1, delay: 0.22 }));
+    p.push(box(198, 144, 4, 4, { col: 2, op: 0.98, beacon: 1, delay: 0.25 }));
+    p.push(rect(192, 158, 118, 16, { sw: 1.1, col: 1, op: 0.78, delay: 0.26 }));
+    p.push(box(198, 164, 4, 4, { col: 1, op: 0.92, delay: 0.28 }));
+    p.push(line(326, 102, 374, 102, { sw: 1.35, col: 1, op: 0.86, delay: 0.24 }));
+    p.push(line(326, 126, 374, 126, { sw: 1.35, col: 2, op: 0.9, delay: 0.26 }));
+    p.push(rect(376, 44, 160, 142, { sw: 1.3, col: 2, op: 0.62, delay: 0.18 }));
+    addAiBotPictogram(p, 418, 146, 0.96, 2, 1, 0.26);
+    p.push(line(442, 114, 474, 114, { sw: 1.2, col: 0, op: 0.52, dashed: 1, delay: 0.34 }));
+    addPersonPictogram(p, 498, 146, 0.96, 0, 1, 0.3);
+    p.push(line(390, 148, 522, 148, { sw: 1.1, col: 0, op: 0.42, delay: 0.36 }));
+    p.push(line(76, 180, 76, 218, { sw: 1.2, col: 1, op: 0.72, dashed: 1, delay: 0.42 }));
+    p.push(line(76, 218, 498, 218, { sw: 1.2, col: 1, op: 0.72, dashed: 1, delay: 0.44 }));
+    p.push(line(498, 218, 498, 186, { sw: 1.2, col: 1, op: 0.72, dashed: 1, delay: 0.46 }));
+    return p;
+  }
+
+  const MODES = {
+    human: {
+      triggerSub: '国の公開資料 → あらまし → 大学関係者',
+      caption: '国の会議資料を年表でつかみ、教務・IR・経営など担当の目で公式PDF原本へ戻ります。',
+      linkHref: consoleHref,
+      linkText: '年表をひらく',
+      primitives: buildHumanPrimitives(),
+      renderOverlay(pal, actT, simTime) {
+        const aIn = smoothstep(0.0, 0.22, actT);
+        drawLabel(pal, 76, 34, '国の公開資料', 0, 0.88 * aIn, 'center', 10.5, true);
+        drawLabel(pal, 251, 30, 'あ ら ま し', 1, 0.96 * aIn, 'center', 11, true);
+        drawLabel(pal, 456, 30, '大学関係者', 1, 0.96 * aIn, 'center', 11, true);
+        drawLabel(pal, 76, 162, '文科省 · 国会 · WARP', 3, 0.82 * aIn, 'center', 8.5, true);
+        drawLabel(pal, 456, 166, '教務 · IR · 企画 · 教員', 3, 0.86 * aIn, 'center', 9, true);
+        drawLabel(pal, 266, 232, '原本確認・引用は公式PDFへ戻る', 2, 0.9 * aIn, 'center', 9.5, true);
+
+        drawArrowHead(pal, 174, 114, 'right', 1, 0.9 * aIn);
+        drawArrowHead(pal, 374, 114, 'right', 1, 0.9 * aIn);
+        drawArrowHead(pal, 76, 180, 'up', 2, 0.9 * aIn);
+
+        const t1 = (simTime * 0.55) % 1;
+        drawVoxelBlock(pal, lerp(130, 172, t1), 114, 4.2, 1, 0.95 * aIn, 1);
+        const t2 = (simTime * 0.55 + 0.4) % 1;
+        drawVoxelBlock(pal, lerp(328, 372, t2), 114, 4.4, 1, 0.95 * aIn, 1);
+        const pulse = 0.72 + 0.28 * Math.sin(simTime * 4.2);
+        drawVoxelBlock(pal, 282, 108, 4.6, 2, pulse * aIn, 1);
+        const tRet = (simTime * 0.28) % 1;
+        drawVoxelBlock(pal, lerp(456, 76, tRet), 218, 4.0, 2, 0.9 * aIn, 3);
+        const bob = Math.sin(simTime * 3.0) * 1.8;
+        drawVoxelBlock(pal, 456, 92 + bob, 4.2, 2, (0.55 + 0.45 * Math.sin(simTime * 3.0)) * aIn, 1);
+      },
+    },
+    ai: {
+      triggerSub: '国の公開資料 → あらまし（/mcp）⇄ AI → 人',
+      caption: '人からの問いに対し、AIが /mcp や llms.txt で直接照会し、公式URL付きの根拠を返します。',
+      linkHref: '#panel-ai',
+      linkText: '接続ガイドへ',
+      primitives: buildAiPrimitives(),
+      renderOverlay(pal, actT, simTime) {
+        const aIn = smoothstep(0.0, 0.22, actT);
+        drawLabel(pal, 76, 34, '国の公開資料', 0, 0.88 * aIn, 'center', 10.5, true);
+        drawLabel(pal, 251, 30, 'あ ら ま し', 1, 0.96 * aIn, 'center', 11, true);
+        drawLabel(pal, 456, 30, 'AI × 大学関係者', 2, 0.96 * aIn, 'center', 11, true);
+        drawLabel(pal, 254, 146, '/mcp (7 tools)', 2, 0.95 * aIn, 'center', 8.5, false);
+        drawLabel(pal, 254, 166, '/llms.txt · /api', 1, 0.88 * aIn, 'center', 8.5, false);
+        drawLabel(pal, 76, 162, '文科省 · 国会 · WARP', 3, 0.82 * aIn, 'center', 8.5, true);
+        drawLabel(pal, 418, 166, 'AI エージェント', 2, 0.94 * aIn, 'center', 8.8, true);
+        drawLabel(pal, 498, 166, '人（確認）', 0, 0.88 * aIn, 'center', 8.8, true);
+        drawLabel(pal, 287, 232, '公式一次URLごと回答へ添える（認証不要・読取専用）', 1, 0.9 * aIn, 'center', 9.2, true);
+
+        drawArrowHead(pal, 174, 114, 'right', 1, 0.88 * aIn);
+        drawArrowHead(pal, 326, 102, 'left', 1, 0.9 * aIn);
+        drawArrowHead(pal, 374, 126, 'right', 2, 0.95 * aIn);
+        drawArrowHead(pal, 498, 186, 'up', 1, 0.9 * aIn);
+
+        const cyc = (simTime * 0.34) % 1;
+        if (cyc < 0.25) {
+          const u = easeInOutCubic(cyc / 0.25);
+          drawVoxelBlock(pal, lerp(474, 442, u), 114, 4.2, 1, 0.95 * aIn, 1);
+        } else if (cyc < 0.55) {
+          const u = easeInOutCubic((cyc - 0.25) / 0.3);
+          drawVoxelBlock(pal, lerp(372, 328, u), 102, 4.4, 1, 0.96 * aIn, 1);
+        } else if (cyc < 0.82) {
+          const u = easeInOutCubic((cyc - 0.55) / 0.27);
+          drawVoxelBlock(pal, lerp(328, 372, u), 126, 4.8, 2, 0.98 * aIn, 1);
+        } else {
+          const u = easeInOutCubic((cyc - 0.82) / 0.18);
+          drawVoxelBlock(pal, lerp(442, 474, u), 114, 4.8, 2, 0.98 * aIn, 1);
+        }
+
+        const botPulse = 0.65 + 0.35 * Math.sin(simTime * 5.0);
+        drawVoxelBlock(pal, 418, 96, 4.4, 2, botPulse * aIn, 1);
+        const tCit = (simTime * 0.26) % 1;
+        drawVoxelBlock(pal, lerp(76, 498, tCit), 218, 3.8, 1, 0.85 * aIn, 3);
+      },
+    },
+  };
+
+  const LOGICAL_W = 560;
+  const LOGICAL_H = 248;
+  const MORPH_DURATION = 0.88;
+  const POOL_SIZE = 132;
+  const rand = mulberry32(20261208);
+
+  function normalizePrimitives(list) {
+    return list.map((p) => {
+      if (p.kind === 0) {
+        return {
+          kind: 0, x1: p.a, y1: p.b, x2: p.c, y2: p.d,
+          tx: (p.a + p.c) * 0.5, ty: (p.b + p.d) * 0.5,
+          len: Math.hypot(p.c - p.a, p.d - p.b),
+          angle: Math.atan2(p.d - p.b, p.c - p.a),
+          sw: p.sw ?? 1.25, col: p.col ?? 0, op: p.op ?? 0.9,
+          dashed: p.dashed ?? 0, beacon: p.beacon ?? 0, delay: p.delay ?? 0,
+        };
+      }
+      return {
+        kind: p.kind, rx: p.a, ry: p.b, rw: p.c, rh: p.d,
+        tx: p.a + p.c * 0.5, ty: p.b + p.d * 0.5,
+        len: Math.hypot(p.c, p.d), angle: 0,
+        sw: p.sw ?? 1.25, col: p.col ?? 0, op: p.op ?? 0.9,
+        dashed: 0, beacon: p.beacon ?? 0, delay: p.delay ?? 0,
+      };
+    });
+  }
+
+  const compiled = {
+    human: normalizePrimitives(MODES.human.primitives),
+    ai: normalizePrimitives(MODES.ai.primitives),
+  };
+
+  const slots = [];
+  for (let i = 0; i < POOL_SIZE; i++) {
+    slots.push({
+      dx: 180 + rand() * 350,
+      dy: 36 + rand() * 176,
+      colIdx: rand() < 0.5 ? 0 : rand() < 0.85 ? 1 : 2,
+      bStyle: rand() < 0.2 ? 2 : rand() < 0.5 ? 3 : 0,
+      size: 1.8 + rand() * 1.6,
+      rot0: (rand() - 0.5) * 1.2,
+      swirlSign: rand() < 0.5 ? 1 : -1,
+      swirlAmp: 14 + rand() * 22,
+      stagger: (i / POOL_SIZE) * 0.32,
+      twPhase: rand() * Math.PI * 2,
+    });
+  }
+
+  let curBufW = 0;
+  let curBufH = 0;
+  function syncBackingStore() {
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width || LOGICAL_W;
+    const cssH = rect.height || LOGICAL_H;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const bufW = Math.max(1, Math.round(cssW * dpr));
+    const bufH = Math.max(1, Math.round(cssH * dpr));
+    if (bufW === curBufW && bufH === curBufH) return;
+    curBufW = bufW;
+    curBufH = bufH;
+    canvas.width = bufW;
+    canvas.height = bufH;
+    ctx.setTransform(bufW / LOGICAL_W, 0, 0, bufH / LOGICAL_H, 0, 0);
+  }
+
+  const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = reducedMq.matches;
+  let playing = !reducedMotion;
+  let isOpen = false;
+  let currentMode = 'human';
+  let prevMode = 'human';
+  let modeElapsed = MORPH_DURATION + 1.0;
+  let simTime = 1.4;
+  let rafId = 0;
+  let lastTs = 0;
+
+  function syncChrome() {
+    const cfg = MODES[currentMode];
+    triggerWrap.setAttribute('data-mode', currentMode);
+    dialog.setAttribute('data-mode', currentMode);
+    if (triggerSub) triggerSub.textContent = cfg.triggerSub;
+    if (captionEl) captionEl.textContent = cfg.caption;
+    if (actionLink) actionLink.setAttribute('href', cfg.linkHref);
+    if (actionText) actionText.textContent = cfg.linkText;
+    segBtns.forEach((b) => {
+      b.setAttribute('aria-selected', String(b.getAttribute('data-af-mode') === currentMode));
+    });
+    if (playToggle) playToggle.setAttribute('aria-pressed', String(!playing));
     if (playLabel) playLabel.textContent = playing ? '一時停止' : '再生';
   }
 
-  function renderStepNav() {
-    if (!stepNav) return;
-    stepNav.innerHTML = '';
-    if (inspectedNode) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'af-reset-link';
-      btn.textContent = '手順へ戻る';
-      btn.addEventListener('click', () => {
-        inspectedNode = null;
-        playing = !prefersReduced;
-        updatePlayBtn();
-        stepStart = performance.now();
-        applyState();
-      });
-      stepNav.appendChild(btn);
-      return;
+  function setMode(nextMode, emitToPage) {
+    const safe = nextMode === 'ai' ? 'ai' : 'human';
+    if (safe !== currentMode) {
+      prevMode = currentMode;
+      currentMode = safe;
+      modeElapsed = reducedMotion ? MORPH_DURATION + 1.0 : 0;
     }
-    SCENARIOS[scenarioKey].steps.forEach((_, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'af-step-dot';
-      b.textContent = String(idx + 1);
-      b.setAttribute('aria-label', `手順 ${idx + 1}`);
-      if (idx === stepIdx) b.setAttribute('aria-current', 'step');
-      b.addEventListener('click', () => {
-        stepIdx = idx;
-        stepStart = performance.now();
-        applyState();
-      });
-      stepNav.appendChild(b);
-    });
+    syncChrome();
+    if (isOpen) {
+      renderFrame();
+      if (playing) startLoop();
+    }
+    if (emitToPage) {
+      window.dispatchEvent(
+        new CustomEvent('aramashi-flow-scenario-change', {
+          detail: { scenario: safe === 'ai' ? 'ai' : 'overview' },
+        })
+      );
+    }
   }
 
-  function clearVisuals() {
-    svg.querySelectorAll('.af-node').forEach((el) => el.classList.remove('is-active'));
-    svg.querySelectorAll('.af-edge').forEach((el) => {
-      el.classList.remove('is-active');
-      el.setAttribute('marker-end', 'url(#af-arr-muted)');
-    });
-    svg.querySelectorAll('.af-edge-label').forEach((el) => el.classList.remove('is-active'));
+  function drawPrimitive(pal, it, x, y, formT, rot0) {
+    if (formT <= 0.01) return;
+    const col = pal.colors[it.col] || pal.colors[0];
+    ctx.save();
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
+    ctx.globalAlpha = it.op * formT;
+    if (it.beacon && formT > 0.5) {
+      ctx.shadowColor = pal.glow;
+      ctx.shadowBlur = 5 * smoothstep(0.5, 1, formT);
+    }
+    if (it.kind === 0) {
+      const halfLen = it.len * 0.5 * (0.12 + 0.88 * easeOutCubic(formT));
+      const ang = it.angle + rot0 * (1 - formT) * (1 - formT);
+      const dx = Math.cos(ang) * halfLen;
+      const dy = Math.sin(ang) * halfLen;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = it.sw;
+      ctx.setLineDash(it.dashed ? [3, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(x - dx, y - dy);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.stroke();
+    } else if (it.kind === 1) {
+      const sc = 0.25 + 0.75 * easeOutCubic(formT);
+      const w = it.rw * sc;
+      const h = it.rh * sc;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = it.sw;
+      ctx.setLineDash([]);
+      ctx.strokeRect(x - w * 0.5, y - h * 0.5, w, h);
+    } else {
+      const sc = 0.4 + 0.6 * easeOutCubic(formT);
+      const w = it.rw * sc;
+      const h = it.rh * sc;
+      ctx.fillStyle = col;
+      ctx.fillRect(x - w * 0.5, y - h * 0.5, w, h);
+    }
+    ctx.restore();
   }
 
-  function setCaption(title, desc, href, linkText) {
-    const resolvedHref = href || consoleHref;
-    const isExternal = /^https?:\/\//.test(resolvedHref);
-    if (statusTitle) statusTitle.textContent = title;
-    if (statusDesc) statusDesc.textContent = desc;
-    if (statusLink) {
-      statusLink.setAttribute('href', resolvedHref);
-      if (isExternal) {
-        statusLink.setAttribute('target', '_blank');
-        statusLink.setAttribute('rel', 'noopener noreferrer');
-      } else {
-        statusLink.removeAttribute('target');
-        statusLink.removeAttribute('rel');
+  function renderFrame() {
+    syncBackingStore();
+    const pal = getPalette();
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    const fromItems = compiled[prevMode];
+    const toItems = compiled[currentMode];
+    const morphRaw = reducedMotion ? 1 : clamp(modeElapsed / MORPH_DURATION, 0, 1);
+
+    for (let i = 0; i < POOL_SIZE; i++) {
+      const s = slots[i];
+      const fIt = i < fromItems.length ? fromItems[i] : null;
+      const tIt = i < toItems.length ? toItems[i] : null;
+
+      if (!fIt && !tIt) {
+        const ax = s.dx + Math.sin(simTime * 0.38 + s.twPhase) * 6;
+        const ay = s.dy + Math.cos(simTime * 0.34 + s.twPhase) * 5;
+        drawVoxelBlock(pal, ax, ay, s.size, s.colIdx, 0.14, s.bStyle);
+        continue;
+      }
+
+      const fx = fIt ? fIt.tx : s.dx;
+      const fy = fIt ? fIt.ty : s.dy;
+      const tx = tIt ? tIt.tx : s.dx;
+      const ty = tIt ? tIt.ty : s.dy;
+
+      const isShared = fIt && tIt && Math.hypot(tx - fx, ty - fy) < 0.5 && fIt.kind === tIt.kind;
+      if (isShared) {
+        drawPrimitive(pal, tIt, tx, ty, 1, 0);
+        continue;
+      }
+
+      const stagger = tIt ? tIt.delay * 0.32 : s.stagger;
+      const localU = easeInOutCubic(clamp((morphRaw - stagger) / (1 - stagger), 0, 1));
+      const inv = 1 - localU;
+
+      const dx = tx - fx;
+      const dy = ty - fy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / dist) * s.swirlSign;
+      const ny = (dx / dist) * s.swirlSign;
+      const bend = s.swirlAmp * inv * localU * 2.0;
+      const ctrlX = (fx + tx) * 0.5 + nx * bend;
+      const ctrlY = (fy + ty) * 0.5 + ny * bend;
+
+      const x = inv * inv * fx + 2 * inv * localU * ctrlX + localU * localU * tx;
+      const y = inv * inv * fy + 2 * inv * localU * ctrlY + localU * localU * ty;
+
+      if (fIt && prevMode !== currentMode && localU < 0.42) {
+        drawPrimitive(pal, fIt, x, y, 1 - smoothstep(0.0, 0.36, localU), s.rot0);
+      }
+
+      const midPeak = Math.sin(localU * Math.PI);
+      const voxelAlpha = tIt
+        ? clamp(midPeak * 0.92, 0, 0.95) * (1 - smoothstep(0.6, 0.95, localU))
+        : lerp(0.75, 0.14, localU);
+
+      if (voxelAlpha > 0.02) {
+        const colIdx = tIt ? tIt.col : s.colIdx;
+        const bStyle = tIt && tIt.beacon ? 1 : tIt && tIt.kind === 1 ? 2 : s.bStyle;
+        drawVoxelBlock(pal, x, y, s.size * 1.2, colIdx, voxelAlpha, bStyle);
+      }
+
+      if (tIt) {
+        const formT = prevMode === currentMode ? 1 : smoothstep(0.28, 0.96, localU);
+        drawPrimitive(pal, tIt, x, y, formT, s.rot0);
       }
     }
-    if (statusLinkText) statusLinkText.textContent = linkText || '年表を見る';
+
+    const actT = reducedMotion ? 1 : clamp((modeElapsed - MORPH_DURATION * 0.6) / 0.9, 0, 1);
+    if (actT > 0.01) {
+      ctx.save();
+      MODES[currentMode].renderOverlay(pal, actT, simTime);
+      ctx.restore();
+    }
   }
 
-  function applyState() {
-    const sc = SCENARIOS[scenarioKey];
-    applyAccent(sc);
-    clearVisuals();
-    root.classList.add('has-focus');
-
-    if (inspectedNode && NODE_DETAILS[inspectedNode]) {
-      const nodeEl = svg.querySelector(`[data-af-node="${inspectedNode}"]`);
-      if (nodeEl) nodeEl.classList.add('is-active');
-      const info = NODE_DETAILS[inspectedNode];
-      setCaption(info.title, info.desc, info.href, info.linkText);
-      if (p1) p1.style.opacity = '0';
-      if (p2) p2.style.opacity = '0';
-      renderStepNav();
-      return;
+  function tick(ts) {
+    rafId = 0;
+    if (document.hidden || !isOpen || !playing) return;
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 1 / 60;
+    lastTs = ts;
+    simTime += dt;
+    modeElapsed += dt;
+    renderFrame();
+    if (playing && isOpen && !document.hidden) {
+      rafId = requestAnimationFrame(tick);
     }
+  }
 
-    const st = sc.steps[stepIdx];
-    st.nodes.forEach((id) => {
-      const el = svg.querySelector(`[data-af-node="${id}"]`);
-      if (el) el.classList.add('is-active');
-    });
-    st.edges.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.add('is-active');
-        el.setAttribute('marker-end', 'url(#af-arr-active)');
+  function startLoop() {
+    if (document.hidden || !isOpen || !playing) return;
+    if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  }
+
+  function openModal() {
+    isOpen = true;
+    curBufW = 0;
+    curBufH = 0;
+    modeElapsed = MORPH_DURATION + 1.0;
+    backdrop.setAttribute('data-open', 'true');
+    backdrop.setAttribute('aria-hidden', 'false');
+    syncChrome();
+    renderFrame();
+    if (playing) startLoop();
+    closeBtn && closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (!isOpen) return;
+    isOpen = false;
+    stopLoop();
+    backdrop.setAttribute('data-open', 'false');
+    backdrop.setAttribute('aria-hidden', 'true');
+    openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  if (actionLink) {
+    actionLink.addEventListener('click', () => {
+      if (actionLink.getAttribute('href') === '#panel-ai') {
+        closeModal();
       }
     });
-    st.labels.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('is-active');
-    });
-
-    setCaption(st.label, st.desc, st.href, st.linkText);
-    renderStepNav();
   }
 
-  function placeParticle(el, edgeId, t) {
-    if (!el) return;
-    const path = document.getElementById(edgeId);
-    if (!path || typeof path.getTotalLength !== 'function') {
-      el.style.opacity = '0';
-      return;
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) {
+      e.stopPropagation();
+      closeModal();
     }
-    const total = path.getTotalLength();
-    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const pt = path.getPointAtLength(total * eased);
-    el.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
-    const fade = t < 0.08 ? t / 0.08 : t > 0.92 ? (1 - t) / 0.08 : 1;
-    el.style.opacity = String(Math.max(0, Math.min(1, fade)));
-  }
+  });
 
-  function setScenario(nextKey) {
-    if (!SCENARIOS[nextKey]) return;
-    scenarioKey = nextKey;
-    inspectedNode = null;
-    stepIdx = 0;
-    stepStart = performance.now();
-    root.setAttribute('data-scenario', scenarioKey);
-    root.querySelectorAll('[data-af-scenario]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-af-scenario') === scenarioKey));
-    });
-    applyState();
-  }
-
-  root.querySelectorAll('[data-af-scenario]').forEach((btn) => {
+  segBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-af-scenario') || 'overview';
-      setScenario(next);
-      window.dispatchEvent(new CustomEvent('aramashi-flow-scenario-change', { detail: { scenario: next } }));
+      const m = btn.getAttribute('data-af-mode') === 'ai' ? 'ai' : 'human';
+      setMode(m, true);
     });
   });
 
-  window.addEventListener('aramashi-about-mode-change', (e) => {
-    const mode = e?.detail?.mode;
-    if (mode === 'ai') {
-      if (scenarioKey !== 'ai') setScenario('ai');
-    } else if (mode === 'human') {
-      if (scenarioKey === 'ai') setScenario('overview');
+  stageEl.addEventListener('click', () => {
+    setMode(currentMode === 'human' ? 'ai' : 'human', true);
+  });
+  stageEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setMode(currentMode === 'human' ? 'ai' : 'human', true);
     }
   });
 
   if (playToggle) {
     playToggle.addEventListener('click', () => {
-      if (inspectedNode) inspectedNode = null;
       playing = !playing;
-      stepStart = performance.now();
-      updatePlayBtn();
-      applyState();
+      if (playing) reducedMotion = false;
+      syncChrome();
+      if (playing) startLoop();
+      else {
+        stopLoop();
+        renderFrame();
+      }
     });
   }
 
-  svg.querySelectorAll('.af-node').forEach((node) => {
-    const toggle = () => {
-      const id = node.getAttribute('data-af-node');
-      inspectedNode = inspectedNode === id ? null : id;
-      stepStart = performance.now();
-      applyState();
-    };
-    node.addEventListener('click', toggle);
-    node.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggle();
-      }
-    });
+  window.addEventListener('aramashi-about-mode-change', (e) => {
+    const mode = e && e.detail && e.detail.mode;
+    if (mode === 'ai' || mode === 'human') {
+      setMode(mode, false);
+    }
   });
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      inViewport = entries.some((en) => en.isIntersecting);
-    }).observe(root);
+  if ('MutationObserver' in window) {
+    new MutationObserver(() => {
+      if (isOpen) renderFrame();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
   }
 
-  function tick(now) {
-    if (!inspectedNode && inViewport && !document.hidden) {
-      const sc = SCENARIOS[scenarioKey];
-      if (playing && !prefersReduced && now - stepStart >= STEP_MS) {
-        stepIdx = (stepIdx + 1) % sc.steps.length;
-        stepStart = now;
-        applyState();
-      }
-      const progress = playing && !prefersReduced ? Math.min(1, (now - stepStart) / (STEP_MS * 0.82)) : 0.52;
-      const st = sc.steps[stepIdx];
-      if (st.particles[0]) placeParticle(p1, st.particles[0].edge, progress);
-      else if (p1) p1.style.opacity = '0';
-      if (st.particles[1]) placeParticle(p2, st.particles[1].edge, progress);
-      else if (p2) p2.style.opacity = '0';
-    }
-    requestAnimationFrame(tick);
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else if (playing && isOpen) startLoop();
+  });
+  window.addEventListener('resize', () => {
+    curBufW = 0;
+    curBufH = 0;
+    if (isOpen) renderFrame();
+  }, { passive: true });
 
-  updatePlayBtn();
-  applyState();
-  requestAnimationFrame(tick);
+  syncChrome();
 })();
 </script>
