@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
+VISUALS_PATH = ROOT / "src" / "data" / "visuals.json"
 REGULATORY_RAW_PATH = ROOT / "data" / "raw" / "regulatory_raw.json"
 PUBLIC_DIR = ROOT / "public"
 API_V1_DIR = PUBLIC_DIR / "api" / "v1"
@@ -657,6 +658,10 @@ def main() -> None:
         json.dumps({"cutoff": archive_cutoff, "count": len(archive_slim), "meetings": archive_slim}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
+
+    # 図解ギャラリー用の静的解析データ（src/data/visuals.json が存在すればそのまま配信層へコピー）
+    if VISUALS_PATH.exists():
+        shutil.copyfile(VISUALS_PATH, API_V1_DIR / "visuals.json")
 
     write_json(
         API_V1_DIR / "actions.json",

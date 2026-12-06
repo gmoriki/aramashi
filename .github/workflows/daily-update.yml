@@ -93,6 +93,11 @@ jobs:
       - name: Build unified dataset
         run: python3 pipeline/build_dataset.py
 
+      - name: Build visuals gallery dataset
+        run: |
+          python3 -m pip install --quiet numpy
+          python3 pipeline/build_visuals.py
+
       - name: Verify Astro static build & MCP tests
         env:
           SITE_URL: https://aramashi.app
@@ -118,7 +123,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/meetings_raw.json data/raw/cabinet_archive.json data/raw/diet_archive.json data/raw/regulatory_raw.json data/raw/universe_report.json data/enriched src/data/dataset.json
+          git add data/raw/meetings_raw.json data/raw/cabinet_archive.json data/raw/diet_archive.json data/raw/regulatory_raw.json data/raw/universe_report.json data/enriched src/data/dataset.json src/data/visuals.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): update policy dataset ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
             git pull --rebase origin main

@@ -21,22 +21,10 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
       <div class="about-hero-inner">
         <div class="about-hero-bar">
           <nav class="about-hero-crumb" aria-label="現在地">
-            <a href={withBase('/console/')}>年表</a>
+            <a href={withBase('/console/')}>ホーム</a>
             <span aria-hidden="true">/</span>
             <span class="is-current">あらましについて</span>
           </nav>
-
-          <button
-            type="button"
-            id="about-pin-btn"
-            class="poster-pin-btn"
-            aria-pressed="false"
-            aria-label="図の整列を固定"
-            title="図の整列を固定"
-          >
-            <span class="poster-pin-dot" aria-hidden="true"></span>
-            <span id="about-pin-label">OFF</span>
-          </button>
         </div>
 
         <div class="about-hero-stage" id="about-focus-core">
@@ -72,7 +60,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
           </div>
           <div class="about-hero-metric">
             <span class="about-hero-metric-val">{fmt(dataset.stats.meetingCount)}</span>
-            <span class="about-hero-metric-label">収録会議（{minYear}〜{maxYear}）</span>
+            <span class="about-hero-metric-label">収録会議<span class="about-metric-period">（{minYear}〜{maxYear}）</span></span>
           </div>
           <div class="about-hero-metric">
             <span class="about-hero-metric-val">{fmt(dataset.stats.documentCount)}</span>
@@ -91,7 +79,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
           <section class="about-section">
             <div class="about-sec-head">
               <h2>収録している会議体（公式所管別・{dataset.councils.length}会議体）</h2>
-              <p class="about-sec-sub">上部タブの所管機関（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会）と1対1で対応しています。年表で全期間を開くか、公式ページへ直接移動できます。</p>
+              <p class="about-sec-sub">上部タブの所管機関（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会）と1対1で対応しています。時系列で全期間を開くか、公式ページへ直接移動できます。</p>
             </div>
 
             {dataset.councilGroups.map((group) => {
@@ -104,7 +92,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
                       <h3>{group.name}</h3>
                       <span class="about-group-meta tabular">{items.length}会議体 · {fmt(groupTotal)}回</span>
                     </div>
-                    <a class="text-link" href={withBase(`/console/?group=${group.id}`)}>年表で見る</a>
+                    <a class="text-link" href={withBase(`/console/?group=${group.id}`)}>時系列で見る</a>
                   </div>
                   <div class="doc-list">
                     {items.map((c) => {
@@ -123,7 +111,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
                           <div class="about-council-right tabular">
                             <span class="about-council-span">{c!.meetingCount}回{span ? `（${span}）` : ''}</span>
                             <div class="about-council-links">
-                              <a class="text-link" href={withBase(`/console/?council=${c!.id}`)}>年表</a>
+                              <a class="text-link" href={withBase(`/console/?council=${c!.id}`)}>時系列</a>
                               <a class="about-ext-link" href={c!.indexUrl} target="_blank" rel="noopener noreferrer">公式ページ</a>
                             </div>
                           </div>
@@ -139,7 +127,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
           {dataset.coverage && (
             <section class="about-section about-coverage-section">
               <div class="about-sec-head">
-                <h2>収録の境界と自動母集団監視</h2>
+                <h2>収録の境界と対象外の会議</h2>
                 <p class="about-sec-sub">{dataset.coverage.policySummary}</p>
               </div>
 
@@ -223,25 +211,30 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
             <a href={withBase('/terms/')} class="flow-more-btn" style="margin-top:var(--space-3);">利用規約・プライバシーを見る</a>
           </section>
 
-          <section class="about-side-panel">
-            <h2>AI向け公開データ・MCP</h2>
-            <p class="about-side-note">
-              お使いのAI（Claude・ChatGPT・Gemini等）から一次資料URL付きで参照できるよう、静的JSON・Markdown・<code>llms.txt</code> と読み取り専用MCPを提供しています。
-            </p>
-            <ul class="ds-bullet-list" style="margin-top:var(--space-3);">
-              <li><a class="text-link" href={withBase('/llms.txt')}>llms.txt</a>（AI案内インデックス）</li>
-              <li><a class="text-link" href={withBase('/llms-full.txt')}>llms-full.txt</a>（直近主要会議まとめ全文）</li>
-              <li><a class="text-link" href={withBase('/api/v1/index.json')}>api/v1/index.json</a>（構造化JSON一覧）</li>
-            </ul>
-          </section>
+          <details class="about-side-panel about-tech-disclosure">
+            <summary class="about-tech-summary">技術・公開データ・設計資料</summary>
+            <div class="about-tech-body">
+              <div class="about-tech-group">
+                <h3>AI向け公開データ・MCP</h3>
+                <p class="about-side-note">
+                  お使いのAI（Claude・ChatGPT・Gemini等）から一次資料URL付きで参照できるよう、静的JSON・Markdown・<code>llms.txt</code> と読み取り専用MCPを提供しています。
+                </p>
+                <ul class="ds-bullet-list" style="margin-top:var(--space-2);">
+                  <li><a class="text-link" href={withBase('/llms.txt')}>llms.txt</a>（AI案内インデックス）</li>
+                  <li><a class="text-link" href={withBase('/llms-full.txt')}>llms-full.txt</a>（直近主要会議の要点まとめ全文）</li>
+                  <li><a class="text-link" href={withBase('/api/v1/index.json')}>api/v1/index.json</a>（構造化JSON一覧）</li>
+                </ul>
+              </div>
 
-          <section class="about-side-panel">
-            <h2>設計正本・デザインシステム</h2>
-            <p class="about-side-note">
-              緑基調の配色・余白・タイポグラフィ・列正規化の規則は、本体と同じトークンを用いた生きた見本帳で公開しています。
-            </p>
-            <a href={withBase('/design-system/')} class="flow-more-btn" style="margin-top:var(--space-3);">デザインシステムを見る</a>
-          </section>
+              <div class="about-tech-group">
+                <h3>デザインシステム</h3>
+                <p class="about-side-note">
+                  配色・余白・タイポグラフィ・列正規化の規則を見本帳で公開しています。
+                </p>
+                <a href={withBase('/design-system/')} class="flow-more-btn" style="margin-top:var(--space-2);">デザインシステムを見る</a>
+              </div>
+            </div>
+          </details>
         </aside>
       </div>
     </div>
@@ -255,12 +248,9 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
     const focusCore = document.getElementById('about-focus-core');
     const artworkTrigger = document.getElementById('about-artwork-trigger');
     const identityTap = document.getElementById('about-identity-tap');
-    const pinBtn = document.getElementById('about-pin-btn');
-    const pinLabel = document.getElementById('about-pin-label');
 
     if (canvas) {
       const fineHoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
-      let isPinned = false;
       let isTapped = false;
       let isHovered = false;
       let isFocused = false;
@@ -268,23 +258,14 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
       const galaxy = initLpGalaxy(canvas, false);
 
       function syncState(): void {
-        const assembled = isPinned || isTapped;
+        const assembled = isTapped;
         const hovering = isHovered || isFocused;
         artworkTrigger?.setAttribute('aria-pressed', String(assembled));
-        if (pinBtn && pinLabel) {
-          pinBtn.setAttribute('aria-pressed', String(assembled));
-          pinLabel.textContent = assembled ? 'ON' : 'OFF';
-        }
         galaxy.setAssembled(assembled || hovering);
       }
 
       function toggleTap(): void {
-        if (isPinned) {
-          isPinned = false;
-          isTapped = false;
-        } else {
-          isTapped = !isTapped;
-        }
+        isTapped = !isTapped;
         if (!isTapped) {
           isHovered = false;
           isFocused = false;
@@ -324,18 +305,10 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
         toggleTap();
       });
 
-      pinBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const next = !(isPinned || isTapped);
-        isPinned = next;
-        isTapped = false;
-        syncState();
-      });
-
       heroBand?.addEventListener('click', (e) => {
         const t = e.target instanceof Element ? e.target : null;
-        if (!t || t.closest('#about-focus-core, #about-pin-btn, .about-hero-crumb')) return;
-        if (isTapped && !isPinned) {
+        if (!t || t.closest('#about-focus-core, .about-hero-crumb')) return;
+        if (isTapped) {
           isTapped = false;
           syncState();
         }

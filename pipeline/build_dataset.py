@@ -330,6 +330,7 @@ def main() -> None:
 
         if has_detailed:
             enriched = json.loads(e_path.read_text(encoding="utf-8"))
+            enriched_at = enriched.get("enrichedAt") or None
             phase = enriched.get("phase") if enriched.get("phase") in valid_phases else sources["phases"][0]
             themes = [t for t in enriched.get("themes", []) if t in valid_themes] or infer_archive_themes(m, council_cfg, valid_themes)
             headline = enriched.get("headline") or build_archive_headline(m)
@@ -341,6 +342,7 @@ def main() -> None:
             doc_notes_by_url = {n.get("url"): n.get("note", "") for n in enriched.get("documentNotes", []) if n.get("url")}
             doc_notes_by_title = {n.get("title"): n.get("note", "") for n in enriched.get("documentNotes", []) if n.get("title")}
         else:
+            enriched_at = None
             phase = ""
             themes = infer_archive_themes(m, council_cfg, valid_themes)
             headline = m.get("headline") or build_archive_headline(m)
@@ -391,6 +393,7 @@ def main() -> None:
                 "heading": m["heading"],
                 "headline": headline,
                 "hasDetailedSummary": has_detailed,
+                "enrichedAt": enriched_at,
                 "summary": summary,
                 "phase": phase,
                 "departments": departments,
@@ -442,10 +445,98 @@ def main() -> None:
     valid_dates = [m["date"] for m in merged_meetings if m.get("date")]
     years = sorted({d[:4] for d in valid_dates if len(d) >= 4}, reverse=True)
 
+    # 更新履歴（アラートマーク & NEWバッジ用）を構築
+    collected_at_str = raw.get("collectedAt", "")
+    enriched_items = [m for m in merged_meetings if m.get("enrichedAt")]
+    enriched_items.sort(key=lambda x: (x.get("enrichedAt") or "", x.get("date") or ""), reverse=True)
+    latest_enriched_at = enriched_items[0]["enrichedAt"] if enriched_items else ""
+
+    updates_by_day: dict[str, list[dict]] = {}
+    for m in enriched_items:
+        day = (m.get("enrichedAt") or "")[:10]
+        if not day:
+            continue
+        updates_by_day.setdefault(day, []).append(
+            {
+                "id": m["id"],
+                "kind": "summary",
+                "councilName": m["councilName"],
+                "heading": m["heading"],
+                "date": m["date"],
+                "headline": m["headline"],
+                "enrichedAt": m.get("enrichedAt") or "",
+            }
+        )
+
+    update_days = [
+        {
+            "date": day,
+            "count": len(items),
+            "items": items[:12],
+        }
+        for day, items in sorted(updates_by_day.items(), key=lambda kv: kv[0], reverse=True)[:7]
+    ]
+
+    recent_meetings = [
+        {
+            "id": m["id"],
+            "councilName": m["councilName"],
+            "heading": m["heading"],
+            "date": m["date"],
+            "headline": m["headline"],
+            "hasDetailedSummary": bool(m.get("hasDetailedSummary")),
+        }
+        for m in merged_meetings[:8]
+        if m.get("date")
+    ]
+
+    # 2026年（最新年）AI要約カバレッジと直近14日間の日別アクティビティ（ミニ図解用）
+    latest_year_str = max(valid_dates)[:4] if valid_dates else "2026"
+    yr_meetings = [m for m in merged_meetings if (m.get("date") or "").startswith(latest_year_str)]
+    yr_detailed = sum(1 for m in yr_meetings if m.get("hasDetailedSummary"))
+    ref_day_str = (collected_at_str[:10] if len(collected_at_str) >= 10 else (max(valid_dates) if valid_dates else "2026-12-06"))
+    try:
+        ref_dt = datetime.strptime(ref_day_str, "%Y-%m-%d").date()
+    except ValueError:
+        ref_dt = datetime.now(JST).date()
+
+    from datetime import timedelta
+    meeting_count_by_day: dict[str, int] = {}
+    for m in merged_meetings:
+        d_str = m.get("date") or ""
+        if d_str:
+            meeting_count_by_day[d_str] = meeting_count_by_day.get(d_str, 0) + 1
+
+    daily_14 = []
+    for offset in range(13, -1, -1):
+        d_iso = (ref_dt - timedelta(days=offset)).isoformat()
+        daily_14.append(
+            {
+                "date": d_iso,
+                "enrichedCount": len(updates_by_day.get(d_iso, [])),
+                "meetingCount": meeting_count_by_day.get(d_iso, 0),
+            }
+        )
+
     dataset = {
         "site": sources["site"],
         "generatedAt": datetime.now(JST).isoformat(timespec="seconds"),
-        "collectedAt": raw.get("collectedAt", ""),
+        "collectedAt": collected_at_str,
+        "recentUpdates": {
+            "collectedAt": collected_at_str,
+            "latestEnrichedAt": latest_enriched_at,
+            "latestEnrichedDate": latest_enriched_at[:10] if latest_enriched_at else "",
+            "latestMeetingDate": max(valid_dates) if valid_dates else "",
+            "coverage": {
+                "year": latest_year_str,
+                "total": len(yr_meetings),
+                "detailed": yr_detailed,
+                "pct": round(yr_detailed / len(yr_meetings) * 100, 1) if yr_meetings else 0.0,
+            },
+            "daily14": daily_14,
+            "days": update_days,
+            "recentMeetings": recent_meetings,
+        },
         "stats": {
             "meetingCount": len(merged_meetings),
             "detailedCount": sum(1 for m in merged_meetings if m.get("hasDetailedSummary")),

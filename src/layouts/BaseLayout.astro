@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
-import { dataset, safeJsonForScript, withBase } from '../lib/data';
+import { dataset, formatDateMonthDay, formatDateTimeShort, formatMonthDayJa, safeJsonForScript, withBase } from '../lib/data';
 
 interface Props {
   title?: string;
@@ -22,6 +22,16 @@ const {
 const fullTitle =
   title === dataset.site.title ? `${title} — ${dataset.site.subtitle}` : `${title} | ${dataset.site.title}`;
 const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
+const recentUpdates = dataset.recentUpdates;
+const latestUpdateKey = recentUpdates?.latestEnrichedAt || dataset.collectedAt || dataset.generatedAt || '';
+const lastCollectedLabel = formatDateTimeShort(recentUpdates?.collectedAt || dataset.collectedAt || '');
+const latestEnrichedDay = recentUpdates?.latestEnrichedDate || '';
+const updateDays = (recentUpdates?.days || []).slice(0, 3);
+const recentHeldMeetings = (recentUpdates?.recentMeetings || []).slice(0, 4);
+const updateCoverage = recentUpdates?.coverage;
+const daily14 = recentUpdates?.daily14 || [];
+const daily14Max = Math.max(1, ...daily14.map((d) => d.enrichedCount + d.meetingCount));
+const latestDayCount = updateDays[0]?.count || 0;
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
 const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
@@ -184,10 +194,158 @@ const siteJsonLd = {
               <span>あらましについて</span>
             </a>
 
+            <span class="ws-masthead-sep" aria-hidden="true"></span>
+
+            <div class="updates-trigger-wrap">
+              <button
+                type="button"
+                id="updates-trigger-btn"
+                class="updates-trigger-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="updates-popover"
+                aria-label="更新履歴を開く"
+                title={`更新履歴（最終巡回 ${lastCollectedLabel}）`}
+              >
+                <span class="updates-bell-wrap" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.02-.58 3.22-1.22 4.02a.65.65 0 0 0 .5 1.06h8.94a.65.65 0 0 0 .5-1.06c-.64-.8-1.22-2-1.22-4.02A3.75 3.75 0 0 0 8 2Z"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                  <span class="updates-alert-dot"></span>
+                </span>
+                <span class="updates-trigger-label">更新</span>
+              </button>
+
+              <div id="updates-popover" class="updates-popover hidden" role="dialog" aria-label="更新履歴">
+                <div class="updates-pop-head">
+                  <div class="updates-pop-title">更新履歴</div>
+                  <div class="updates-pop-status tabular">
+                    <span class="updates-status-dot" aria-hidden="true"></span>
+                    <span>{lastCollectedLabel} 巡回済</span>
+                  </div>
+                </div>
+
+                {daily14.length > 0 && (
+                  <div class="updates-pop-summary tabular">
+                    <div class="updates-mini-viz">
+                      <div class="updates-spark-block">
+                        <div class="updates-spark-head">
+                          <span class="updates-spark-label">直近14日の動き</span>
+                          <span class="updates-spark-legend">
+                            <span><i class="updates-leg-dot is-ai"></i>要点追加</span>
+                            <span><i class="updates-leg-dot is-hold"></i>会議開催</span>
+                          </span>
+                        </div>
+                        <div class="updates-spark-bars" role="img" aria-label="直近14日間の要点追加と会議開催数の推移">
+                          {daily14.map((d) => {
+                            const total = d.enrichedCount + d.meetingCount;
+                            const hHold = d.meetingCount > 0 ? Math.max(14, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
+                            const hAi = d.enrichedCount > 0 ? Math.max(18, Math.round((d.enrichedCount / daily14Max) * 100)) : 0;
+                            return (
+                              <span
+                                class="updates-spark-col"
+                                title={`${d.date}: 要点追加 +${d.enrichedCount}件 / 開催 ${d.meetingCount}件`}
+                              >
+                                <span class="updates-spark-stack">
+                                  {hAi > 0 && <span class="updates-spark-seg is-ai" style={`height:${Math.min(100, hAi)}%;`}></span>}
+                                  {hHold > 0 && <span class="updates-spark-seg is-hold" style={`height:${Math.min(100, hHold)}%;`}></span>}
+                                  {total === 0 && <span class="updates-spark-seg is-zero"></span>}
+                                </span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div class="updates-viz-link-row">
+                        <span class="updates-total-meta">毎朝 04:00 頃に自動巡回</span>
+                        <a href={withBase('/console/?view=visuals#vg-plate-5')} class="updates-viz-detail-link" data-updates-close>更新の推移を図解で見る →</a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div class="updates-pop-body">
+                  {updateDays.length > 0 && (
+                    <div class="updates-pop-section">
+                      <div class="updates-pop-sec-head">
+                        <span class="updates-pop-sec-label">要点まとめの追加</span>
+                        {latestDayCount > 0 && <span class="updates-pop-sec-badge tabular">最新 +{latestDayCount}件</span>}
+                      </div>
+                      {updateDays.map((day, idx) => {
+                        const limit = idx === 0 ? 5 : 2;
+                        const shown = day.items.slice(0, limit);
+                        const rest = day.count - shown.length;
+                        const isLatestDay = day.date === latestEnrichedDay;
+                        return (
+                          <div class="updates-day-group">
+                            <div class="updates-day-head tabular">
+                              <span>{formatMonthDayJa(day.date)}</span>
+                              <span class="updates-day-count">+{day.count}件</span>
+                            </div>
+                            <ul class="updates-item-list">
+                              {shown.map((item) => (
+                                <li>
+                                  <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
+                                    <div class="updates-item-meta">
+                                      <span class="updates-item-council">{item.councilName}</span>
+                                      <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}開催</span>
+                                    </div>
+                                    <div class="updates-item-headline">{item.headline}</div>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                            {rest > 0 && (
+                              <div class="updates-day-rest tabular">ほか {rest}件に要点まとめを追加</div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {recentHeldMeetings.length > 0 && (
+                    <div class="updates-pop-section">
+                      <div class="updates-pop-sec-head">
+                        <span class="updates-pop-sec-label">直近の開催会議</span>
+                        <span class="updates-pop-sec-badge is-subtle tabular">最新 {recentHeldMeetings.length}件</span>
+                      </div>
+                      <ul class="updates-item-list">
+                        {recentHeldMeetings.map((item) => (
+                          <li>
+                            <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
+                              <div class="updates-item-meta">
+                                <span class="updates-item-council">{item.councilName}</span>
+                                <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}</span>
+                                {item.hasDetailedSummary && <span class="updates-mini-tag">要点あり</span>}
+                              </div>
+                              <div class="updates-item-headline">{item.headline}</div>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                <div class="updates-pop-foot">
+                  <a href={withBase('/console/?view=archive')} class="updates-foot-link" data-updates-close>すべての会議を見る →</a>
+                  <a href={withBase('/console/?view=visuals#vg-plate-5')} class="updates-foot-link" data-updates-close>更新の図解 →</a>
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
               id={workspaceChrome ? 'ws-theme-btn' : 'theme-toggle-btn'}
-              class="icon-btn ws-theme-btn"
+              class="icon-btn ws-theme-btn ws-theme-ghost"
               title="外観切替 (D)"
               aria-label="外観切替"
             >
@@ -266,8 +424,9 @@ const siteJsonLd = {
       </footer>
     )}
 
-    <script define:vars={{ consoleUrl: withBase('/console/') }}>
+    <script define:vars={{ consoleUrl: withBase('/console/'), latestUpdateKey }}>
       const PREF_KEY = 'mitooshi:prefs:v1';
+      const UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
       function readPrefs() {
         try {
           return JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
@@ -288,6 +447,68 @@ const siteJsonLd = {
         const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
       });
+
+      const updatesBtn = document.getElementById('updates-trigger-btn');
+      const updatesPop = document.getElementById('updates-popover');
+      if (updatesBtn && updatesPop) {
+        let seenKey = '';
+        try {
+          seenKey = localStorage.getItem(UPDATES_SEEN_KEY) || '';
+        } catch {}
+        if (latestUpdateKey && seenKey !== latestUpdateKey) {
+          updatesBtn.setAttribute('data-unread', 'true');
+        }
+
+        function setUpdatesOpen(open) {
+          updatesPop.classList.toggle('hidden', !open);
+          updatesBtn.setAttribute('aria-expanded', String(open));
+          if (open && latestUpdateKey) {
+            updatesBtn.setAttribute('data-unread', 'false');
+            try {
+              localStorage.setItem(UPDATES_SEEN_KEY, latestUpdateKey);
+            } catch {}
+          }
+        }
+
+        updatesBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !updatesPop.classList.contains('hidden');
+          setUpdatesOpen(!isOpen);
+        });
+
+        updatesPop.querySelectorAll('[data-updates-close]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            setUpdatesOpen(false);
+            if (!(el instanceof HTMLAnchorElement)) return;
+            const url = new URL(el.href, window.location.origin);
+            if (
+              url.pathname === window.location.pathname &&
+              url.hash &&
+              url.hash.startsWith('#vg-plate-') &&
+              document.getElementById('workspace-root')
+            ) {
+              e.preventDefault();
+              window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+              window.dispatchEvent(new CustomEvent('open-visuals-plate', { detail: { hash: url.hash } }));
+            }
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (updatesPop.classList.contains('hidden')) return;
+          const target = e.target;
+          if (target instanceof Node && !updatesPop.contains(target) && !updatesBtn.contains(target)) {
+            setUpdatesOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !updatesPop.classList.contains('hidden')) {
+            setUpdatesOpen(false);
+            updatesBtn.focus();
+          }
+        });
+      }
 
       document.addEventListener('keydown', (e) => {
         const tag = (document.activeElement?.tagName || '').toLowerCase();

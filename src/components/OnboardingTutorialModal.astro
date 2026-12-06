@@ -1,0 +1,671 @@
+---
+import { dataset } from '../lib/data';
+import { ROLE_OPTIONS, TRACKING_STYLE_OPTIONS } from '../lib/onboarding';
+
+const councilCount = dataset.councils.length;
+const groupCount = dataset.councilGroups.length;
+const themeCount = dataset.themes.length;
+const themesMeta = dataset.themes.map((t) => ({
+  slug: t.slug,
+  shortTitle: t.shortTitle,
+  title: t.title,
+}));
+---
+
+<div
+  id="tutorial-backdrop"
+  class="cmd-backdrop tutorial-backdrop"
+  data-open="false"
+  aria-hidden="true"
+  data-themes-meta={JSON.stringify(themesMeta)}
+>
+  <div
+    class="cmd-dialog tutorial-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tutorial-dialog-title"
+  >
+    <div class="tutorial-header">
+      <div class="tutorial-steps" role="tablist" aria-label="はじめての案内ステップ">
+        <button type="button" class="tutorial-step-tab" data-tut-step-btn="1" role="tab" aria-selected="true">
+          <span class="tutorial-step-num tabular">1</span>
+          <span>2つの整理軸</span>
+        </button>
+        <span class="tutorial-step-arrow" aria-hidden="true">›</span>
+        <button type="button" class="tutorial-step-tab" data-tut-step-btn="2" role="tab" aria-selected="false">
+          <span class="tutorial-step-num tabular">2</span>
+          <span>関心の選択</span>
+        </button>
+        <span class="tutorial-step-arrow" aria-hidden="true">›</span>
+        <button type="button" class="tutorial-step-tab" data-tut-step-btn="3" role="tab" aria-selected="false">
+          <span class="tutorial-step-num tabular">3</span>
+          <span>おすすめ設定</span>
+        </button>
+      </div>
+
+      <button type="button" id="tutorial-dismiss" class="sheet-util-btn tutorial-dismiss-btn" title="閉じる (Esc)">
+        <span>あとで見る</span>
+      </button>
+    </div>
+
+    <div class="tutorial-body" id="tutorial-scroll-body">
+      <!-- STEP 1: 会議体（公式）とテーマ（あらまし独自）の違い -->
+      <section class="tutorial-pane" data-tut-pane="1">
+        <h2 id="tutorial-dialog-title" class="tutorial-h2">
+          国の「会議体」と、あらまし独自の「テーマ」
+        </h2>
+        <p class="tutorial-lead">
+          散らばる公開資料を迷わずたどれるよう、省庁・国会が設置した公式の枠組みと、あらましが独自に束ねた横断の整理軸を分けています。
+        </p>
+
+        <div class="tut-axes-grid" role="group" aria-label="会議体とテーマの比較">
+          <div class="tut-axis-col">
+            <div class="tut-axis-head">
+              <span class="tut-axis-name">会議体（{councilCount}会議体・{groupCount}所管）</span>
+              <span class="tut-axis-origin is-official">省庁・国会が設置した公式単位</span>
+            </div>
+            <dl class="tut-axis-dl">
+              <div>
+                <dt>決めた主体</dt>
+                <dd>文部科学省（中教審・検討会・科技審・法人評価委）、内閣府・財務省、衆参の委員会</dd>
+              </div>
+              <div>
+                <dt>画面の場所</dt>
+                <dd>上部メニューの所管タブ、「会議体」選択、「会議体別」の年表</dd>
+              </div>
+              <div>
+                <dt>向く場面</dt>
+                <dd>特定の部会・検討会について、第1回からの開催経緯や配付資料をそのまま追うとき</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="tut-axis-col is-curated">
+            <div class="tut-axis-head">
+              <span class="tut-axis-name">テーマ（{themeCount}つの横断テーマ）</span>
+              <span class="tut-axis-origin is-editorial">あらましが考えた整理軸</span>
+            </div>
+            <dl class="tut-axis-dl">
+              <div>
+                <dt>決めた主体</dt>
+                <dd>複数会議にまたがる論点を追うため、あらましが独自に設定した編集区分（非公式）</dd>
+              </div>
+              <div>
+                <dt>画面の場所</dt>
+                <dd>年表の既定{themeCount}行、「テーマ別」表示、上部メニューの「テーマ一覧」</dd>
+              </div>
+              <div>
+                <dt>向く場面</dt>
+                <dd>質保証・交付金・生成AIなど、複数の省庁や部会を横断して動く論点と今後の予定を追うとき</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="tut-marks-strip" aria-label="年表の印の読み方">
+          <div class="tut-mark-item">
+            <span class="rm-legend-tick is-pending" aria-hidden="true"></span>
+            <span><strong>琥珀色の目盛り</strong>：議事録公開前の新着配付資料</span>
+          </div>
+          <div class="tut-mark-item">
+            <span class="rm-legend-tick is-published" aria-hidden="true"></span>
+            <span><strong>墨色の目盛り</strong>：議事録・要旨公開済の会議</span>
+          </div>
+          <div class="tut-mark-item">
+            <svg class="tut-glyph-sample" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" />
+              <path d="M8 2 A6 6 0 0 1 8 14 Z" fill="currentColor" />
+            </svg>
+            <span><strong>4段階の円印</strong>：審議の進み具合を示す編集上の目安（公式区分ではありません）</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: 2問ヒアリング -->
+      <section class="tutorial-pane hidden" data-tut-pane="2">
+        <h2 class="tutorial-h2">関心のある分野と追い方を選ぶ</h2>
+        <p class="tutorial-lead">
+          2つ選ぶだけで、見やすい初期表示と最初に見るべきテーマ・公式会議体を案内します。後からいつでも変更できます。
+        </p>
+
+        <div class="tut-q-block">
+          <div class="tut-q-head">
+            <span class="tut-q-title">普段おもに関心がある分野（複数選択可）</span>
+            <button type="button" id="tut-clear-roles" class="tut-all-toggle" aria-pressed="true">
+              分野を絞らず全体を見る
+            </button>
+          </div>
+
+          <div class="tut-role-grid" role="group" aria-label="関心がある分野">
+            {ROLE_OPTIONS.map((role) => (
+              <button
+                type="button"
+                class="tut-choice-row"
+                data-tut-role={role.id}
+                aria-pressed="false"
+              >
+                <span class="tut-check-box" aria-hidden="true"></span>
+                <span class="tut-choice-text">
+                  <span class="tut-choice-label">{role.label}</span>
+                  <span class="tut-choice-sub">{role.sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="tut-q-block">
+          <div class="tut-q-head">
+            <span class="tut-q-title">普段の追い方（1つ選択）</span>
+          </div>
+
+          <div class="tut-style-list" role="radiogroup" aria-label="普段の追い方">
+            {TRACKING_STYLE_OPTIONS.map((st, idx) => (
+              <button
+                type="button"
+                class="tut-choice-row is-radio"
+                data-tut-style={st.id}
+                role="radio"
+                aria-checked={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="tut-radio-dot" aria-hidden="true"></span>
+                <span class="tut-choice-text">
+                  <span class="tut-choice-label">
+                    {st.label}
+                    {st.recommended && <span class="tut-rec-inline">おすすめ</span>}
+                  </span>
+                  <span class="tut-choice-sub">{st.sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: おすすめ設定と歩き方案内 -->
+      <section class="tutorial-pane hidden" data-tut-pane="3">
+        <h2 class="tutorial-h2">おすすめ設定と最初の歩き方</h2>
+        <p class="tutorial-lead" id="tut-step3-lead">
+          選んだ内容に合わせて初期設定をまとめました。その場で切り替えてから始められます。
+        </p>
+
+        <div class="tut-config-sheet" aria-label="初期設定の確認と調整">
+          <div class="tut-cfg-row">
+            <div class="tut-cfg-key">
+              <span class="tut-cfg-label">年表の初期軸</span>
+              <span class="tut-cfg-hint">開いたときの行の並び</span>
+            </div>
+            <div class="tut-cfg-val">
+              <div class="segmented-quiet" role="group" aria-label="年表の初期軸">
+                <button type="button" class="seg-quiet-btn" data-tut-axis="theme" aria-pressed="true">テーマ別（横断）</button>
+                <button type="button" class="seg-quiet-btn" data-tut-axis="council" aria-pressed="false">会議体別（公式）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tut-cfg-row">
+            <div class="tut-cfg-key">
+              <span class="tut-cfg-label">初期の表示期間</span>
+              <span class="tut-cfg-hint">時間軸の初期スコープ</span>
+            </div>
+            <div class="tut-cfg-val">
+              <div class="segmented-quiet" role="group" aria-label="初期の表示期間">
+                <button type="button" class="seg-quiet-btn" data-tut-period="recent3m" aria-pressed="true">直近3ヶ月</button>
+                <button type="button" class="seg-quiet-btn" data-tut-period="recent6m" aria-pressed="false">直近半年</button>
+                <button type="button" class="seg-quiet-btn" data-tut-period="all" aria-pressed="false">全期間</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tut-cfg-row">
+            <div class="tut-cfg-key">
+              <span class="tut-cfg-label">行のゆとり・外観</span>
+              <span class="tut-cfg-hint">一覧性と画面配色</span>
+            </div>
+            <div class="tut-cfg-val tut-cfg-val-inline">
+              <div class="segmented-quiet" role="group" aria-label="行のゆとり">
+                <button type="button" class="seg-quiet-btn" data-tut-density="comfortable" aria-pressed="true">ゆとり</button>
+                <button type="button" class="seg-quiet-btn" data-tut-density="compact" aria-pressed="false">コンパクト</button>
+              </div>
+              <div class="segmented-quiet" role="group" aria-label="外観モード">
+                <button type="button" class="seg-quiet-btn" data-tut-theme="light" aria-pressed="true">ライト</button>
+                <button type="button" class="seg-quiet-btn" data-tut-theme="dark" aria-pressed="false">ダーク</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tut-cfg-row" id="tut-priority-row">
+            <div class="tut-cfg-key">
+              <span class="tut-cfg-label">注目テーマの上段配置</span>
+              <span class="tut-cfg-hint">他のテーマも隠さず下に残します</span>
+            </div>
+            <div class="tut-cfg-val">
+              <label class="tut-inline-check">
+                <input type="checkbox" id="tut-use-priority" checked />
+                <span id="tut-priority-summary">選んだ分野のテーマを年表の上段に並べる</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tut-cfg-row">
+            <div class="tut-cfg-key">
+              <span class="tut-cfg-label">次回からの開き方</span>
+              <span class="tut-cfg-hint">ブックマーク・再訪時</span>
+            </div>
+            <div class="tut-cfg-val">
+              <label class="tut-inline-check">
+                <input type="checkbox" id="tut-skip-lp" />
+                <span>次回から表紙をスキップして直接この年表をひらく</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tut-guide-box" id="tut-guide-box">
+          <div class="tut-guide-head">最初に見る場所と使い方</div>
+          <div id="tut-guide-dynamic" class="tut-guide-dynamic"></div>
+          <ul class="tut-ops-list">
+            <li><strong>目盛りをクリック</strong>すると、公式配付資料リンク・要点・前回からの変化・実務確認シートが開きます。</li>
+            <li><strong>上部メニューや「会議体」選択</strong>で個別の会議体を選ぶと、第1回から最新回までの全期間を自動で通覧できます。</li>
+            <li><strong>下部ドック</strong>から、2001年以降の「一覧表」、傾向を見る「図解」、キーワード「検索（⌘K）」を切り替えられます。</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="tutorial-footer">
+      <div class="tutorial-footer-left">
+        <button type="button" id="tutorial-skip-all" class="text-btn">標準設定のまま閉じる</button>
+        <button type="button" id="tutorial-prev" class="flow-more-btn tut-btn-sm hidden">← 戻る</button>
+      </div>
+
+      <div class="tutorial-footer-right">
+        <span class="tut-storage-note">設定はブラウザ内にのみ保存</span>
+        <button type="button" id="tutorial-next" class="tut-primary-btn">
+          次へ：おすすめ設定をつくる →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {
+    deriveRecommendation,
+    loadOnboardingState,
+    loadUserPrefs,
+    saveOnboardingState,
+    saveUserPrefs,
+    type TrackingStyleId,
+    type TutorialAxis,
+    type TutorialDensity,
+    type TutorialPeriod,
+    type TutorialThemeMode,
+  } from '../lib/onboarding';
+
+  const backdrop = document.getElementById('tutorial-backdrop');
+  if (backdrop) {
+    const themesMeta: { slug: string; shortTitle: string; title: string }[] = JSON.parse(
+      backdrop.getAttribute('data-themes-meta') || '[]'
+    );
+    const themeTitleBySlug = new Map(themesMeta.map((t) => [t.slug, t.shortTitle]));
+
+    const stepBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-step-btn]'));
+    const panes = Array.from(backdrop.querySelectorAll<HTMLElement>('[data-tut-pane]'));
+    const scrollBody = document.getElementById('tutorial-scroll-body');
+    const dismissBtn = document.getElementById('tutorial-dismiss');
+    const skipAllBtn = document.getElementById('tutorial-skip-all');
+    const prevBtn = document.getElementById('tutorial-prev');
+    const nextBtn = document.getElementById('tutorial-next');
+
+    const clearRolesBtn = document.getElementById('tut-clear-roles');
+    const roleBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-role]'));
+    const styleBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-style]'));
+
+    const axisBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-axis]'));
+    const periodBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-period]'));
+    const densityBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-density]'));
+    const themeBtns = Array.from(backdrop.querySelectorAll<HTMLButtonElement>('[data-tut-theme]'));
+    const priorityRow = document.getElementById('tut-priority-row');
+    const usePriorityInput = document.getElementById('tut-use-priority') as HTMLInputElement | null;
+    const prioritySummary = document.getElementById('tut-priority-summary');
+    const skipLpInput = document.getElementById('tut-skip-lp') as HTMLInputElement | null;
+    const guideDynamic = document.getElementById('tut-guide-dynamic');
+
+    let currentStep = 1;
+    let selectedRoles: string[] = [];
+    let selectedStyle: TrackingStyleId = 'cross-theme';
+    let draftAxis: TutorialAxis = 'theme';
+    let draftPeriod: TutorialPeriod = 'recent3m';
+    let draftDensity: TutorialDensity = 'comfortable';
+    let draftTheme: TutorialThemeMode = 'light';
+    let draftUsePriority = true;
+    let draftSkipLp = false;
+
+    function esc(s: string): string {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function recomputeFromHearing() {
+      const rec = deriveRecommendation(selectedRoles, selectedStyle);
+      draftAxis = rec.defaultAxis;
+      draftPeriod = rec.defaultPeriod;
+      draftDensity = rec.density;
+      draftUsePriority = rec.priorityThemes.length > 0;
+    }
+
+    function renderStep3Guide() {
+      const rec = deriveRecommendation(selectedRoles, selectedStyle);
+      if (priorityRow && prioritySummary && usePriorityInput) {
+        if (rec.priorityThemes.length > 0) {
+          priorityRow.classList.remove('hidden');
+          const names = rec.priorityThemes.map((s) => themeTitleBySlug.get(s) || s).join('・');
+          prioritySummary.textContent = `「${names}」を年表の上段に並べる`;
+          usePriorityInput.checked = draftUsePriority;
+        } else {
+          priorityRow.classList.add('hidden');
+        }
+      }
+
+      if (!guideDynamic) return;
+      if (selectedRoles.length === 0) {
+        guideDynamic.innerHTML = `
+          <p class="tut-guide-note">
+            全6テーマを標準順で表示します。まずは「テーマ別」で全体の動きを眺め、気になる目盛りをクリックして配付資料を確認してみてください。
+          </p>
+        `;
+        return;
+      }
+
+      const themeBadges = rec.priorityThemes
+        .map((slug) => {
+          const label = themeTitleBySlug.get(slug) || slug;
+          return `<button type="button" class="tut-jump-chip is-theme" data-tut-jump-theme="${esc(slug)}">${esc(label)}を見る →</button>`;
+        })
+        .join('');
+
+      const councilBadges = rec.recommendedCouncils
+        .map(
+          (c) =>
+            `<button type="button" class="tut-jump-chip" data-tut-jump-council="${esc(c.id)}"><span class="tut-jump-grp">${esc(c.groupLabel)}</span>${esc(c.label)}</button>`
+        )
+        .join('');
+
+      guideDynamic.innerHTML = `
+        <p class="tut-guide-note">${esc(rec.guideNotes[0] || '')}</p>
+        <div class="tut-jump-group">
+          <span class="tut-jump-k">関連テーマ（あらまし軸）</span>
+          <div class="tut-jump-list">${themeBadges}</div>
+        </div>
+        <div class="tut-jump-group">
+          <span class="tut-jump-k">主な公式会議体（直接開く）</span>
+          <div class="tut-jump-list">${councilBadges}</div>
+        </div>
+      `;
+    }
+
+    function syncUI() {
+      stepBtns.forEach((btn) => {
+        const s = Number(btn.getAttribute('data-tut-step-btn'));
+        btn.setAttribute('aria-selected', String(s === currentStep));
+      });
+      panes.forEach((pane) => {
+        const s = Number(pane.getAttribute('data-tut-pane'));
+        pane.classList.toggle('hidden', s !== currentStep);
+      });
+
+      clearRolesBtn?.setAttribute('aria-pressed', String(selectedRoles.length === 0));
+      roleBtns.forEach((btn) => {
+        const id = btn.getAttribute('data-tut-role') || '';
+        btn.setAttribute('aria-pressed', String(selectedRoles.includes(id)));
+      });
+      styleBtns.forEach((btn) => {
+        const id = btn.getAttribute('data-tut-style') || '';
+        btn.setAttribute('aria-checked', String(id === selectedStyle));
+      });
+
+      axisBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-tut-axis') === draftAxis))
+      );
+      periodBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-tut-period') === draftPeriod))
+      );
+      densityBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-tut-density') === draftDensity))
+      );
+      themeBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-tut-theme') === draftTheme))
+      );
+      if (skipLpInput) skipLpInput.checked = draftSkipLp;
+
+      renderStep3Guide();
+
+      if (skipAllBtn && prevBtn && nextBtn) {
+        skipAllBtn.classList.toggle('hidden', currentStep > 1);
+        prevBtn.classList.toggle('hidden', currentStep === 1);
+        if (currentStep === 1) {
+          nextBtn.textContent = '次へ：おすすめ設定をつくる →';
+        } else if (currentStep === 2) {
+          nextBtn.textContent = '次へ：設定と案内を確認 →';
+        } else {
+          nextBtn.textContent = 'この設定ではじめる';
+        }
+      }
+    }
+
+    function goToStep(step: number) {
+      currentStep = Math.max(1, Math.min(3, step));
+      syncUI();
+      if (scrollBody) scrollBody.scrollTop = 0;
+    }
+
+    function openTutorial(initialStep = 1) {
+      const prefs = loadUserPrefs();
+      const savedOnb = loadOnboardingState();
+
+      selectedRoles = savedOnb?.roles ? [...savedOnb.roles] : [];
+      selectedStyle = savedOnb?.trackingStyle || 'cross-theme';
+      draftTheme = prefs.theme;
+      draftSkipLp = Boolean(prefs.skipLp);
+
+      if (savedOnb?.completedAt) {
+        draftAxis = prefs.defaultAxis;
+        draftPeriod = prefs.defaultPeriod;
+        draftDensity = prefs.density;
+        draftUsePriority = prefs.priorityThemes.length > 0;
+      } else {
+        recomputeFromHearing();
+      }
+
+      currentStep = initialStep;
+      syncUI();
+      backdrop?.setAttribute('data-open', 'true');
+      backdrop?.setAttribute('aria-hidden', 'false');
+      if (scrollBody) scrollBody.scrollTop = 0;
+    }
+
+    function closeTutorial(markDismissed = false) {
+      backdrop?.setAttribute('data-open', 'false');
+      backdrop?.setAttribute('aria-hidden', 'true');
+      if (markDismissed) {
+        const existing = loadOnboardingState();
+        if (!existing?.completedAt) {
+          saveOnboardingState({
+            version: 1,
+            completedAt: null,
+            dismissedAt: new Date().toISOString(),
+            roles: selectedRoles,
+            trackingStyle: selectedStyle,
+          });
+        }
+      }
+    }
+
+    function commitSettingsAndFinish(jumpTarget?: { councilId?: string; themeSlug?: string }) {
+      const rec = deriveRecommendation(selectedRoles, selectedStyle);
+      const priorityThemes = draftUsePriority ? rec.priorityThemes : [];
+
+      const savedPrefs = saveUserPrefs({
+        theme: draftTheme,
+        density: draftDensity,
+        skipLp: draftSkipLp,
+        defaultAxis: draftAxis,
+        defaultPeriod: draftPeriod,
+        priorityThemes,
+      });
+
+      saveOnboardingState({
+        version: 1,
+        completedAt: new Date().toISOString(),
+        dismissedAt: null,
+        roles: selectedRoles,
+        trackingStyle: selectedStyle,
+      });
+
+      closeTutorial(false);
+      window.dispatchEvent(
+        new CustomEvent('aramashi-tutorial-apply', {
+          detail: {
+            prefs: savedPrefs,
+            jumpTarget: jumpTarget || null,
+          },
+        })
+      );
+    }
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = Number(btn.getAttribute('data-tut-step-btn') || '1');
+        goToStep(step);
+      });
+    });
+
+    clearRolesBtn?.addEventListener('click', () => {
+      selectedRoles = [];
+      recomputeFromHearing();
+      syncUI();
+    });
+
+    roleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-tut-role') || '';
+        if (!id) return;
+        selectedRoles = selectedRoles.includes(id)
+          ? selectedRoles.filter((x) => x !== id)
+          : [...selectedRoles, id];
+        recomputeFromHearing();
+        syncUI();
+      });
+    });
+
+    styleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = (btn.getAttribute('data-tut-style') || 'cross-theme') as TrackingStyleId;
+        selectedStyle = id;
+        recomputeFromHearing();
+        syncUI();
+      });
+    });
+
+    axisBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftAxis = (btn.getAttribute('data-tut-axis') || 'theme') as TutorialAxis;
+        syncUI();
+      });
+    });
+
+    periodBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftPeriod = (btn.getAttribute('data-tut-period') || 'recent3m') as TutorialPeriod;
+        syncUI();
+      });
+    });
+
+    densityBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftDensity = (btn.getAttribute('data-tut-density') || 'comfortable') as TutorialDensity;
+        document.documentElement.setAttribute('data-density', draftDensity);
+        syncUI();
+      });
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftTheme = (btn.getAttribute('data-tut-theme') || 'light') as TutorialThemeMode;
+        document.documentElement.setAttribute('data-theme', draftTheme);
+        syncUI();
+      });
+    });
+
+    usePriorityInput?.addEventListener('change', () => {
+      draftUsePriority = usePriorityInput.checked;
+    });
+
+    skipLpInput?.addEventListener('change', () => {
+      draftSkipLp = skipLpInput.checked;
+    });
+
+    guideDynamic?.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const cBtn = target?.closest('[data-tut-jump-council]');
+      if (cBtn) {
+        const councilId = cBtn.getAttribute('data-tut-jump-council') || '';
+        if (councilId) commitSettingsAndFinish({ councilId });
+        return;
+      }
+      const tBtn = target?.closest('[data-tut-jump-theme]');
+      if (tBtn) {
+        const themeSlug = tBtn.getAttribute('data-tut-jump-theme') || '';
+        if (themeSlug) commitSettingsAndFinish({ themeSlug });
+      }
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      goToStep(currentStep - 1);
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (currentStep < 3) {
+        goToStep(currentStep + 1);
+      } else {
+        commitSettingsAndFinish();
+      }
+    });
+
+    function handleDismiss() {
+      // Restore saved theme/density if user previewed without saving
+      const saved = loadUserPrefs();
+      document.documentElement.setAttribute('data-theme', saved.theme);
+      document.documentElement.setAttribute('data-density', saved.density);
+      const wasFirstTime = !loadOnboardingState();
+      closeTutorial(true);
+      if (wasFirstTime) {
+        window.dispatchEvent(
+          new CustomEvent('aramashi-tutorial-dismissed')
+        );
+      }
+    }
+
+    dismissBtn?.addEventListener('click', handleDismiss);
+    skipAllBtn?.addEventListener('click', handleDismiss);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) handleDismiss();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop.getAttribute('data-open') === 'true') {
+        e.stopPropagation();
+        handleDismiss();
+      }
+    });
+
+    window.addEventListener('open-aramashi-tutorial', (e: Event) => {
+      const custom = e as CustomEvent<{ step?: number }>;
+      openTutorial(custom.detail?.step || 1);
+    });
+  }
+</script>

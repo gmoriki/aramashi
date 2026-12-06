@@ -1,0 +1,967 @@
+#!/usr/bin/env python3
+"""
+src/data/dataset.json（単一ソース）から、「図解」ギャラリー向けの静的解析データ
+src/data/visuals.json を生成する。
+
+特徴:
+  - 外部AI API不使用・課金ゼロ・固定シードによる完全再現（NumPyのみ使用）
+  - 比較の均質性を保つため、26年間（2001年〜）を通じて議題・公式配付資料タイトルが揃う
+    審議会・検討会・科技審・評価委・内閣/財務省の会議を対象とする（国会会議録は別枠明記）
+  - 会議体名・開催年号・資料番号などの行政メタ語を除外した純コンテンツ空間で
+    TF-IDF → 45次元LSA → NMF（8群）＋ Exact Spectral t-SNE（2次元配置）を実行
+  - 生成物:
+      1. 語彙の時代推移（12論点 × 26年 の年次出現率・件数・代表会議）
+      2. 議論の配置図（各会議の2次元座標・年代区分・所属クラスタ・特徴語）
+      3. 語り口の変化（理念・制度 / データ・実装 / AI・デジタル の実測％推移：全審議会 & 常設5会議体）
+      4. 所管を越えた近接関係（異なる所管グループ間のコサイン類似度上位ペア & 常設 vs 特命/内閣の比率推移）
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+try:
+    import numpy as np
+except ImportError as exc:  # pragma: no cover
+    print(
+        "[visuals] numpy が見つかりません。`pip install numpy` を実行してから再試行してください。",
+        file=sys.stderr,
+    )
+    raise SystemExit(1) from exc
+
+ROOT = Path(__file__).resolve().parent.parent
+DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
+OUT_PATH = ROOT / "src" / "data" / "visuals.json"
+JST = timezone(timedelta(hours=9))
+
+SCHEMA_VERSION = "1.0.0"
+
+# 1. 重要政策複合語の保護辞書（最長一致で分割崩れを防ぐ）
+COMPOUND_PROTECTIONS: list[tuple[str, str]] = [
+    ("AI for Science", "AI_for_Science"),
+    ("AI for science", "AI_for_Science"),
+    ("Society 5.0", "Society5.0"),
+    ("Society5.0", "Society5.0"),
+    ("知の総和", "知の総和"),
+    ("働き方改革", "働き方改革"),
+    ("学び直し", "学び直し"),
+    ("学び続ける", "学び続ける"),
+    ("大学入学共通テスト", "大学入学共通テスト"),
+    ("共通テスト", "大学入学共通テスト"),
+    ("アクティブ・ラーニング", "アクティブラーニング"),
+    ("アクティブラーニング", "アクティブラーニング"),
+    ("ガバナンス・コード", "ガバナンスコード"),
+    ("ガバナンスコード", "ガバナンスコード"),
+    ("オープンアクセス", "オープンアクセス"),
+    ("オープン・アクセス", "オープンアクセス"),
+    ("オープンサイエンス", "オープンサイエンス"),
+    ("生成AI", "生成AI"),
+    ("生成ＡＩ", "生成AI"),
+    ("エージェントAI", "エージェントAI"),
+    ("教育DX", "教育DX"),
+    ("大学DX", "大学DX"),
+    ("校務DX", "校務DX"),
+    ("デジタル・ライブラリー", "デジタルライブラリー"),
+    ("デジタルライブラリー", "デジタルライブラリー"),
+    ("データサイエンス", "データサイエンス"),
+    ("数理・データサイエンス・AI", "数理データサイエンスAI"),
+    ("ジョブ型", "ジョブ型"),
+    ("リカレント教育", "リカレント教育"),
+    ("リスキリング", "リスキリング"),
+    ("グランドデザイン", "グランドデザイン"),
+    ("三位一体の改革", "三位一体改革"),
+    ("三位一体改革", "三位一体改革"),
+    ("骨太の方針", "骨太の方針"),
+    ("チームとしての学校", "チーム学校"),
+    ("令和の日本型学校教育", "日本型学校教育"),
+    ("日本型学校教育", "日本型学校教育"),
+    ("地域中核・特色ある研究大学", "地域中核研究大学"),
+    ("大学等における修学の支援", "修学支援"),
+    ("修学支援新制度", "修学支援"),
+    ("高等教育の修学支援", "修学支援"),
+    ("国際卓越研究大学", "国際卓越研究大学"),
+    ("指定国立大学法人", "指定国立大学"),
+    ("大学ファンド", "大学ファンド"),
+    ("国立大学法人化", "国立大学法人化"),
+    ("運営費交付金", "運営費交付金"),
+    ("私立大学等経常費補助金", "私学助成"),
+    ("私学助成", "私学助成"),
+    ("科学研究費助成事業", "科研費"),
+    ("科学研究費補助金", "科研費"),
+    ("科学研究費", "科研費"),
+    ("科研費", "科研費"),
+    ("大学設置基準", "大学設置基準"),
+    ("大学院設置基準", "大学院設置基準"),
+    ("専門職大学院設置基準", "専門職大学院設置基準"),
+    ("学校法人会計基準", "学校法人会計基準"),
+    ("認証評価機関", "認証評価機関"),
+    ("認証評価", "認証評価"),
+    ("教学マネジメント", "教学マネジメント"),
+    ("全国学生調査", "全国学生調査"),
+    ("教員免許更新制", "教員免許更新制"),
+    ("免許状更新", "教員免許更新制"),
+    ("教員免許", "教員免許"),
+    ("職業実践専門課程", "職業実践専門課程"),
+    ("専門職大学", "専門職大学"),
+    ("専門職大学院", "専門職大学院"),
+    ("法科大学院", "法科大学院"),
+    ("教職大学院", "教職大学院"),
+    ("高等専門学校", "高専"),
+    ("高専", "高専"),
+    ("専修学校", "専修学校"),
+    ("専門学校", "専修学校"),
+    ("教育振興基本計画", "教育振興基本計画"),
+    ("科学技術・イノベーション基本計画", "科学技術基本計画"),
+    ("科学技術基本計画", "科学技術基本計画"),
+    ("大学院教育振興施策要綱", "大学院教育振興施策要綱"),
+    ("大学入学者選抜", "大学入学者選抜"),
+    ("入学者選抜", "大学入学者選抜"),
+    ("高大接続", "高大接続"),
+    ("大学入試", "大学入試"),
+    ("規模適正化", "規模適正化"),
+    ("入学定員", "入学定員"),
+    ("収容定員", "収容定員"),
+    ("大学病院", "大学病院"),
+    ("医師養成", "医師養成"),
+    ("医学教育", "医学教育"),
+    ("歯学教育", "歯学教育"),
+    ("薬学教育", "薬学教育"),
+    ("看護学教育", "看護学教育"),
+    ("人文学・社会科学", "人文学社会科学"),
+    ("人文・社会科学", "人文学社会科学"),
+    ("大学共同利用機関", "共同利用機関"),
+    ("共同利用・共同研究拠点", "共同研究拠点"),
+    ("共同利用・共同研究", "共同研究拠点"),
+    ("共同研究拠点", "共同研究拠点"),
+    ("研究環境基盤", "研究基盤"),
+    ("研究基盤", "研究基盤"),
+    ("研究力強化", "研究力強化"),
+    ("博士人材", "博士人材"),
+    ("博士課程", "博士課程"),
+    ("若手研究者", "若手研究者"),
+    ("ポストドクター", "ポスドク"),
+    ("ポスドク", "ポスドク"),
+    ("産学官連携", "産学連携"),
+    ("産学連携", "産学連携"),
+    ("スタートアップ", "スタートアップ"),
+    ("知的財産", "知的財産"),
+    ("私学共済", "私学共済"),
+    ("資産運用", "資産運用"),
+    ("施設整備", "施設整備"),
+    ("中期目標・中期計画", "中期目標計画"),
+    ("中期目標期間", "中期目標計画"),
+    ("中期目標", "中期目標計画"),
+    ("中期計画", "中期目標計画"),
+    ("業務実績評価", "業務実績評価"),
+    ("組織及び業務全般", "組織業務見直し"),
+    ("大学改革", "大学改革"),
+    ("教育改革", "教育改革"),
+    ("法人経営", "大学経営"),
+    ("大学経営", "大学経営"),
+    ("学校法人", "学校法人"),
+    ("私立大学", "私立大学"),
+    ("国立大学法人", "国立大学法人"),
+    ("国立大学", "国立大学"),
+    ("公立大学", "公立大学"),
+    ("地方創生", "地方創生"),
+    ("地方大学", "地方大学"),
+    ("地域大学", "地域大学"),
+    ("少子化", "少子化"),
+    ("18歳人口", "18歳人口"),
+    ("十八歳人口", "18歳人口"),
+    ("新型コロナウイルス", "新型コロナ"),
+    ("コロナウイルス", "新型コロナ"),
+    ("感染症", "感染症"),
+    ("オンライン授業", "オンライン授業"),
+    ("遠隔授業", "遠隔授業"),
+    ("遠隔教育", "遠隔教育"),
+    ("デジタル学習基盤", "デジタル学習基盤"),
+    ("情報活用能力", "情報活用能力"),
+    ("履修証明", "履修証明"),
+    ("マイクロクレデンシャル", "マイクロクレデンシャル"),
+    ("単位互換", "単位互換"),
+    ("質保証", "質保証"),
+    ("質の保証", "質保証"),
+    ("質向上", "質向上"),
+    ("質の向上", "質向上"),
+    ("自己点検・評価", "自己点検評価"),
+    ("第三者評価", "第三者評価"),
+    ("大学評価", "大学評価"),
+    ("教育課程等特例", "教育課程特例"),
+    ("教職課程", "教職課程"),
+    ("教員養成", "教員養成"),
+    ("教員採用", "教員採用"),
+    ("教職員集団", "教職員集団"),
+    ("特別支援教育", "特別支援教育"),
+    ("学習指導要領", "学習指導要領"),
+    ("キャリア教育", "キャリア教育"),
+    ("職業教育", "職業教育"),
+    ("教養教育", "教養教育"),
+    ("学士課程", "学士課程"),
+    ("修士課程", "修士課程"),
+    ("留学生", "留学生"),
+    ("グローバル化", "グローバル"),
+    ("グローバル", "グローバル"),
+    ("国際化", "国際化"),
+    ("国際連携", "国際連携"),
+    ("教育基本法", "教育基本法"),
+    ("学校教育法", "学校教育法"),
+    ("国立大学法人法", "国立大学法人法"),
+    ("私立学校法", "私立学校法"),
+    ("教育職員免許法", "教育職員免許法"),
+    ("概算要求", "概算要求"),
+    ("補正予算", "補正予算"),
+    ("税制改正", "税制改正"),
+    ("予算案", "予算"),
+    ("予算編成", "予算"),
+    ("財政制度", "財政"),
+    ("総人件費改革", "人件費改革"),
+    ("経済安全保障", "経済安全保障"),
+    ("研究セキュリティ", "研究セキュリティ"),
+    ("研究インテグリティ", "研究インテグリティ"),
+    ("研究不正", "研究不正"),
+    ("研究倫理", "研究倫理"),
+    ("ジェンダー", "ジェンダー"),
+    ("ダイバーシティ", "ダイバーシティ"),
+    ("女性研究者", "女性研究者"),
+    ("インクルーシブ", "インクルーシブ"),
+    ("見直し", "見直し"),
+    ("将来構想", "将来構想"),
+    ("将来像", "将来像"),
+    ("未来像", "未来像"),
+    ("学術研究", "学術研究"),
+    ("基礎研究", "基礎研究"),
+    ("科学技術", "科学技術"),
+    ("イノベーション", "イノベーション"),
+    ("人材育成", "人材育成"),
+    ("資質能力", "資質能力"),
+    ("機能強化", "機能強化"),
+    ("重点化", "重点化"),
+    ("効率化", "効率化"),
+    ("適正化", "適正化"),
+    ("再構築", "再構築"),
+    ("ガバナンス", "ガバナンス"),
+    ("マネジメント", "マネジメント"),
+    ("ポートフォリオ", "ポートフォリオ"),
+    ("コンソーシアム", "コンソーシアム"),
+    ("インターンシップ", "インターンシップ"),
+    ("ベンチマーク", "ベンチマーク"),
+    ("エビデンス", "エビデンス"),
+    ("ガイドライン", "ガイドライン"),
+    ("ロードマップ", "ロードマップ"),
+    ("パッケージ", "パッケージ"),
+    ("プラットフォーム", "プラットフォーム"),
+    ("デジタル", "デジタル"),
+    ("データ", "データ"),
+    ("システム", "システム"),
+    ("オンライン", "オンライン"),
+    ("アンケート", "アンケート"),
+    ("ヒアリング", "ヒアリング"),
+    ("セグメント", "セグメント"),
+    ("自由討議", "自由討議"),
+    ("中間報告", "中間報告"),
+    ("意見交換", "意見交換"),
+    ("審議経過報告", "審議経過報告"),
+    ("論点整理", "論点整理"),
+    ("教育再生実行会議", "教育再生実行会議"),
+    ("教育未来創造会議", "教育未来創造会議"),
+    ("附置研究所", "附置研究所"),
+    ("学位プログラム", "学位プログラム"),
+    ("学修者本位", "学修者本位"),
+    ("学修成果", "学修成果"),
+    ("研究費", "研究費"),
+    ("競争的資金", "競争的資金"),
+    ("競争的研究費", "競争的資金"),
+    ("大学教育", "大学教育"),
+    ("高等教育", "高等教育"),
+]
+COMPOUND_PROTECTIONS.sort(key=lambda x: len(x[0]), reverse=True)
+
+META_NOISE = {
+    "資料", "参考資料", "参考資料集", "提出資料", "配付資料", "配布資料", "説明資料", "会議資料", "関連資料",
+    "関係資料", "議事次第", "議事要旨", "議事録", "委員名簿", "出席者名簿", "名簿", "次第", "座席表",
+    "概要", "概要案", "概要等", "概要版", "ポイント", "イメージ", "抜粋", "本文", "本体", "全体版",
+    "分割版", "前半", "後半", "別紙", "別添", "別表", "一覧", "続き", "見え消し版", "新旧対照表", "対比表",
+    "様式", "様式例", "記入例", "記載例", "参考", "補足", "補足資料", "追加", "追加資料", "修正", "変更",
+    "変更案", "変更原案", "一部改正", "改正案", "素案", "原案", "仮称", "たたき台", "骨子", "要旨", "要約版",
+    "全文", "要点", "説明", "発表", "配布", "配付", "提出", "公開", "非公開", "委員提出", "事務局説明",
+    "スケジュール", "日程", "今後の日程", "予定", "開催", "開催要項", "運営規則", "運営要領", "設置要綱",
+    "設置規則", "検討体制", "体制", "その他", "開会", "閉会", "連絡事項", "挨拶", "選任", "選任等",
+    "委員", "座長", "部会長", "会長", "主査", "分属", "リンク", "PDF", "pdf", "KB", "MB", "URL", "HP",
+    "WG", "wg", "NO", "No", "no", "Vol", "vol", "for", "of", "the", "and", "in",
+    "文部科学省", "文部科学大臣", "文科省", "中央教育審議会", "中教審", "大学分科会", "初等中等教育分科会",
+    "生涯学習分科会", "学術分科会", "教員養成部会", "大学院部会", "研究環境基盤部会", "研究費部会",
+    "質保証システム部会", "国立大学法人評価委員会", "国立大学法人分科会", "大学共同利用機関法人分科会",
+    "特別部会", "特別委員会", "作業部会", "小委員会", "ワーキンググループ", "有識者会議", "調査研究協力者会議",
+    "協力者会議", "検討会", "会議", "部会", "分科会", "委員会", "協議会", "懇談会", "研究会", "総会",
+    "各部会", "各分科会", "審査委員会", "財務等審議専門部会", "事務局", "内閣府", "財務省", "高等教育局",
+    "高等教育局主要事項", "学術審議会", "審議会", "総合科学技術", "財政制度分科会", "財政制度等審議会",
+    "中央教育審議会初等中等教育分科会", "中央教育審議会委員名簿", "学術審議会総合政策特別委員会",
+    "日高等教育局長通知", "日文部科学事務次官決定", "高等教育局長通知", "事務次官決定", "諮問第", "諮問理由",
+    "平成", "令和", "昭和", "年度", "今年度", "来年度", "次年度", "各年度", "事業年度", "終了時",
+    "今後", "新た", "当面", "現在", "現状", "状況", "動向", "推移", "事項", "項目", "内容", "関係", "関連",
+    "対象", "範囲", "全体", "基本", "基本的", "総合的", "総合", "具体的", "効果的", "積極的", "意欲的",
+    "急速", "一部", "必要", "対応", "取組", "取組状況", "実施", "進行", "検討", "検討状況", "検討課題",
+    "議論", "整理", "審議", "審議状況", "審議結果", "審議事項", "報告", "報告書", "意見", "御意見",
+    "方向性", "方針", "方策", "視点", "課題", "結果", "実績", "構築", "形成", "実現", "活用", "確保",
+    "整備", "向上", "導入", "加速", "目指", "見据", "計画", "策定", "決定", "通知", "施行",
+    "日本", "我が国", "全国", "時代", "社会", "新時代", "将来社会", "未来", "魅力", "両輪",
+    "大学", "大学等", "教育", "研究", "機関", "法人", "団体", "分野", "課程", "業務", "組織", "運営",
+    "目標", "情報", "活動", "経過", "次期", "事業", "政策", "制度", "基準", "規定", "省令", "法律",
+    "設置", "申請内容", "研究及", "公開及", "法人及", "業務及", "組織及", "中期目標及",
+    "議事次", "議事運営", "部会運営規則", "変更原", "認定等", "設置等", "推進等", "向上特別部会",
+    "関係基礎資料集", "基礎資料集", "課程認定申請大学等数", "各委員", "記載", "国公", "文教",
+    "審議経過", "実施状況", "可能性", "申請概要", "中心", "国際的", "推進", "改善", "強化",
+    "大学教育", "高等教育", "高等教育機関",
+}
+
+PROCESS_AND_TONE_ONLY = {
+    "答申", "答申案", "諮問", "付託", "建議", "中間", "中間報告", "中間まとめ", "最終報告",
+    "審議経過報告", "論点", "論点整理", "論点例", "意見交換", "自由討議", "ヒアリング", "アンケート",
+    "審査", "認定", "認可", "検証", "試行実施", "調査", "調査研究", "分析",
+    "推進", "推進方策", "推進体制", "充実", "振興", "振興方策", "支援", "連携", "改善", "改善方策",
+    "強化", "改革", "見直し", "適正化", "重点化", "効率化", "再構築", "機能強化",
+    "将来像", "将来構想", "未来像", "中長期", "グランドデザイン", "ガイドライン", "ロードマップ",
+    "パッケージ", "戦略", "指標", "エビデンス", "ベンチマーク", "省令案", "実施要領", "実施要項",
+    "基本計画", "改正", "多様", "活躍",
+}
+
+PROCEDURAL_AGENDA_RE = re.compile(
+    r"^(その他|開会|閉会|連絡事項|挨拶|あいさつ|大臣挨拶|開会挨拶|今後の日程|今後のスケジュール|運営規則|会議の公開|委員紹介|.*の選任.*|.*互選.*|.*分属.*)$"
+)
+TOKEN_RE = re.compile(r"__P\d+__|[一-龥々ヶ]{2,}|[ァ-ヴー]{2,}|[A-Za-z][A-Za-z0-9\-\.]{1,}|20[345]0")
+
+# 図版1: 語彙の時代推移（透明・検算可能な12論点）
+MATRIX_ROWS_DEF: list[tuple[str, list[str]]] = [
+    ("教育基本法・将来像", ["教育基本法", "将来像", "グランドデザイン", "自由討議"]),
+    ("教員免許・更新制", ["免許制度", "教員免許", "教員免許更新制", "免許状更新"]),
+    ("専門職・法科大学院", ["専門職大学院", "法科大学院", "教職大学院"]),
+    ("学術研究・共同利用", ["学術研究", "共同利用", "共同研究拠点", "附置研究所", "科研費"]),
+    ("認証評価・質保証", ["認証評価", "質保証", "質の保証", "設置基準", "教学マネジメント"]),
+    ("国立大法人・中期目標", ["国立大学法人", "中期目標", "中期計画", "運営費交付金"]),
+    ("高大接続・大学入試", ["高大接続", "大学入試", "入学者選抜", "共通テスト"]),
+    ("専修・リカレント", ["専修学校", "職業実践専門課程", "履修証明", "リカレント", "学び直し"]),
+    ("データ・指標・パッケージ", ["データ", "指標", "ガイドライン", "ロードマップ", "パッケージ", "エビデンス", "補正予算"]),
+    ("教師・働き方・専門性", ["教師", "働き方改革", "教職員集団", "チームとしての学校"]),
+    ("2040・少子化・地域", ["2040", "少子化", "18歳人口", "規模適正化", "知の総和", "地域大学", "地方大学"]),
+    ("AI・DX・国際卓越大", ["AI", "生成AI", "DX", "デジタル", "国際卓越研究大学", "博士人材"]),
+]
+
+# 図版3: 語り口の変化（実測％の3語彙群）
+REG_DELIB = ["教育基本法", "自由討議", "中間報告", "将来像", "将来構想", "答申案", "審議経過報告", "免許制度"]
+REG_IMPL = ["データ", "ガイドライン", "ロードマップ", "パッケージ", "指標", "戦略", "検証", "補正予算", "意見交換", "機能強化"]
+REG_AID = ["AI", "生成AI", "DX", "デジタル", "オンライン", "データサイエンス", "ICT"]
+CORE_COUNCILS = {"daigaku-bunkakai", "kyoin-yosei", "chukyo-soukai", "daigakuin", "gakujutsu-bunkakai"}
+
+# NMF上位特徴語から動的に日本語クラスタ名を付与するルール（日次更新でクラスタ順が入れ替わっても安定）
+CLUSTER_NAMING_RULES: list[tuple[set[str], str, bool]] = [
+    ({"国際卓越研究大学", "アドバイザリーボード", "認定大学"}, "国際卓越大・AI×科学", True),
+    ({"教員", "教職課程", "教員養成", "免許状授与", "教員免許更新制"}, "教員養成・教職・教師", False),
+    ({"国立大学法人", "中期目標計画", "年度評価", "評価結果"}, "国立大法人・中期目標", False),
+    ({"認証", "認証評価機関", "認証基準", "評価機構"}, "認証評価・設置基準", False),
+    ({"共同研究拠点", "共同利用機関", "研究基盤"}, "共同研究拠点・基盤", False),
+    ({"科学技術", "イノベーション", "科学技術基本計画", "研究力強化"}, "科学技術・CSTI・財政", False),
+    ({"学術研究", "概算要求", "人文学社会科学", "科研費"}, "学術研究・科研費・人社", False),
+    ({"大学院教育", "大学院", "専修学校", "質保証", "職業実践専門課程"}, "大学院・大学改革・入試", False),
+]
+
+
+def clean_and_tokenize(text: str, council_names: list[str]) -> list[str]:
+    if not text:
+        return []
+    s = text
+    s = re.sub(r"\(PDF[:：][^)]*\)", " ", s)
+    s = re.sub(r"（PDF[:：][^）]*）", " ", s)
+    s = re.sub(r"https?://\S+", " ", s)
+    s = re.sub(
+        r"議事次第|配付資料|配布資料|参考資料集|参考資料|提出資料|説明資料|委員名簿|出席者名簿|部会運営規則|議事運営|関係基礎資料集|課程認定申請大学等数",
+        " ",
+        s,
+    )
+    s = re.sub(r"(?:平成|令和|昭和)[0-9０-９一二三四五六七八九十元]+年[0-9０-９一二三四五六七八九十]+月[0-9０-９一二三四五六七八九十]+日", " ", s)
+    s = re.sub(r"(?:平成|令和|昭和)[0-9０-９一二三四五六七八九十元]+年(?:度)?", " ", s)
+    s = re.sub(r"(?:19|20)[0-2][0-9]年(?:[0-9]+月(?:[0-9]+日)?)?(?:度)?", " ", s)
+    s = re.sub(r"[0-9０-９]+月[0-9０-９]+日", " ", s)
+    s = re.sub(r"第[0-9０-９一二三四五六七八九十]+(?:回|期|次|号|章|条|部|節)", " ", s)
+    s = re.sub(r"(?:資料|参考資料|別紙|別添|議事|配付資料)\s*[0-9０-９\-ー−‐－_]+", " ", s)
+    s = re.sub(r"(?:及び|並びに|について|に関する|における|に対する|に係る|としての|に向けた)", " ", s)
+    s = re.sub(r"(?:文部科学)?(?:事務次官|高等教育局長|初等中等教育局長|科学技術・学術政策局長)(?:決定|通知)", " ", s)
+    for cname in council_names:
+        if len(cname) >= 4:
+            s = s.replace(cname, " ")
+
+    placeholders: dict[str, str] = {}
+    for idx, (src, dst) in enumerate(COMPOUND_PROTECTIONS):
+        if src in s:
+            ph = f" __P{idx}__ "
+            placeholders[f"__P{idx}__"] = dst
+            s = s.replace(src, ph)
+
+    out: list[str] = []
+    for tok in TOKEN_RE.findall(s):
+        if tok in placeholders:
+            w = placeholders[tok]
+        else:
+            w = tok.strip("・ー-.")
+            if w in META_NOISE:
+                continue
+            if re.fullmatch(r"[一-龥々ヶ]{3,}", w):
+                for _ in range(2):
+                    changed = False
+                    for suf in ("等", "及", "案", "版", "的", "用", "別", "毎", "内", "外", "上", "下", "中", "第"):
+                        if len(w) >= 4 and w.endswith(suf):
+                            w = w[:-1]
+                            changed = True
+                            break
+                    if not changed:
+                        break
+            if w in META_NOISE:
+                continue
+            wu = w.upper()
+            if wu in (
+                "AI", "DX", "FD", "SD", "IR", "ICT", "STEM", "STEAM", "OECD", "PISA",
+                "GIGA", "EBPM", "CSTI", "JST", "JSPS", "GX", "SDGS", "MOOC", "CBT", "IBT", "GPA", "COE", "PDCA", "KPI",
+            ):
+                w = "SDGs" if wu == "SDGS" else wu
+        if len(w) < 2 or w in META_NOISE:
+            continue
+        if any(w.endswith(suf) for suf in ("専門部会", "特別委員会", "協力者会議", "ワーキンググループ", "検討会議", "委員会名簿", "委員名簿")):
+            continue
+        if w.isdigit() and w not in ("2030", "2040", "2050"):
+            continue
+        out.append(w)
+    return out
+
+
+def build_tfidf(docs_tokens: list[list[str]], min_df: int = 4, max_df_ratio: float = 0.42):
+    n_docs = len(docs_tokens)
+    df = Counter()
+    for toks in docs_tokens:
+        for w in set(toks):
+            df[w] += 1
+    max_df = int(n_docs * max_df_ratio)
+    vocab = sorted(w for w, c in df.items() if min_df <= c <= max_df)
+    v_idx = {w: i for i, w in enumerate(vocab)}
+    idf = np.array([math.log((1.0 + n_docs) / (1.0 + df[w])) + 1.0 for w in vocab], dtype=np.float64)
+
+    X = np.zeros((n_docs, len(vocab)), dtype=np.float64)
+    for i, toks in enumerate(docs_tokens):
+        c = Counter(toks)
+        for w, cnt in c.items():
+            j = v_idx.get(w)
+            if j is not None:
+                X[i, j] = (1.0 + math.log(cnt)) * idf[j]
+    norms = np.linalg.norm(X, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    X /= norms
+    return X, vocab
+
+
+def run_nmf(X: np.ndarray, k_topics: int = 8, n_iter: int = 280, seeds=(7, 42, 101, 2026)):
+    n_docs, n_vocab = X.shape
+    best_err = float("inf")
+    best_W, best_H = None, None
+    eps = 1e-10
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        W = rng.uniform(0.05, 1.0, size=(n_docs, k_topics))
+        H = rng.uniform(0.05, 1.0, size=(k_topics, n_vocab))
+        for _ in range(n_iter):
+            H *= (W.T @ X) / ((W.T @ W) @ H + eps)
+            W *= (X @ H.T) / (W @ (H @ H.T) + eps)
+        h_norms = np.linalg.norm(H, axis=1, keepdims=True)
+        h_norms[h_norms == 0] = 1.0
+        H /= h_norms
+        W *= h_norms.T
+        err = float(np.linalg.norm(X - W @ H, ord="fro"))
+        if err < best_err:
+            best_err = err
+            best_W, best_H = W, H
+    return best_W, best_H
+
+
+def spectral_init(sim_matrix: np.ndarray, k_nn: int = 18) -> np.ndarray:
+    n_docs = sim_matrix.shape[0]
+    W = np.zeros((n_docs, n_docs), dtype=np.float64)
+    for i in range(n_docs):
+        row = sim_matrix[i].copy()
+        row[i] = -1.0
+        nbrs = np.argpartition(row, -k_nn)[-k_nn:]
+        W[i, nbrs] = np.maximum(row[nbrs], 0.01)
+    W = 0.5 * (W + W.T)
+    deg = W.sum(axis=1)
+    d_inv_sqrt = 1.0 / np.sqrt(np.maximum(deg, 1e-12))
+    L_norm = np.eye(n_docs) - (d_inv_sqrt[:, None] * W * d_inv_sqrt[None, :])
+    _, eigvecs = np.linalg.eigh(L_norm)
+    coords = eigvecs[:, 1:3] * d_inv_sqrt[:, None]
+    coords -= coords.mean(axis=0)
+    std = coords.std(axis=0)
+    std[std == 0] = 1.0
+    return coords / std * 1e-2
+
+
+def exact_tsne(Z: np.ndarray, perplexity: float = 35.0, n_iter: int = 460, lr: float = 180.0, seed: int = 42):
+    n_docs = Z.shape[0]
+    sim = np.clip(Z @ Z.T, -1.0, 1.0)
+    D2 = np.maximum(2.0 * (1.0 - sim), 0.0)
+    np.fill_diagonal(D2, 0.0)
+
+    P = np.zeros((n_docs, n_docs), dtype=np.float64)
+    target_H = math.log(perplexity)
+    for i in range(n_docs):
+        di = D2[i]
+        lo, hi = 1e-4, 1e4
+        beta = 1.0
+        for _ in range(45):
+            p = np.exp(-di * beta)
+            p[i] = 0.0
+            s = p.sum()
+            if s < 1e-12:
+                hi = beta
+                beta = 0.5 * (lo + hi)
+                continue
+            p /= s
+            H = -np.sum(p * np.log(np.maximum(p, 1e-15)))
+            if abs(H - target_H) < 1e-4:
+                break
+            if H > target_H:
+                lo = beta
+                beta = 2.0 * beta if hi == 1e4 else 0.5 * (lo + hi)
+            else:
+                hi = beta
+                beta = 0.5 * (lo + hi)
+        P[i] = p
+
+    P = np.maximum((P + P.T) / (2.0 * n_docs), 1e-12)
+    rng = np.random.default_rng(seed)
+    Y = spectral_init(sim, k_nn=18) + rng.normal(0, 1e-4, size=(n_docs, 2))
+    iY = np.zeros_like(Y)
+    gains = np.ones_like(Y)
+
+    P_exag = P * 4.0
+    for it in range(n_iter):
+        P_cur = P_exag if it < 110 else P
+        sum_Y = np.sum(Y * Y, axis=1)
+        num = 1.0 / (1.0 + np.maximum(sum_Y[:, None] + sum_Y[None, :] - 2.0 * (Y @ Y.T), 0.0))
+        np.fill_diagonal(num, 0.0)
+        Q = np.maximum(num / np.maximum(num.sum(), 1e-12), 1e-12)
+        PQ = (P_cur - Q) * num
+        dY = 4.0 * (PQ.sum(axis=1, keepdims=True) * Y - PQ @ Y)
+
+        momentum = 0.5 if it < 130 else 0.8
+        same_sign = (dY > 0) == (iY > 0)
+        gains = np.where(same_sign, np.maximum(gains * 0.8, 0.01), gains + 0.2)
+        iY = momentum * iY - lr * (gains * dY)
+        Y += iY
+        Y -= Y.mean(axis=0)
+
+    lo = np.percentile(Y, 0.5, axis=0)
+    hi = np.percentile(Y, 99.5, axis=0)
+    span = np.maximum(hi - lo, 1e-6)
+    Yn = np.clip(2.0 * (Y - lo) / span - 1.0, -1.03, 1.03)
+
+    # Trustworthiness (k=15)
+    k = 15
+    D_high = D2.copy()
+    sY = np.sum(Yn * Yn, axis=1)
+    D_low = np.maximum(sY[:, None] + sY[None, :] - 2.0 * (Yn @ Yn.T), 0.0)
+    np.fill_diagonal(D_high, np.inf)
+    np.fill_diagonal(D_low, np.inf)
+    high_ranks = np.argsort(np.argsort(D_high, axis=1), axis=1)
+    low_knn = np.argsort(D_low, axis=1)[:, :k]
+    penalty = sum(float(np.sum(np.maximum(high_ranks[i, low_knn[i]] - k, 0))) for i in range(n_docs))
+    trust = 1.0 - (2.0 / (n_docs * k * (2 * n_docs - 3 * k - 1))) * penalty
+    return Yn, float(trust)
+
+
+def name_cluster(top_words: list[str], used: set[str]) -> tuple[str, bool]:
+    wset = set(top_words[:8])
+    best_name = ""
+    best_score = 0
+    best_recent = False
+    for keys, label, is_recent in CLUSTER_NAMING_RULES:
+        if label in used:
+            continue
+        score = len(wset & keys)
+        if score > best_score:
+            best_score = score
+            best_name = label
+            best_recent = is_recent
+    if best_name:
+        used.add(best_name)
+        return best_name, best_recent
+    fallback = "・".join(top_words[:2])
+    used.add(fallback)
+    return fallback, False
+
+
+def main() -> None:
+    if not DATASET_PATH.exists():
+        print(f"[visuals] dataset.json が見つかりません: {DATASET_PATH}", file=sys.stderr)
+        sys.exit(1)
+
+    ds = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+    councils = {c["id"]: c for c in ds["councils"]}
+    groups = {g["id"]: g for g in ds["councilGroups"]}
+    group_order = [g["id"] for g in ds["councilGroups"]]
+    group_idx_map = {gid: i for i, gid in enumerate(group_order)}
+
+    all_council_strings = sorted(
+        {c[k] for c in ds["councils"] for k in ("fullName", "name", "shortLabel") if c.get(k)},
+        key=len,
+        reverse=True,
+    )
+
+    records = []
+    skipped_diet = 0
+    skipped_empty = 0
+    for m in ds["meetings"]:
+        c = councils[m["councilId"]]
+        gid = c["groupId"]
+        if gid == "diet":
+            skipped_diet += 1
+            continue
+        if not m.get("date"):
+            skipped_empty += 1
+            continue
+        ag = [a for a in (m.get("agenda") or []) if a and not PROCEDURAL_AGENDA_RE.match(a.strip())]
+        docs = [d.get("title", "") for d in (m.get("documents") or []) if isinstance(d, dict) and d.get("title")]
+        raw_combined = (" ".join(ag) + " " + " ".join(docs)).strip()
+        weighted_text = (" ".join(ag) + " " + " ".join(ag) + " " + " ".join(docs)).strip()
+        all_toks = clean_and_tokenize(weighted_text, all_council_strings)
+        content_toks = [t for t in all_toks if t not in PROCESS_AND_TONE_ONLY]
+        if len(content_toks) < 2 and len(all_toks) < 3:
+            skipped_empty += 1
+            continue
+        if len(content_toks) < 2:
+            content_toks = all_toks
+        records.append({
+            "id": m["id"],
+            "date": m["date"],
+            "year": int(m["date"][:4]),
+            "councilId": m["councilId"],
+            "council": c.get("shortLabel") or c["name"],
+            "groupId": gid,
+            "groupIdx": group_idx_map[gid],
+            "headline": (m.get("headline") or "")[:58],
+            "raw": raw_combined,
+            "contentTokens": content_toks,
+        })
+
+    n_docs = len(records)
+    min_year = min(r["year"] for r in records)
+    max_year = max(r["year"] for r in records)
+    years = list(range(min_year, max_year + 1))
+    y_to_idx = {y: i for i, y in enumerate(years)}
+
+    # 1. Pure-Content TF-IDF -> 45D LSA -> NMF(8) & Exact t-SNE
+    Xc, vocab_c = build_tfidf([r["contentTokens"] for r in records], min_df=4, max_df_ratio=0.42)
+    Uc, Sc, _ = np.linalg.svd(Xc, full_matrices=False)
+    k_lsa = min(45, Uc.shape[1])
+    Zc = Uc[:, :k_lsa] * Sc[:k_lsa]
+    Zc /= np.maximum(np.linalg.norm(Zc, axis=1, keepdims=True), 1e-12)
+
+    k_topics = 8
+    W_nmf, H_nmf = run_nmf(Xc, k_topics=k_topics, n_iter=280, seeds=(7, 42, 101, 2026))
+    W_prop = W_nmf / np.maximum(W_nmf.sum(axis=1, keepdims=True), 1e-12)
+    primary_topic = np.argmax(W_prop, axis=1)
+
+    Y2, trust = exact_tsne(Zc, perplexity=35.0, n_iter=460, lr=180.0, seed=42)
+
+    # 2. 図版1: 語彙の時代推移（12論点 × 年次出現率）
+    yr_totals = [0] * len(years)
+    yr_core_totals = [0] * len(years)
+    for r in records:
+        yi = y_to_idx[r["year"]]
+        yr_totals[yi] += 1
+        if r["councilId"] in CORE_COUNCILS:
+            yr_core_totals[yi] += 1
+
+    matrix_rows = []
+    for name, kws in MATRIX_ROWS_DEF:
+        counts = [0] * len(years)
+        sample_ids = [""] * len(years)
+        sample_labels = [""] * len(years)
+        hit_years = []
+        for r in records:
+            if any(k in r["raw"] for k in kws):
+                yi = y_to_idx[r["year"]]
+                counts[yi] += 1
+                hit_years.append(r["year"])
+                if not sample_ids[yi]:
+                    sample_ids[yi] = r["id"]
+                    sample_labels[yi] = f"{r['council']}：{r['headline']}"
+        rates = [round(counts[i] / max(1, yr_totals[i]) * 100, 1) for i in range(len(years))]
+        mean_y = round(float(np.mean(hit_years)), 1) if hit_years else float(max_year)
+        matrix_rows.append({
+            "name": name,
+            "kws": "・".join(kws[:4]),
+            "total": sum(counts),
+            "meanYear": mean_y,
+            "isRecent": mean_y >= 2020.5,
+            "counts": counts,
+            "rates": rates,
+            "sampleIds": sample_ids,
+            "samples": sample_labels,
+        })
+    matrix_rows.sort(key=lambda row: row["meanYear"])
+
+    # 3. 図版2: 議論の配置図（1点=1会議、年代階調＋破線クラスタ）
+    c_ids = sorted({r["councilId"] for r in records})
+    c_id_to_idx = {cid: i for i, cid in enumerate(c_ids)}
+    c_meta = [[cid, councils[cid].get("shortLabel") or councils[cid]["name"], group_idx_map[councils[cid]["groupId"]]] for cid in c_ids]
+
+    def era_band(yr: int) -> int:
+        if yr <= 2008: return 0
+        if yr <= 2015: return 1
+        if yr <= 2020: return 2
+        if yr <= 2023: return 3
+        return 4
+
+    used_names: set[str] = set()
+    clusters = []
+    for k in range(k_topics):
+        top_j = np.argsort(H_nmf[k])[::-1][:10]
+        top_words = [vocab_c[j] for j in top_j]
+        cname, is_emerging = name_cluster(top_words, used_names)
+        idxs = [i for i in range(n_docs) if int(primary_topic[i]) == k]
+        if not idxs:
+            continue
+        xs = Y2[idxs, 0]
+        ys = Y2[idxs, 1]
+        avg_y = round(float(np.mean([records[i]["year"] for i in idxs])), 1)
+        clusters.append({
+            "id": k,
+            "name": cname,
+            "isEmerging": is_emerging or avg_y >= 2023.0,
+            "count": len(idxs),
+            "avgYear": avg_y,
+            "topWords": top_words[:6],
+            "mx": round(float(np.median(xs)), 3),
+            "my": round(float(np.median(ys)), 3),
+            "x0": round(float(np.percentile(xs, 12)), 3),
+            "x1": round(float(np.percentile(xs, 88)), 3),
+            "y0": round(float(np.percentile(ys, 12)), 3),
+            "y1": round(float(np.percentile(ys, 88)), 3),
+        })
+
+    # [x, y, year, eraBand, topic, cIdx, groupIdx, id, date, headline, kws]
+    points = []
+    for i, r in enumerate(records):
+        row_vec = Xc[i]
+        top_j = np.argsort(row_vec)[::-1][:4]
+        kws = "・".join(vocab_c[j] for j in top_j if row_vec[j] > 0)
+        points.append([
+            round(float(Y2[i, 0]), 3),
+            round(float(Y2[i, 1]), 3),
+            r["year"],
+            era_band(r["year"]),
+            int(primary_topic[i]),
+            c_id_to_idx[r["councilId"]],
+            r["groupIdx"],
+            r["id"],
+            r["date"],
+            r["headline"],
+            kws,
+        ])
+
+    # 4. 図版3: 語り口の変化（実測％：全審議会 & 常設5会議体）
+    yearly_reg = []
+    for yr in years:
+        sub = [r for r in records if r["year"] == yr]
+        csub = [r for r in sub if r["councilId"] in CORE_COUNCILS]
+        n = max(1, len(sub))
+        cn = max(1, len(csub))
+        yearly_reg.append({
+            "y": yr,
+            "n": len(sub),
+            "cn": len(csub),
+            "all": [
+                round(sum(1 for r in sub if any(k in r["raw"] for k in REG_DELIB)) / n * 100, 1),
+                round(sum(1 for r in sub if any(k in r["raw"] for k in REG_IMPL)) / n * 100, 1),
+                round(sum(1 for r in sub if any(k in r["raw"] for k in REG_AID)) / n * 100, 1),
+            ],
+            "core": [
+                round(sum(1 for r in csub if any(k in r["raw"] for k in REG_DELIB)) / cn * 100, 1),
+                round(sum(1 for r in csub if any(k in r["raw"] for k in REG_IMPL)) / cn * 100, 1),
+                round(sum(1 for r in csub if any(k in r["raw"] for k in REG_AID)) / cn * 100, 1),
+            ],
+        })
+
+    # 5. 図版4: 所管を越えた近接関係（純コンテンツ45Dコサイン類似度） & 常設 vs 特命/内閣の比率推移
+    council_centroids: dict[str, np.ndarray] = {}
+    council_groups: dict[str, str] = {}
+    c_counts = Counter(r["councilId"] for r in records)
+    for cid, cnt in c_counts.items():
+        if cnt >= 5:
+            idxs = [i for i, r in enumerate(records) if r["councilId"] == cid]
+            v = Zc[idxs].mean(axis=0)
+            v /= np.maximum(np.linalg.norm(v), 1e-12)
+            council_centroids[cid] = v
+            council_groups[cid] = records[idxs[0]]["groupId"]
+
+    cross_pairs = []
+    sorted_cids = sorted(council_centroids.keys())
+    for i in range(len(sorted_cids)):
+        for j in range(i + 1, len(sorted_cids)):
+            c1, c2 = sorted_cids[i], sorted_cids[j]
+            if council_groups[c1] != council_groups[c2]:
+                sim = float(council_centroids[c1] @ council_centroids[c2])
+                cross_pairs.append((sim, c1, c2))
+    cross_pairs.sort(reverse=True)
+
+    twins = [
+        {
+            "sim": round(sim, 3),
+            "c1Id": c1,
+            "c1": councils[c1].get("shortLabel") or councils[c1]["name"],
+            "g1": groups[council_groups[c1]]["name"],
+            "c2Id": c2,
+            "c2": councils[c2].get("shortLabel") or councils[c2]["name"],
+            "g2": groups[council_groups[c2]]["name"],
+        }
+        for sim, c1, c2 in cross_pairs[:10]
+    ]
+
+    eras_def = [
+        ("2001–05", 2001, 2005),
+        ("2006–10", 2006, 2010),
+        ("2011–15", 2011, 2015),
+        ("2016–20", 2016, 2020),
+        ("2021–23", 2021, 2023),
+        ("2024–26", 2024, max_year),
+    ]
+    era_composition = []
+    for label, y0, y1 in eras_def:
+        sub = [r for r in records if y0 <= r["year"] <= y1]
+        n = max(1, len(sub))
+        core_n = sum(1 for r in sub if r["councilId"] in CORE_COUNCILS)
+        panel_cab_n = sum(1 for r in sub if r["groupId"] in ("mext-panels", "cabinet"))
+        other_n = len(sub) - core_n - panel_cab_n
+        era_composition.append({
+            "label": label,
+            "total": len(sub),
+            "corePct": round(core_n / n * 100, 1),
+            "otherPct": round(other_n / n * 100, 1),
+            "panelCabinetPct": round(panel_cab_n / n * 100, 1),
+        })
+
+    # Plate 05: 更新履歴・AI要約進捗ビジュアライズ用データ
+    from datetime import timedelta
+    collected_at_str = ds.get("collectedAt", "")
+    ref_day_str = collected_at_str[:10] if len(collected_at_str) >= 10 else str(max_year) + "-12-06"
+    try:
+        ref_dt = datetime.strptime(ref_day_str, "%Y-%m-%d").date()
+    except ValueError:
+        ref_dt = datetime.now(JST).date()
+
+    enriched_by_day: dict[str, list[dict]] = {}
+    held_by_day: dict[str, list[dict]] = {}
+    for m in ds["meetings"]:
+        ed = (m.get("enrichedAt") or "")[:10]
+        if ed:
+            enriched_by_day.setdefault(ed, []).append(m)
+        md = m.get("date") or ""
+        if md:
+            held_by_day.setdefault(md, []).append(m)
+
+    daily_30 = []
+    for offset in range(29, -1, -1):
+        d_iso = (ref_dt - timedelta(days=offset)).isoformat()
+        e_list = enriched_by_day.get(d_iso, [])
+        h_list = held_by_day.get(d_iso, [])
+        daily_30.append({
+            "date": d_iso,
+            "enrichedCount": len(e_list),
+            "meetingCount": len(h_list),
+            "enrichedSample": [
+                {"id": x["id"], "council": x["councilName"], "headline": x["headline"], "date": x["date"]}
+                for x in e_list[:6]
+            ],
+            "meetingSample": [
+                {"id": x["id"], "council": x["councilName"], "headline": x["headline"], "date": x["date"]}
+                for x in h_list[:6]
+            ],
+        })
+
+    latest_year_str = str(max_year)
+    council_to_group = {c["id"]: c.get("groupId", "") for c in ds["councils"]}
+    group_cov = []
+    for g in ds["councilGroups"]:
+        g_yr = [
+            m for m in ds["meetings"]
+            if (m.get("date") or "").startswith(latest_year_str) and council_to_group.get(m.get("councilId", "")) == g["id"]
+        ]
+        g_det = sum(1 for m in g_yr if m.get("hasDetailedSummary"))
+        group_cov.append({
+            "id": g["id"],
+            "name": g["name"],
+            "total": len(g_yr),
+            "detailed": g_det,
+            "pct": round(g_det / len(g_yr) * 100, 1) if g_yr else 0.0,
+        })
+
+    ru = ds.get("recentUpdates") or {}
+    updates_viz = {
+        "collectedAt": collected_at_str,
+        "latestEnrichedAt": ru.get("latestEnrichedAt", ""),
+        "totalMeetings": len(ds["meetings"]),
+        "totalDetailed": ds["stats"].get("detailedCount", 0),
+        "coverage": ru.get("coverage", {"year": latest_year_str, "total": 0, "detailed": 0, "pct": 0.0}),
+        "daily30": daily_30,
+        "groupCoverage": group_cov,
+        "days": ru.get("days", []),
+    }
+
+    payload = {
+        "schemaVersion": SCHEMA_VERSION,
+        "generatedAt": datetime.now(JST).isoformat(timespec="seconds"),
+        "collectedAt": collected_at_str,
+        "meta": {
+            "totalMeetings": len(ds["meetings"]),
+            "vectorizedMeetings": n_docs,
+            "coreMeetings": sum(yr_core_totals),
+            "dietSeparated": skipped_diet,
+            "emptySeparated": skipped_empty,
+            "minYear": min_year,
+            "maxYear": max_year,
+            "vocabSize": len(vocab_c),
+            "lsaDims": k_lsa,
+            "tsneTrustworthiness": round(trust, 4),
+        },
+        "groups": [{"id": g["id"], "name": g["name"]} for g in ds["councilGroups"]],
+        "councils": c_meta,
+        "years": years,
+        "yrTotals": yr_totals,
+        "matrixRows": matrix_rows,
+        "clusters": clusters,
+        "points": points,
+        "yearlyReg": yearly_reg,
+        "regWords": {
+            "delib": "・".join(REG_DELIB[:6]),
+            "impl": "・".join(REG_IMPL[:6]),
+            "aid": "・".join(REG_AID[:5]),
+        },
+        "twins": twins,
+        "eraComposition": era_composition,
+        "updates": updates_viz,
+    }
+
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    size_kb = OUT_PATH.stat().st_size / 1024
+    print(
+        f"[visuals] Generated {OUT_PATH.relative_to(ROOT)} ({size_kb:.1f} KB): "
+        f"{n_docs} meetings (diet={skipped_diet} separated, empty={skipped_empty}), "
+        f"vocab={len(vocab_c)}, trust={trust:.4f}, twins={len(twins)}"
+    )
+
+
+if __name__ == "__main__":
+    main()

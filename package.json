@@ -12,10 +12,11 @@
     "collect:regulatory": "python3 pipeline/collect_regulatory.py",
     "summarize": "python3 pipeline/summarize.py",
     "dataset": "python3 pipeline/build_dataset.py",
+    "visuals": "python3 pipeline/build_visuals.py",
     "exports": "python3 pipeline/build_ai_exports.py",
     "health": "python3 pipeline/health_check.py",
     "test:mcp": "node mcp/test.mjs",
-    "pipeline": "python3 pipeline/collect.py && python3 pipeline/summarize.py && python3 pipeline/build_dataset.py && python3 pipeline/build_ai_exports.py && python3 pipeline/health_check.py"
+    "pipeline": "python3 pipeline/collect.py && python3 pipeline/summarize.py && python3 pipeline/build_dataset.py && python3 pipeline/build_visuals.py && python3 pipeline/build_ai_exports.py && python3 pipeline/health_check.py"
   },
   "dependencies": {
     "astro": "^5.7.0"

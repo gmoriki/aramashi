@@ -1,4 +1,5 @@
 ---
+import OnboardingTutorialModal from './OnboardingTutorialModal.astro';
 import { dataset, formatDateShort, safeJsonForScript, withBase } from '../lib/data';
 
 const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
@@ -23,6 +24,7 @@ const slimMeetings = dataset.meetings
       date: m.date,
       headline: m.headline,
       hasDetailedSummary: m.hasDetailedSummary,
+      enrichedAt: m.enrichedAt || null,
       phase: m.phase,
       themes: m.themes,
       minutesStatus: m.minutesStatus,
@@ -40,8 +42,10 @@ const payload = {
   base: withBase('/'),
   todayIso,
   updatedDate,
+  latestEnrichedDate: dataset.recentUpdates?.latestEnrichedDate || '',
   archiveCutoff: ARCHIVE_CUTOFF,
   archiveUrl: withBase('/api/v1/archive-slim.json'),
+  visualsUrl: withBase('/api/v1/visuals.json'),
   councilGroups: dataset.councilGroups,
   councils: dataset.councils,
   themes: dataset.themes.map((t) => ({
@@ -68,6 +72,12 @@ const payload = {
   </div>
   <div class="period-pop-label">表示期間</div>
   <div id="period-pop-list" class="period-pop-list"></div>
+  <div class="period-pop-foot">
+    <button type="button" class="period-pop-tut-btn" data-open-tutorial="true">
+      <span class="rm-tutorial-sq" aria-hidden="true"></span>
+      <span>2つの軸・おすすめ設定をひらく</span>
+    </button>
+  </div>
 </div>
 
 <!-- Searchable Council Combobox Popover (Linear / Stripe Option A) -->
@@ -129,6 +139,16 @@ const payload = {
     </div>
 
     <div class="ws-toolbar-right">
+      <div class="rm-key-filters" role="group" aria-label="公開状況で絞り込み（凡例）">
+        <button type="button" class="rm-key-pill" data-key-status="published" aria-pressed="false" title="議事録公開済のみ表示">
+          <span class="rm-key-swatch is-published" aria-hidden="true"></span>
+          <span>議事録済</span>
+        </button>
+        <button type="button" class="rm-key-pill" data-key-status="pending" aria-pressed="false" title="資料公開（議事録前）のみ表示">
+          <span class="rm-key-swatch is-pending" aria-hidden="true"></span>
+          <span>議事録前</span>
+        </button>
+      </div>
       <span id="ws-meta-inline" class="ws-meta-inline tabular"></span>
       <a id="ws-official-link" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式ページ</a>
       <div id="rm-pan-group" class="pan-group hidden" role="group" aria-label="時間軸を左右へ移動">
@@ -158,7 +178,10 @@ const payload = {
       </button>
       <button type="button" id="council-clear-btn-mobile" class="council-clear hidden" aria-label="会議体の絞り込みを解除">×</button>
     </div>
-    <a id="ws-official-link-mobile" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式</a>
+    <div class="mobile-strip-right">
+      <a id="ws-official-link-mobile" class="ws-official-link hidden" href="#" target="_blank" rel="noopener noreferrer">公式</a>
+      <button type="button" id="ws-tutorial-btn-mobile" class="ws-tutorial-link-mobile" data-open-tutorial="true">案内・設定</button>
+    </div>
   </div>
   <div id="active-filters-mobile" class="active-filters active-filters-mobile hidden"></div>
 
@@ -181,7 +204,7 @@ const payload = {
           id="archive-search"
           type="search"
           class="archive-search-input"
-          placeholder="議題・会議体・開催年で絞り込む（列見出しの ▾ からも絞り込めます）"
+          placeholder="議題・会議体・開催年で絞り込む"
           autocomplete="off"
         />
       </div>
@@ -196,6 +219,13 @@ const payload = {
 
     <div id="archive-list-root" class="norm-table-wrap"></div>
     <div id="archive-empty" class="empty-state hidden">条件に一致する会議が見つかりませんでした。</div>
+  </section>
+
+  <!-- View 3: Clean Voxel Visuals Gallery (2001–2026 Policy Text Analysis) -->
+  <section id="panel-visuals" class="hidden" aria-label="図解ギャラリー">
+    <div id="visuals-root" class="vg-loading-host">
+      <div class="vg-loading-state">図解データを読み込んでいます…</div>
+    </div>
   </section>
 
   <!-- Shared Column Header Filter Popover -->
@@ -258,7 +288,7 @@ const payload = {
 
   <!-- Main Dock Bar -->
   <nav class="cmd-dock" aria-label="表示切替と操作">
-    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="年表 (1)">
+    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="時系列 (1)">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.4" />
         <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.6" />
@@ -266,16 +296,25 @@ const payload = {
         <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.4" />
         <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.6" />
       </svg>
-      <span>年表</span>
+      <span>時系列</span>
     </button>
 
-    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧・検索 (2)">
+    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧表 (2)">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
         <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" stroke-width="1.4" />
         <line x1="2.5" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.4" />
       </svg>
-      <span>一覧</span>
+      <span>一覧表</span>
+    </button>
+
+    <button type="button" class="dock-btn" data-dock-view="visuals" aria-selected="false" title="図解 (3)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="2.5" y="9" width="3" height="4.5" stroke="currentColor" stroke-width="1.35" />
+        <rect x="6.5" y="6" width="3" height="7.5" stroke="currentColor" stroke-width="1.35" />
+        <rect x="10.5" y="2.5" width="3" height="11" stroke="currentColor" stroke-width="1.35" />
+      </svg>
+      <span>図解</span>
     </button>
 
     <span class="dock-sep" aria-hidden="true"></span>
@@ -319,11 +358,11 @@ const payload = {
     <div class="sheet-header">
       <div class="sheet-path" id="sheet-path"></div>
       <div class="sheet-actions">
-        <a id="sheet-full-link" class="sheet-util-btn" href="#" title="独立ページで開く">
-          <span>独立ページ</span>
+        <a id="sheet-full-link" class="sheet-util-btn" href="#" title="ページで開く">
+          <span>ページで開く</span>
         </a>
-        <button type="button" id="sheet-read-toggle" class="sheet-util-btn" title="既読・未読を切り替え">
-          未読に戻す
+        <button type="button" id="sheet-read-toggle" class="sheet-util-btn" title="確認済・未確認を切り替え">
+          未確認に戻す
         </button>
         <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -372,6 +411,31 @@ const payload = {
     </div>
 
     <div class="settings-controls settings-controls-single">
+      <div class="settings-tut-callout">
+        <div class="settings-tut-copy">
+          <div class="settings-tut-title">2つの整理軸とおすすめ設定</div>
+          <div class="settings-tut-sub">会議体とテーマの違い、分野別の初期設定を案内します</div>
+        </div>
+        <button type="button" class="flow-more-btn settings-tut-btn" data-open-tutorial="true">案内をひらく</button>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">年表の初期軸</div>
+        <div class="segmented-fill segmented-sm">
+          <button type="button" class="seg-btn" data-pref-axis="theme" aria-pressed="true">テーマ別</button>
+          <button type="button" class="seg-btn" data-pref-axis="council" aria-pressed="false">会議体別</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">初期の表示期間</div>
+        <div class="segmented-fill segmented-sm">
+          <button type="button" class="seg-btn" data-pref-period="recent3m" aria-pressed="true">直近3ヶ月</button>
+          <button type="button" class="seg-btn" data-pref-period="recent6m" aria-pressed="false">直近半年</button>
+          <button type="button" class="seg-btn" data-pref-period="all" aria-pressed="false">全期間</button>
+        </div>
+      </div>
+
       <div class="settings-group">
         <div class="settings-label">外観</div>
         <div class="segmented-fill segmented-sm">
@@ -381,7 +445,7 @@ const payload = {
       </div>
 
       <div class="settings-group">
-        <div class="settings-label">年表のゆとり</div>
+        <div class="settings-label">表示のゆとり</div>
         <div class="segmented-fill segmented-sm">
           <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">ゆとり</button>
           <button type="button" class="seg-btn" data-pref-density="compact" aria-pressed="false">コンパクト</button>
@@ -399,9 +463,9 @@ const payload = {
       <div class="settings-shortcuts">
         <div class="settings-label">ショートカット</div>
         <div class="shortcut-grid tabular">
-          <span><kbd>1</kbd> 年表 / <kbd>2</kbd> 一覧</span>
+          <span><kbd>1</kbd> 時系列 / <kbd>2</kbd> 一覧表 / <kbd>3</kbd> 図解</span>
           <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
-          <span><kbd>[</kbd> <kbd>]</kbd> 年表移動</span>
+          <span><kbd>[</kbd> <kbd>]</kbd> 時間軸移動</span>
           <span><kbd>T</kbd> 今日へ</span>
           <span><kbd>D</kbd> 外観切替</span>
           <span><kbd>⌘,</kbd> 設定</span>
@@ -411,9 +475,17 @@ const payload = {
   </div>
 </div>
 
+<OnboardingTutorialModal />
+
 <script id="workspace-data" type="application/json" set:html={safeJsonForScript(payload)} />
 
 <script>
+  import {
+    loadOnboardingState,
+    loadUserPrefs,
+    saveUserPrefs,
+    type UserPrefs,
+  } from '../lib/onboarding';
   import {
     bindRoadmapTooltips,
     filterMeetingsByWindow,
@@ -433,6 +505,11 @@ const payload = {
     renderSessionScrubberMarkup,
     type DetailMeeting,
   } from '../lib/meetingDetail';
+  import {
+    mountVisualsGallery,
+    type VisualsGalleryApi,
+    type VisualsPayload,
+  } from '../lib/visualsGallery';
 
   const rawEl = document.getElementById('workspace-data');
   if (!rawEl) throw new Error('workspace-data missing');
@@ -468,6 +545,21 @@ const payload = {
   for (const m of DATA.meetings) {
     indexMeeting(m);
   }
+
+  function shiftIsoDays(iso: string, deltaDays: number): string {
+    const dt = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(dt.getTime())) return iso;
+    dt.setUTCDate(dt.getUTCDate() + deltaDays);
+    return dt.toISOString().slice(0, 10);
+  }
+  const recentMeetingCutoff = shiftIsoDays(DATA.todayIso, -3);
+  function getMeetingNewKind(m: { date?: string; enrichedAt?: string | null }): 'meeting' | null {
+    if (m.date && m.date >= recentMeetingCutoff) return 'meeting';
+    return null;
+  }
+  const newMeetingIds = new Set<string>(
+    DATA.meetings.filter((m: any) => Boolean(getMeetingNewKind(m))).map((m: any) => m.id)
+  );
 
   // On-demand historical archive loader (2001–2024 records loaded once on demand)
   let archiveLoaded = !DATA.archiveUrl;
@@ -569,18 +661,7 @@ const payload = {
   }
 
   let readIds = new Set<string>(loadJson(READ_KEY, []));
-
-  const defaultPrefs = {
-    theme: 'light' as 'light' | 'dark',
-    density: 'comfortable' as 'comfortable' | 'compact',
-    hoverMode: 'popup' as 'popup' | 'off',
-  };
-  const loadedPrefs = loadJson(PREF_KEY, {});
-  let prefs = {
-    theme: loadedPrefs.theme === 'dark' ? ('dark' as const) : ('light' as const),
-    density: loadedPrefs.density === 'compact' ? ('compact' as const) : ('comfortable' as const),
-    hoverMode: loadedPrefs.hoverMode === 'off' ? ('off' as const) : ('popup' as const),
-  };
+  let prefs: UserPrefs = loadUserPrefs();
 
   const LEGACY_GROUP_MAP: Record<string, string> = {
     'higher-ed': 'chukyo',
@@ -592,11 +673,11 @@ const payload = {
   const ARCHIVE_PAGE_SIZE = 80;
 
   const state = {
-    view: 'timeline' as 'timeline' | 'archive',
+    view: 'timeline' as 'timeline' | 'archive' | 'visuals',
     group: 'all',
     council: '',
-    axis: 'theme' as 'theme' | 'council',
-    rmWindow: 'recent3m' as RoadmapWindow,
+    axis: prefs.defaultAxis as 'theme' | 'council',
+    rmWindow: prefs.defaultPeriod as RoadmapWindow,
     query: '',
     theme: '',
     phase: '',
@@ -643,6 +724,97 @@ const payload = {
 
   const panelTimeline = document.getElementById('panel-timeline')!;
   const panelArchive = document.getElementById('panel-archive')!;
+  const panelVisuals = document.getElementById('panel-visuals')!;
+  const visualsRoot = document.getElementById('visuals-root')!;
+  let visualsApi: VisualsGalleryApi | null = null;
+  let visualsLoading = false;
+
+  function scrollToVisualsHash() {
+    const hash = window.location.hash;
+    if (!hash || !hash.startsWith('#vg-plate-')) return;
+    const id = hash.slice(1);
+    const attempt = (tries: number) => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (tries > 0) {
+        window.setTimeout(() => attempt(tries - 1), 80);
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => attempt(5)));
+  }
+
+  function ensureVisualsMounted() {
+    if (visualsApi) {
+      visualsApi.setScope({ group: state.group, council: state.council });
+      requestAnimationFrame(() => {
+        visualsApi?.redraw();
+        scrollToVisualsHash();
+      });
+      return;
+    }
+    if (visualsLoading) return;
+    visualsLoading = true;
+    visualsRoot.innerHTML = '<div class="vg-loading-state">図解データを読み込んでいます…</div>';
+    fetch(DATA.visualsUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<VisualsPayload>;
+      })
+      .then((payload) => {
+        visualsLoading = false;
+        visualsApi = mountVisualsGallery({
+          container: visualsRoot,
+          data: payload,
+          onOpenMeeting: (meetingId: string) => {
+            if (meetingById.has(meetingId)) {
+              openSheet(meetingId);
+            } else {
+              ensureArchiveLoaded(() => {
+                if (meetingById.has(meetingId)) {
+                  openSheet(meetingId);
+                } else {
+                  window.location.href = joinBase(`meetings/${meetingId}/`);
+                }
+              });
+            }
+          },
+          onJumpCouncil: (councilId: string) => {
+            const c = councilById.get(councilId);
+            if (!c) return;
+            state.council = councilId;
+            state.group = c.groupId || 'all';
+            state.axis = 'council';
+            state.rmWindow = 'all';
+            autoAllForCouncil = true;
+            state.view = 'timeline';
+            syncUrlState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          onClearScope: () => {
+            state.group = 'all';
+            state.council = '';
+            syncUrlState();
+            render();
+          },
+          onSwitchTimeline: () => {
+            state.view = 'timeline';
+            syncUrlState();
+            render();
+          },
+        });
+        visualsApi.setScope({ group: state.group, council: state.council });
+        requestAnimationFrame(() => {
+          visualsApi?.redraw();
+          scrollToVisualsHash();
+        });
+      })
+      .catch(() => {
+        visualsLoading = false;
+        visualsRoot.innerHTML = '<div class="vg-loading-state">図解データの読み込みに失敗しました。再読み込みしてください。</div>';
+      });
+  }
 
   const roadmapRoot = document.getElementById('roadmap-root')!;
   const roadmapMobileRoot = document.getElementById('roadmap-mobile-root')!;
@@ -717,11 +889,16 @@ const payload = {
     document.querySelectorAll('[data-pref-hover]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-hover') === prefs.hoverMode))
     );
+    document.querySelectorAll('[data-pref-axis]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-axis') === prefs.defaultAxis))
+    );
+    document.querySelectorAll('[data-pref-period]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-period') === prefs.defaultPeriod))
+    );
   }
 
-  function updatePrefs(patch: Partial<typeof prefs>) {
-    prefs = { ...prefs, ...patch };
-    saveJson(PREF_KEY, prefs);
+  function updatePrefs(patch: Partial<UserPrefs>) {
+    prefs = saveUserPrefs(patch);
     applyPrefs();
   }
 
@@ -876,14 +1053,21 @@ const payload = {
     councilPopInput.value = '';
     renderCouncilPopoverList('');
     const rect = anchorBtn.getBoundingClientRect();
-    const popW = Math.min(332, window.innerWidth - 20);
-    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    const isMobile = window.innerWidth <= 767;
+    const popW = isMobile
+      ? Math.min(window.innerWidth - 24, Math.max(320, Math.round(rect.width)))
+      : Math.min(332, window.innerWidth - 20);
+    const left = isMobile
+      ? Math.max(12, Math.min(window.innerWidth - popW - 12, Math.round(rect.left)))
+      : Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
     councilPopover.style.width = `${popW}px`;
     councilPopover.style.left = `${left}px`;
     councilPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
     councilPopover.classList.remove('hidden');
     anchorBtn.setAttribute('aria-expanded', 'true');
-    setTimeout(() => councilPopInput.focus(), 15);
+    if (window.matchMedia('(pointer: fine)').matches) {
+      setTimeout(() => councilPopInput.focus(), 15);
+    }
   }
 
   function renderCouncilNav() {
@@ -1002,7 +1186,15 @@ const payload = {
       if (state.year) params.set('year', state.year);
     }
     const qs = params.toString();
-    const hash = state.view === 'archive' ? '#archive' : '';
+    const curHash = window.location.hash;
+    const hash =
+      state.view === 'archive'
+        ? '#archive'
+        : state.view === 'visuals'
+          ? curHash.startsWith('#vg-plate-')
+            ? curHash
+            : '#visuals'
+          : '';
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${hash}`);
   }
 
@@ -1010,7 +1202,14 @@ const payload = {
 
   function readInitialUrlState() {
     const params = new URLSearchParams(window.location.search);
-    state.view = window.location.hash === '#archive' || params.get('view') === 'archive' ? 'archive' : 'timeline';
+    const vParam = params.get('view');
+    if (window.location.hash === '#visuals' || window.location.hash.startsWith('#vg-plate-') || vParam === 'visuals') {
+      state.view = 'visuals';
+    } else if (window.location.hash === '#archive' || vParam === 'archive') {
+      state.view = 'archive';
+    } else {
+      state.view = 'timeline';
+    }
     openSearchOnBoot = params.get('search') === '1';
 
     const rawG = params.get('group');
@@ -1026,6 +1225,9 @@ const payload = {
         state.rmWindow = 'all';
         autoAllForCouncil = true;
       }
+    } else {
+      state.axis = prefs.defaultAxis;
+      state.rmWindow = prefs.defaultPeriod;
     }
     if (period) state.rmWindow = normalizeWindowMode(period);
     const axis = params.get('axis');
@@ -1044,7 +1246,18 @@ const payload = {
     const effectiveAxis = state.council ? 'council' : state.axis;
 
     if (effectiveAxis === 'theme') {
-      return DATA.themes
+      const priorityList: string[] = Array.isArray(prefs.priorityThemes) ? prefs.priorityThemes : [];
+      const priorityRank = new Map<string, number>(priorityList.map((slug, idx) => [slug, idx]));
+      const orderedThemes =
+        !state.theme && priorityRank.size > 0
+          ? [...DATA.themes].sort((a: any, b: any) => {
+              const ra = priorityRank.has(a.slug) ? priorityRank.get(a.slug)! : 999;
+              const rb = priorityRank.has(b.slug) ? priorityRank.get(b.slug)! : 999;
+              return ra - rb;
+            })
+          : DATA.themes;
+
+      return orderedThemes
         .filter((t: any) => !state.theme || t.slug === state.theme)
         .map((t: any) => {
           const items = scopedMeetings
@@ -1059,6 +1272,7 @@ const payload = {
             href: joinBase(`/themes/${t.slug}/`),
             futureDate: t.nextMilestone?.date || '',
             futureLabel: t.nextMilestone?.label || '',
+            isPriority: !state.theme && priorityRank.has(t.slug),
             items,
           };
         })
@@ -1168,8 +1382,11 @@ const payload = {
     closeCouncilPopover();
     renderPeriodPopover(getScopedMeetings(true));
     const rect = anchorBtn.getBoundingClientRect();
-    const popW = Math.min(312, window.innerWidth - 20);
-    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    const isMobile = window.innerWidth <= 767;
+    const popW = isMobile ? Math.min(344, window.innerWidth - 24) : Math.min(312, window.innerWidth - 20);
+    const left = isMobile
+      ? Math.round((window.innerWidth - popW) / 2)
+      : Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
     periodPopover.style.width = `${popW}px`;
     periodPopover.style.left = `${left}px`;
     periodPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
@@ -1210,8 +1427,11 @@ const payload = {
           : '';
       wsMetaInline.textContent = span ? `${inPeriod.length}回（${span}）` : `${inPeriod.length}回`;
     } else {
-      wsMetaInline.textContent = `${inPeriod.length}回 · ${DATA.updatedDate} 更新`;
+      wsMetaInline.textContent = `${inPeriod.length}回`;
     }
+    document.querySelectorAll<HTMLButtonElement>('[data-key-status]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(state.status === btn.getAttribute('data-key-status')));
+    });
     renderPeriodPopover(scoped);
 
     const rows = buildRoadmapRows(scoped);
@@ -1238,10 +1458,12 @@ const payload = {
       axis: effectiveAxis,
       windowMode: nw,
       showFooter: true,
+      showTutorialAction: true,
       showMilestoneColumn: effectiveAxis === 'theme',
       filterablePhases: true,
       activePhase: state.phase,
       readIds,
+      newMeetingIds,
       latestMeeting: inPeriod[0] || scoped[0] || null,
     };
 
@@ -1369,11 +1591,14 @@ const payload = {
 
     colFilterPopover.innerHTML = bodyHtml;
     const rect = anchor.getBoundingClientRect();
-    const popW = col === 'council' ? 256 : 228;
-    const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
+    const popW = Math.min(col === 'council' ? 256 : 228, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
+    const top = Math.round(rect.bottom + 6);
     colFilterPopover.style.width = `${popW}px`;
     colFilterPopover.style.left = `${left}px`;
-    colFilterPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
+    colFilterPopover.style.top = `${top}px`;
+    colFilterPopover.style.maxHeight = `${Math.max(180, window.innerHeight - top - 76)}px`;
+    colFilterPopover.style.overflowY = 'auto';
     colFilterPopover.classList.remove('hidden');
     archiveListRoot.querySelectorAll('[data-col-filter]').forEach((b) =>
       b.setAttribute('aria-expanded', String(b === anchor))
@@ -1471,13 +1696,17 @@ const payload = {
         const docsCount = m.docCount ?? 0;
         const docsLabel = docsCount > 0 ? `${docsCount}件` : '—';
         const isRead = readIds.has(m.id);
+        const newKind = getMeetingNewKind(m);
+        const newBadgeHtml = newKind
+          ? `<span class="new-badge" data-kind="${newKind}" data-read="${isRead}" title="直近開催の新着会議です">NEW</span>`
+          : '';
 
         return `
           <tr class="norm-tr" data-open-meeting="${escHtml(m.id)}" data-read="${isRead}" tabindex="0">
             <td class="norm-td-date tabular">${escHtml(fmtDateDot(m.date))}</td>
             <td class="norm-td-council">${escHtml(councilLabel)}</td>
             <td class="norm-td-theme">${firstTheme ? `${escHtml(firstTheme.shortTitle)}<span class="norm-td-muted">${extraThemes}</span>` : '<span class="norm-td-muted">—</span>'}</td>
-            <td class="norm-td-title">${escHtml(m.headline)}</td>
+            <td class="norm-td-title">${newBadgeHtml}${escHtml(m.headline)}</td>
             <td class="norm-td-phase">${phaseCell}</td>
             <td class="norm-td-pub">${statusTagHtml(m)}</td>
             <td class="norm-td-docs tabular">${docsLabel}</td>
@@ -1580,9 +1809,11 @@ const payload = {
       const g = groupById.get(state.group);
       wsTitle.textContent = g ? g.name : 'いま動いている議論';
     } else if (state.view === 'archive') {
-      wsTitle.textContent = '過去の会議一覧・検索';
+      wsTitle.textContent = '会議の一覧表・検索';
+    } else if (state.view === 'visuals') {
+      wsTitle.textContent = '議論の広がりと時代の推移（図解）';
     } else if (/^\d{4}$/.test(normalizeWindowMode(state.rmWindow))) {
-      wsTitle.textContent = `${normalizeWindowMode(state.rmWindow)}年の議論の年表`;
+      wsTitle.textContent = `${normalizeWindowMode(state.rmWindow)}年の時系列`;
     } else {
       wsTitle.textContent = 'いま動いている議論';
     }
@@ -1600,11 +1831,16 @@ const payload = {
 
     const isTimeline = state.view === 'timeline';
     const isArchive = state.view === 'archive';
+    const isVisuals = state.view === 'visuals';
 
     panelTimeline.classList.toggle('hidden', !isTimeline);
     panelArchive.classList.toggle('hidden', !isArchive);
+    panelVisuals.classList.toggle('hidden', !isVisuals);
     wsToolbar.classList.toggle('hidden', !isTimeline);
+    mobileCouncilStrip.classList.toggle('hidden', isVisuals);
     periodTriggerMobile.classList.toggle('hidden', !isTimeline);
+    dockFilterBtn.classList.toggle('hidden', isVisuals);
+    if (isVisuals) closeFilterPopover();
     if (!isTimeline) {
       closePeriodPopover();
       closeCouncilPopover();
@@ -1617,9 +1853,12 @@ const payload = {
 
     if (isTimeline) {
       renderTimeline();
-    } else {
+    } else if (isArchive) {
       tooltipApi.hide();
       renderArchive();
+    } else if (isVisuals) {
+      tooltipApi.hide();
+      ensureVisualsMounted();
     }
   }
 
@@ -1644,7 +1883,7 @@ const payload = {
       <span class="mono tabular" style="color:var(--ink-3);">${escHtml(fmtDateDot(slim.date))}</span>
     `;
     sheetFullLink.href = joinBase(`/meetings/${slim.id}/`);
-    sheetReadToggle.textContent = readIds.has(meetingId) ? '未読に戻す' : '確認済にする';
+    sheetReadToggle.textContent = readIds.has(meetingId) ? '未確認に戻す' : '確認済にする';
 
     const siblings = DATA.meetings
       .filter((x: any) => x.councilId === slim.councilId)
@@ -1863,8 +2102,8 @@ const payload = {
       }
     } else {
       if (autoAllForCouncil) {
-        state.rmWindow = 'recent3m';
-        state.axis = 'theme';
+        state.rmWindow = prefs.defaultPeriod;
+        state.axis = prefs.defaultAxis;
         autoAllForCouncil = false;
       }
     }
@@ -1888,8 +2127,8 @@ const payload = {
     state.council = '';
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
     if (autoAllForCouncil) {
-      state.rmWindow = 'recent3m';
-      state.axis = 'theme';
+      state.rmWindow = prefs.defaultPeriod;
+      state.axis = prefs.defaultAxis;
       autoAllForCouncil = false;
     }
     syncUrlState();
@@ -2270,7 +2509,8 @@ const payload = {
   // Dock Controls
   dockViewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.view = (btn.getAttribute('data-dock-view') || 'timeline') as 'timeline' | 'archive';
+      const next = btn.getAttribute('data-dock-view');
+      state.view = (next === 'archive' || next === 'visuals' ? next : 'timeline');
       state.archiveLimit = ARCHIVE_PAGE_SIZE;
       closeFilterPopover();
       syncUrlState();
@@ -2280,6 +2520,15 @@ const payload = {
   });
 
   dockSearchBtn.addEventListener('click', openCmd);
+  document.querySelectorAll<HTMLButtonElement>('[data-key-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-key-status') || '';
+      state.status = state.status === target ? '' : target;
+      syncUrlState();
+      render();
+    });
+  });
+
   dockFilterBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     toggleFilterPopover();
@@ -2353,14 +2602,90 @@ const payload = {
     const hv = t?.closest('[data-pref-hover]');
     if (hv) {
       updatePrefs({ hoverMode: (hv.getAttribute('data-pref-hover') || 'popup') as 'popup' | 'off' });
+      return;
+    }
+    const ax = t?.closest('[data-pref-axis]');
+    if (ax) {
+      const nextAxis = (ax.getAttribute('data-pref-axis') || 'theme') as 'theme' | 'council';
+      updatePrefs({ defaultAxis: nextAxis });
+      if (!state.council) {
+        state.axis = nextAxis;
+        syncUrlState();
+        render();
+      }
+      return;
+    }
+    const pr = t?.closest('[data-pref-period]');
+    if (pr) {
+      const nextPeriod = (pr.getAttribute('data-pref-period') || 'recent3m') as 'recent3m' | 'recent6m' | 'all';
+      updatePrefs({ defaultPeriod: nextPeriod });
+      if (!state.council) {
+        state.rmWindow = nextPeriod;
+        syncUrlState();
+        render();
+      }
     }
   });
 
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const tutBtn = t?.closest('[data-open-tutorial]');
+    if (!tutBtn) return;
+    e.preventDefault();
+    closeSettings();
+    closePeriodPopover();
+    closeCouncilPopover();
+    closeFilterPopover();
+    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: 1 } }));
+  });
+
+  window.addEventListener('aramashi-tutorial-apply', (e: Event) => {
+    const custom = e as CustomEvent<{
+      prefs: UserPrefs;
+      jumpTarget?: { councilId?: string; themeSlug?: string } | null;
+    }>;
+    prefs = loadUserPrefs();
+    const jt = custom.detail?.jumpTarget;
+    if (jt?.councilId && councilById.has(jt.councilId)) {
+      state.view = 'timeline';
+      state.theme = '';
+      selectCouncil(jt.councilId);
+      return;
+    }
+    if (jt?.themeSlug && themeBySlug.has(jt.themeSlug)) {
+      state.view = 'timeline';
+      state.group = 'all';
+      state.council = '';
+      state.axis = 'theme';
+      state.theme = jt.themeSlug;
+      state.rmWindow = prefs.defaultPeriod;
+      autoAllForCouncil = false;
+      syncUrlState();
+      render();
+      showHud(`テーマ「${themeBySlug.get(jt.themeSlug)?.shortTitle || ''}」を表示`);
+      return;
+    }
+    state.view = 'timeline';
+    state.council = '';
+    state.theme = '';
+    state.axis = prefs.defaultAxis;
+    state.rmWindow = prefs.defaultPeriod;
+    autoAllForCouncil = false;
+    syncUrlState();
+    render();
+    showHud('おすすめ設定を適用しました');
+  });
+
+  window.addEventListener('aramashi-tutorial-dismissed', () => {
+    showHud('案内は下部や設定・「あらましについて」から開けます');
+  });
+
   window.addEventListener('mitooshi-prefs-change', (e: any) => {
+    prefs = loadUserPrefs();
     if (e?.detail?.theme) {
       prefs.theme = e.detail.theme;
-      applyPrefs();
     }
+    applyPrefs();
   });
 
   // Detail Sheet & Scrubber Wiring
@@ -2428,10 +2753,10 @@ const payload = {
     if (readIds.has(state.activeSheetId)) {
       readIds.delete(state.activeSheetId);
       sheetReadToggle.textContent = '確認済にする';
-      showHud('未読に戻しました');
+      showHud('未確認に戻しました');
     } else {
       readIds.add(state.activeSheetId);
-      sheetReadToggle.textContent = '未読に戻す';
+      sheetReadToggle.textContent = '未確認に戻す';
       showHud('確認済にしました');
     }
     saveJson(READ_KEY, Array.from(readIds));
@@ -2452,6 +2777,11 @@ const payload = {
   });
 
   window.addEventListener('open-quick-search', openCmd);
+  window.addEventListener('open-visuals-plate', () => {
+    state.view = 'visuals';
+    render();
+    scrollToVisualsHash();
+  });
   window.addEventListener('hashchange', () => {
     readInitialUrlState();
     render();
@@ -2461,6 +2791,8 @@ const payload = {
   window.addEventListener('keydown', (e) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const tutOpen = document.getElementById('tutorial-backdrop')?.getAttribute('data-open') === 'true';
+    if (tutOpen) return;
 
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -2526,12 +2858,17 @@ const payload = {
       state.view = 'timeline';
       syncUrlState();
       render();
-      showHud('年表');
+      showHud('時系列');
     } else if (e.key === '2') {
       state.view = 'archive';
       syncUrlState();
       render();
       showHud('一覧・検索');
+    } else if (e.key === '3') {
+      state.view = 'visuals';
+      syncUrlState();
+      render();
+      showHud('図解');
     } else if (e.key === '[' && state.view === 'timeline' && scrollApi) {
       scrollApi.panBy(-1);
     } else if (e.key === ']' && state.view === 'timeline' && scrollApi) {
@@ -2546,10 +2883,30 @@ const payload = {
     }
   });
 
+  const bootParams = new URLSearchParams(window.location.search);
+  const forceTutorial = bootParams.get('tutorial') === '1';
+  const bootTutStep = Number(bootParams.get('step') || '1') || 1;
+  const hasDeepLinkParams = Boolean(
+    bootParams.get('council') ||
+      bootParams.get('group') ||
+      bootParams.get('q') ||
+      bootParams.get('theme') ||
+      bootParams.get('phase') ||
+      bootParams.get('status') ||
+      bootParams.get('year') ||
+      bootParams.get('view') ||
+      window.location.hash
+  );
+
   readInitialUrlState();
   render();
   if (openSearchOnBoot) {
     openCmd();
     syncUrlState();
+  } else if (forceTutorial) {
+    syncUrlState();
+    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: bootTutStep } }));
+  } else if (!hasDeepLinkParams && !loadOnboardingState()) {
+    window.dispatchEvent(new CustomEvent('open-aramashi-tutorial', { detail: { step: 1 } }));
   }
 </script>

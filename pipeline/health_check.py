@@ -204,6 +204,7 @@ def main() -> None:
         PUBLIC_DIR / "api" / "v1" / "councils.json",
         PUBLIC_DIR / "api" / "v1" / "meetings.json",
         PUBLIC_DIR / "api" / "v1" / "actions.json",
+        PUBLIC_DIR / "api" / "v1" / "visuals.json",
     ]
     missing_exports = [str(p.relative_to(ROOT)) for p in required_exports if not p.exists()]
     if missing_exports:
@@ -212,6 +213,10 @@ def main() -> None:
         api_meetings = json.loads((PUBLIC_DIR / "api" / "v1" / "meetings.json").read_text(encoding="utf-8"))
         if api_meetings.get("count") != m_count:
             errors.append(f"api/v1/meetings.json 件数 ({api_meetings.get('count')}) と dataset.json ({m_count}) が不一致です")
+        api_visuals = json.loads((PUBLIC_DIR / "api" / "v1" / "visuals.json").read_text(encoding="utf-8"))
+        vis_n = api_visuals.get("meta", {}).get("vectorizedMeetings", 0)
+        if vis_n < 500:
+            errors.append(f"api/v1/visuals.json の解析対象会議数が下限未満です: {vis_n}")
         detail_files = list((PUBLIC_DIR / "api" / "v1" / "meetings").glob("*.json"))
         md_meeting_files = list((PUBLIC_DIR / "md" / "meetings").glob("*.md"))
         md_theme_files = list((PUBLIC_DIR / "md" / "themes").glob("*.md"))

@@ -39,7 +39,7 @@ const consoleUrl = withBase('/console/');
           title="図の整列を固定"
         >
           <span class="poster-pin-dot" aria-hidden="true"></span>
-          <span id="lp-pin-label">OFF</span>
+          <span id="lp-pin-label">整列固定</span>
         </button>
       </header>
 
@@ -50,7 +50,8 @@ const consoleUrl = withBase('/console/');
             class="poster-artwork-btn"
             id="lp-artwork-trigger"
             aria-pressed="false"
-            aria-label="循環する渦巻銀河をタップして大学の線図へ収束・展開"
+            aria-label="循環する渦巻銀河を大学の線図へ収束し、クリックであらましをひらく"
+            title="クリックしてあらましをひらく"
           >
             <canvas
               id="lp-galaxy-canvas"
@@ -70,7 +71,7 @@ const consoleUrl = withBase('/console/');
 
             <div class="poster-entry">
               <a href={consoleUrl} class="poster-enter-btn" id="lp-enter-btn">
-                <span>年表を見る</span>
+                <span>あらましをひらく</span>
                 <svg class="poster-enter-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                   <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
@@ -82,16 +83,18 @@ const consoleUrl = withBase('/console/');
 
         <button type="button" id="lp-skip-btn" class="poster-skip-btn" aria-pressed="false">
           <span class="poster-skip-box" aria-hidden="true"></span>
-          <span>次回から直接年表へ</span>
+          <span>次回から直接ひらく</span>
         </button>
       </div>
 
       <footer class="poster-colophon" aria-label="サイト情報">
         <span>制作：<a href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">森木銀河（gmoriki）</a></span>
-        <span aria-hidden="true">·</span>
-        <a href={withBase('/about/')}>あらましについて</a>
-        <span aria-hidden="true">·</span>
-        <a href={withBase('/terms/')}>利用規約・プライバシー</a>
+        <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>
+        <span class="poster-colophon-links">
+          <a href={withBase('/about/')}>あらましについて</a>
+          <span class="poster-colophon-sep" aria-hidden="true">·</span>
+          <a href={withBase('/terms/')}>利用規約・プライバシー</a>
+        </span>
       </footer>
     </div>
   </main>
@@ -143,7 +146,7 @@ const consoleUrl = withBase('/console/');
       artworkTrigger?.setAttribute('aria-pressed', String(assembled));
       if (pinBtn && pinLabel) {
         pinBtn.setAttribute('aria-pressed', String(assembled));
-        pinLabel.textContent = assembled ? 'ON' : 'OFF';
+        pinLabel.textContent = assembled ? '整列固定中' : '整列固定';
       }
       galaxy?.setAssembled(assembled || hovering);
     }
@@ -192,9 +195,14 @@ const consoleUrl = withBase('/console/');
       }
     });
 
-    // Tap / click artwork or title to converge/expand cleanly (especially on mobile touch)
+    // Click converged university diagram to enter main console; otherwise converge first (mobile tap)
     artworkTrigger?.addEventListener('click', (e) => {
       e.stopPropagation();
+      const isConverged = isPinned || isTapped || isHovered || isFocused;
+      if (isConverged) {
+        window.location.href = consoleUrl;
+        return;
+      }
       toggleTapConvergence();
     });
     identityTap?.addEventListener('click', (e) => {

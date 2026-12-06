@@ -62,6 +62,16 @@ MCP クライアント設定例（公開サイトの最新データをリモー�
 | `https://aramashi.app/md/themes/{slug}.md` | テーマ別クリーン Markdown |
 | `https://aramashi.app/md/meetings/{id}.md` | 会議別クリーン Markdown |
 
+### 3. Agent Skill（Claude Code / Codex / Antigravity / Cursor 等）
+
+大学実務の調査・前回差分ブリーフ作成・学内規程とのギャップ照合をすぐ使えるよう、Agent Skill（[skills/aramashi/SKILL.md](skills/aramashi/SKILL.md)）を同梱しています。`aramashi` MCP サーバーがある環境では MCP を優先し、無い環境では公開エンドポイント（`llms.txt` / JSON / Markdown）へ自動で切り替えます。
+
+```bash
+npx skills add gmoriki/aramashi
+```
+
+手動で配置する場合は、このリポジトリの `skills/aramashi/` を各エージェントのスキルディレクトリ（例: `~/.agents/skills/aramashi/` や `~/.claude/skills/aramashi/`）へコピーしてください。
+
 ---
 
 ## ローカルでの開発と検証

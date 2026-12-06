@@ -37,6 +37,7 @@ export interface Meeting {
   heading: string;
   headline: string;
   hasDetailedSummary: boolean;
+  enrichedAt?: string | null;
   summary: string[];
   phase: string;
   departments: string[];
@@ -101,6 +102,53 @@ export interface PolicyTheme {
   earliestDate?: string;
 }
 
+export interface RecentUpdateItem {
+  id: string;
+  kind: 'summary' | 'meeting' | string;
+  councilName: string;
+  heading: string;
+  date: string;
+  headline: string;
+  enrichedAt?: string;
+}
+
+export interface RecentUpdateDay {
+  date: string;
+  count: number;
+  items: RecentUpdateItem[];
+}
+
+export interface RecentMeetingItem {
+  id: string;
+  councilName: string;
+  heading: string;
+  date: string;
+  headline: string;
+  hasDetailedSummary: boolean;
+}
+
+export interface DailyActivityPoint {
+  date: string;
+  enrichedCount: number;
+  meetingCount: number;
+}
+
+export interface RecentUpdates {
+  collectedAt: string;
+  latestEnrichedAt: string;
+  latestEnrichedDate: string;
+  latestMeetingDate: string;
+  coverage?: {
+    year: string;
+    total: number;
+    detailed: number;
+    pct: number;
+  };
+  daily14?: DailyActivityPoint[];
+  days: RecentUpdateDay[];
+  recentMeetings: RecentMeetingItem[];
+}
+
 export interface Dataset {
   site: {
     title: string;
@@ -109,6 +157,7 @@ export interface Dataset {
   };
   generatedAt: string;
   collectedAt: string;
+  recentUpdates?: RecentUpdates;
   stats: {
     meetingCount: number;
     detailedCount: number;
@@ -165,6 +214,20 @@ export function formatDateJa(iso: string): string {
   const [y, m, d] = iso.split('-');
   if (!y || !m || !d) return iso;
   return `${y}年${Number(m)}月${Number(d)}日`;
+}
+
+export function formatMonthDayJa(iso: string): string {
+  if (!iso) return '—';
+  const [, m, d] = iso.split('-');
+  if (!m || !d) return iso;
+  return `${Number(m)}月${Number(d)}日`;
+}
+
+export function formatDateTimeShort(iso: string): string {
+  if (!iso) return '—';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return formatDateShort(iso.slice(0, 10));
+  return `${Number(m[2])}/${Number(m[3])} ${m[4]}:${m[5]}`;
 }
 
 export function getThemeMap(): Map<string, PolicyTheme> {

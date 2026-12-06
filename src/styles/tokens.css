@@ -21,9 +21,9 @@
   --ink-3: #5f6d63; /*  5.30:1 AA  — metadata, captions, muted labels */
 
   /* 3. Structural Hairlines (gmoriki.com botanical hairlines) */
-  --grid-hairline: rgba(23, 27, 24, 0.06);
-  --line: #dce3dc;
-  --line-strong: #c5d1c6;
+  --grid-hairline: rgba(23, 27, 24, 0.13);
+  --line: #c6d1c7;
+  --line-strong: #a7b7a9;
 
   /* 4. Brand Green (gmoriki.com #165940) & Semantic Signal */
   --brand: #165940;         /*  8.06:1 AAA on --bg, 7.02:1 AAA on #e7eeea */
@@ -133,9 +133,9 @@ html[data-theme='dark'] {
   --ink-3: #85948a; /*  5.94:1 AA  */
 
   /* 3. Structural Hairlines */
-  --grid-hairline: rgba(231, 238, 234, 0.06);
-  --line: rgba(231, 238, 234, 0.11);
-  --line-strong: rgba(231, 238, 234, 0.24);
+  --grid-hairline: rgba(231, 238, 234, 0.13);
+  --line: rgba(231, 238, 234, 0.20);
+  --line-strong: rgba(231, 238, 234, 0.34);
 
   /* 4. Brand Green & Semantic Signal */
   --brand: #5cc498;         /*  8.82:1 AAA */

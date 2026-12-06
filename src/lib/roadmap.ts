@@ -7,6 +7,7 @@ export interface RoadmapMeetingItem {
   date: string;
   headline: string;
   hasDetailedSummary?: boolean;
+  enrichedAt?: string | null;
   phase: string;
   agenda?: string[];
   minutesStatus: string;
@@ -33,6 +34,7 @@ export interface RoadmapRowInput {
   futureDate: string;
   futureLabel: string;
   councilIds?: string[];
+  isPriority?: boolean;
   items: RoadmapMeetingItem[];
 }
 
@@ -48,11 +50,13 @@ export interface RoadmapRenderOptions {
   axis: 'theme' | 'council';
   windowMode?: RoadmapWindow;
   showFooter?: boolean;
+  showTutorialAction?: boolean;
   showMilestoneColumn?: boolean;
   filterablePhases?: boolean;
   activePhase?: string;
   readIds?: Set<string>;
   pinnedIds?: Set<string>;
+  newMeetingIds?: Set<string>;
   latestMeeting?: RoadmapMeetingItem | null;
 }
 
@@ -754,11 +758,13 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
     axis,
     windowMode = 'recent3m',
     showFooter = true,
+    showTutorialAction = false,
     showMilestoneColumn = true,
     filterablePhases = false,
     activePhase = '',
     readIds,
     pinnedIds,
+    newMeetingIds,
     latestMeeting,
   } = opts;
   if (!rows.length) return '';
@@ -867,6 +873,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           const isLatest = i === positioned.length - 1;
           const isRead = readIds ? readIds.has(m.id) : false;
           const isPinned = pinnedIds ? pinnedIds.has(m.id) : false;
+          const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
           const leftPct = (x / scale.designWidth) * 100;
           const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
           const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
@@ -882,19 +889,24 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               data-latest="${isLatest}"
               data-read="${isRead}"
               data-pinned="${isPinned}"
+              data-new="${isNew}"
               data-lane="${lane}"
               style="left:${leftPct.toFixed(3)}%;"
-              aria-label="${escHtml(`${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
+              aria-label="${escHtml(`${isNew ? '新着 ' : ''}${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
             >
               <span class="rm-tick" aria-hidden="true"></span>
               <span class="rm-label">
-                <span class="rm-date tabular">${escHtml(dateLabel)}</span>
+                <span class="rm-date tabular">${escHtml(dateLabel)}${isNew && !isRead ? '<span class="rm-new-dot" aria-hidden="true"></span>' : ''}</span>
                 <span class="rm-sub">${escHtml(cueLabel)}</span>
               </span>
             </button>
           `;
         })
         .join('');
+
+      const rowHasNew = newMeetingIds
+        ? positioned.some(({ m }) => newMeetingIds.has(m.id) && !(readIds && readIds.has(m.id)))
+        : false;
 
       const emptyTrackNote =
         positioned.length === 0
@@ -913,6 +925,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           class="rm-row"
           data-row-councils="${escHtml(rowCouncils)}"
           data-has-bottom="${hasBottom}"
+          data-priority="${Boolean(row.isPriority)}"
           style="grid-template-columns:${gridCols};"
         >
           <div class="rm-left">
@@ -921,7 +934,8 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               href="${escHtml(row.href)}"
               ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
             >
-              ${escHtml(row.title)}
+              ${row.isPriority ? '<span class="rm-priority-sq" title="おすすめ設定で上段に配置しているテーマ" aria-hidden="true"></span>' : ''}
+              <span>${escHtml(row.title)}</span>
             </a>
           </div>
 
@@ -943,7 +957,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               ${statusGlyphSvg(rowStageIdx)}
               <span class="rm-status-text">${escHtml(rowPhase)}</span>
             </button>`
-                : `<span class="rm-status-empty" title="この期間の会議記録には局面ラベルが付与されていません">—</span>`
+                : `<span class="rm-status-empty" title="この期間の会議記録にはステータスが付与されていません">—</span>`
             }
           </div>`
               : ''
@@ -1006,11 +1020,14 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               : '各日付にカーソルを合わせると要点・前回からの変化が表示されます。クリックで詳細を開きます。'
           }
         </div>
-        <div class="rm-legend">
-          <span class="rm-legend-item"><span class="rm-legend-tick is-published"></span><span>議事録公開済</span></span>
-          <span class="rm-legend-item"><span class="rm-legend-tick is-pending"></span><span>資料公開（議事録前）</span></span>
-          ${scale.showToday ? '<span class="rm-legend-item"><span class="rm-legend-tick is-now"></span><span>今日</span></span>' : ''}
-        </div>
+        ${
+          showTutorialAction
+            ? `<button type="button" class="rm-tutorial-trigger" data-open-tutorial="true">
+                <span class="rm-tutorial-sq" aria-hidden="true"></span>
+                <span>2つの軸・おすすめ設定</span>
+              </button>`
+            : ''
+        }
       </div>
     `
     : '';
@@ -1098,6 +1115,7 @@ export function renderMobileTimelineMarkup(
     windowMode = 'recent3m',
     showMilestoneColumn = true,
     readIds,
+    newMeetingIds,
     latestMeeting,
     selectedMeetingId,
   } = opts;
@@ -1170,6 +1188,7 @@ export function renderMobileTimelineMarkup(
           const isSelected = m.id === activeId;
           const isCouncilMatch = !isSelected && Boolean(activeCouncilId && m.councilId === activeCouncilId);
           const isRead = readIds ? readIds.has(m.id) : false;
+          const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
           const leftPct = (x / scale.designWidth) * 100;
           const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
           const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
@@ -1186,19 +1205,24 @@ export function renderMobileTimelineMarkup(
               data-selected="${isSelected}"
               ${isCouncilMatch ? 'data-council-match="true"' : ''}
               data-read="${isRead}"
+              data-new="${isNew}"
               data-lane="${lane}"
               style="left:${leftPct.toFixed(3)}%;"
-              aria-label="${escHtml(`${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
+              aria-label="${escHtml(`${isNew ? '新着 ' : ''}${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
             >
               <span class="rm-mob-ntick" aria-hidden="true"></span>
               <span class="rm-mob-nlabel">
-                <span class="rm-mob-ndate tabular">${escHtml(dateLabel)}</span>
+                <span class="rm-mob-ndate tabular">${escHtml(dateLabel)}${isNew && !isRead ? '<span class="rm-new-dot" aria-hidden="true"></span>' : ''}</span>
                 <span class="rm-mob-ncue">${escHtml(cueLabel)}</span>
               </span>
             </button>
           `;
         })
         .join('');
+
+      const mobRowHasNew = newMeetingIds
+        ? positioned.some(({ m }) => newMeetingIds.has(m.id) && !(readIds && readIds.has(m.id)))
+        : false;
 
       const dueChip =
         showMilestoneColumn && scale.showToday && row.futureDate
@@ -1220,11 +1244,13 @@ export function renderMobileTimelineMarkup(
           class="rm-mob-lane"
           data-has-bottom="${hasBottom}"
           data-empty="${positioned.length === 0}"
+          data-priority="${Boolean(row.isPriority)}"
         >
           ${bandsRowHtml}
           ${scale.showToday ? '<div class="rm-mob-now-line" aria-hidden="true"></div>' : ''}
           <div class="rm-mob-lane-head">
             <div class="rm-mob-lane-head-left">
+              ${row.isPriority ? '<span class="rm-priority-sq" aria-hidden="true"></span>' : ''}
               <a
                 class="rm-mob-lane-title"
                 href="${escHtml(row.href)}"
