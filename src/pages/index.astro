@@ -155,7 +155,27 @@ const siteJsonLd = {
       .poster-top {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .poster-beta-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: rgba(231, 238, 234, 0.72);
+      }
+      .poster-beta-code {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: #7cd4ae;
+        border: 1px solid rgba(124, 212, 174, 0.32);
+        border-radius: 3px;
+        padding: 2px 6px;
+        line-height: 1.3;
       }
       .poster-pin-btn {
         appearance: none;
@@ -393,6 +413,10 @@ const siteJsonLd = {
     >
       <div class="poster-inner">
         <header class="poster-top">
+          <span class="poster-beta-tag" aria-label="オープンベータ版">
+            <span class="poster-beta-code">OPEN BETA</span>
+            <span>オープンベータ版</span>
+          </span>
           <button
             type="button"
             id="lp-pin-btn"
