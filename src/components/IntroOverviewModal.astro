@@ -46,7 +46,7 @@ const aboutHref = withBase('/about/');
           width="560"
           height="264"
           role="img"
-          aria-label="散らばる光の粒が大学の線図・線表・詳細シート・ドックへと順に組み替わる図解"
+          aria-label="散らばる光の粒が大学の線図・線表・詳細シート・操作バーへと順に組み替わる図解"
         ></canvas>
         <span class="intro-pause-pill" aria-hidden="true">一時停止中</span>
       </div>
@@ -55,10 +55,10 @@ const aboutHref = withBase('/about/');
       <div class="intro-caption" aria-live="polite">
         <div class="intro-cap-top">
           <span class="intro-cap-step tabular" id="intro-cap-step">01</span>
-          <h3 class="intro-cap-title" id="intro-cap-title">散らばる公開資料を、ひとつの線表へ</h3>
+          <h3 class="intro-cap-title" id="intro-cap-title">散らばる国の公開資料をひとつの線表へ</h3>
         </div>
         <p class="intro-cap-sub" id="intro-cap-sub">
-          文科省・国会・WARP の{councilCount}会議体・{meetingCount}回を、時系列に束ねています。
+          文部科学省や内閣府、国会などの{councilCount}会議体・{meetingCount}回を{themeCount}つのテーマと時系列で整理しています。
         </p>
       </div>
 
@@ -69,11 +69,11 @@ const aboutHref = withBase('/about/');
           <span class="intro-chap-bar"><span class="intro-chap-fill" data-intro-fill="0"></span></span>
         </button>
         <button type="button" class="intro-chap-btn" data-intro-scene="1" aria-current="false">
-          <span class="intro-chap-meta"><span class="intro-chap-num tabular">02</span><span>線表で読む</span></span>
+          <span class="intro-chap-meta"><span class="intro-chap-num tabular">02</span><span>要点を開く</span></span>
           <span class="intro-chap-bar"><span class="intro-chap-fill" data-intro-fill="1"></span></span>
         </button>
         <button type="button" class="intro-chap-btn" data-intro-scene="2" aria-current="false">
-          <span class="intro-chap-meta"><span class="intro-chap-num tabular">03</span><span>行き来する</span></span>
+          <span class="intro-chap-meta"><span class="intro-chap-num tabular">03</span><span>探す・AI</span></span>
           <span class="intro-chap-bar"><span class="intro-chap-fill" data-intro-fill="2"></span></span>
         </button>
       </nav>
@@ -718,8 +718,8 @@ const aboutHref = withBase('/about/');
     const SCENES = [
       {
         stepCode: '01',
-        title: '散らばる公開資料を、ひとつの線表へ',
-        sub: `文部科学省・国会・WARP の${councilCount}会議体・${meetingCount}回を、時系列に束ねています。`,
+        title: '散らばる国の公開資料をひとつの線表へ',
+        sub: `文部科学省や内閣府、国会などの${councilCount}会議体・${meetingCount}回を${themeCount}つのテーマと時系列で整理しています。`,
         duration: 5.2,
         primitives: buildScene1Primitives(),
         staticActT: 0.65,
@@ -735,8 +735,8 @@ const aboutHref = withBase('/about/');
       },
       {
         stepCode: '02',
-        title: '琥珀の目盛りを押すと、要点と公式資料がひらく',
-        sub: `議事録前の新着配付資料（${pendingCount}回）は琥珀色で表示。クリックで前回差分とPDFを確認できます。`,
+        title: '線表の印を押すと要点と公式資料が開く',
+        sub: `議事録より先に配付資料が公開された会議（${pendingCount}回）はオレンジ色で表示しています。開いた画面で前回からの変化や公式PDFを確認できます。`,
         duration: 5.8,
         primitives: buildScene2Primitives(),
         staticActT: 0.76,
@@ -776,8 +776,8 @@ const aboutHref = withBase('/about/');
       },
       {
         stepCode: '03',
-        title: '人がドックで追い、AI が MCP で参照する',
-        sub: `画面下のドックからフィード・線表・一覧・検索（⌘K）を往復。${themeCount}テーマや AI 連携にも対応します。`,
+        title: '画面で探すだけでなく手元のAIからも参照できる',
+        sub: '画面下の操作バーでフィード・線表・一覧表の切替や検索（⌘K）ができます。ClaudeやChatGPTなどのAI連携にも対応しています。',
         duration: 5.4,
         primitives: buildScene3Primitives(),
         staticActT: 0.74,
