@@ -4,6 +4,14 @@
    4px/8px architectural spacing rhythm, WCAG AA+ ink ramp, normalized property columns
    ========================================================================== */
 
+@font-face {
+  font-family: 'JF-Dot-Ayu20-Aramashi';
+  src: url('/fonts/jf-dot-ayu20-aramashi.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 1. Surfaces (Light Paper + gmoriki.com Botanical Whisper) */
   --bg: #fcfcfa;
@@ -101,9 +109,9 @@
   --r-lg: 10px;
 
   /* 11. Typography */
+  --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
   --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-  --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
 
   --text-page: 1.625rem;      /* 26px */
   --text-section: 1.2rem;     /* 19.2px */

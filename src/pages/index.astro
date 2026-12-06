@@ -7,7 +7,7 @@ const description = '大学関係者のための高等教育政策ログ';
 const fullTitle = `${dataset.site.title} — ${dataset.site.subtitle}`;
 const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
 const canonicalUrl = new URL(withBase('/'), siteOrigin).toString();
-const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
+const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
 const initialGalaxySvg = renderInitialGalaxySvg('poster-artwork poster-artwork-ssr');
 
@@ -81,28 +81,37 @@ const siteJsonLd = {
       } catch {}
     </script>
 
+    <!-- Preload 4-glyph brand dot font (2.8KB WOFF2, zero FOUT) -->
+    <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/jf-dot-ayu20-aramashi.woff2')} crossorigin />
     <!-- Non-render-blocking web fonts (zero first-paint delay) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&family=Shippori+Mincho:wght@500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&family=Shippori+Mincho:wght@500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&display=swap"
       />
     </noscript>
 
     <!-- Self-contained critical LP styles (eliminates 172KB blocking global.css waterfall) -->
     <style is:inline>
+      @font-face {
+        font-family: 'JF-Dot-Ayu20-Aramashi';
+        src: url('/fonts/jf-dot-ayu20-aramashi.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
       :root {
+        --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
         --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-        --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'YuMincho', serif;
         --r-xs: 4px;
         --r-sm: 6px;
         --r-md: 8px;
@@ -278,9 +287,10 @@ const siteJsonLd = {
       }
       .poster-title {
         margin: 0;
-        font-family: var(--font-serif);
+        font-family: var(--font-brand);
         font-size: clamp(2.15rem, 4vw, 2.85rem);
-        font-weight: 500;
+        font-weight: 400;
+        font-synthesis-weight: none;
         letter-spacing: 0.18em;
         text-indent: 0.18em;
         line-height: 1.15;

@@ -36,7 +36,7 @@ const daily14 = recentUpdates?.daily14 || [];
 const daily14Max = Math.max(1, ...daily14.map((d) => d.meetingCount));
 const latestDayCount = updateDays[0]?.count || 0;
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
-const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
+const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
 const councilById = new Map(dataset.councils.map((c) => [c.id, c]));
 const councilGroupsWithItems = dataset.councilGroups.map((g) => ({
@@ -100,18 +100,19 @@ const siteJsonLd = {
     {extraJsonLdList.map((ld) => (
       <script type="application/ld+json" set:html={safeJsonForScript(ld)} />
     ))}
+    <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/jf-dot-ayu20-aramashi.woff2')} crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
       />
     </noscript>
     <script is:inline define:vars={{ workspaceChrome }}>
@@ -124,21 +125,6 @@ const siteJsonLd = {
             localStorage.removeItem('mitooshi:prefs:v1');
           }
         }
-        let initialIsTimeline = false;
-        if (workspaceChrome) {
-          const sp = new URLSearchParams(window.location.search);
-          const vp = sp.get('view');
-          const h = window.location.hash;
-          if (h === '#visuals' || h.startsWith('#vg-plate-') || vp === 'visuals') {
-            initialIsTimeline = false;
-          } else if (h === '#archive' || vp === 'archive' || h === '#feed' || vp === 'feed') {
-            initialIsTimeline = false;
-          } else if (h === '#timeline' || vp === 'timeline') {
-            initialIsTimeline = true;
-          } else {
-            initialIsTimeline = !window.matchMedia('(max-width: 767px)').matches;
-          }
-        }
         if (raw) {
           const p = JSON.parse(raw);
           if (p.theme === 'dark' || p.theme === 'light') {
@@ -147,15 +133,9 @@ const siteJsonLd = {
           if (p.density === 'compact' || p.density === 'comfortable') {
             document.documentElement.setAttribute('data-density', p.density);
           }
-          if (workspaceChrome) {
-            if (initialIsTimeline) {
-              document.documentElement.setAttribute('data-sidebar', 'collapsed');
-            } else if (typeof p.sidebarCollapsed === 'boolean') {
-              document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
-            }
+          if (workspaceChrome && typeof p.sidebarCollapsed === 'boolean') {
+            document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
           }
-        } else if (workspaceChrome && initialIsTimeline) {
-          document.documentElement.setAttribute('data-sidebar', 'collapsed');
         }
       } catch {}
     </script>
@@ -371,7 +351,7 @@ const siteJsonLd = {
                   </span>
                   <span class="sb-visuals-copy">
                     <span class="sb-visuals-title">図解ギャラリー</span>
-                    <span class="sb-visuals-sub">26年の推移を5図で一望</span>
+                    <span class="sb-visuals-sub">26年の推移を6図で一望</span>
                   </span>
                   <span class="sb-visuals-arrow" aria-hidden="true">→</span>
                 </button>
@@ -386,7 +366,7 @@ const siteJsonLd = {
                   </span>
                   <span class="sb-visuals-copy">
                     <span class="sb-visuals-title">図解ギャラリー</span>
-                    <span class="sb-visuals-sub">26年の推移を5図で一望</span>
+                    <span class="sb-visuals-sub">26年の推移を6図で一望</span>
                   </span>
                   <span class="sb-visuals-arrow" aria-hidden="true">→</span>
                 </a>
@@ -862,23 +842,9 @@ const siteJsonLd = {
         syncSidebarInert();
         drawerMq.addEventListener('change', syncSidebarInert);
 
-        sbCollapseBtn?.addEventListener('click', () => {
-          setSidebarOpen(false, true);
-          window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: false } }));
-        });
-        sbExpandBtn?.addEventListener('click', () => {
-          setSidebarOpen(true, true);
-          window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: true } }));
-        });
+        sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false, true));
+        sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true, true));
         sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
-
-        window.addEventListener('aramashi-sidebar-set', (e) => {
-          if (drawerMq.matches) return;
-          const detail = e instanceof CustomEvent ? e.detail : null;
-          if (!detail || typeof detail.open !== 'boolean') return;
-          if (isSidebarOpen() === detail.open) return;
-          setSidebarOpen(detail.open, Boolean(detail.persist));
-        });
 
         sidebarEl.addEventListener('click', (e) => {
           const target = e.target instanceof Element ? e.target : null;
@@ -909,9 +875,7 @@ const siteJsonLd = {
               (active instanceof HTMLElement && active.isContentEditable));
           if (!isTyping && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
             e.preventDefault();
-            const nextOpen = !isSidebarOpen();
-            setSidebarOpen(nextOpen, true);
-            window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: nextOpen } }));
+            setSidebarOpen(!isSidebarOpen(), true);
             return;
           }
           if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {
