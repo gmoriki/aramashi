@@ -81,6 +81,7 @@ const payload = {
   archiveCutoff: ARCHIVE_CUTOFF,
   archiveUrl: withBase('/api/v1/archive-slim.json'),
   visualsUrl: withBase('/api/v1/visuals.json'),
+  archiveMapUrl: withBase('/api/v1/archive-map.json'),
   councilGroups: dataset.councilGroups.map((g) => ({
     id: g.id,
     name: g.name,
@@ -699,12 +700,16 @@ const payload = {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<VisualsPayload>;
       }),
+      fetch(DATA.archiveMapUrl)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
     ])
-      .then(([{ mountVisualsGallery }, payload]) => {
+      .then(([{ mountVisualsGallery }, payload, archiveMapPayload]) => {
         visualsLoading = false;
         visualsApi = mountVisualsGallery({
           container: visualsRoot,
           data: payload,
+          archiveMapData: archiveMapPayload,
           onOpenMeeting: (meetingId: string) => {
             if (meetingById.has(meetingId)) {
               openSheet(meetingId);
@@ -726,6 +731,15 @@ const payload = {
             state.axis = 'council';
             state.rmWindow = 'all';
             autoAllForCouncil = true;
+            state.view = 'timeline';
+            syncUrlState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          onJumpGroup: (groupId: string) => {
+            state.group = groupId;
+            state.council = '';
+            state.axis = 'council';
             state.view = 'timeline';
             syncUrlState();
             render();
@@ -1812,56 +1826,10 @@ const payload = {
     }
   }
 
-  let prevRenderedView: string | null = null;
-  let sidebarAutoCollapsedForTimeline = false;
-
-  function readStoredSidebarCollapsed(): boolean {
-    try {
-      const raw = localStorage.getItem('aramashi:prefs:v1') ?? localStorage.getItem('mitooshi:prefs:v1');
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      return parsed?.sidebarCollapsed === true;
-    } catch {
-      return false;
-    }
-  }
-
-  window.addEventListener('aramashi-sidebar-manual-toggle', () => {
-    sidebarAutoCollapsedForTimeline = false;
-  });
-
-  function syncSidebarForView(nextView: string) {
-    if (nextView === prevRenderedView) return;
-    const prevView = prevRenderedView;
-    prevRenderedView = nextView;
-
-    if (prevView === null) {
-      if (nextView === 'timeline') {
-        if (!readStoredSidebarCollapsed()) {
-          sidebarAutoCollapsedForTimeline = true;
-        }
-        window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: false, persist: false } }));
-      }
-      return;
-    }
-
-    if (nextView === 'timeline') {
-      const isCurrentlyOpen = document.documentElement.getAttribute('data-sidebar') !== 'collapsed';
-      if (isCurrentlyOpen) {
-        sidebarAutoCollapsedForTimeline = true;
-        window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: false, persist: false } }));
-      }
-    } else if (prevView === 'timeline' && sidebarAutoCollapsedForTimeline) {
-      sidebarAutoCollapsedForTimeline = false;
-      window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: true, persist: false } }));
-    }
-  }
-
   function render() {
     if (needsHistoricalArchive()) {
       ensureArchiveLoaded(() => render());
     }
-    syncSidebarForView(state.view);
     renderCouncilNav();
     renderActiveFilterChips();
     syncFilterPopoverUi();

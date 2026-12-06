@@ -7732,83 +7732,250 @@ html[data-theme='dark'] .updates-alert-dot {
   background: color-mix(in srgb, var(--accent) 7%, var(--surface, var(--bg)));
 }
 
-.vg-gallery-shelf {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+/* Voxel Blueprint Motion Horizontal Swipe Selector */
+.vg-shelf-wrap {
+  position: relative;
   margin-top: 14px;
+}
+
+.vg-shelf-wrap::before,
+.vg-shelf-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  width: 44px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+}
+
+.vg-shelf-wrap::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
+}
+
+.vg-shelf-wrap::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg) 0%, transparent 100%);
+}
+
+.vg-shelf-wrap[data-can-prev='true']::before,
+.vg-shelf-wrap[data-can-next='true']::after {
+  opacity: 1;
+}
+
+.vg-gallery-shelf {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  padding: 2px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.vg-gallery-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.vg-gallery-shelf.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.vg-shelf-nav {
+  position: absolute;
+  top: 44px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid rgba(231, 238, 234, 0.24);
+  background: rgba(9, 21, 16, 0.88);
+  color: #e7eeea;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 160ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.vg-shelf-nav.is-prev {
+  left: 6px;
+}
+
+.vg-shelf-nav.is-next {
+  right: 6px;
+}
+
+.vg-shelf-wrap[data-can-prev='true'] .vg-shelf-nav.is-prev,
+.vg-shelf-wrap[data-can-next='true'] .vg-shelf-nav.is-next {
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.vg-shelf-nav:hover {
+  border-color: #5cc498;
+  background: #0d2219;
+  color: #ffffff;
 }
 
 .vg-shelf-card {
   appearance: none;
+  position: relative;
+  flex: 0 0 236px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 12px 13px;
-  border-radius: var(--r-md, 10px);
-  border: 1px solid var(--line);
-  background: var(--surface, var(--bg));
-  color: var(--ink-2);
+  align-items: stretch;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid rgba(22, 89, 64, 0.28);
+  background: #0d1c16;
+  color: #cdd9d2;
   text-align: left;
+  overflow: hidden;
   cursor: pointer;
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), box-shadow 140ms var(--ease), transform 140ms var(--ease);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.vg-shelf-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 2;
+  transition: background-color 160ms var(--ease);
 }
 
 .vg-shelf-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
-  color: var(--ink-1);
+  border-color: rgba(92, 196, 152, 0.65);
+  background: #10241c;
   transform: translateY(-1px);
 }
 
+.vg-shelf-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .vg-shelf-card[aria-selected='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface, var(--bg)));
-  color: var(--ink-1);
-  box-shadow: 0 4px 14px rgba(22, 89, 64, 0.08);
+  border-color: #5cc498;
+  background: #10241c;
+  box-shadow: 0 8px 20px rgba(9, 21, 16, 0.24), 0 0 0 1px rgba(92, 196, 152, 0.35);
+}
+
+.vg-shelf-card[aria-selected='true']::before {
+  background: linear-gradient(90deg, #5cc498 0%, #5cc498 74%, #f59e0b 74%, #f59e0b 100%);
+}
+
+html[data-theme='dark'] .vg-shelf-card {
+  border-color: rgba(231, 238, 234, 0.14);
+  background: #0b1812;
 }
 
 html[data-theme='dark'] .vg-shelf-card[aria-selected='true'] {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  border-color: #5cc498;
+  background: #0f2119;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(92, 196, 152, 0.35);
 }
 
-.vg-shelf-thumb {
+.vg-shelf-stage {
+  position: relative;
   display: block;
   width: 100%;
-  padding: 6px 8px;
-  border-radius: var(--r-sm, 6px);
-  background: color-mix(in srgb, var(--ink-1) 3%, transparent);
-  color: var(--accent);
+  height: 88px;
+  background: #091510;
+  border-bottom: 1px solid rgba(231, 238, 234, 0.10);
+  overflow: hidden;
 }
 
-.vg-shelf-thumb svg {
+.vg-shelf-num {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(156, 178, 165, 0.72);
+  pointer-events: none;
+}
+
+.vg-shelf-card[aria-selected='true'] .vg-shelf-num {
+  color: #5cc498;
+}
+
+.vg-shelf-canvas {
   display: block;
   width: 100%;
-  height: 28px;
+  height: 100%;
+}
+
+.vg-shelf-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px 11px;
 }
 
 .vg-shelf-title {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
-  color: var(--ink-1);
+  letter-spacing: -0.01em;
+  color: #dbe5df;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vg-shelf-card[aria-selected='true'] .vg-shelf-title,
+.vg-shelf-card:hover .vg-shelf-title {
+  color: #f4f8f5;
 }
 
 .vg-shelf-desc {
   font-size: 11px;
   line-height: 1.35;
-  color: var(--ink-3);
+  color: #8ea598;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 960px) {
-  .vg-gallery-shelf {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.vg-shelf-card[aria-selected='true'] .vg-shelf-desc {
+  color: #b4c8bc;
+}
+
+@media (hover: none) {
+  .vg-shelf-nav {
+    display: none;
   }
 }
 
 @media (max-width: 600px) {
-  .vg-gallery-shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .vg-shelf-card {
+    flex: 0 0 212px;
+  }
+
+  .vg-shelf-stage {
+    height: 80px;
   }
 }
 

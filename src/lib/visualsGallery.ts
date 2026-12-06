@@ -8,6 +8,9 @@
  *   04. 所管を越えた近接関係（異なる所管間のコサイン類似度上位ペア ＆ 常設5会議体 vs 特命・内閣の推移）
  */
 
+import { mountArchiveMap, type ArchiveMapController, type ArchiveMapPayload } from './archiveMapCanvas';
+import { mountBlueprintThumbs, type BlueprintThumbController, type BlueprintThumbKind } from './visualsBlueprintThumb';
+
 export interface VisualsMatrixRow {
   name: string;
   kws: string;
@@ -163,8 +166,10 @@ export interface VisualsGalleryScope {
 export interface VisualsGalleryOptions {
   container: HTMLElement;
   data: VisualsPayload;
+  archiveMapData?: ArchiveMapPayload | null;
   onOpenMeeting: (meetingId: string) => void;
   onJumpCouncil: (councilId: string) => void;
+  onJumpGroup?: (groupId: string) => void;
   onClearScope: () => void;
   onSwitchTimeline: () => void;
 }
@@ -271,12 +276,119 @@ function setupCanvasDpr(canvas: HTMLCanvasElement, logicalW: number, logicalH: n
 const ARROW_SVG = `<svg class="vg-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /><path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" /></svg>`;
 
 export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGalleryApi {
-  const { container, data, onOpenMeeting, onJumpCouncil, onClearScope, onSwitchTimeline } = opts;
+  const { container, data, archiveMapData, onOpenMeeting, onJumpCouncil, onJumpGroup, onClearScope, onSwitchTimeline } = opts;
   const M = data.meta;
   const groupById = new Map(data.groups.map((g, i) => [g.id, { ...g, idx: i }]));
   const councilIdToIdx = new Map(data.councils.map((c, i) => [c[0], i]));
+  const hasArchiveMap = Boolean(archiveMapData);
 
-  // Render static gallery shell (4 plates + quiet header + methodology disclosure)
+  const shelfItems: { plateId: string; num: string; thumb: BlueprintThumbKind; title: string; desc: string }[] = [
+    { plateId: 'vg-plate-5', num: '01', thumb: 'updates', title: '最近の動きと更新履歴', desc: '直近4週の開催ペースとログ' },
+    ...(hasArchiveMap
+      ? [{ plateId: 'vg-plate-0', num: '02', thumb: 'archive' as BlueprintThumbKind, title: '収録データの見取り図', desc: '年別・所管別・テーマ別・出典' }]
+      : []),
+    { plateId: 'vg-plate-1', num: hasArchiveMap ? '03' : '02', thumb: 'matrix', title: '語彙の時代推移', desc: '26年間の12主要論点' },
+    { plateId: 'vg-plate-2', num: hasArchiveMap ? '04' : '03', thumb: 'scatter', title: '議論の配置図', desc: '全会議のトピック分布' },
+    { plateId: 'vg-plate-3', num: hasArchiveMap ? '05' : '04', thumb: 'register', title: '語り口の変化', desc: '審議語・実装語の推移' },
+    { plateId: 'vg-plate-4', num: hasArchiveMap ? '06' : '05', thumb: 'twins', title: '所管横断の近接関係', desc: '類似会議と構成比の推移' },
+  ];
+
+  const shelfCardsHtml = shelfItems
+    .map(
+      (item, idx) => `
+          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="${item.plateId}" aria-selected="${idx === 0 ? 'true' : 'false'}">
+            <span class="vg-shelf-stage" aria-hidden="true">
+              <span class="vg-shelf-num tabular">${item.num}</span>
+              <canvas class="vg-shelf-canvas" data-vg-thumb="${item.thumb}" width="220" height="88"></canvas>
+            </span>
+            <span class="vg-shelf-meta">
+              <span class="vg-shelf-title">${escHtml(item.title)}</span>
+              <span class="vg-shelf-desc">${escHtml(item.desc)}</span>
+            </span>
+          </button>`,
+    )
+    .join('');
+
+  const archivePlateHtml = archiveMapData
+    ? `
+      <!-- Archive Map: Full Dataset Overview (4 perspectives) -->
+      <article class="vg-section vg-archive-section" id="vg-plate-0" aria-labelledby="vg-h-0">
+        <div class="vg-sec-head vg-sec-head-row">
+          <div>
+            <div class="vg-sec-title-wrap">
+              <h3 class="vg-sec-title" id="vg-h-0">収録データの見取り図</h3>
+            </div>
+            <p class="vg-sec-sub">${archiveMapData.minYear}年から${archiveMapData.maxYear}年までの全${fmt(archiveMapData.stats.meetings)}回の収録会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せます。</p>
+          </div>
+          <div class="am-seg" role="group" aria-label="見取り図の切替">
+            <button type="button" class="am-seg-btn" data-am-view="years" aria-pressed="true">年別推移</button>
+            <button type="button" class="am-seg-btn" data-am-view="groups" aria-pressed="false">所管別</button>
+            <button type="button" class="am-seg-btn" data-am-view="themes" aria-pressed="false">テーマ別</button>
+            <button type="button" class="am-seg-btn" data-am-view="layers" aria-pressed="false">出典と鮮度</button>
+          </div>
+        </div>
+        <div class="vg-plate">
+          <div class="vg-legend">
+            <div class="vg-legend-items" role="group" aria-label="種別の強調">
+              <button type="button" class="vg-leg-btn" data-am-layer="0" aria-pressed="false">
+                <span class="am-sq is-pending" aria-hidden="true"></span>
+                <span>議事録前 ${fmt(archiveMapData.stats.pending)}</span>
+              </button>
+              <button type="button" class="vg-leg-btn" data-am-layer="1" aria-pressed="false">
+                <span class="am-sq is-detail" aria-hidden="true"></span>
+                <span>要点付き ${fmt(archiveMapData.stats.detailedPub)}</span>
+              </button>
+              <button type="button" class="vg-leg-btn" data-am-layer="2" aria-pressed="false">
+                <span class="am-sq is-current" aria-hidden="true"></span>
+                <span>現行公式 ${fmt(archiveMapData.stats.current)}</span>
+              </button>
+              <button type="button" class="vg-leg-btn" data-am-layer="3" aria-pressed="false">
+                <span class="am-sq is-kokkai" aria-hidden="true"></span>
+                <span>国会会議録 ${fmt(archiveMapData.stats.kokkai)}</span>
+              </button>
+              <button type="button" class="vg-leg-btn" data-am-layer="4" aria-pressed="false">
+                <span class="am-sq is-warp" aria-hidden="true"></span>
+                <span>WARP ${fmt(archiveMapData.stats.warp)}</span>
+              </button>
+            </div>
+            <div class="vg-unit tabular">1点＝1会議 · 全${fmt(archiveMapData.stats.meetings)}回</div>
+          </div>
+          <div class="vg-scroll">
+            <canvas
+              class="vg-canvas"
+              data-am-canvas
+              width="960"
+              height="420"
+              role="img"
+              aria-label="${archiveMapData.minYear}年から${archiveMapData.maxYear}年までの全${fmt(archiveMapData.stats.meetings)}回の会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて表示する見取り図。"
+            ></canvas>
+          </div>
+        </div>
+        <div class="vg-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
+        <div class="vg-readout" aria-live="polite">
+          <div class="am-ro-badge" data-am-ro-badge>
+            <span class="am-ro-dot" aria-hidden="true"></span>
+            <span data-am-ro-tag>年別推移</span>
+          </div>
+          <div class="vg-ro-text" data-am-ro-text>
+            ${archiveMapData.minYear}年から${archiveMapData.maxYear}年までの全${fmt(archiveMapData.stats.meetings)}回を年ごとに並べています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
+          </div>
+          <div class="vg-ro-actions">
+            <a class="am-ro-link" data-am-primary-link href="${escHtml(archiveMapData.urls.console)}">
+              <span data-am-primary-link-text>年表を見る</span>
+              ${ARROW_SVG}
+            </a>
+            <a class="am-ro-link is-secondary" data-am-secondary-link href="${escHtml(archiveMapData.urls.console)}" style="display:none">
+              <span data-am-secondary-link-text>この会議体の年表</span>
+              ${ARROW_SVG}
+            </a>
+            <button type="button" class="am-ro-clear" data-am-ro-clear style="display:none">解除</button>
+          </div>
+        </div>
+      </article>`
+    : '';
+
+  // Render static gallery shell (plates + quiet header + methodology disclosure)
   container.innerHTML = `
     <div class="vg-shell" id="vg-root">
       <header class="vg-header">
@@ -287,79 +399,22 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             <button type="button" id="vg-layout-toggle" class="vg-layout-toggle" aria-pressed="false">すべて並べて表示</button>
           </div>
           <p class="vg-lead">
-            直近の更新履歴から${M.minYear}〜${M.maxYear}年の議論の推移・配置まで、5つの図版を切り替えて見渡せます。
+            直近の更新履歴から${M.minYear}〜${M.maxYear}年の収録データ見取り図・議論の推移・配置まで、${hasArchiveMap ? 6 : 5}つの図版を切り替えて見渡せます。
           </p>
         </div>
-        <div class="vg-gallery-shelf" role="tablist" aria-label="図解の選択">
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-5" aria-selected="true">
-            <span class="vg-shelf-thumb" aria-hidden="true">
-              <svg viewBox="0 0 64 28" fill="none">
-                <rect x="4" y="18" width="5" height="7" rx="1" fill="currentColor" opacity="0.28"/>
-                <rect x="13" y="12" width="5" height="13" rx="1" fill="currentColor" opacity="0.45"/>
-                <rect x="22" y="15" width="5" height="10" rx="1" fill="currentColor" opacity="0.35"/>
-                <rect x="31" y="9" width="5" height="16" rx="1" fill="currentColor" opacity="0.6"/>
-                <rect x="40" y="14" width="5" height="11" rx="1" fill="currentColor" opacity="0.4"/>
-                <rect x="49" y="5" width="5" height="12" rx="1" fill="#d97706"/>
-                <rect x="49" y="18" width="5" height="7" rx="1" fill="currentColor" opacity="0.7"/>
-              </svg>
-            </span>
-            <span class="vg-shelf-title">最近の動きと更新履歴</span>
-            <span class="vg-shelf-desc">直近4週の開催ペースとログ</span>
+        <div class="vg-shelf-wrap" id="vg-shelf-wrap" data-can-prev="false" data-can-next="true">
+          <button type="button" class="vg-shelf-nav is-prev" id="vg-shelf-prev" aria-label="左の図版へスクロール" tabindex="-1">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
           </button>
-
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-1" aria-selected="false">
-            <span class="vg-shelf-thumb" aria-hidden="true">
-              <svg viewBox="0 0 64 28" fill="none">
-                <rect x="6" y="4" width="7" height="5" rx="1" fill="currentColor" opacity="0.72"/>
-                <rect x="15" y="4" width="7" height="5" rx="1" fill="currentColor" opacity="0.4"/>
-                <rect x="24" y="11" width="7" height="5" rx="1" fill="currentColor" opacity="0.65"/>
-                <rect x="33" y="11" width="7" height="5" rx="1" fill="currentColor" opacity="0.85"/>
-                <rect x="42" y="18" width="7" height="5" rx="1" fill="#d97706" opacity="0.8"/>
-                <rect x="51" y="18" width="7" height="5" rx="1" fill="#d97706"/>
-              </svg>
-            </span>
-            <span class="vg-shelf-title">語彙の時代推移</span>
-            <span class="vg-shelf-desc">26年間の12主要論点</span>
-          </button>
-
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-2" aria-selected="false">
-            <span class="vg-shelf-thumb" aria-hidden="true">
-              <svg viewBox="0 0 64 28" fill="none">
-                <circle cx="14" cy="14" r="3" fill="currentColor" opacity="0.35"/>
-                <circle cx="21" cy="10" r="2.2" fill="currentColor" opacity="0.5"/>
-                <circle cx="27" cy="19" r="3.4" fill="currentColor" opacity="0.7"/>
-                <circle cx="38" cy="11" r="2.6" fill="currentColor" opacity="0.8"/>
-                <circle cx="46" cy="16" r="3.2" fill="#d97706"/>
-                <circle cx="53" cy="9" r="2.4" fill="#d97706" opacity="0.75"/>
-              </svg>
-            </span>
-            <span class="vg-shelf-title">議論の配置図</span>
-            <span class="vg-shelf-desc">全会議のトピック分布</span>
-          </button>
-
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-3" aria-selected="false">
-            <span class="vg-shelf-thumb" aria-hidden="true">
-              <svg viewBox="0 0 64 28" fill="none">
-                <path d="M4 21 L18 17 L32 14 L46 9 L60 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M4 11 L18 13 L32 18 L46 19 L60 22" stroke="#d97706" stroke-width="1.6" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <span class="vg-shelf-title">語り口の変化</span>
-            <span class="vg-shelf-desc">審議語・実装語の推移</span>
-          </button>
-
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-4" aria-selected="false">
-            <span class="vg-shelf-thumb" aria-hidden="true">
-              <svg viewBox="0 0 64 28" fill="none">
-                <rect x="6" y="6" width="22" height="4" rx="1" fill="currentColor" opacity="0.7"/>
-                <rect x="30" y="6" width="16" height="4" rx="1" fill="#d97706" opacity="0.85"/>
-                <rect x="6" y="13" width="16" height="4" rx="1" fill="currentColor" opacity="0.5"/>
-                <rect x="24" y="13" width="26" height="4" rx="1" fill="#d97706" opacity="0.75"/>
-                <rect x="6" y="20" width="32" height="4" rx="1" fill="currentColor" opacity="0.8"/>
-              </svg>
-            </span>
-            <span class="vg-shelf-title">所管横断の近接関係</span>
-            <span class="vg-shelf-desc">類似会議と構成比の推移</span>
+          <div class="vg-gallery-shelf" id="vg-gallery-shelf" role="tablist" aria-label="図解の選択">
+            ${shelfCardsHtml}
+          </div>
+          <button type="button" class="vg-shelf-nav is-next" id="vg-shelf-next" aria-label="右の図版へスクロール" tabindex="-1">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
           </button>
         </div>
       </header>
@@ -375,7 +430,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           <p class="vg-sec-sub">直近4週間の会議開催ペースと所管別の開催ボリュームを確認できます。サイト側の更新ログは下部に分けて掲載しています。</p>
         </div>
         <div id="vgUpdatesRoot" class="vg-updates-host"></div>
-      </article>
+      </article>${archivePlateHtml}
 
       <!-- Chronological Voxel Matrix -->
       <article class="vg-section" id="vg-plate-1" aria-labelledby="vg-h-1">
@@ -532,9 +587,84 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   const root = document.getElementById('vg-root')!;
   const scopeBanner = document.getElementById('vg-scope-banner')!;
   const layoutToggleBtn = document.getElementById('vg-layout-toggle');
+  const shelfWrap = document.getElementById('vg-shelf-wrap');
+  const shelfTrack = document.getElementById('vg-gallery-shelf');
+  const shelfPrevBtn = document.getElementById('vg-shelf-prev');
+  const shelfNextBtn = document.getElementById('vg-shelf-next');
   const shelfCards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vg-plate]'));
   const plateEls = Array.from(root.querySelectorAll<HTMLElement>('.vg-section'));
   const validPlates = new Set(plateEls.map((el) => el.id));
+
+  let thumbCtrl: BlueprintThumbController | null = null;
+  if (shelfTrack) {
+    thumbCtrl = mountBlueprintThumbs(shelfTrack);
+  }
+
+  function updateShelfEdges() {
+    if (!shelfWrap || !shelfTrack) return;
+    const maxScroll = Math.max(0, shelfTrack.scrollWidth - shelfTrack.clientWidth);
+    const canPrev = shelfTrack.scrollLeft > 8;
+    const canNext = shelfTrack.scrollLeft < maxScroll - 8;
+    shelfWrap.setAttribute('data-can-prev', String(canPrev));
+    shelfWrap.setAttribute('data-can-next', String(canNext));
+  }
+
+  let suppressCardClick = false;
+  if (shelfTrack) {
+    shelfTrack.addEventListener('scroll', updateShelfEdges, { passive: true });
+    let dragActive = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let dragMoved = false;
+
+    shelfTrack.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragActive = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartScroll = shelfTrack.scrollLeft;
+      shelfTrack.classList.add('is-dragging');
+    });
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragActive) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      if (dragMoved) {
+        shelfTrack.scrollLeft = dragStartScroll - dx;
+      }
+    };
+
+    const onPointerUp = () => {
+      if (!dragActive) return;
+      dragActive = false;
+      shelfTrack.classList.remove('is-dragging');
+      if (dragMoved) {
+        suppressCardClick = true;
+        window.setTimeout(() => {
+          suppressCardClick = false;
+        }, 40);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    shelfWrap?.addEventListener('vg-cleanup', () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    });
+  }
+
+  shelfPrevBtn?.addEventListener('click', () => {
+    if (!shelfTrack) return;
+    shelfTrack.scrollBy({ left: -Math.max(240, shelfTrack.clientWidth * 0.65), behavior: 'smooth' });
+  });
+  shelfNextBtn?.addEventListener('click', () => {
+    if (!shelfTrack) return;
+    shelfTrack.scrollBy({ left: Math.max(240, shelfTrack.clientWidth * 0.65), behavior: 'smooth' });
+  });
 
   let showAllPlates = false;
   let activePlateId = 'vg-plate-5';
@@ -543,7 +673,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     activePlateId = initHash;
   }
 
-  function applyGalleryView() {
+  function applyGalleryView(centerActiveCard = false) {
     root.setAttribute('data-gallery-mode', showAllPlates ? 'all' : 'single');
     layoutToggleBtn?.setAttribute('aria-pressed', String(showAllPlates));
     if (layoutToggleBtn) {
@@ -551,24 +681,32 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     }
     shelfCards.forEach((btn) => {
       const pid = btn.getAttribute('data-vg-plate');
-      btn.setAttribute('aria-selected', String(!showAllPlates && pid === activePlateId));
+      const isSelected = !showAllPlates && pid === activePlateId;
+      btn.setAttribute('aria-selected', String(isSelected));
+      if (isSelected && centerActiveCard) {
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     });
     plateEls.forEach((el) => {
       const visible = showAllPlates || el.id === activePlateId;
       el.classList.toggle('vg-plate-hidden', !visible);
     });
-    requestAnimationFrame(() => redrawAll());
+    requestAnimationFrame(() => {
+      updateShelfEdges();
+      redrawAll();
+    });
   }
 
   shelfCards.forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (suppressCardClick) return;
       const pid = btn.getAttribute('data-vg-plate');
       if (!pid || !validPlates.has(pid)) return;
       activePlateId = pid;
       if (showAllPlates) {
         document.getElementById(pid)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        applyGalleryView();
+        applyGalleryView(true);
       }
     });
   });
@@ -1569,7 +1707,23 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     });
   }
 
+  let archiveMapCtrl: ArchiveMapController | null = null;
+  const archivePlateEl = document.getElementById('vg-plate-0');
+  if (archiveMapData && archivePlateEl) {
+    archiveMapCtrl = mountArchiveMap({
+      root: archivePlateEl,
+      data: archiveMapData,
+      onOpenMeeting,
+      onJumpCouncil,
+      onJumpGroup,
+      onSwitchTimeline,
+    });
+  }
+
   function redrawAll() {
+    updateShelfEdges();
+    thumbCtrl?.refresh();
+    archiveMapCtrl?.redraw();
     drawMatrix();
     drawMap();
     drawTone();
@@ -1614,6 +1768,9 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     },
     redraw: redrawAll,
     destroy() {
+      shelfWrap?.dispatchEvent(new Event('vg-cleanup'));
+      thumbCtrl?.destroy();
+      archiveMapCtrl?.destroy();
       themeObserver.disconnect();
       resizeObserver?.disconnect();
       document.removeEventListener('keydown', onKeyDown);
