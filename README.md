@@ -22,15 +22,19 @@
 
 手元の AI（Claude Desktop / Claude Code / Antigravity / Cursor 等）へ接続すると、自大学の非公開規程・計画書を外部へアップロードせずに、最新の高等教育政策動向と公式一次資料 URL を引きながら照合できます。
 
-### 1. 読み取り専用 MCP サーバー（外部 npm 依存ゼロ）
+### 1. リモート MCP サーバー（おすすめ・インストール不要）
 
-Node.js 18 以上があれば、公開中の静的 API（`https://aramashi.app/api/v1`）を参照する軽量 MCP サーバーとして動きます。詳細なツール一覧（7ツール・階層リソース）とユースケースは [mcp/README.md](mcp/README.md) を参照してください。
+Streamable HTTP 対応の読み取り専用 MCP サーバーを `https://aramashi.app/mcp` で公開しています（認証不要・CORS許可）。Cloudflare 上の静的生成データのみを参照するため、AI が何度検索・比較しても文部科学省等の公式サーバーへ追加負荷はかかりません。
+
+- **Claude.ai / ChatGPT 等**: カスタムコネクタ / MCP サーバー設定に `https://aramashi.app/mcp` を登録
+- **Claude Code**: `claude mcp add --transport http aramashi https://aramashi.app/mcp`
+- **Cursor 等**: `{ "mcpServers": { "aramashi": { "url": "https://aramashi.app/mcp" } } }`
+
+オフライン環境やローカルの自前データで使いたい場合は、外部 npm 依存ゼロのローカル stdio MCP サーバー（Node.js 18+）も引き続き利用できます。詳細なツール一覧（7ツール・階層リソース）は [mcp/README.md](mcp/README.md) または [https://aramashi.app/about/#ai](https://aramashi.app/about/#ai) を参照してください。
 
 ```bash
 git clone https://github.com/gmoriki/aramashi.git
 ```
-
-MCP クライアント設定例（公開サイトの最新データをリモート参照する場合）:
 
 ```json
 {
@@ -46,7 +50,9 @@ MCP クライアント設定例（公開サイトの最新データをリモー�
 }
 ```
 
-### 2. 静的 AI エンドポイント（認証不要・CORS 許可・UTF-8）
+### 2. 静的 AI エンドポイント・Content Negotiation（認証不要・CORS 許可・UTF-8）
+
+通常の会議ページ（`/meetings/{id}/`）やテーマページ（`/themes/{slug}/`）、トップページ等へ `Accept: text/markdown` ヘッダ付きでアクセスするか、末尾を `.md` にすると対応するクリーン Markdown が返ります。
 
 | パス | 内容 |
 | :--- | :--- |

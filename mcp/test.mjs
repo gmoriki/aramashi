@@ -262,6 +262,147 @@ async function startStaticMockServer() {
   return { server, baseUrl: `http://127.0.0.1:${addr.port}/api/v1` };
 }
 
+async function runWorkerRemoteMcpSuite() {
+  const { default: worker } = await import('../worker.mjs');
+
+  const env = {
+    ASSETS: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        let rel = u.pathname.replace(/^\/+/, '');
+        if (!rel || rel.endsWith('/')) rel += 'index.html';
+        const candidates = [path.resolve(REPO_ROOT, 'dist', rel), path.resolve(PUBLIC_DIR, rel)];
+        for (const fullPath of candidates) {
+          if (!fullPath.startsWith(REPO_ROOT)) continue;
+          try {
+            const buf = await fs.readFile(fullPath);
+            let ct = 'application/octet-stream';
+            if (fullPath.endsWith('.json')) ct = 'application/json; charset=utf-8';
+            else if (fullPath.endsWith('.md') || fullPath.endsWith('.txt')) ct = 'text/plain; charset=utf-8';
+            else if (fullPath.endsWith('.html')) ct = 'text/html; charset=utf-8';
+            return new Response(buf, { status: 200, headers: { 'Content-Type': ct } });
+          } catch {
+            // try next candidate
+          }
+        }
+        return new Response('Not Found', { status: 404 });
+      },
+    },
+  };
+
+  const rpc = async (payload) => {
+    const res = await worker.fetch(
+      new Request('https://aramashi.app/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }),
+      env,
+    );
+    return res;
+  };
+
+  // 1. OPTIONS CORS preflight
+  const optRes = await worker.fetch(new Request('https://aramashi.app/mcp', { method: 'OPTIONS' }), env);
+  assert.equal(optRes.status, 204);
+  assert.equal(optRes.headers.get('Access-Control-Allow-Origin'), '*');
+
+  // 2. GET /mcp discovery JSON & SSE 405 & HTML redirect
+  const getJsonRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', { method: 'GET', headers: { Accept: 'application/json' } }),
+    env,
+  );
+  assert.equal(getJsonRes.status, 200);
+  const info = await getJsonRes.json();
+  assert.equal(info.transport, 'streamable-http');
+  assert.equal(info.tools.length, 7);
+
+  const sseRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', { method: 'GET', headers: { Accept: 'text/event-stream' } }),
+    env,
+  );
+  assert.equal(sseRes.status, 405);
+
+  const htmlRedirect = await worker.fetch(
+    new Request('https://aramashi.app/mcp', { method: 'GET', headers: { Accept: 'text/html' } }),
+    env,
+  );
+  assert.equal(htmlRedirect.status, 302);
+  assert.equal(htmlRedirect.headers.get('Location'), 'https://aramashi.app/about/#ai');
+
+  // 3. POST /mcp JSON-RPC initialize / notification / tools/list / tools/call / resources/read
+  const initRes = await rpc({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'initialize',
+    params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'worker-test', version: '1.0' } },
+  });
+  assert.equal(initRes.status, 200);
+  const initBody = await initRes.json();
+  assert.equal(initBody.result.serverInfo.name, 'aramashi-mcp');
+
+  const notifRes = await rpc({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} });
+  assert.equal(notifRes.status, 202);
+
+  const toolsRes = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  const toolsBody = await toolsRes.json();
+  assert.equal(toolsBody.result.tools.length, 7);
+
+  const ovRes = await rpc({
+    jsonrpc: '2.0',
+    id: 3,
+    method: 'tools/call',
+    params: { name: 'get_overview', arguments: { recentLimit: 3 } },
+  });
+  const ovBody = await ovRes.json();
+  assert.equal(ovBody.result.isError, false);
+  const ov = JSON.parse(ovBody.result.content[0].text);
+  assert.equal(ov.dataSourceMode, 'remote-mcp');
+  assert.equal(ov.themes.length, 6);
+
+  const mdReadRes = await rpc({
+    jsonrpc: '2.0',
+    id: 4,
+    method: 'resources/read',
+    params: { uri: 'aramashi://meetings/shitsu-hosho-13.md' },
+  });
+  const mdReadBody = await mdReadRes.json();
+  assert.ok(mdReadBody.result.contents[0].text.includes('学校教育法施行規則'));
+
+  // 4. Content Negotiation (Accept: text/markdown) & .md shortcut
+  const negMeeting = await worker.fetch(
+    new Request('https://aramashi.app/meetings/shitsu-hosho-13/', {
+      headers: { Accept: 'text/markdown, text/plain;q=0.9' },
+    }),
+    env,
+  );
+  assert.equal(negMeeting.status, 200);
+  assert.ok((negMeeting.headers.get('Content-Type') || '').includes('text/markdown'));
+  assert.ok((await negMeeting.text()).includes('学校教育法施行規則'));
+
+  const dotMdMeeting = await worker.fetch(new Request('https://aramashi.app/meetings/shitsu-hosho-13.md'), env);
+  assert.equal(dotMdMeeting.status, 200);
+  assert.ok((dotMdMeeting.headers.get('Content-Type') || '').includes('text/markdown'));
+
+  const negRoot = await worker.fetch(
+    new Request('https://aramashi.app/', { headers: { Accept: 'text/markdown' } }),
+    env,
+  );
+  assert.equal(negRoot.status, 200);
+  assert.ok((await negRoot.text()).includes('https://aramashi.app/mcp'));
+
+  // Normal browser Accept still receives HTML + discovery Link header
+  const browserHtml = await worker.fetch(
+    new Request('https://aramashi.app/about/', { headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } }),
+    env,
+  );
+  assert.equal(browserHtml.status, 200);
+  assert.ok((browserHtml.headers.get('Content-Type') || '').includes('text/html'));
+  assert.ok((browserHtml.headers.get('Link') || '').includes('/mcp'));
+
+  console.log('[mcp-test] PASS (worker-remote-mcp & content-negotiation)');
+}
+
 async function main() {
   // Suite 1: Local public/api/v1 mode
   await runSuite('local-api', { ARAMASHI_API_BASE: '' }, 'local-api');
@@ -273,6 +414,9 @@ async function main() {
   } finally {
     await new Promise((r) => mock.server.close(r));
   }
+
+  // Suite 3: Cloudflare Worker Remote MCP (Streamable HTTP) & Content Negotiation
+  await runWorkerRemoteMcpSuite();
 }
 
 main().catch((err) => {

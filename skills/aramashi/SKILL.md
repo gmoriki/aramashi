@@ -27,7 +27,7 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
 
 ### 優先 1：MCP サーバー（`aramashi`）が使える場合
 
-`aramashi` MCP ツールが登録されていれば最優先で使う。
+`aramashi` MCP ツールが登録されていれば最優先で使う（リモート MCP `https://aramashi.app/mcp` / ローカル stdio のどちらも同一の7ツールを提供）。
 
 | ツール名 | 用途・主な引数 |
 | :--- | :--- |

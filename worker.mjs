@@ -1,6 +1,9 @@
 /**
  * aramashi.app Cloudflare Workers エントリポイント
  *
+ * - リモート MCP サーバー（Streamable HTTP: `/mcp`）を提供し、
+ *   Cloudflare Workers Static Assets（`/api/v1/*`, `/md/*`）のみを参照して応答する（外部・官公庁への通信ゼロ）。
+ * - AI エージェント向けの Content Negotiation（`Accept: text/markdown` / `.md` ショートカット）に対応。
  * - Worker Secret `PREVIEW_BASIC_AUTH`（形式: `user:pass`）が設定されている間だけ、
  *   全ルートへ非公開ガード + `X-Robots-Tag: noindex, nofollow, noarchive` を適用する。
  * - ブラウザ（PC・スマホ iOS Safari 等）は 1Password 自動入力対応の HTML ログインフォーム＋
@@ -9,6 +12,15 @@
  * - `wrangler secret delete PREVIEW_BASIC_AUTH` でシークレットを削除すると、
  *   コード変更なしで一般公開モードへ戻る。
  */
+
+import {
+  AramashiEngine,
+  FALLBACK_ATTRIBUTION,
+  handleMcpJsonRpc,
+  SERVER_INFO,
+  SUPPORTED_PROTOCOLS,
+  TOOL_DEFINITIONS,
+} from './mcp/engine.mjs';
 
 const COOKIE_NAME = '__Host-aramashi_auth';
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 30; // 30 days
@@ -298,6 +310,315 @@ function unauthorizedLoginHtmlResponse(nextPath, errorMessage = '') {
   });
 }
 
+const MCP_CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Max-Age': '86400',
+};
+
+let cachedAssetsEngine = null;
+let cachedAssetsOrigin = '';
+
+function getAssetsEngine(env, origin) {
+  if (cachedAssetsEngine && cachedAssetsOrigin === origin) {
+    return cachedAssetsEngine;
+  }
+
+  const fetchAssetJson = async (assetPath) => {
+    const res = await env.ASSETS.fetch(new Request(`${origin}${assetPath}`, { method: 'GET' }));
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} loading asset ${assetPath}`);
+    }
+    return res.json();
+  };
+
+  const fetchAssetText = async (assetPath) => {
+    const res = await env.ASSETS.fetch(new Request(`${origin}${assetPath}`, { method: 'GET' }));
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} loading asset ${assetPath}`);
+    }
+    return res.text();
+  };
+
+  const loader = {
+    async loadBundle() {
+      const [index, themes, councils, meetings, actions] = await Promise.all([
+        fetchAssetJson('/api/v1/index.json'),
+        fetchAssetJson('/api/v1/themes.json'),
+        fetchAssetJson('/api/v1/councils.json'),
+        fetchAssetJson('/api/v1/meetings.json'),
+        fetchAssetJson('/api/v1/actions.json'),
+      ]);
+      if (!index || !themes || !councils || !meetings || !actions) {
+        throw new Error('Static API bundle is incomplete');
+      }
+      return {
+        mode: 'remote-mcp',
+        source: `${origin}/api/v1`,
+        attribution: index.attribution || FALLBACK_ATTRIBUTION,
+        site: index.site,
+        generatedAt: index.generatedAt,
+        collectedAt: index.collectedAt,
+        stats: index.stats,
+        themes: themes.themes || [],
+        phases: themes.phases || [],
+        departments: themes.departments || [],
+        councilGroups: councils.councilGroups || [],
+        councils: councils.councils || [],
+        meetings: meetings.meetings || [],
+        actions: actions.actions || [],
+        hasInlineMeetingDetails: false,
+      };
+    },
+    async loadMeetingDetail(cleanId) {
+      return fetchAssetJson(`/api/v1/meetings/${cleanId}.json`);
+    },
+    async loadRegulatory() {
+      return fetchAssetJson('/api/v1/regulatory.json');
+    },
+    async loadMarkdown(safeRel) {
+      return fetchAssetText(`/md/${safeRel}`);
+    },
+  };
+
+  cachedAssetsEngine = new AramashiEngine({ loader, cacheTtlMs: 60 * 1000 });
+  cachedAssetsOrigin = origin;
+  return cachedAssetsEngine;
+}
+
+function isMcpEndpoint(pathname) {
+  return pathname === '/mcp' || pathname === '/mcp/';
+}
+
+async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
+  const extraHeaders = isPrivateMode ? BASE_PRIVATE_HEADERS : { 'Cache-Control': 'no-store' };
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: { ...MCP_CORS_HEADERS, ...extraHeaders },
+    });
+  }
+
+  if (request.method === 'DELETE') {
+    return new Response(null, {
+      status: 204,
+      headers: { ...MCP_CORS_HEADERS, ...extraHeaders },
+    });
+  }
+
+  if (request.method === 'GET') {
+    const accept = (request.headers.get('Accept') || '').toLowerCase();
+    // MCP Streamable HTTP: stateless server does not open GET SSE streams -> 405
+    if (accept.includes('text/event-stream')) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          error: { code: -32000, message: 'Method Not Allowed: stateless MCP server supports POST JSON-RPC.' },
+          id: null,
+        }),
+        {
+          status: 405,
+          headers: {
+            Allow: 'POST, OPTIONS, DELETE',
+            'Content-Type': 'application/json; charset=utf-8',
+            ...MCP_CORS_HEADERS,
+            ...extraHeaders,
+          },
+        },
+      );
+    }
+    if (accept.includes('text/html')) {
+      return Response.redirect(`${url.origin}/about/#ai`, 302);
+    }
+    return new Response(
+      JSON.stringify(
+        {
+          name: SERVER_INFO.name,
+          version: SERVER_INFO.version,
+          transport: 'streamable-http',
+          endpoint: `${url.origin}/mcp`,
+          protocolVersions: Array.from(SUPPORTED_PROTOCOLS),
+          readOnly: true,
+          tools: TOOL_DEFINITIONS.map((t) => ({ name: t.name, description: t.description })),
+          docs: `${url.origin}/about/#ai`,
+          llmsTxt: `${url.origin}/llms.txt`,
+        },
+        null,
+        2,
+      ),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          ...MCP_CORS_HEADERS,
+          ...extraHeaders,
+        },
+      },
+    );
+  }
+
+  if (request.method !== 'POST') {
+    return new Response('Method Not Allowed\n', {
+      status: 405,
+      headers: {
+        Allow: 'POST, GET, DELETE, OPTIONS',
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...MCP_CORS_HEADERS,
+        ...extraHeaders,
+      },
+    });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (err) {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32700, message: `Parse error: ${err?.message || 'invalid JSON'}` },
+      }),
+      {
+        status: 400,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          ...MCP_CORS_HEADERS,
+          ...extraHeaders,
+        },
+      },
+    );
+  }
+
+  const engine = getAssetsEngine(env, url.origin);
+
+  if (Array.isArray(body)) {
+    if (body.length === 0) {
+      return new Response(
+        JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request: empty batch' } }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            ...MCP_CORS_HEADERS,
+            ...extraHeaders,
+          },
+        },
+      );
+    }
+    const results = (await Promise.all(body.map((item) => handleMcpJsonRpc(item, engine)))).filter((r) => r !== null);
+    if (results.length === 0) {
+      return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
+    }
+    return new Response(JSON.stringify(results), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        ...MCP_CORS_HEADERS,
+        ...extraHeaders,
+      },
+    });
+  }
+
+  const result = await handleMcpJsonRpc(body, engine);
+  if (result === null) {
+    return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
+  }
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...MCP_CORS_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
+function acceptQuality(acceptHeader, targetType) {
+  if (!acceptHeader) return 0;
+  let best = 0;
+  for (const part of acceptHeader.split(',')) {
+    const [rawType, ...params] = part.trim().toLowerCase().split(';');
+    if (rawType.trim() !== targetType) continue;
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q=([0-9.]+)$/);
+      if (m) {
+        const parsed = Number(m[1]);
+        if (Number.isFinite(parsed)) q = parsed;
+      }
+    }
+    if (q > best) best = q;
+  }
+  return best;
+}
+
+function prefersMarkdown(request) {
+  const accept = request.headers.get('Accept') || '';
+  if (!accept.toLowerCase().includes('text/markdown')) return false;
+  const mdQ = acceptQuality(accept, 'text/markdown');
+  const htmlQ = acceptQuality(accept, 'text/html');
+  return mdQ > 0 && mdQ >= htmlQ;
+}
+
+function resolveMarkdownAssetPath(pathname, byAcceptHeader) {
+  const meetingMd = pathname.match(/^\/meetings\/([a-zA-Z0-9_-]+)\.md$/);
+  if (meetingMd) return `/md/meetings/${meetingMd[1]}.md`;
+  const themeMd = pathname.match(/^\/themes\/([a-z0-9-]+)\.md$/);
+  if (themeMd) return `/md/themes/${themeMd[1]}.md`;
+
+  if (!byAcceptHeader) return null;
+
+  const meetingPage = pathname.match(/^\/meetings\/([a-zA-Z0-9_-]+)\/?$/);
+  if (meetingPage) return `/md/meetings/${meetingPage[1]}.md`;
+  const themePage = pathname.match(/^\/themes\/([a-z0-9-]+)\/?$/);
+  if (themePage) return `/md/themes/${themePage[1]}.md`;
+  if (pathname === '/regulatory' || pathname === '/regulatory/') return '/md/regulatory.md';
+  if (
+    pathname === '/' ||
+    pathname === '/about' ||
+    pathname === '/about/' ||
+    pathname === '/timeline' ||
+    pathname === '/timeline/' ||
+    pathname === '/themes' ||
+    pathname === '/themes/'
+  ) {
+    return '/llms.txt';
+  }
+  return null;
+}
+
+async function tryServeMarkdownNegotiation(request, env, url, isPrivateMode) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const targetAsset = resolveMarkdownAssetPath(url.pathname, prefersMarkdown(request));
+  if (!targetAsset) return null;
+
+  const mdRes = await env.ASSETS.fetch(new Request(`${url.origin}${targetAsset}`, { method: request.method }));
+  if (!mdRes.ok) return null;
+
+  const headers = new Headers(mdRes.headers);
+  headers.set('Content-Type', 'text/markdown; charset=utf-8');
+  headers.set('Vary', 'Accept');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  if (isPrivateMode) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    headers.set('Cache-Control', 'private, no-store');
+  } else {
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+  }
+  return new Response(mdRes.body, {
+    status: mdRes.status,
+    statusText: mdRes.statusText,
+    headers,
+  });
+}
+
 function isCorsDataEndpoint(pathname) {
   return (
     pathname.startsWith('/api/v1/') ||
@@ -351,6 +672,11 @@ function applyPublicHeaders(pathname, headers) {
   ) {
     headers.set('Cache-Control', 'public, max-age=604800');
   }
+  const ct = (headers.get('Content-Type') || '').toLowerCase();
+  if (ct.includes('text/html')) {
+    headers.set('Vary', 'Accept');
+    headers.set('Link', '</llms.txt>; rel="describedby"; type="text/markdown", </mcp>; rel="service"; title="Aramashi MCP"');
+  }
 }
 
 export default {
@@ -361,6 +687,9 @@ export default {
 
     // 一般公開モード（シークレット未設定時）
     if (!expectedCreds) {
+      if (isMcpEndpoint(pathname)) {
+        return handleMcpHttpRequest(request, env, url, false);
+      }
       if (pathname === '/console' || pathname === '/console/') {
         return Response.redirect(`${url.origin}/timeline/${url.search}`, 301);
       }
@@ -375,6 +704,9 @@ export default {
           },
         });
       }
+      const negotiatedMd = await tryServeMarkdownNegotiation(request, env, url, false);
+      if (negotiatedMd) return negotiatedMd;
+
       const pubRes = await env.ASSETS.fetch(request);
       const pubHeaders = new Headers(pubRes.headers);
       applyPublicHeaders(pathname, pubHeaders);
@@ -439,6 +771,10 @@ export default {
       return unauthorizedApiResponse();
     }
 
+    if (isMcpEndpoint(pathname)) {
+      return handleMcpHttpRequest(request, env, url, true);
+    }
+
     if (pathname === '/console' || pathname === '/console/') {
       return new Response(null, {
         status: 301,
@@ -448,6 +784,9 @@ export default {
         },
       });
     }
+
+    const negotiatedPrivateMd = await tryServeMarkdownNegotiation(request, env, url, true);
+    if (negotiatedPrivateMd) return negotiatedPrivateMd;
 
     const assetRes = await env.ASSETS.fetch(request);
     const headers = new Headers(assetRes.headers);
