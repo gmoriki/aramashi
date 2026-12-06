@@ -62,7 +62,7 @@ jobs:
           PREVIEW_BASIC_AUTH: ${{ secrets.PREVIEW_BASIC_AUTH }}
         run: |
           if [ -z "${PREVIEW_BASIC_AUTH:-}" ]; then
-            npx --yes wrangler@4 secret delete PREVIEW_BASIC_AUTH --force || true
+            printf 'y\n' | npx --yes wrangler@4 secret delete PREVIEW_BASIC_AUTH || true
           fi
 
       - name: Smoke-test live endpoints on aramashi.app
