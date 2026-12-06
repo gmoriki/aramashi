@@ -130,8 +130,9 @@ export interface RecentMeetingItem {
 
 export interface DailyActivityPoint {
   date: string;
-  enrichedCount: number;
   meetingCount: number;
+  detailedCount: number;
+  basicCount: number;
 }
 
 export interface RecentUpdates {

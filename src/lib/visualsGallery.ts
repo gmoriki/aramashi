@@ -79,16 +79,18 @@ export type PackedVisualPoint = [
 export interface VisualsUpdateSample {
   id: string;
   council: string;
+  groupId?: string;
+  groupName?: string;
   headline: string;
   date: string;
 }
 
-export interface VisualsDaily30 {
-  date: string;
-  enrichedCount: number;
+export interface VisualsWeeklyBucket {
+  start: string;
+  end: string;
+  label: string;
   meetingCount: number;
-  enrichedSample: VisualsUpdateSample[];
-  meetingSample: VisualsUpdateSample[];
+  meetings: VisualsUpdateSample[];
 }
 
 export interface VisualsGroupCoverage {
@@ -118,7 +120,7 @@ export interface VisualsUpdates {
   totalMeetings: number;
   totalDetailed: number;
   coverage: { year: string; total: number; detailed: number; pct: number };
-  daily30: VisualsDaily30[];
+  weekly4: VisualsWeeklyBucket[];
   groupCoverage: VisualsGroupCoverage[];
   days: VisualsUpdateDay[];
 }
@@ -302,7 +304,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               </svg>
             </span>
             <span class="vg-shelf-title">最近の動きと更新履歴</span>
-            <span class="vg-shelf-desc">直近30日の開催・要点追加</span>
+            <span class="vg-shelf-desc">直近4週の開催ペースとログ</span>
           </button>
 
           <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="vg-plate-1" aria-selected="false">
@@ -370,7 +372,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           <div class="vg-sec-title-wrap">
             <h3 class="vg-sec-title" id="vg-h-5">最近の動きと更新履歴</h3>
           </div>
-          <p class="vg-sec-sub">直近30日間に開催された会議と、要点まとめが追加された動きを日別・所管別に確認できます。</p>
+          <p class="vg-sec-sub">直近4週間の会議開催ペースと所管別の開催ボリュームを確認できます。サイト側の更新ログは下部に分けて掲載しています。</p>
         </div>
         <div id="vgUpdatesRoot" class="vg-updates-host"></div>
       </article>
@@ -1378,32 +1380,29 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const m = (U.collectedAt || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
       return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : U.collectedAt || '—';
     })();
-    const sum30Enriched = U.daily30.reduce((a, d) => a + d.enrichedCount, 0);
-    const sum30Meetings = U.daily30.reduce((a, d) => a + d.meetingCount, 0);
-    const maxDaily = Math.max(1, ...U.daily30.map((d) => d.enrichedCount + d.meetingCount));
+    const weeks = U.weekly4 || [];
+    const sum4wMeetings = weeks.reduce((a, w) => a + w.meetingCount, 0);
+    const maxWeekly = Math.max(1, ...weeks.map((w) => w.meetingCount));
+    const rangeLabel =
+      weeks.length > 0
+        ? `${weeks[0].start.slice(5).replace('-', '/')}〜${weeks[weeks.length - 1].end.slice(5).replace('-', '/')}`
+        : '';
 
-    const barsHtml = U.daily30
-      .map((d, idx) => {
-        const total = d.enrichedCount + d.meetingCount;
-        const hAi = d.enrichedCount > 0 ? Math.max(8, Math.round((d.enrichedCount / maxDaily) * 100)) : 0;
-        const hHold = d.meetingCount > 0 ? Math.max(8, Math.round((d.meetingCount / maxDaily) * 100)) : 0;
-        const dayNum = Number(d.date.slice(8, 10));
-        const showTick = idx === 0 || idx === U.daily30.length - 1 || idx % 5 === 0;
-        const tickLabel = showTick ? `${Number(d.date.slice(5, 7))}/${dayNum}` : '';
+    const weeksHtml = weeks
+      .map((w, idx) => {
+        const pct = w.meetingCount > 0 ? Math.max(8, Math.round((w.meetingCount / maxWeekly) * 100)) : 0;
         return `
           <button
             type="button"
-            class="vg-u-bar-col"
-            data-vg-uday="${idx}"
-            aria-label="${escHtml(d.date)} 要点追加 ${d.enrichedCount}件、開催 ${d.meetingCount}件"
-            title="${escHtml(d.date)}: 要点追加 +${d.enrichedCount}件 / 開催 ${d.meetingCount}件"
+            class="vg-u-week-row"
+            data-vg-uweek="${idx}"
+            aria-label="${escHtml(w.label)} 開催 ${w.meetingCount}件"
           >
-            <span class="vg-u-bar-track">
-              ${hAi > 0 ? `<span class="vg-u-bar-seg is-ai" style="height:${Math.min(100, hAi)}%;"></span>` : ''}
-              ${hHold > 0 ? `<span class="vg-u-bar-seg is-hold" style="height:${Math.min(100, hHold)}%;"></span>` : ''}
-              ${total === 0 ? `<span class="vg-u-bar-zero"></span>` : ''}
+            <span class="vg-u-week-label tabular">${escHtml(w.label)}</span>
+            <span class="vg-u-week-track">
+              ${pct > 0 ? `<span class="vg-u-week-fill" style="width:${pct}%;"></span>` : ''}
             </span>
-            <span class="vg-u-bar-tick tabular">${escHtml(tickLabel)}</span>
+            <span class="vg-u-week-val tabular">${w.meetingCount}件</span>
           </button>
         `;
       })
@@ -1416,7 +1415,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         <div class="vg-u-cov-item">
           <div class="vg-u-cov-head">
             <span class="vg-u-cov-name">${escHtml(g.name)}</span>
-            <span class="vg-u-cov-num tabular">${g.total}回開催 <span class="vg-u-cov-pct">（要点あり ${g.detailed}件）</span></span>
+            <span class="vg-u-cov-num tabular">${g.total}回</span>
           </div>
           <div class="vg-u-cov-track">
             <div class="vg-u-cov-fill" style="width:${Math.round((g.total / maxGroupTotal) * 100)}%;"></div>
@@ -1445,7 +1444,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           <div class="vg-u-log-day">
             <div class="vg-u-log-day-head tabular">
               <span>${escHtml(md)}</span>
-              <span class="vg-u-log-day-count">要点追加 +${day.count}件</span>
+              <span class="vg-u-log-day-count">+${day.count}件</span>
             </div>
             <div class="vg-u-log-list">${itemsHtml}</div>
           </div>
@@ -1461,36 +1460,33 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           <div class="vg-u-kpi-sub">毎朝 04:00 頃に自動確認</div>
         </div>
         <div class="vg-u-kpi">
-          <div class="vg-u-kpi-label">直近30日の開催会議</div>
-          <div class="vg-u-kpi-val">${fmt(sum30Meetings)} <span class="vg-u-kpi-denom">回</span></div>
-          <div class="vg-u-kpi-sub">${escHtml(U.coverage.year)}年 累計 ${fmt(U.coverage.total)}回収録</div>
+          <div class="vg-u-kpi-label">直近4週の開催会議</div>
+          <div class="vg-u-kpi-val">${fmt(sum4wMeetings)} <span class="vg-u-kpi-denom">回</span></div>
+          <div class="vg-u-kpi-sub">${escHtml(rangeLabel)} の収録会議</div>
         </div>
         <div class="vg-u-kpi">
-          <div class="vg-u-kpi-label">直近30日の要点追加</div>
-          <div class="vg-u-kpi-val">+${fmt(sum30Enriched)} <span class="vg-u-kpi-denom">件</span></div>
-          <div class="vg-u-kpi-sub">全 ${fmt(U.totalMeetings)}回収録 / 要点あり ${fmt(U.totalDetailed)}回</div>
+          <div class="vg-u-kpi-label">${escHtml(U.coverage.year)}年の開催会議</div>
+          <div class="vg-u-kpi-val">${fmt(U.coverage.total)} <span class="vg-u-kpi-denom">回</span></div>
+          <div class="vg-u-kpi-sub">2001年〜 全 ${fmt(U.totalMeetings)}回を収録</div>
         </div>
       </div>
 
       <div class="vg-split-grid">
         <div class="vg-plate vg-subplate">
           <div class="vg-legend">
-            <div class="vg-subplate-title">直近30日の動き（日別）</div>
-            <div class="vg-legend-items">
-              <span class="vg-leg-static"><i class="updates-leg-dot is-ai"></i>要点追加</span>
-              <span class="vg-leg-static"><i class="updates-leg-dot is-hold"></i>会議開催</span>
-            </div>
+            <div class="vg-subplate-title">週別の会議開催ペース（直近4週）</div>
+            <div class="vg-unit tabular">週を選ぶと開催会議を表示</div>
           </div>
-          <div class="vg-u-bars" id="vgUpdatesBars">${barsHtml}</div>
+          <div class="vg-u-weeks" id="vgUpdatesWeeks">${weeksHtml}</div>
           <div class="vg-u-day-detail" id="vgUpdatesDayDetail" aria-live="polite">
-            棒にカーソルを合わせるかクリックすると、その日の更新・開催会議を表示します。
+            週を選ぶと、その週に開催された会議を表示します。
           </div>
         </div>
 
         <div class="vg-plate vg-subplate">
           <div class="vg-legend">
             <div class="vg-subplate-title">所管別の${escHtml(U.coverage.year)}年 開催ボリューム</div>
-            <div class="vg-unit">開催回数（要点あり件数）</div>
+            <div class="vg-unit">開催回数</div>
           </div>
           <div class="vg-u-cov-list">${groupsHtml}</div>
         </div>
@@ -1500,8 +1496,8 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         logsHtml
           ? `<div class="vg-plate vg-u-log-plate">
               <div class="vg-legend">
-                <div class="vg-subplate-title">要点まとめの追加ログ（直近）</div>
-                <div class="vg-unit">クリックで会議詳細を開く</div>
+                <div class="vg-subplate-title">サイト更新ログ（直近の解説追加）</div>
+                <div class="vg-unit">処理日ごとに記録（過去会議への遡及追加を含む）· クリックで詳細</div>
               </div>
               <div class="vg-u-logs">${logsHtml}</div>
             </div>`
@@ -1510,54 +1506,51 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     `;
 
     const detailEl = document.getElementById('vgUpdatesDayDetail');
-    function showDayDetail(idx: number) {
-      if (!detailEl || !host || !U) return;
-      const d = U.daily30[idx];
-      if (!d) return;
-      host.querySelectorAll('.vg-u-bar-col').forEach((el, i) => {
+    function showWeekDetail(idx: number) {
+      if (!detailEl || !host || !weeks[idx]) return;
+      const w = weeks[idx];
+      host.querySelectorAll('.vg-u-week-row').forEach((el, i) => {
         el.setAttribute('data-active', String(i === idx));
       });
-      const chips: string[] = [];
-      for (const s of d.enrichedSample) {
-        chips.push(
-          `<button type="button" class="vg-u-sample-chip is-ai" data-vg-open-meeting="${escHtml(s.id)}"><strong>要点</strong> ${escHtml(s.council)}：${escHtml(s.headline)}</button>`
-        );
-      }
-      for (const s of d.meetingSample) {
-        if (d.enrichedSample.some((e) => e.id === s.id)) continue;
-        chips.push(
-          `<button type="button" class="vg-u-sample-chip is-hold" data-vg-open-meeting="${escHtml(s.id)}"><strong>開催</strong> ${escHtml(s.council)}：${escHtml(s.headline)}</button>`
-        );
-      }
+      const rows = w.meetings.map((s) => {
+        const md = s.date.slice(5).replace('-', '/');
+        return `
+          <button type="button" class="vg-u-sample-chip is-hold" data-vg-open-meeting="${escHtml(s.id)}">
+            <span class="vg-u-chip-date tabular">${escHtml(md)}</span>
+            <strong>${escHtml(s.council)}</strong>
+            <span class="vg-u-chip-head">${escHtml(s.headline)}</span>
+          </button>
+        `;
+      });
       detailEl.innerHTML = `
         <div class="vg-u-detail-head tabular">
-          <strong>${escHtml(d.date)}</strong>
-          <span>要点追加 +${d.enrichedCount}件 · 開催 ${d.meetingCount}件</span>
+          <strong>${escHtml(w.label)} の開催</strong>
+          <span>${w.meetingCount}件</span>
         </div>
         ${
-          chips.length
-            ? `<div class="vg-u-sample-list">${chips.join('')}</div>`
-            : `<div class="vg-u-detail-empty">この日の新規開催・要約追加はありません。</div>`
+          rows.length
+            ? `<div class="vg-u-sample-list">${rows.join('')}</div>`
+            : `<div class="vg-u-detail-empty">この週に開催された収録会議はありません。</div>`
         }
       `;
     }
 
-    // Default select the most recent active day
-    let defaultIdx = U.daily30.length - 1;
-    for (let i = U.daily30.length - 1; i >= 0; i--) {
-      if (U.daily30[i].enrichedCount > 0 || U.daily30[i].meetingCount > 0) {
+    // Default select the most recent week with held meetings
+    let defaultIdx = Math.max(0, weeks.length - 1);
+    for (let i = weeks.length - 1; i >= 0; i--) {
+      if (weeks[i].meetingCount > 0) {
         defaultIdx = i;
         break;
       }
     }
-    showDayDetail(defaultIdx);
+    if (weeks.length > 0) showWeekDetail(defaultIdx);
 
     host.addEventListener('click', (e) => {
       const t = e.target instanceof Element ? e.target : null;
-      const bar = t?.closest('[data-vg-uday]');
-      if (bar) {
-        const idx = Number(bar.getAttribute('data-vg-uday'));
-        if (!Number.isNaN(idx)) showDayDetail(idx);
+      const row = t?.closest('[data-vg-uweek]');
+      if (row) {
+        const idx = Number(row.getAttribute('data-vg-uweek'));
+        if (!Number.isNaN(idx)) showWeekDetail(idx);
         return;
       }
       const openBtn = t?.closest('[data-vg-open-meeting]');
@@ -1568,10 +1561,10 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     });
     host.addEventListener('mouseover', (e) => {
       const t = e.target instanceof Element ? e.target : null;
-      const bar = t?.closest('[data-vg-uday]');
-      if (bar) {
-        const idx = Number(bar.getAttribute('data-vg-uday'));
-        if (!Number.isNaN(idx)) showDayDetail(idx);
+      const row = t?.closest('[data-vg-uweek]');
+      if (row) {
+        const idx = Number(row.getAttribute('data-vg-uweek'));
+        if (!Number.isNaN(idx)) showWeekDetail(idx);
       }
     });
   }

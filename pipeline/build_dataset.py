@@ -502,19 +502,25 @@ def main() -> None:
 
     from datetime import timedelta
     meeting_count_by_day: dict[str, int] = {}
+    detailed_count_by_day: dict[str, int] = {}
     for m in merged_meetings:
         d_str = m.get("date") or ""
         if d_str:
             meeting_count_by_day[d_str] = meeting_count_by_day.get(d_str, 0) + 1
+            if m.get("hasDetailedSummary"):
+                detailed_count_by_day[d_str] = detailed_count_by_day.get(d_str, 0) + 1
 
     daily_14 = []
     for offset in range(13, -1, -1):
         d_iso = (ref_dt - timedelta(days=offset)).isoformat()
+        total_cnt = meeting_count_by_day.get(d_iso, 0)
+        detailed_cnt = detailed_count_by_day.get(d_iso, 0)
         daily_14.append(
             {
                 "date": d_iso,
-                "enrichedCount": len(updates_by_day.get(d_iso, [])),
-                "meetingCount": meeting_count_by_day.get(d_iso, 0),
+                "meetingCount": total_cnt,
+                "detailedCount": detailed_cnt,
+                "basicCount": max(0, total_cnt - detailed_cnt),
             }
         )
 

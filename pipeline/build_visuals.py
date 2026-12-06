@@ -852,7 +852,7 @@ def main() -> None:
             "panelCabinetPct": round(panel_cab_n / n * 100, 1),
         })
 
-    # Plate 05: 更新履歴・AI要約進捗ビジュアライズ用データ
+    # Plate 05: 最近の会議開催ペース・所管別ボリューム・サイト更新ログ
     from datetime import timedelta
     collected_at_str = ds.get("collectedAt", "")
     ref_day_str = collected_at_str[:10] if len(collected_at_str) >= 10 else str(max_year) + "-12-06"
@@ -861,37 +861,41 @@ def main() -> None:
     except ValueError:
         ref_dt = datetime.now(JST).date()
 
-    enriched_by_day: dict[str, list[dict]] = {}
-    held_by_day: dict[str, list[dict]] = {}
-    for m in ds["meetings"]:
-        ed = (m.get("enrichedAt") or "")[:10]
-        if ed:
-            enriched_by_day.setdefault(ed, []).append(m)
-        md = m.get("date") or ""
-        if md:
-            held_by_day.setdefault(md, []).append(m)
+    latest_year_str = str(max_year)
+    council_to_group = {c["id"]: c.get("groupId", "") for c in ds["councils"]}
+    group_name_by_id = {g["id"]: g["name"] for g in ds["councilGroups"]}
 
-    daily_30 = []
-    for offset in range(29, -1, -1):
-        d_iso = (ref_dt - timedelta(days=offset)).isoformat()
-        e_list = enriched_by_day.get(d_iso, [])
-        h_list = held_by_day.get(d_iso, [])
-        daily_30.append({
-            "date": d_iso,
-            "enrichedCount": len(e_list),
-            "meetingCount": len(h_list),
-            "enrichedSample": [
-                {"id": x["id"], "council": x["councilName"], "headline": x["headline"], "date": x["date"]}
-                for x in e_list[:6]
-            ],
-            "meetingSample": [
-                {"id": x["id"], "council": x["councilName"], "headline": x["headline"], "date": x["date"]}
-                for x in h_list[:6]
+    cur_monday = ref_dt - timedelta(days=ref_dt.weekday())
+    weekly_4 = []
+    for w_back in range(3, -1, -1):
+        w_start = cur_monday - timedelta(weeks=w_back)
+        w_end = w_start + timedelta(days=6)
+        s_iso = w_start.isoformat()
+        e_iso = w_end.isoformat()
+        w_items = [
+            m for m in ds["meetings"]
+            if (m.get("date") or "") >= s_iso and (m.get("date") or "") <= e_iso
+        ]
+        w_items.sort(key=lambda x: (x.get("date") or "", x.get("councilName") or ""), reverse=True)
+        label = f"{w_start.month}/{w_start.day:02d} 〜 {w_end.month}/{w_end.day:02d}"
+        weekly_4.append({
+            "start": s_iso,
+            "end": e_iso,
+            "label": label,
+            "meetingCount": len(w_items),
+            "meetings": [
+                {
+                    "id": x["id"],
+                    "council": x["councilName"],
+                    "groupId": council_to_group.get(x.get("councilId", ""), ""),
+                    "groupName": group_name_by_id.get(council_to_group.get(x.get("councilId", ""), ""), ""),
+                    "headline": x["headline"],
+                    "date": x["date"],
+                }
+                for x in w_items[:12]
             ],
         })
 
-    latest_year_str = str(max_year)
-    council_to_group = {c["id"]: c.get("groupId", "") for c in ds["councils"]}
     group_cov = []
     for g in ds["councilGroups"]:
         g_yr = [
@@ -914,7 +918,7 @@ def main() -> None:
         "totalMeetings": len(ds["meetings"]),
         "totalDetailed": ds["stats"].get("detailedCount", 0),
         "coverage": ru.get("coverage", {"year": latest_year_str, "total": 0, "detailed": 0, "pct": 0.0}),
-        "daily30": daily_30,
+        "weekly4": weekly_4,
         "groupCoverage": group_cov,
         "days": ru.get("days", []),
     }

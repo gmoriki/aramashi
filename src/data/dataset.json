@@ -4,7 +4,7 @@
     "subtitle": "大学関係者のための高等教育政策ログ",
     "disclaimer": "文部科学省・内閣府・内閣官房・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-06T10:27:59+09:00",
+  "generatedAt": "2026-12-06T17:48:51+09:00",
   "collectedAt": "2026-12-06T09:42:00+09:00",
   "recentUpdates": {
     "collectedAt": "2026-12-06T09:42:00+09:00",
@@ -20,73 +20,87 @@
     "daily14": [
       {
         "date": "2026-11-23",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-11-24",
-        "enrichedCount": 0,
-        "meetingCount": 2
+        "meetingCount": 2,
+        "detailedCount": 2,
+        "basicCount": 0
       },
       {
         "date": "2026-11-25",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-11-26",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-11-27",
-        "enrichedCount": 0,
-        "meetingCount": 1
+        "meetingCount": 1,
+        "detailedCount": 1,
+        "basicCount": 0
       },
       {
         "date": "2026-11-28",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-11-29",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-11-30",
-        "enrichedCount": 0,
-        "meetingCount": 1
+        "meetingCount": 1,
+        "detailedCount": 1,
+        "basicCount": 0
       },
       {
         "date": "2026-12-01",
-        "enrichedCount": 0,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-12-02",
-        "enrichedCount": 0,
-        "meetingCount": 1
+        "meetingCount": 1,
+        "detailedCount": 1,
+        "basicCount": 0
       },
       {
         "date": "2026-12-03",
-        "enrichedCount": 0,
-        "meetingCount": 2
+        "meetingCount": 2,
+        "detailedCount": 2,
+        "basicCount": 0
       },
       {
         "date": "2026-12-04",
-        "enrichedCount": 16,
-        "meetingCount": 1
+        "meetingCount": 1,
+        "detailedCount": 1,
+        "basicCount": 0
       },
       {
         "date": "2026-12-05",
-        "enrichedCount": 1,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       },
       {
         "date": "2026-12-06",
-        "enrichedCount": 12,
-        "meetingCount": 0
+        "meetingCount": 0,
+        "detailedCount": 0,
+        "basicCount": 0
       }
     ],
     "days": [
