@@ -22,6 +22,7 @@ import sys
 import tempfile
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -50,6 +51,116 @@ def fetch_bytes(url: str, timeout: int = 25) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
+
+
+def fetch_bytes_conditional(
+    url: str,
+    etag: str | None = None,
+    last_modified: str | None = None,
+    timeout: int = 30,
+) -> tuple[bytes | None, dict[str, str], bool]:
+    """条件付きGETでバイナリを取得する。304 Not Modified の場合は (None, meta, True) を返す。"""
+    headers = {"User-Agent": USER_AGENT}
+    if etag:
+        headers["If-None-Match"] = etag
+    if last_modified:
+        headers["If-Modified-Since"] = last_modified
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            meta = {
+                "etag": resp.headers.get("ETag") or etag or "",
+                "lastModified": resp.headers.get("Last-Modified") or last_modified or "",
+                "sha256": hashlib.sha256(raw).hexdigest()[:16],
+            }
+            return raw, meta, False
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304:
+            return None, {"etag": etag or "", "lastModified": last_modified or ""}, True
+        raise
+
+
+def fetch_html_conditional(
+    url: str,
+    etag: str | None = None,
+    last_modified: str | None = None,
+    timeout: int = 25,
+) -> tuple[str | None, dict[str, str], bool]:
+    """条件付きGETでHTMLを取得する。304 Not Modified の場合は (None, meta, True) を返す。"""
+    headers = {"User-Agent": USER_AGENT}
+    if etag:
+        headers["If-None-Match"] = etag
+    if last_modified:
+        headers["If-Modified-Since"] = last_modified
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            meta = {
+                "etag": resp.headers.get("ETag") or etag or "",
+                "lastModified": resp.headers.get("Last-Modified") or last_modified or "",
+            }
+            for enc in ("utf-8", "cp932", "euc-jp"):
+                try:
+                    return raw.decode(enc), meta, False
+                except UnicodeDecodeError:
+                    continue
+            return raw.decode("utf-8", errors="replace"), meta, False
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304:
+            return None, {"etag": etag or "", "lastModified": last_modified or ""}, True
+        raise
+
+
+def compute_content_hash(entry: dict) -> str:
+    """URL一覧だけでなく議題・資料メタ・抽出本文・PDFバイナリSHA・議事録抜粋を含めたハッシュを算出する。"""
+    pdf_http_meta = (entry.get("httpMeta") or {}).get("pdfs") or {}
+    extracted_digests = [
+        {
+            "url": d.get("url", ""),
+            "excerptHash": hashlib.sha256((d.get("excerpt") or "").encode("utf-8")).hexdigest()[:16],
+            "pdfSha256": (pdf_http_meta.get(d.get("url", "")) or {}).get("sha256", ""),
+        }
+        for d in entry.get("extractedDocuments") or []
+    ]
+    pdf_sha_map = {
+        url: meta.get("sha256", "")
+        for url, meta in sorted(pdf_http_meta.items())
+        if isinstance(meta, dict) and meta.get("sha256")
+    }
+    minutes_excerpt_hash = hashlib.sha256((entry.get("minutesExcerpt") or "").encode("utf-8")).hexdigest()[:16]
+    sig_payload = json.dumps(
+        {
+            "agenda": entry.get("agenda") or [],
+            "docs": [
+                {"url": d.get("url", ""), "title": d.get("title", ""), "size": d.get("size", "")}
+                for d in entry.get("documents") or []
+            ],
+            "extractedDocuments": extracted_digests,
+            "pdfSha256s": pdf_sha_map,
+            "minutesUrl": entry.get("minutesUrl"),
+            "minutesExcerptHash": minutes_excerpt_hash,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+    return hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:12]
+
+
+def is_recheck_due(prev: dict | None, now: datetime, recheck_days: int) -> bool:
+    if prev is None:
+        return True
+    last_checked = prev.get("lastCheckedAt") or prev.get("lastAttemptedAt")
+    if not last_checked:
+        return True
+    try:
+        dt = datetime.fromisoformat(last_checked)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=JST)
+        return (now - dt) >= timedelta(days=recheck_days)
+    except ValueError:
+        return True
 
 
 def fetch_html(url: str) -> str:
@@ -189,7 +300,10 @@ def extract_section_text(html_body: str) -> str:
 
 
 def parse_materials_page(url: str) -> dict:
-    body = fetch_html(url)
+    return parse_materials_page_html(url, fetch_html(url))
+
+
+def parse_materials_page_html(url: str, body: str) -> dict:
     title_m = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S | re.I)
     page_title = normalize_text(re.sub(r"<[^>]+>", "", title_m.group(1))) if title_m else ""
 
@@ -241,22 +355,46 @@ def parse_materials_page(url: str) -> dict:
     }
 
 
-def extract_pdf_text(url: str, max_chars: int = 8000) -> str:
+def extract_pdf_text(
+    url: str,
+    max_chars: int = 8000,
+    pdf_meta: dict[str, str] | None = None,
+    force_recheck: bool = False,
+) -> tuple[str, dict[str, str]]:
     PDF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
     cache_txt = PDF_CACHE_DIR / f"{digest}.txt"
-    if cache_txt.exists():
-        return cache_txt.read_text(encoding="utf-8")[:max_chars]
+    prev_meta = dict(pdf_meta or {})
+    if cache_txt.exists() and not force_recheck:
+        return cache_txt.read_text(encoding="utf-8")[:max_chars], prev_meta
 
     try:
-        data = fetch_bytes(url, timeout=30)
+        data, new_meta, not_modified = fetch_bytes_conditional(
+            url,
+            etag=prev_meta.get("etag") if cache_txt.exists() else None,
+            last_modified=prev_meta.get("lastModified") if cache_txt.exists() else None,
+            timeout=30,
+        )
     except Exception as exc:
         print(f"  [warn] PDF download failed ({url}): {exc}", file=sys.stderr)
-        return ""
+        if cache_txt.exists():
+            return cache_txt.read_text(encoding="utf-8")[:max_chars], prev_meta
+        return "", prev_meta
+
+    if not_modified and cache_txt.exists():
+        merged_meta = {**prev_meta, **{k: v for k, v in new_meta.items() if v}}
+        return cache_txt.read_text(encoding="utf-8")[:max_chars], merged_meta
+
+    if data is None:
+        return "", prev_meta
+
+    # 同一URLでもサーバーが304を返さず200を返す場合、本文ハッシュ一致なら抽出キャッシュを再利用
+    if cache_txt.exists() and prev_meta.get("sha256") and prev_meta.get("sha256") == new_meta.get("sha256"):
+        return cache_txt.read_text(encoding="utf-8")[:max_chars], new_meta
 
     if len(data) > 15 * 1024 * 1024:
         print(f"  [skip] PDF too large ({len(data)//1024//1024}MB): {url}", file=sys.stderr)
-        return ""
+        return "", new_meta
 
     extracted = ""
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
@@ -291,7 +429,7 @@ def extract_pdf_text(url: str, max_chars: int = 8000) -> str:
 
     cleaned = normalize_text(extracted)
     cache_txt.write_text(cleaned, encoding="utf-8")
-    return cleaned[:max_chars]
+    return cleaned[:max_chars], new_meta
 
 
 def select_key_pdfs(documents: list[dict], max_docs: int = 5) -> list[dict]:
@@ -354,14 +492,23 @@ def main() -> None:
 
         ok_councils.append(cid)
         print(f"  found {len(entries)} sessions")
+        now_dt = datetime.now(JST)
+        now_entry_iso = now_dt.isoformat(timespec="seconds")
+        recheck_days = int(os.environ.get("COLLECT_RECHECK_DAYS", "7"))
+        force_refresh = "--refresh" in sys.argv
         for idx, entry in enumerate(entries):
             prev = existing_by_id.get(entry["id"])
-            can_reuse = (
+            entry["lastAttemptedAt"] = now_entry_iso
+            prev_http_meta = (prev or {}).get("httpMeta") or {}
+            same_urls = (
                 prev is not None
                 and prev.get("materialsUrl") == entry.get("materialsUrl")
                 and prev.get("minutesUrl") == entry.get("minutesUrl")
                 and (prev.get("documents") or prev.get("agenda") or (not entry.get("materialsUrl") and not entry.get("noticeUrl")))
             )
+            # 直近3件・定期再確認期限到来・--refresh 時は同一URLでも条件付きGETで更新を確認する
+            should_recheck = force_refresh or idx < 3 or is_recheck_due(prev, now_dt, recheck_days)
+            can_reuse = same_urls and not should_recheck
 
             if can_reuse:
                 entry["pageTitle"] = prev.get("pageTitle", "")
@@ -369,6 +516,8 @@ def main() -> None:
                 entry["documents"] = prev.get("documents", [])
                 entry["extractedDocuments"] = prev.get("extractedDocuments", [])
                 entry["minutesExcerpt"] = prev.get("minutesExcerpt", "")
+                entry["httpMeta"] = prev_http_meta
+                entry["lastCheckedAt"] = prev.get("lastCheckedAt")
                 if not entry["date"] and prev.get("date"):
                     entry["date"] = prev["date"]
             else:
@@ -376,67 +525,114 @@ def main() -> None:
                     new_count += 1
                 else:
                     updated_count += 1
-                if entry.get("materialsUrl"):
+                http_meta = dict(prev_http_meta)
+                check_succeeded = True
+                mat_target = entry.get("materialsUrl") or entry.get("noticeUrl")
+                materials_changed = prev is None or prev.get("materialsUrl") != entry.get("materialsUrl")
+                if mat_target:
                     try:
-                        mat = parse_materials_page(entry["materialsUrl"])
-                        entry["pageTitle"] = mat["pageTitle"]
-                        entry["agenda"] = mat["agenda"]
-                        entry["documents"] = mat["documents"]
-                        if not entry["date"] and mat.get("dateFallback"):
-                            entry["date"] = mat["dateFallback"]
+                        m_meta = http_meta.get("materials") or {}
+                        mat_html, new_m_meta, not_modified = fetch_html_conditional(
+                            mat_target,
+                            etag=m_meta.get("etag") if same_urls else None,
+                            last_modified=m_meta.get("lastModified") if same_urls else None,
+                        )
+                        http_meta["materials"] = new_m_meta
+                        if not_modified and prev is not None:
+                            entry["pageTitle"] = prev.get("pageTitle", "")
+                            entry["agenda"] = prev.get("agenda", [])
+                            entry["documents"] = prev.get("documents", [])
+                            if not entry["date"] and prev.get("date"):
+                                entry["date"] = prev["date"]
+                        else:
+                            mat = parse_materials_page(mat_target) if mat_html is None else parse_materials_page_html(mat_target, mat_html)
+                            entry["pageTitle"] = mat["pageTitle"]
+                            entry["agenda"] = mat["agenda"]
+                            entry["documents"] = mat["documents"]
+                            if not entry["date"] and mat.get("dateFallback"):
+                                entry["date"] = mat["dateFallback"]
+                            materials_changed = True
                     except Exception as exc:
+                        check_succeeded = False
                         print(f"    [warn] materials parse failed ({entry['id']}): {exc}", file=sys.stderr)
-                        entry["pageTitle"] = ""
-                        entry["agenda"] = []
-                        entry["documents"] = []
+                        if prev is not None:
+                            entry["pageTitle"] = prev.get("pageTitle", "")
+                            entry["agenda"] = prev.get("agenda", [])
+                            entry["documents"] = prev.get("documents", [])
+                        else:
+                            entry["pageTitle"] = ""
+                            entry["agenda"] = []
+                            entry["documents"] = []
                     time.sleep(0.12)
-                elif entry.get("noticeUrl"):
-                    try:
-                        mat = parse_materials_page(entry["noticeUrl"])
-                        entry["pageTitle"] = mat["pageTitle"]
-                        entry["agenda"] = mat["agenda"]
-                        entry["documents"] = mat["documents"]
-                        if not entry["date"] and mat.get("dateFallback"):
-                            entry["date"] = mat["dateFallback"]
-                    except Exception:
-                        entry["pageTitle"] = ""
-                        entry["agenda"] = []
-                        entry["documents"] = []
-                    time.sleep(0.1)
                 else:
                     entry["pageTitle"] = ""
                     entry["agenda"] = []
                     entry["documents"] = []
 
                 extracted_docs: list[dict] = []
-                if not skip_pdf and idx < 3 and entry["documents"]:
+                pdf_http_meta = dict(http_meta.get("pdfs") or {})
+                has_prev_extracted = bool(prev is not None and prev.get("extractedDocuments"))
+                should_extract_pdfs = bool(
+                    not skip_pdf
+                    and entry["documents"]
+                    and (idx < 3 or force_refresh or (has_prev_extracted and should_recheck))
+                )
+                if should_extract_pdfs:
+                    # HTMLが304でも再確認対象（直近3件・既存抜粋持ちの定期再確認・--refresh）では同一URL PDFの差し替えを条件付きGETで検証する
+                    recheck_pdfs = bool(materials_changed or should_recheck or force_refresh)
                     for doc in select_key_pdfs(entry["documents"]):
-                        txt = extract_pdf_text(doc["url"], max_chars=5000)
+                        txt, new_pdf_meta = extract_pdf_text(
+                            doc["url"],
+                            max_chars=5000,
+                            pdf_meta=pdf_http_meta.get(doc["url"]),
+                            force_recheck=recheck_pdfs,
+                        )
+                        if new_pdf_meta:
+                            pdf_http_meta[doc["url"]] = new_pdf_meta
                         if txt:
                             extracted_docs.append({"title": doc["title"], "url": doc["url"], "excerpt": txt})
+                    http_meta["pdfs"] = pdf_http_meta
+                elif has_prev_extracted:
+                    extracted_docs = prev.get("extractedDocuments", [])
                 entry["extractedDocuments"] = extracted_docs
 
                 minutes_excerpt = ""
                 if entry.get("minutesUrl") and (not light_archive or not entry["agenda"]):
                     try:
-                        m_html = fetch_html(entry["minutesUrl"])
-                        minutes_excerpt = extract_section_text(m_html)[:12000]
-                        if not entry["date"]:
-                            entry["date"] = parse_japanese_date(minutes_excerpt[:1200]) or ""
-                        if not entry["agenda"]:
-                            # 議事録冒頭の「議題」行を拾う
-                            ag_m = re.search(r"議題\s*\n(.*?)(?:\n(?:出席者|配付資料|議事|2\.|3\.|4\.|【))", minutes_excerpt[:2500], re.S)
-                            if ag_m:
-                                lines = [
-                                    ln.strip("・- 0123456789.()（）")
-                                    for ln in ag_m.group(1).splitlines()
-                                    if 2 < len(ln.strip()) < 90
-                                ]
-                                entry["agenda"] = lines[:6]
+                        min_meta = http_meta.get("minutes") or {}
+                        m_html, new_min_meta, not_modified = fetch_html_conditional(
+                            entry["minutesUrl"],
+                            etag=min_meta.get("etag") if same_urls else None,
+                            last_modified=min_meta.get("lastModified") if same_urls else None,
+                        )
+                        http_meta["minutes"] = new_min_meta
+                        if not_modified and prev is not None:
+                            minutes_excerpt = prev.get("minutesExcerpt", "")
+                        elif m_html is not None:
+                            minutes_excerpt = extract_section_text(m_html)[:12000]
+                            if not entry["date"]:
+                                entry["date"] = parse_japanese_date(minutes_excerpt[:1200]) or ""
+                            if not entry["agenda"]:
+                                # 議事録冒頭の「議題」行を拾う
+                                ag_m = re.search(r"議題\s*\n(.*?)(?:\n(?:出席者|配付資料|議事|2\.|3\.|4\.|【))", minutes_excerpt[:2500], re.S)
+                                if ag_m:
+                                    lines = [
+                                        ln.strip("・- 0123456789.()（）")
+                                        for ln in ag_m.group(1).splitlines()
+                                        if 2 < len(ln.strip()) < 90
+                                    ]
+                                    entry["agenda"] = lines[:6]
                         time.sleep(0.12)
                     except Exception as exc:
+                        check_succeeded = False
                         print(f"    [warn] minutes fetch failed ({entry['id']}): {exc}", file=sys.stderr)
+                        if prev is not None:
+                            minutes_excerpt = prev.get("minutesExcerpt", "")
+                elif prev is not None:
+                    minutes_excerpt = prev.get("minutesExcerpt", "")
                 entry["minutesExcerpt"] = minutes_excerpt
+                entry["httpMeta"] = http_meta
+                entry["lastCheckedAt"] = now_entry_iso if check_succeeded else (prev.get("lastCheckedAt") if prev else None)
 
             if entry.get("minutesUrl"):
                 entry["minutesStatus"] = "published"
@@ -445,14 +641,7 @@ def main() -> None:
             else:
                 entry["minutesStatus"] = "scheduled"
 
-            sig_payload = json.dumps(
-                {
-                    "docs": [d["url"] for d in entry["documents"]],
-                    "minutesUrl": entry.get("minutesUrl"),
-                },
-                sort_keys=True,
-            )
-            entry["contentHash"] = hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:12]
+            entry["contentHash"] = compute_content_hash(entry)
             all_meetings.append(entry)
 
         # 文科省の現行ページから過去回次が押し出されても既存収集分を消失させない（追記保全）

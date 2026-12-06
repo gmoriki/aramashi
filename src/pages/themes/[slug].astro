@@ -172,23 +172,31 @@ const themeJsonLd = [
             <div class="doc-list">
               {regulatory.publicComments.map((pcm) => {
                 const isOpen = pcm.status === 'open';
+                const statusLabel =
+                  pcm.status === 'open'
+                    ? '意見募集中'
+                    : pcm.status === 'closed'
+                      ? '募集終了'
+                      : pcm.status === 'result'
+                        ? '結果公示'
+                        : '状態未確認';
                 return (
                   <a class="theme-reg-row" href={pcm.url} target="_blank" rel="noopener noreferrer">
                     <div class="theme-reg-status">
                       {isOpen ? (
                         <span class="status-pending">
                           <span class="dot-pending"></span>
-                          <span>意見募集中</span>
+                          <span>{statusLabel}</span>
                         </span>
                       ) : (
-                        <span class="status-quiet">結果公示</span>
+                        <span class="status-quiet">{statusLabel}</span>
                       )}
                     </div>
                     <div class="theme-reg-main">
                       <div class="doc-title">{pcm.title}</div>
                       <div class="doc-note tabular">
-                        {isOpen && pcm.deadlineDate && <span>締切：{pcm.deadlineDate}</span>}
-                        {!isOpen && pcm.resultDate && <span>公示日：{pcm.resultDate}</span>}
+                        {(isOpen || pcm.status === 'closed') && pcm.deadlineDate && <span>締切：{pcm.deadlineDate}</span>}
+                        {pcm.status === 'result' && pcm.resultDate && <span>公示日：{pcm.resultDate}</span>}
                         {pcm.opinionCount && <span> · 提出意見 {pcm.opinionCount}件</span>}
                         {pcm.ministryDept && <span> · {pcm.ministryDept}</span>}
                       </div>

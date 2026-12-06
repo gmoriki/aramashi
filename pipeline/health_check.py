@@ -159,6 +159,8 @@ def main() -> None:
         sr = json.loads(SUMMARIZE_REPORT_PATH.read_text(encoding="utf-8"))
         checks["summarizeReport"] = {
             "ranAt": sr.get("ranAt"),
+            "backend": sr.get("backend"),
+            "targeted": sr.get("targetedCount", 0),
             "succeeded": len(sr.get("succeededIds", [])),
             "failed": len(sr.get("failed", [])),
             "deferred": sr.get("deferredCount", 0),
@@ -166,6 +168,31 @@ def main() -> None:
         if sr.get("failed"):
             fids = [f"{x.get('id')}({x.get('reason')})" for x in sr["failed"]]
             warnings.append(f"summarize.py で要約失敗またはスキーマ不正がありました: {', '.join(fids[:5])}")
+        if sr.get("backend") == "none" and (sr.get("targetedCount", 0) > 0 or sr.get("deferredCount", 0) > 0):
+            warnings.append(
+                f"summarize.py が backend=none（APIキー・CLI未設定）で未実行のままです "
+                f"(対象={sr.get('targetedCount', 0)}件, 繰越={sr.get('deferredCount', 0)}件)"
+            )
+        elif sr.get("deferredCount", 0) > 0:
+            warnings.append(f"summarize.py に未処理の繰越会議が {sr.get('deferredCount', 0)} 件残っています")
+
+    regulatory_raw_path = ROOT / "data" / "raw" / "regulatory_raw.json"
+    if regulatory_raw_path.exists():
+        rr = json.loads(regulatory_raw_path.read_text(encoding="utf-8"))
+        cmeta = rr.get("collectMeta") or {}
+        pcm_errors = (cmeta.get("publicComments") or {}).get("errors") or []
+        law_errors = cmeta.get("lawErrors") or []
+        checks["regulatoryReport"] = {
+            "collectedAt": rr.get("collectedAt"),
+            "publicCommentCount": len(rr.get("publicComments") or []),
+            "lawCount": len(rr.get("laws") or []),
+            "pcmErrorCount": len(pcm_errors),
+            "lawErrorCount": len(law_errors),
+        }
+        if pcm_errors:
+            warnings.append(f"e-Gov パブコメ RSS 収集でエラーがありました: {', '.join(pcm_errors[:3])}")
+        if law_errors:
+            warnings.append(f"e-Gov 法令 API 収集でエラーがありました: {', '.join(law_errors[:3])}")
 
     if UNIVERSE_REPORT_PATH.exists():
         ur = json.loads(UNIVERSE_REPORT_PATH.read_text(encoding="utf-8"))

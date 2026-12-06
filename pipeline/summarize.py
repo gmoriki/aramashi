@@ -128,11 +128,35 @@ def build_prompt(meeting: dict, prev_meeting: dict | None, sources: dict) -> str
             f"- {d['title']} ({d['url']})" for d in meeting.get("documents", [])
         )
 
-    prev_block = "なし（直近収録の最初の回）"
+    prev_block = "なし（直近収録の最初の回、または比較対象なし）"
+    prev_has_body = False
     if prev_meeting:
         prev_docs = "\n".join(f"- {d['title']}" for d in prev_meeting.get("documents", [])[:8])
         prev_agenda = " / ".join(prev_meeting.get("agenda", []))
-        prev_block = f"第{prev_meeting['sessionNumber']}回（{prev_meeting['date']}）\n議題: {prev_agenda}\n主な資料:\n{prev_docs}"
+        prev_extracted = "\n\n".join(
+            f"#### {d['title']}\n{d['excerpt'][:1500]}"
+            for d in prev_meeting.get("extractedDocuments", [])[:3]
+            if d.get("excerpt")
+        )
+        prev_minutes = (prev_meeting.get("minutesExcerpt") or "")[:2000]
+        prev_has_body = bool(prev_extracted or prev_minutes)
+        prev_term = f"{prev_meeting['termLabel']} " if prev_meeting.get("termLabel") else ""
+        prev_parts = [
+            f"{prev_term}第{prev_meeting['sessionNumber']}回（{prev_meeting.get('date') or '日付未記載'} / ID: {prev_meeting['id']}）",
+            f"議題: {prev_agenda or 'なし'}",
+            f"主な資料:\n{prev_docs or 'なし'}",
+        ]
+        if prev_extracted:
+            prev_parts.append(f"前回資料の抜粋:\n{prev_extracted}")
+        if prev_minutes:
+            prev_parts.append(f"前回議事録の抜粋:\n{prev_minutes}")
+        if not prev_has_body:
+            prev_parts.append("※前回の資料本文・議事録抜粋は未取得のため、タイトルのみから制度内容の変更・新設を断定せず、根拠不足なら diffFromPrevious.hasDiff は false にしてください。")
+        prev_block = "\n".join(prev_parts)
+
+    current_has_body = bool(meeting.get("extractedDocuments") or meeting.get("minutesExcerpt"))
+    if prev_meeting and not current_has_body:
+        prev_block += "\n※今回の資料本文・議事録抜粋も未取得のため、差分は確認できる範囲に留め、根拠不足なら diffFromPrevious.hasDiff は false にしてください。"
 
     minutes_block = (
         meeting.get("minutesExcerpt", "")[:6000]
@@ -335,6 +359,42 @@ def parse_cli_args(argv: list[str]) -> dict:
     return opts
 
 
+def build_prev_map(meetings: list[dict]) -> dict[str, dict | None]:
+    """会議体ごとに開催日→期→回次→IDの昇順で前回参照を作る（期をまたぐ日付逆行を防ぐ）。"""
+    by_council: dict[str, list[dict]] = {}
+    for m in meetings:
+        by_council.setdefault(m["councilId"], []).append(m)
+    prev_map: dict[str, dict | None] = {}
+    for items in by_council.values():
+        items_sorted = sorted(
+            items,
+            key=lambda x: (
+                x.get("date") or "9999-99-99",
+                x.get("termLabel") or "",
+                x.get("sessionNumber") or 0,
+                x.get("id") or "",
+            ),
+        )
+        for idx, item in enumerate(items_sorted):
+            candidate = None
+            item_date = item.get("date") or ""
+            item_term = item.get("termLabel") or ""
+            for j in range(idx - 1, -1, -1):
+                cand = items_sorted[j]
+                cand_date = cand.get("date") or ""
+                # 日付逆行する候補は採用しない
+                if item_date and cand_date and cand_date > item_date:
+                    continue
+                # 期ラベルが双方にあり異なる場合は別期とみなし、同一期の直前回を優先する
+                cand_term = cand.get("termLabel") or ""
+                if item_term and cand_term and item_term != cand_term:
+                    continue
+                candidate = cand
+                break
+            prev_map[item["id"]] = candidate
+    return prev_map
+
+
 def main() -> None:
     opts = parse_cli_args(sys.argv[1:])
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -367,15 +427,7 @@ def main() -> None:
     raw_data = json.loads(RAW_PATH.read_text(encoding="utf-8"))
     meetings = raw_data["meetings"]
 
-    # 会議体ごとに回次昇順で前回参照を作る
-    by_council: dict[str, list[dict]] = {}
-    for m in meetings:
-        by_council.setdefault(m["councilId"], []).append(m)
-    prev_map: dict[str, dict | None] = {}
-    for cid, items in by_council.items():
-        items_sorted = sorted(items, key=lambda x: x["sessionNumber"])
-        for idx, item in enumerate(items_sorted):
-            prev_map[item["id"]] = items_sorted[idx - 1] if idx > 0 else None
+    prev_map = build_prev_map(meetings)
 
     explicit_ids = set(opts["meeting_ids"])
     targets = []

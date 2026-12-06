@@ -16,9 +16,11 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
@@ -125,15 +127,81 @@ def infer_themes(text: str, fallback: list[str] | None = None) -> list[str]:
     return list(fallback or [])
 
 
+def extract_pcm_id(url: str) -> str:
+    """e-Gov パブコメURLから案件ID（idクエリまたは末尾数字）を抽出する。"""
+    parsed = urllib.parse.urlparse(url or "")
+    qs = urllib.parse.parse_qs(parsed.query)
+    if qs.get("id"):
+        return qs["id"][0].strip()
+    m = re.search(r"(\d{6,})", url or "")
+    return m.group(1) if m else (url or "").strip()
+
+
+def parse_deadline_iso(desc: str) -> str | None:
+    """RSS description の '受付締切日時:YYYY/MM/DD HH:MM' 等を ISO8601 (JST) へ構造化する。"""
+    m = re.search(r"受付締切日時\s*[:：]\s*(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?", desc or "")
+    if not m:
+        return None
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    hh = int(m.group(4)) if m.group(4) else 23
+    mm = int(m.group(5)) if m.group(5) else 59
+    try:
+        return datetime(y, mo, d, hh, mm, tzinfo=JST).isoformat(timespec="seconds")
+    except ValueError:
+        return None
+
+
+def is_deadline_passed(deadline_iso: str | None, now: datetime) -> bool:
+    if not deadline_iso:
+        return False
+    try:
+        dt = datetime.fromisoformat(deadline_iso)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=JST)
+        return now > dt
+    except ValueError:
+        return False
+
+
 def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dict]:
-    by_url: dict[str, dict] = {it["url"]: dict(it) for it in existing_items if it.get("url")}
-    meta = {"openFeedCount": 0, "resultFeedCount": 0, "newMatched": 0, "errors": []}
-    now_iso = datetime.now(JST).isoformat(timespec="seconds")
+    now_dt = datetime.now(JST)
+    now_iso = now_dt.isoformat(timespec="seconds")
+    # 既存項目も案件IDで統合しつつ、現行の高等教育フィルタで再評価して誤混入を除去する
+    by_case: dict[str, dict] = {}
+    pruned_count = 0
+    for it in existing_items:
+        url = (it.get("url") or "").strip()
+        if not url:
+            continue
+        haystack = f"{norm(it.get('title', ''))} {norm(it.get('description', ''))} {norm(it.get('creator', ''))}"
+        matched_kws = [kw for kw in HIGHER_ED_KEYWORDS if kw in haystack]
+        if not matched_kws:
+            pruned_count += 1
+            continue
+        case_id = it.get("caseId") or extract_pcm_id(url)
+        item_copy = dict(it)
+        item_copy["caseId"] = case_id
+        item_copy["matchedKeywords"] = matched_kws
+        item_copy["themes"] = infer_themes(haystack)
+        if not item_copy.get("deadlineAt"):
+            item_copy["deadlineAt"] = parse_deadline_iso(item_copy.get("description", ""))
+        by_case[case_id] = item_copy
+
+    meta = {
+        "openFeedCount": 0,
+        "resultFeedCount": 0,
+        "newMatched": 0,
+        "prunedByFilter": pruned_count,
+        "errors": [],
+    }
 
     ns = {
         "rss": "http://purl.org/rss/1.0/",
         "dc": "http://purl.org/dc/elements/1.1/",
     }
+
+    seen_in_open: set[str] = set()
+    open_feed_ok = False
 
     for status_key, feed_url in EGOV_PCM_FEEDS.items():
         try:
@@ -141,6 +209,8 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
             root = ET.fromstring(xml_text)
             items = root.findall("rss:item", ns)
             meta[f"{status_key}FeedCount"] = len(items)
+            if status_key == "open":
+                open_feed_ok = True
         except Exception as exc:
             msg = f"{status_key} RSS fetch failed: {exc}"
             print(f"  [warn] {msg}", file=sys.stderr)
@@ -161,17 +231,27 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
             if not matched_kws:
                 continue
 
-            prev = by_url.get(link)
-            is_new = prev is None
-            if is_new:
+            case_id = extract_pcm_id(link)
+            if status_key == "open":
+                seen_in_open.add(case_id)
+
+            prev = by_case.get(case_id)
+            if prev is None:
                 meta["newMatched"] += 1
 
-            by_url[link] = {
+            deadline_iso = parse_deadline_iso(desc) or (prev.get("deadlineAt") if prev else None)
+            effective_status = status_key
+            if status_key == "open" and is_deadline_passed(deadline_iso, now_dt):
+                effective_status = "closed"
+
+            by_case[case_id] = {
+                "caseId": case_id,
                 "url": link,
                 "title": title,
                 "description": desc,
                 "creator": creator,
-                "status": status_key,  # "open" | "result"
+                "status": effective_status,  # "open" | "closed" | "result" | "status_unconfirmed"
+                "deadlineAt": deadline_iso,
                 "publishedAt": dc_date,
                 "firstSeenAt": prev.get("firstSeenAt", now_iso) if prev else now_iso,
                 "lastSeenAt": now_iso,
@@ -179,8 +259,16 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
                 "themes": infer_themes(haystack),
             }
 
+    # 既存 open / status_unconfirmed 項目の鮮度・締切を再判定し、終了案件が「募集中」や未確認のまま残るのを防ぐ
+    for case_id, item in by_case.items():
+        if item.get("status") in ("open", "status_unconfirmed"):
+            if is_deadline_passed(item.get("deadlineAt"), now_dt):
+                item["status"] = "closed"
+            elif item.get("status") == "open" and open_feed_ok and case_id not in seen_in_open:
+                item["status"] = "status_unconfirmed"
+
     merged = sorted(
-        by_url.values(),
+        by_case.values(),
         key=lambda x: (x.get("publishedAt") or x.get("firstSeenAt") or "", x.get("url") or ""),
         reverse=True,
     )

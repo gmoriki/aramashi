@@ -385,7 +385,7 @@ export function renderMeetingBodyMarkup(opts: {
     <a class="doc-row" href="${escHtml(d.url)}" target="_blank" rel="noopener noreferrer">
       <div class="doc-row-main">
         <div class="doc-title">${escHtml(d.title)}</div>
-        ${d.note ? `<div class="doc-note">${escHtml(d.note)}</div>` : ''}
+        ${d.note ? `<div class="doc-note">編集メモ：${escHtml(d.note)}</div>` : ''}
       </div>
       <span class="doc-size tabular">${escHtml(d.size || 'PDF')}${EXT_ICON_SVG}</span>
     </a>
@@ -415,20 +415,16 @@ export function renderMeetingBodyMarkup(opts: {
     `
     : '';
 
-  // Official Minutes
+  // Official Minutes (Primary official link & publication status only; editorial highlights live in Zone 02)
   const minutesHtml = `
     <div class="doc-block">
       <h3 class="doc-subhead">公式${escHtml(m.minutesType || '議事録')}</h3>
       ${
         m.minutesStatus === 'published'
           ? `${
-              (m.minutesHighlights || []).length
-                ? `<ul class="prose-list">${(m.minutesHighlights || []).map((h) => `<li>${escHtml(h)}</li>`).join('')}</ul>`
-                : ''
-            }${
               m.minutesUrl
                 ? `<p class="minutes-link-row"><a class="text-link inline-ext-link" href="${escHtml(m.minutesUrl)}" target="_blank" rel="noopener noreferrer"><span>${isWarp ? '国立国会図書館 WARP で' : m.councilId === 'diet-mext' ? '' : '文部科学省 '}公式${escHtml(m.minutesType || '議事録')}を開く</span>${EXT_ICON_SVG}</a></p>`
-                : ''
+                : '<p class="muted-note">公式議事録が公開されています（直リンク未収録）。</p>'
             }`
           : m.minutesStatus === 'scheduled'
             ? '<p class="muted-note">開催予定の会議です。配付資料・議事録は公開後に追記されます。</p>'
@@ -444,9 +440,10 @@ export function renderMeetingBodyMarkup(opts: {
   // Zone 02: Secondary AI Notes & Unofficial Reference Links (Strictly AFTER Primary Official Sources)
   const hasSummary = (m.summary || []).length > 0;
   const hasDiff = Boolean(m.diffFromPrevious?.hasDiff && (m.diffFromPrevious.points || []).length > 0);
+  const hasMinutesHighlights = (m.minutesHighlights || []).length > 0;
   const hasActions = (m.actionItems || []).length > 0;
   const refLinks = m.referenceLinks || [];
-  const hasAnyAi = hasSummary || hasDiff || hasActions || refLinks.length > 0;
+  const hasAnyAi = hasSummary || hasDiff || hasMinutesHighlights || hasActions || refLinks.length > 0;
 
   const refLinksHtml = refLinks.length
     ? `
@@ -497,6 +494,17 @@ export function renderMeetingBodyMarkup(opts: {
             <h3 class="doc-subhead">前回からの変化</h3>
             ${m.diffFromPrevious?.previousRef ? `<div class="diff-ref">比較対象：${escHtml(m.diffFromPrevious.previousRef)}</div>` : ''}
             <ul class="prose-list">${(m.diffFromPrevious?.points || []).map((p) => `<li>${escHtml(p)}</li>`).join('')}</ul>
+          </div>
+        `
+            : ''
+        }
+
+        ${
+          hasMinutesHighlights
+            ? `
+          <div class="ai-block">
+            <h3 class="doc-subhead">議事録・要旨の主な指摘（二次整理）</h3>
+            <ul class="prose-list">${(m.minutesHighlights || []).map((h) => `<li>${escHtml(h)}</li>`).join('')}</ul>
           </div>
         `
             : ''

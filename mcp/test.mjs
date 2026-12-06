@@ -191,7 +191,7 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.ok(act.totalMatched >= 1);
     assert.ok(act.actions.every((a) => a.dept === 'IR・評価'));
 
-    // 6. compare_sessions
+    // 6. compare_sessions (default, toMeetingId only -> adjacent previous, reversed rejected)
     const cmpRes = await client.request('tools/call', {
       name: 'compare_sessions',
       arguments: { councilId: 'shitsu-hosho' },
@@ -199,6 +199,24 @@ async function runSuite(label, envOverrides, expectedMode) {
     const cmp = JSON.parse(cmpRes.result.content[0].text);
     assert.equal(cmp.found, true);
     assert.notEqual(cmp.from.id, cmp.to.id);
+    assert.ok((cmp.from.date || '') <= (cmp.to.date || ''), 'Default compare_sessions must be chronological');
+
+    const cmpPrevRes = await client.request('tools/call', {
+      name: 'compare_sessions',
+      arguments: { councilId: 'shitsu-hosho', toMeetingId: 'shitsu-hosho-12' },
+    });
+    const cmpPrev = JSON.parse(cmpPrevRes.result.content[0].text);
+    assert.equal(cmpPrev.found, true);
+    assert.equal(cmpPrev.to.id, 'shitsu-hosho-12');
+    assert.equal(cmpPrev.from.id, 'shitsu-hosho-11');
+    assert.equal(cmpPrev.comparisonScope.isAdjacentPrevious, true);
+
+    const cmpRevRes = await client.request('tools/call', {
+      name: 'compare_sessions',
+      arguments: { councilId: 'shitsu-hosho', fromMeetingId: 'shitsu-hosho-13', toMeetingId: 'shitsu-hosho-12' },
+    });
+    const cmpRev = JSON.parse(cmpRevRes.result.content[0].text);
+    assert.equal(cmpRev.found, false);
 
     // 6b. get_regulatory_updates (Route 1 loosely coupled)
     const regRes = await client.request('tools/call', {
@@ -225,6 +243,8 @@ async function runSuite(label, envOverrides, expectedMode) {
     const rRead = await client.request('resources/read', { uri: 'aramashi://actions.json' });
     const rJson = JSON.parse(rRead.result.contents[0].text);
     assert.ok(rJson.totalMatched >= 40);
+    assert.equal(rJson.returned, rJson.totalMatched, 'aramashi://actions.json must return all matched actions without truncation');
+    assert.equal(rJson.actions.length, rJson.totalMatched);
     const rRegMd = await client.request('resources/read', { uri: 'aramashi://regulatory.md' });
     assert.ok(rRegMd.result.contents[0].text.includes('大学設置基準'));
     const rMeetingMd = await client.request('resources/read', { uri: 'aramashi://meetings/shitsu-hosho-13.md' });
@@ -400,7 +420,164 @@ async function runWorkerRemoteMcpSuite() {
   assert.ok((browserHtml.headers.get('Content-Type') || '').includes('text/html'));
   assert.ok((browserHtml.headers.get('Link') || '').includes('/mcp'));
 
-  console.log('[mcp-test] PASS (worker-remote-mcp & content-negotiation)');
+  // 5. Security & MCP protocol boundary checks
+  const batchRes = await rpc([{ jsonrpc: '2.0', id: 1, method: 'ping' }]);
+  assert.equal(batchRes.status, 400, 'JSON-RPC batching must be rejected');
+
+  const badCtRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; x=application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    env,
+  );
+  assert.equal(badCtRes.status, 415);
+
+  const badVerRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'MCP-Protocol-Version': '2099-01-01' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    env,
+  );
+  assert.equal(badVerRes.status, 400);
+
+  const badOriginRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'null' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    env,
+  );
+  assert.equal(badOriginRes.status, 403);
+
+  const badPathOriginRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://example.com/evil' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    env,
+  );
+  assert.equal(badPathOriginRes.status, 403);
+
+  // Content-Length なしの巨大ストリームが全量読み込み前に中断されることを検証
+  let chunksPulled = 0;
+  let streamCancelled = false;
+  const hugeStream = new ReadableStream({
+    pull(controller) {
+      chunksPulled += 1;
+      if (chunksPulled > 200) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(new Uint8Array(16 * 1024)); // 16KB per chunk -> 3.2MB total if uncancelled
+    },
+    cancel() {
+      streamCancelled = true;
+    },
+  });
+  const bigBodyRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: hugeStream,
+      duplex: 'half',
+    }),
+    env,
+  );
+  assert.equal(bigBodyRes.status, 413);
+  assert.equal(streamCancelled, true, 'Oversized stream must be cancelled early');
+  assert.ok(chunksPulled <= 10, `Expected early stream abort (<=10 chunks), got ${chunksPulled}`);
+
+  const badRpcVer = await rpc({ jsonrpc: '1.0', id: 1, method: 'ping' });
+  assert.equal(badRpcVer.status, 400);
+
+  const badRpcId = await rpc({ jsonrpc: '2.0', id: [1], method: 'ping' });
+  assert.equal(badRpcId.status, 400);
+
+  const badRpcNullId = await rpc({ jsonrpc: '2.0', id: null, method: 'ping' });
+  assert.equal(badRpcNullId.status, 400);
+
+  const badRpcNoMethod = await rpc({ jsonrpc: '2.0' });
+  assert.equal(badRpcNoMethod.status, 400);
+
+  // 6. API 404 returns small JSON error (not HTML)
+  const api404 = await worker.fetch(new Request('https://aramashi.app/api/v1/not-found.json'), env);
+  assert.equal(api404.status, 404);
+  assert.ok((api404.headers.get('Content-Type') || '').includes('application/json'));
+  const api404Body = await api404.json();
+  assert.equal(api404Body.error, 'Not Found');
+  assert.equal(api404Body.status, 404);
+
+  // 7. Engine in-flight deduplication & unknown-ID cache protection
+  const { AramashiEngine } = await import('./engine.mjs');
+  let bundleLoads = 0;
+  let detailLoads = 0;
+  const mockEngine = new AramashiEngine({
+    loader: {
+      async loadBundle() {
+        bundleLoads += 1;
+        await new Promise((r) => setTimeout(r, 10));
+        return {
+          mode: 'test',
+          site: 'https://aramashi.app',
+          collectedAt: '',
+          generatedAt: '',
+          attribution: {},
+          stats: { meetingCount: 1 },
+          themes: [],
+          councils: [],
+          departments: [],
+          meetings: [{ id: 'known-1', councilId: 'c1', date: '2026-01-01', sessionNumber: 1, headline: 'h' }],
+          actions: [],
+          hasInlineMeetingDetails: false,
+        };
+      },
+      async loadMeetingDetail() {
+        detailLoads += 1;
+        return null;
+      },
+      async loadRegulatory() {
+        return null;
+      },
+      async loadMarkdown() {
+        return null;
+      },
+    },
+  });
+  await Promise.all([mockEngine.getOverview(), mockEngine.getOverview(), mockEngine.getOverview()]);
+  assert.equal(bundleLoads, 1, 'Concurrent getOverview must deduplicate in-flight loadBundle');
+  for (let i = 0; i < 10; i++) {
+    const res = await mockEngine.getMeetingDetail({ meetingId: `unknown-${i}` });
+    assert.equal(res.found, false);
+  }
+  assert.equal(detailLoads, 0, 'Unknown meeting IDs must not hit loadMeetingDetail');
+  assert.equal(mockEngine._cache.size, 1, 'Unknown meeting IDs must not pollute cache');
+
+  // 8. Local dataset fallback for markdown resources when public/md is absent
+  const { AramashiStore } = await import('./core.mjs');
+  const fallbackDs = new AramashiStore({
+    publicApiDir: path.join(REPO_ROOT, '.nonexistent-api-dir'),
+    publicMdDir: path.join(REPO_ROOT, '.nonexistent-md-dir'),
+  });
+  const fallbackMd = await fallbackDs.readMarkdownResource('meetings/shitsu-hosho-13.md');
+  assert.ok(fallbackMd && fallbackMd.includes('shitsu-hosho-13'), 'Local markdown fallback should synthesize from dataset.json');
+  const fallbackThemeMd = await fallbackDs.readMarkdownResource('themes/quality-assurance.md');
+  assert.ok(
+    fallbackThemeMd &&
+      fallbackThemeMd.includes('## 概要（二次整理）') &&
+      fallbackThemeMd.includes('公式URL:') &&
+      fallbackThemeMd.includes('審議経緯'),
+    'Theme fallback markdown must include overview description, meetings, and official URLs',
+  );
+  const fallbackRegMd = await fallbackDs.readMarkdownResource('regulatory.md');
+  assert.ok(fallbackRegMd && fallbackRegMd.includes('大学設置基準') && fallbackRegMd.includes('施行 `'), 'Regulatory fallback markdown must include law revisions');
+
+  console.log('[mcp-test] PASS (worker-remote-mcp, security-boundaries, cache-safety & content-negotiation)');
 }
 
 async function main() {

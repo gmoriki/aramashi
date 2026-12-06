@@ -394,8 +394,95 @@ function isMcpEndpoint(pathname) {
   return pathname === '/mcp' || pathname === '/mcp/';
 }
 
+const MCP_MAX_BODY_BYTES = 64 * 1024; // 64 KiB
+const MCP_MAX_RESPONSE_BYTES = 2 * 1024 * 1024; // 2 MiB
+
+function isAllowedMcpOrigin(originHeader) {
+  if (!originHeader) return true;
+  if (originHeader === 'null') return false;
+  try {
+    const parsed = new URL(originHeader);
+    // パス・クエリ・末尾スラッシュ等を含む不正な Origin 値を拒否する
+    if (parsed.origin !== originHeader) return false;
+    if (parsed.protocol === 'https:') return true;
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+async function readBodyTextWithLimit(request, maxBytes) {
+  if (!request.body || typeof request.body.getReader !== 'function') {
+    const buf = await request.arrayBuffer();
+    if (buf.byteLength > maxBytes) return { tooLarge: true, text: '' };
+    return { tooLarge: false, text: new TextDecoder('utf-8').decode(buf) };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+      total += chunk.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel('Payload Too Large');
+        } catch {
+          // ignore cancel errors
+        }
+        return { tooLarge: true, text: '' };
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // ignore lock errors
+    }
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.byteLength;
+  }
+  return { tooLarge: false, text: new TextDecoder('utf-8').decode(merged) };
+}
+
+function mcpJsonError(status, code, message, extraHeaders) {
+  return new Response(
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: null,
+      error: { code, message },
+    }),
+    {
+      status,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        ...MCP_CORS_HEADERS,
+        ...extraHeaders,
+      },
+    },
+  );
+}
+
 async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
   const extraHeaders = isPrivateMode ? BASE_PRIVATE_HEADERS : { 'Cache-Control': 'no-store' };
+
+  const originHeader = request.headers.get('Origin');
+  if (!isAllowedMcpOrigin(originHeader)) {
+    return mcpJsonError(403, -32000, 'Forbidden: invalid Origin header', extraHeaders);
+  }
 
   if (request.method === 'OPTIONS') {
     return new Response(null, {
@@ -474,63 +561,63 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
     });
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch (err) {
-    return new Response(
-      JSON.stringify({
-        jsonrpc: '2.0',
-        id: null,
-        error: { code: -32700, message: `Parse error: ${err?.message || 'invalid JSON'}` },
-      }),
-      {
-        status: 400,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          ...MCP_CORS_HEADERS,
-          ...extraHeaders,
-        },
-      },
+  // MCP Streamable HTTP 境界検証: Content-Type (厳密メディアタイプ) / MCP-Protocol-Version / Content-Length
+  const mediaType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    return mcpJsonError(415, -32600, 'Unsupported Media Type: Content-Type must be application/json', extraHeaders);
+  }
+
+  const protocolHeader = request.headers.get('MCP-Protocol-Version');
+  if (protocolHeader && !SUPPORTED_PROTOCOLS.has(protocolHeader.trim())) {
+    return mcpJsonError(
+      400,
+      -32600,
+      `Unsupported MCP-Protocol-Version: ${protocolHeader.trim()} (supported: ${Array.from(SUPPORTED_PROTOCOLS).join(', ')})`,
+      extraHeaders,
     );
   }
 
-  const engine = getAssetsEngine(env, url.origin);
-
-  if (Array.isArray(body)) {
-    if (body.length === 0) {
-      return new Response(
-        JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request: empty batch' } }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            ...MCP_CORS_HEADERS,
-            ...extraHeaders,
-          },
-        },
-      );
-    }
-    const results = (await Promise.all(body.map((item) => handleMcpJsonRpc(item, engine)))).filter((r) => r !== null);
-    if (results.length === 0) {
-      return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
-    }
-    return new Response(JSON.stringify(results), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        ...MCP_CORS_HEADERS,
-        ...extraHeaders,
-      },
-    });
+  const contentLengthHeader = request.headers.get('Content-Length');
+  const contentLength = contentLengthHeader !== null ? Number(contentLengthHeader) : NaN;
+  if (Number.isFinite(contentLength) && contentLength > MCP_MAX_BODY_BYTES) {
+    return mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders);
   }
 
+  let rawText;
+  try {
+    const readRes = await readBodyTextWithLimit(request, MCP_MAX_BODY_BYTES);
+    if (readRes.tooLarge) {
+      return mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders);
+    }
+    rawText = readRes.text;
+  } catch (err) {
+    return mcpJsonError(400, -32700, `Parse error: ${err?.message || 'unable to read request body'}`, extraHeaders);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawText);
+  } catch (err) {
+    return mcpJsonError(400, -32700, `Parse error: ${err?.message || 'invalid JSON'}`, extraHeaders);
+  }
+
+  // 現行 MCP 仕様（2025-06-18以降）でバッチは非対応・処理増幅防止のため明示拒否
+  if (Array.isArray(body)) {
+    return mcpJsonError(400, -32600, 'Invalid Request: JSON-RPC batching is not supported', extraHeaders);
+  }
+
+  const engine = getAssetsEngine(env, url.origin);
   const result = await handleMcpJsonRpc(body, engine);
   if (result === null) {
     return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
   }
-  return new Response(JSON.stringify(result), {
-    status: 200,
+  const serialized = JSON.stringify(result);
+  if (new TextEncoder().encode(serialized).byteLength > MCP_MAX_RESPONSE_BYTES) {
+    return mcpJsonError(500, -32603, 'Response size limit exceeded', extraHeaders);
+  }
+  const responseStatus = result.error && result.error.code === -32600 ? 400 : 200;
+  return new Response(serialized, {
+    status: responseStatus,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       ...MCP_CORS_HEADERS,
@@ -629,7 +716,8 @@ function isCorsDataEndpoint(pathname) {
   );
 }
 
-function ensureUtf8ContentType(pathname, headers) {
+function ensureUtf8ContentType(pathname, headers, status = 200) {
+  if (status >= 400) return;
   const cur = (headers.get('Content-Type') || '').toLowerCase();
   if (pathname === '/llms.txt' || pathname === '/llms-full.txt' || (pathname.startsWith('/md/') && pathname.endsWith('.md'))) {
     if (!cur.includes('charset=')) {
@@ -650,8 +738,25 @@ function ensureUtf8ContentType(pathname, headers) {
   }
 }
 
-function applyPublicHeaders(pathname, headers) {
-  ensureUtf8ContentType(pathname, headers);
+function apiNotFoundResponse(pathname, isPrivateMode) {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    ...(isPrivateMode
+      ? BASE_PRIVATE_HEADERS
+      : {
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-store',
+        }),
+  };
+  return new Response(
+    JSON.stringify({ error: 'Not Found', status: 404, path: pathname }),
+    { status: 404, headers },
+  );
+}
+
+function applyPublicHeaders(pathname, headers, status = 200) {
+  ensureUtf8ContentType(pathname, headers, status);
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -708,8 +813,11 @@ export default {
       if (negotiatedMd) return negotiatedMd;
 
       const pubRes = await env.ASSETS.fetch(request);
+      if (pubRes.status === 404 && pathname.startsWith('/api/v1/')) {
+        return apiNotFoundResponse(pathname, false);
+      }
       const pubHeaders = new Headers(pubRes.headers);
-      applyPublicHeaders(pathname, pubHeaders);
+      applyPublicHeaders(pathname, pubHeaders, pubRes.status);
       return new Response(pubRes.body, {
         status: pubRes.status,
         statusText: pubRes.statusText,
@@ -789,8 +897,11 @@ export default {
     if (negotiatedPrivateMd) return negotiatedPrivateMd;
 
     const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404 && pathname.startsWith('/api/v1/')) {
+      return apiNotFoundResponse(pathname, true);
+    }
     const headers = new Headers(assetRes.headers);
-    ensureUtf8ContentType(pathname, headers);
+    ensureUtf8ContentType(pathname, headers, assetRes.status);
     headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     if (pathname.startsWith('/_astro/')) {
       headers.set('Cache-Control', 'private, max-age=31536000, immutable');

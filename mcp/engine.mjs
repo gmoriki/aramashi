@@ -71,28 +71,69 @@ function meetingSearchText(m) {
 }
 
 export class AramashiEngine {
-  constructor({ loader, cacheTtlMs = 15 * 60 * 1000 } = {}) {
+  constructor({ loader, cacheTtlMs = 15 * 60 * 1000, maxCacheEntries = 200 } = {}) {
     if (!loader) {
       throw new Error('AramashiEngine requires a loader');
     }
     this.loader = loader;
     this.cacheTtlMs = Number(cacheTtlMs);
+    this.maxCacheEntries = Math.max(16, Number(maxCacheEntries) || 200);
     this._cache = new Map();
+    this._inFlight = new Map();
   }
 
-  async _readCached(key, fn) {
+  _pruneCache(now) {
+    for (const [k, entry] of this._cache.entries()) {
+      if (now - entry.ts >= this.cacheTtlMs) {
+        this._cache.delete(k);
+      }
+    }
+    while (this._cache.size >= this.maxCacheEntries) {
+      const oldestKey = this._cache.keys().next().value;
+      if (oldestKey === undefined) break;
+      this._cache.delete(oldestKey);
+    }
+  }
+
+  async _readCached(key, fn, { cacheNull = false } = {}) {
     const now = Date.now();
     const hit = this._cache.get(key);
-    if (hit && now - hit.ts < this.cacheTtlMs) {
-      return hit.value;
+    if (hit) {
+      if (now - hit.ts < this.cacheTtlMs) {
+        return hit.value;
+      }
+      this._cache.delete(key);
     }
-    const value = await fn();
-    this._cache.set(key, { ts: now, value });
-    return value;
+    if (this._inFlight.has(key)) {
+      return this._inFlight.get(key);
+    }
+    const promise = (async () => {
+      try {
+        const value = await fn();
+        if (value !== null && value !== undefined || cacheNull) {
+          this._pruneCache(Date.now());
+          this._cache.set(key, { ts: Date.now(), value });
+        }
+        return value;
+      } finally {
+        this._inFlight.delete(key);
+      }
+    })();
+    this._inFlight.set(key, promise);
+    return promise;
   }
 
   async _loadBundle() {
-    return this._readCached('bundle', () => this.loader.loadBundle());
+    return this._readCached('bundle', async () => {
+      const bundle = await this.loader.loadBundle();
+      if (bundle && Array.isArray(bundle.meetings)) {
+        bundle._meetingIdSet = new Set(bundle.meetings.map((m) => m.id));
+      }
+      if (bundle && Array.isArray(bundle.themes)) {
+        bundle._themeSlugSet = new Set(bundle.themes.map((t) => t.slug));
+      }
+      return bundle;
+    });
   }
 
   async _loadMeetingDetail(meetingId) {
@@ -103,6 +144,11 @@ export class AramashiEngine {
     const cleanId = meetingId.trim();
     if (!/^[a-zA-Z0-9_-]+$/.test(cleanId)) {
       throw new Error(`Invalid meetingId format: ${cleanId}`);
+    }
+
+    // 既知の会議ID一覧で事前照合し、存在しないIDへの不要な取得とキャッシュ汚染を防ぐ
+    if (bundle._meetingIdSet && !bundle._meetingIdSet.has(cleanId)) {
+      return null;
     }
 
     if (bundle.hasInlineMeetingDetails) {
@@ -349,10 +395,11 @@ export class AramashiEngine {
     };
   }
 
-  async listActionItems({ department = '', theme = '', query = '', limit = 25 } = {}) {
+  async listActionItems({ department = '', theme = '', query = '', limit = 25, all = false } = {}) {
     const bundle = await this._loadBundle();
     const tokens = tokenizeQuery(query);
-    const maxItems = Math.max(1, Math.min(60, Number(limit) || 25));
+    const returnAll = Boolean(all) || limit === 0;
+    const maxItems = returnAll ? bundle.actions.length : Math.max(1, Math.min(60, Number(limit) || 25));
 
     let items = bundle.actions;
     if (department) {
@@ -368,11 +415,13 @@ export class AramashiEngine {
       });
     }
 
+    const sliced = returnAll ? items : items.slice(0, maxItems);
     return {
       totalMatched: items.length,
-      returned: Math.min(items.length, maxItems),
+      returned: sliced.length,
+      truncated: sliced.length < items.length,
       availableDepartments: bundle.departments,
-      actions: items.slice(0, maxItems),
+      actions: sliced,
       attribution: bundle.attribution,
     };
   }
@@ -389,6 +438,7 @@ export class AramashiEngine {
       };
     }
 
+    // 新しい順（降順）に並べる
     const sessions = bundle.meetings
       .filter((m) => m.councilId === councilId)
       .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.sessionNumber - a.sessionNumber);
@@ -402,10 +452,28 @@ export class AramashiEngine {
       };
     }
 
-    const toStub = toMeetingId ? sessions.find((s) => s.id === toMeetingId) : sessions[0];
-    const fromStub = fromMeetingId
-      ? sessions.find((s) => s.id === fromMeetingId)
-      : sessions.find((s) => s.id !== toStub?.id) || sessions[1];
+    const toIdx = toMeetingId ? sessions.findIndex((s) => s.id === toMeetingId) : 0;
+    const toStub = toIdx >= 0 ? sessions[toIdx] : null;
+    let fromIdx = -1;
+    let fromStub = null;
+    if (fromMeetingId) {
+      fromIdx = sessions.findIndex((s) => s.id === fromMeetingId);
+      fromStub = fromIdx >= 0 ? sessions[fromIdx] : null;
+    } else if (toStub) {
+      // fromMeetingId 省略時は to の直前回（降順配列で toIdx + 1）を選ぶ
+      if (toIdx + 1 < sessions.length) {
+        fromIdx = toIdx + 1;
+        fromStub = sessions[fromIdx];
+      } else {
+        return {
+          found: false,
+          councilId,
+          message: `指定された会議（${toStub.id}）は収録中で最古の回であり、比較対象の直前回がありません。`,
+          recentSessionIds: sessions.slice(0, 6).map((s) => ({ id: s.id, date: s.date, sessionNumber: s.sessionNumber })),
+          attribution: bundle.attribution,
+        };
+      }
+    }
 
     if (!toStub || !fromStub) {
       return {
@@ -417,11 +485,31 @@ export class AramashiEngine {
       };
     }
 
+    if (fromStub.id === toStub.id) {
+      return {
+        found: false,
+        councilId,
+        message: '比較元と比較先に同一の会議IDは指定できません。',
+        attribution: bundle.attribution,
+      };
+    }
+
+    // 時系列逆転（from が to より新しい）を拒否する
+    if (fromIdx < toIdx || (fromStub.date && toStub.date && fromStub.date > toStub.date)) {
+      return {
+        found: false,
+        councilId,
+        message: `比較の時系列が逆転しています（from=${fromStub.id} [${fromStub.date}] は to=${toStub.id} [${toStub.date}] より新しい回です）。古い回を fromMeetingId、新しい回を toMeetingId に指定してください。`,
+        attribution: bundle.attribution,
+      };
+    }
+
     const [fromFull, toFull] = await Promise.all([
       this._loadMeetingDetail(fromStub.id),
       this._loadMeetingDetail(toStub.id),
     ]);
 
+    const isAdjacentPrevious = fromIdx === toIdx + 1;
     const pack = (detail, stub) => {
       const m = detail?.meeting || stub;
       return {
@@ -434,6 +522,7 @@ export class AramashiEngine {
         isAiSummary: Boolean(m.hasDetailedSummary),
         agenda: m.agenda || [],
         summary: m.summary || [],
+        storedDiffFromPrevious: m.diffFromPrevious || null,
         diffFromPrevious: m.diffFromPrevious || null,
         actionItems: m.actionItems || [],
         documentTitles: (m.documents || []).map((d) => ({ title: d.title, url: d.url })),
@@ -444,6 +533,14 @@ export class AramashiEngine {
     return {
       found: true,
       council: { id: council.id, fullName: council.fullName, indexUrl: council.indexUrl },
+      comparisonScope: {
+        fromMeetingId: fromStub.id,
+        toMeetingId: toStub.id,
+        isAdjacentPrevious,
+        note: isAdjacentPrevious
+          ? 'from は to の直前回です。to.storedDiffFromPrevious は保存済みの直前回差分メモです。'
+          : 'from と to は連続回ではありません。両回の agenda / summary / documentTitles を直接比較してください（to.storedDiffFromPrevious は to の直前回との保存済み差分であり、from との直接差分ではありません）。',
+      },
       from: pack(fromFull, fromStub),
       to: pack(toFull, toStub),
       attribution: bundle.attribution,
@@ -504,6 +601,15 @@ export class AramashiEngine {
     if (safeRel.includes('..') || !/^[a-zA-Z0-9_./-]+\.md$/.test(safeRel)) {
       throw new Error(`Invalid markdown resource path: ${relPath}`);
     }
+    const bundle = await this._loadBundle();
+    const meetingMatch = safeRel.match(/^meetings\/([a-zA-Z0-9_-]+)\.md$/);
+    if (meetingMatch && bundle._meetingIdSet && !bundle._meetingIdSet.has(meetingMatch[1])) {
+      return null;
+    }
+    const themeMatch = safeRel.match(/^themes\/([a-z0-9-]+)\.md$/);
+    if (themeMatch && bundle._themeSlugSet && !bundle._themeSlugSet.has(themeMatch[1])) {
+      return null;
+    }
     return this._readCached(`md:${safeRel}`, () => this.loader.loadMarkdown(safeRel));
   }
 
@@ -561,15 +667,28 @@ export async function handleMcpJsonRpc(msg, engine) {
   if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
     return rpcError(null, -32600, 'Invalid Request');
   }
+  if (msg.jsonrpc !== '2.0') {
+    return rpcError(null, -32600, 'Invalid Request: jsonrpc must be "2.0"');
+  }
+  const hasId = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.id !== undefined;
   const { id, method, params } = msg;
 
-  // Notifications have no id and require no response
-  if (id === undefined || id === null) {
+  // 通知判定の前に必須構造（method・params・id型）を検証する
+  if (typeof method !== 'string' || !method) {
+    return rpcError(hasId && (typeof id === 'string' || typeof id === 'number') ? id : null, -32600, 'Invalid Request: missing method');
+  }
+
+  if (params !== undefined && (params === null || typeof params !== 'object' || Array.isArray(params))) {
+    return rpcError(hasId && (typeof id === 'string' || typeof id === 'number') ? id : null, -32602, 'Invalid params: params must be an object');
+  }
+
+  // JSON-RPC 2.0: id キー自体が省略された場合のみ通知扱い（id: null は不正リクエストとして拒否）
+  if (!hasId) {
     return null;
   }
 
-  if (typeof method !== 'string' || !method) {
-    return rpcError(id, -32600, 'Invalid Request: missing method');
+  if (typeof id !== 'string' && !(typeof id === 'number' && Number.isFinite(id))) {
+    return rpcError(null, -32600, 'Invalid Request: id must be a string or finite number');
   }
 
   try {
@@ -597,7 +716,13 @@ export async function handleMcpJsonRpc(msg, engine) {
 
     if (method === 'tools/call') {
       const toolName = params?.name;
-      const toolArgs = params?.arguments || {};
+      const toolArgs = params?.arguments === undefined ? {} : params.arguments;
+      if (typeof toolName !== 'string' || !toolName) {
+        return rpcError(id, -32602, 'Invalid params: tool name must be a non-empty string');
+      }
+      if (toolArgs === null || typeof toolArgs !== 'object' || Array.isArray(toolArgs)) {
+        return rpcError(id, -32602, 'Invalid params: tool arguments must be an object');
+      }
       try {
         const data = await handleToolCall(engine, toolName, toolArgs);
         return rpcResult(id, {
@@ -630,7 +755,7 @@ export async function handleMcpJsonRpc(msg, engine) {
         });
       }
       if (uri === 'aramashi://actions' || uri === 'aramashi://actions.json') {
-        const data = await engine.listActionItems({ limit: 60 });
+        const data = await engine.listActionItems({ all: true });
         return rpcResult(id, {
           contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 2) }],
         });
@@ -879,8 +1004,8 @@ export const TOOL_DEFINITIONS = [
         },
         status: {
           type: 'string',
-          enum: ['open', 'result'],
-          description: 'パブコメ状態フィルタ（open=意見募集中 / result=結果公示）',
+          enum: ['open', 'closed', 'result', 'status_unconfirmed'],
+          description: 'パブコメ状態フィルタ（open=意見募集中 / closed=締切済 / result=結果公示 / status_unconfirmed=状態未確認）',
         },
         query: {
           type: 'string',

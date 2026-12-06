@@ -4,6 +4,12 @@ on:
   push:
     branches: ['main']
   workflow_call:
+    inputs:
+      ref:
+        description: 'Checkout ref or commit SHA to deploy'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
 
 permissions:
@@ -19,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -41,8 +49,10 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build
 
-      - name: Run MCP E2E tests
-        run: npm run test:mcp
+      - name: Run MCP & pipeline tests
+        run: |
+          npm run test:mcp
+          npm run test:pipeline
 
       - name: Run automated health check (including dist)
         run: python3 pipeline/health_check.py --check-dist

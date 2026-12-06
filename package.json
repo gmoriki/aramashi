@@ -16,9 +16,10 @@
     "exports": "python3 pipeline/build_ai_exports.py",
     "health": "python3 pipeline/health_check.py",
     "test:mcp": "node mcp/test.mjs",
+    "test:pipeline": "python3 -m unittest pipeline/test_pipeline.py",
     "pipeline": "python3 pipeline/collect.py && python3 pipeline/summarize.py && python3 pipeline/build_dataset.py && python3 pipeline/build_visuals.py && python3 pipeline/build_ai_exports.py && python3 pipeline/health_check.py"
   },
   "dependencies": {
-    "astro": "^5.7.0"
+    "astro": "^7.4.14"
   }
 }

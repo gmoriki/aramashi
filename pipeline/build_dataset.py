@@ -331,6 +331,11 @@ def main() -> None:
         if has_detailed:
             enriched = json.loads(e_path.read_text(encoding="utf-8"))
             enriched_at = enriched.get("enrichedAt") or None
+            enriched_hash = enriched.get("contentHash") or None
+            raw_hash = m.get("contentHash") or None
+            # curated かどうかに関わらず、根拠ハッシュが変化していれば要再確認(summaryStale)として検知する
+            summary_stale = bool(enriched_hash and raw_hash and enriched_hash != raw_hash)
+            primary_verification = enriched.get("primarySourceVerification")
             phase = enriched.get("phase") if enriched.get("phase") in valid_phases else sources["phases"][0]
             themes = [t for t in enriched.get("themes", []) if t in valid_themes] or infer_archive_themes(m, council_cfg, valid_themes)
             headline = enriched.get("headline") or build_archive_headline(m)
@@ -343,6 +348,10 @@ def main() -> None:
             doc_notes_by_title = {n.get("title"): n.get("note", "") for n in enriched.get("documentNotes", []) if n.get("title")}
         else:
             enriched_at = None
+            enriched_hash = None
+            raw_hash = m.get("contentHash") or None
+            summary_stale = False
+            primary_verification = None
             phase = ""
             themes = infer_archive_themes(m, council_cfg, valid_themes)
             headline = m.get("headline") or build_archive_headline(m)
@@ -394,6 +403,12 @@ def main() -> None:
                 "headline": headline,
                 "hasDetailedSummary": has_detailed,
                 "enrichedAt": enriched_at,
+                "summaryStale": summary_stale,
+                "sourceContentHash": raw_hash,
+                "enrichedContentHash": enriched_hash,
+                "primarySourceVerification": primary_verification,
+                "lastCheckedAt": m.get("lastCheckedAt"),
+                "lastAttemptedAt": m.get("lastAttemptedAt"),
                 "summary": summary,
                 "phase": phase,
                 "departments": departments,

@@ -10,9 +10,9 @@
     "note": "パブリック・コメントRSSは直近新着のみ配信されるため、日次収集による蓄積データです。最新・網羅確認は必ずe-Gov公式ページをご確認ください。"
   },
   "stats": {
-    "publicCommentCount": 1,
+    "publicCommentCount": 0,
     "openPublicCommentCount": 0,
-    "resultPublicCommentCount": 1,
+    "resultPublicCommentCount": 0,
     "lawCount": 6,
     "totalRevisionsCaptured": 45
   },
@@ -21,28 +21,12 @@
       "openFeedCount": 13,
       "resultFeedCount": 15,
       "newMatched": 0,
+      "prunedByFilter": 1,
       "errors": []
     },
     "lawErrors": []
   },
-  "publicComments": [
-    {
-      "url": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCM1040&id=185001513&Mode=1",
-      "title": "デジタルな形態を含む教科書の発行・採択等に関する指針の策定に向けて(素案)に関する意見募集(パブリックコメント)の結果について",
-      "description": "結果の公示日:2026/12/02<br/>案の公示日:2026/10/23<br/>受付締切日時:2026/11/08 23:59<br/>命令等の公布日:<br/>提出意見数:6487<br/>カテゴリー:教育<br/>問合せ先(所管省庁・部局名等):文部科学省初等中等教育局教科書課 \n電話:03-5253-4111(内線2576)<br/>",
-      "creator": "",
-      "status": "result",
-      "publishedAt": "2026-12-01T15:00:Z",
-      "firstSeenAt": "2026-12-05T16:13:54+09:00",
-      "lastSeenAt": "2026-12-05T16:13:54+09:00",
-      "matchedKeywords": [
-        "文部科学"
-      ],
-      "themes": [
-        "ax-generative-ai"
-      ]
-    }
-  ],
+  "publicComments": [],
   "laws": [
     {
       "lawId": "331M50000080028",

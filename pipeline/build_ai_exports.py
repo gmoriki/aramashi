@@ -107,6 +107,23 @@ def write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def summary_status_label_ja(m: dict) -> str:
+    if not m.get("hasDetailedSummary"):
+        return "なし（公式議題と配付資料リンクのみ）"
+    verification = m.get("primarySourceVerification")
+    has_verification = isinstance(verification, dict) and verification.get("verified") is True and bool(verification.get("verifiedAt"))
+    # 根拠データの更新検知（summaryStale）を過去の照合記録より優先して表示する
+    if m.get("summaryStale"):
+        if has_verification:
+            return f"あり（AI補助・編集による二次整理／根拠データ更新により要再確認・前回照合: {verification['verifiedAt']}）"
+        return "あり（AI補助・編集による二次整理／根拠データ更新により要再確認）"
+    if has_verification:
+        by = verification.get("verifiedBy") or "編集確認"
+        scope = f" / 範囲: {verification['scope']}" if verification.get("scope") else ""
+        return f"あり（二次整理・一次資料照合済: {by} / {verification['verifiedAt']}{scope}）"
+    return "あり（AI補助・編集による二次整理／一次資料は同梱URLで要確認）"
+
+
 def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin: str, base_path: str) -> str:
     is_detailed = bool(m.get("hasDetailedSummary"))
     theme_titles = [theme_by_slug[s]["title"] for s in m.get("themes", []) if s in theme_by_slug]
@@ -123,7 +140,7 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
         f"- 出典アーカイブ: {source_archive_label_ja(m.get('sourceArchive'))}",
         f"- 政策テーマ: {' / '.join(theme_titles) if theme_titles else '未分類'}",
         f"- 編集上の局面目安: {m.get('phase') or '過去アーカイブ（局面付与なし）'}",
-        f"- 編集要約の有無: {'あり（AI補助・一次資料確認済みの二次整理）' if is_detailed else 'なし（公式議題と配付資料リンクのみ）'}",
+        f"- 編集要約の有無: {summary_status_label_ja(m)}",
     ]
     if m.get("departments"):
         lines.append(f"- 関連部署目安: {', '.join(m['departments'])}")
@@ -176,7 +193,7 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
         lines.extend(["", f"## 公式配付資料一覧（{len(m['documents'])}件・原本直リンク）"])
         for d in m["documents"]:
             size_part = f" ({d['size']})" if d.get("size") else ""
-            note_part = f" — {d['note']}" if d.get("note") else ""
+            note_part = f" — 編集メモ: {d['note']}" if d.get("note") else ""
             lines.append(f"- [{d['title']}]({d['url']}){size_part}{note_part}")
 
     if m.get("referenceLinks"):
@@ -261,7 +278,13 @@ def render_regulatory_markdown(reg: dict, site_origin: str, base_path: str) -> s
         lines.append("- 現在蓄積されている高等教育関連案件はありません。")
     else:
         for p in pcms:
-            st = "意見募集中" if p.get("status") == "open" else "結果公示"
+            st_map = {
+                "open": "意見募集中",
+                "closed": "募集終了（結果公示前）",
+                "status_unconfirmed": "状態未確認（公式ページ要確認）",
+                "result": "結果公示",
+            }
+            st = st_map.get(p.get("status") or "", "状態未確認（公式ページ要確認）")
             dt = (p.get("publishedAt") or p.get("firstSeenAt") or "")[:10]
             lines.append(f"- [{st} / {dt}] [{p.get('title', '')}]({p.get('url', '')})")
 

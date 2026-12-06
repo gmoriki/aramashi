@@ -13,14 +13,14 @@
 
 - **5つの所管グループ・49会議体**（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会）
 - **2,376会議・12,836公式配付資料リンク**（2001年〜現在、国立国会図書館 WARP 862件・国会会議録検索 API 925件を含む）
-- **6つの政策テーマ × 7つの大学部署**へ横断整理し、直近の主要会議（43回）には要点・前回からの変化（`diffFromPrevious`）・確認しておきたい実務を添付
+- **6つの政策テーマ × 7つの大学部署**へ横断整理し、直近の主要会議（55回・最新件数は [index.json](https://aramashi.app/api/v1/index.json) 参照）には要点・前回からの変化（`diffFromPrevious`）・確認しておきたい実務を添付
 - **疎結合の制度化トラッカー**: e-Gov パブリック・コメントの日次蓄積と、大学設置基準・学校教育法施行規則など主要6法令の改正履歴（e-Gov 法令 API v2）
 
 ---
 
 ## AI・MCP から直接参照する
 
-手元の AI（Claude Desktop / Claude Code / Antigravity / Cursor 等）へ接続すると、自大学の非公開規程・計画書を外部へアップロードせずに、最新の高等教育政策動向と公式一次資料 URL を引きながら照合できます。
+手元の AI（Claude Desktop / Claude Code / Antigravity / Cursor 等）へ接続すると、自大学の規程・計画書をあらまし側へアップロードすることなく、最新の高等教育政策動向と公式一次資料 URL を引きながら照合できます。なお、接続先 AI における推論時のデータ送信や学習利用の扱いは、利用する AI サービスの契約・学内規程に従ってください（外部送信自体を避けるにはローカル推論環境が必要です）。
 
 ### 1. リモート MCP サーバー（おすすめ・インストール不要）
 
@@ -30,7 +30,7 @@ Streamable HTTP 対応の読み取り専用 MCP サーバーを `https://aramash
 - **Claude Code**: `claude mcp add --transport http aramashi https://aramashi.app/mcp`
 - **Cursor 等**: `{ "mcpServers": { "aramashi": { "url": "https://aramashi.app/mcp" } } }`
 
-オフライン環境やローカルの自前データで使いたい場合は、外部 npm 依存ゼロのローカル stdio MCP サーバー（Node.js 18+）も引き続き利用できます。詳細なツール一覧（7ツール・階層リソース）は [mcp/README.md](mcp/README.md) または [https://aramashi.app/about/#ai](https://aramashi.app/about/#ai) を参照してください。
+オフライン環境やローカルの自前データで使いたい場合は、外部 npm 依存ゼロのローカル stdio MCP サーバー（Node.js 18+）も引き続き利用できます。`git clone` 直後のオフライン環境で Markdown リソースを含め静的配信物を一括生成したい場合は `python3 pipeline/build_ai_exports.py` を実行してください（未生成でも主要リソースは `src/data/dataset.json` からフォールバック生成されます）。詳細なツール一覧（7ツール・階層リソース）は [mcp/README.md](mcp/README.md) または [https://aramashi.app/about/#ai](https://aramashi.app/about/#ai) を参照してください。
 
 ```bash
 git clone https://github.com/gmoriki/aramashi.git
@@ -52,7 +52,7 @@ git clone https://github.com/gmoriki/aramashi.git
 
 ### 2. 静的 AI エンドポイント・Content Negotiation（認証不要・CORS 許可・UTF-8）
 
-通常の会議ページ（`/meetings/{id}/`）やテーマページ（`/themes/{slug}/`）、トップページ等へ `Accept: text/markdown` ヘッダ付きでアクセスするか、末尾を `.md` にすると対応するクリーン Markdown が返ります。
+`Accept: text/markdown` ヘッダ付きで `/`・`/themes/`・`/themes/{slug}/`・`/meetings/{id}/`・`/regulatory/` へアクセスすると対応するクリーン Markdown が返ります。また、末尾 `.md` のショートカット URL は会議ページ（`/meetings/{id}.md`）とテーマページ（`/themes/{slug}.md`）に対応しています（`/about.md` 等の解説ページは非対応）。
 
 | パス | 内容 |
 | :--- | :--- |
