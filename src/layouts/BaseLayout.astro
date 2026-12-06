@@ -33,7 +33,7 @@ const lastCollectedLabel = formatDateTimeShort(recentUpdates?.collectedAt || dat
 const updateDays = (recentUpdates?.days || []).slice(0, 3);
 const recentHeldMeetings = (recentUpdates?.recentMeetings || []).slice(0, 4);
 const daily14 = recentUpdates?.daily14 || [];
-const daily14Max = Math.max(1, ...daily14.map((d) => d.enrichedCount + d.meetingCount));
+const daily14Max = Math.max(1, ...daily14.map((d) => d.meetingCount));
 const latestDayCount = updateDays[0]?.count || 0;
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
 const ogImageUrl = new URL(withBase('/og.png'), siteOrigin).toString();
@@ -124,6 +124,21 @@ const siteJsonLd = {
             localStorage.removeItem('mitooshi:prefs:v1');
           }
         }
+        let initialIsTimeline = false;
+        if (workspaceChrome) {
+          const sp = new URLSearchParams(window.location.search);
+          const vp = sp.get('view');
+          const h = window.location.hash;
+          if (h === '#visuals' || h.startsWith('#vg-plate-') || vp === 'visuals') {
+            initialIsTimeline = false;
+          } else if (h === '#archive' || vp === 'archive' || h === '#feed' || vp === 'feed') {
+            initialIsTimeline = false;
+          } else if (h === '#timeline' || vp === 'timeline') {
+            initialIsTimeline = true;
+          } else {
+            initialIsTimeline = !window.matchMedia('(max-width: 767px)').matches;
+          }
+        }
         if (raw) {
           const p = JSON.parse(raw);
           if (p.theme === 'dark' || p.theme === 'light') {
@@ -132,9 +147,15 @@ const siteJsonLd = {
           if (p.density === 'compact' || p.density === 'comfortable') {
             document.documentElement.setAttribute('data-density', p.density);
           }
-          if (workspaceChrome && typeof p.sidebarCollapsed === 'boolean') {
-            document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
+          if (workspaceChrome) {
+            if (initialIsTimeline) {
+              document.documentElement.setAttribute('data-sidebar', 'collapsed');
+            } else if (typeof p.sidebarCollapsed === 'boolean') {
+              document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
+            }
           }
+        } else if (workspaceChrome && initialIsTimeline) {
+          document.documentElement.setAttribute('data-sidebar', 'collapsed');
         }
       } catch {}
     </script>
@@ -158,13 +179,14 @@ const siteJsonLd = {
               <button
                 type="button"
                 id="sb-collapse-btn"
-                class="sb-icon-btn"
-                title="サイドバーを閉じる (⌘\)"
-                aria-label="サイドバーを閉じる"
+                class="sb-icon-btn sb-toggle-tip sb-toggle-tip-right"
+                data-tooltip="メニューを閉じる  Ctrl+B"
+                aria-label="メニューを閉じる"
               >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.35" />
-                  <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.35" />
+                <svg class="sb-panel-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect class="sb-panel-fill" x="2" y="2.5" width="4" height="11" rx="1" />
+                  <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.4" />
                 </svg>
               </button>
             </div>
@@ -427,17 +449,17 @@ const siteJsonLd = {
                 <button
                   type="button"
                   id="sb-expand-btn"
-                  class="sb-expand-btn"
-                  title="サイドバーを開く (⌘\)"
-                  aria-label="サイドバーを開く"
+                  class="sb-expand-btn sb-toggle-tip"
+                  data-tooltip="メニューを開く  Ctrl+B"
+                  aria-label="メニューを開く"
                   aria-controls="app-sidebar"
                   aria-expanded={workspaceChrome ? 'true' : 'false'}
                 >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <svg class="sb-panel-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect class="sb-panel-fill" x="2" y="2.5" width="4" height="11" rx="1" />
                     <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4" />
                     <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.4" />
                   </svg>
-                  <span class="sb-expand-label">サイドバー</span>
                 </button>
 
                 <a href={withBase('/?lp=1')} class="brand app-topbar-brand">
@@ -574,26 +596,22 @@ const siteJsonLd = {
                         <div class="updates-mini-viz">
                           <div class="updates-spark-block">
                             <div class="updates-spark-head">
-                              <span class="updates-spark-label">直近14日の動き</span>
-                              <span class="updates-spark-legend">
-                                <span><i class="updates-leg-dot is-ai"></i>要点追加</span>
-                                <span><i class="updates-leg-dot is-hold"></i>会議開催</span>
+                              <span class="updates-spark-label">直近14日の会議開催</span>
+                              <span class="updates-spark-legend tabular">
+                                <span>計 {daily14.reduce((a, d) => a + d.meetingCount, 0)}件</span>
                               </span>
                             </div>
-                            <div class="updates-spark-bars" role="img" aria-label="直近14日間の要点追加と会議開催数の推移">
+                            <div class="updates-spark-bars" role="img" aria-label="直近14日間の会議開催数の推移">
                               {daily14.map((d) => {
-                                const total = d.enrichedCount + d.meetingCount;
-                                const hHold = d.meetingCount > 0 ? Math.max(14, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
-                                const hAi = d.enrichedCount > 0 ? Math.max(18, Math.round((d.enrichedCount / daily14Max) * 100)) : 0;
+                                const hHold = d.meetingCount > 0 ? Math.max(20, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
                                 return (
                                   <span
                                     class="updates-spark-col"
-                                    title={`${d.date}: 要点追加 +${d.enrichedCount}件 / 開催 ${d.meetingCount}件`}
+                                    title={`${d.date}開催: ${d.meetingCount}件`}
                                   >
                                     <span class="updates-spark-stack">
-                                      {hAi > 0 && <span class="updates-spark-seg is-ai" style={`height:${Math.min(100, hAi)}%;`}></span>}
                                       {hHold > 0 && <span class="updates-spark-seg is-hold" style={`height:${Math.min(100, hHold)}%;`}></span>}
-                                      {total === 0 && <span class="updates-spark-seg is-zero"></span>}
+                                      {d.meetingCount === 0 && <span class="updates-spark-seg is-zero"></span>}
                                     </span>
                                   </span>
                                 );
@@ -612,7 +630,7 @@ const siteJsonLd = {
                       {updateDays.length > 0 && (
                         <div class="updates-pop-section">
                           <div class="updates-pop-sec-head">
-                            <span class="updates-pop-sec-label">要点まとめの追加</span>
+                            <span class="updates-pop-sec-label">サイト更新ログ（直近の解説追加）</span>
                             {latestDayCount > 0 && <span class="updates-pop-sec-badge tabular">最新 +{latestDayCount}件</span>}
                           </div>
                           {updateDays.map((day, idx) => {
@@ -845,9 +863,23 @@ const siteJsonLd = {
         syncSidebarInert();
         drawerMq.addEventListener('change', syncSidebarInert);
 
-        sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false));
-        sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true));
-        sbBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+        sbCollapseBtn?.addEventListener('click', () => {
+          setSidebarOpen(false, true);
+          window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: false } }));
+        });
+        sbExpandBtn?.addEventListener('click', () => {
+          setSidebarOpen(true, true);
+          window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: true } }));
+        });
+        sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
+
+        window.addEventListener('aramashi-sidebar-set', (e) => {
+          if (drawerMq.matches) return;
+          const detail = e instanceof CustomEvent ? e.detail : null;
+          if (!detail || typeof detail.open !== 'boolean') return;
+          if (isSidebarOpen() === detail.open) return;
+          setSidebarOpen(detail.open, Boolean(detail.persist));
+        });
 
         sidebarEl.addEventListener('click', (e) => {
           const target = e.target instanceof Element ? e.target : null;
@@ -869,9 +901,18 @@ const siteJsonLd = {
         });
 
         document.addEventListener('keydown', (e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+          const active = document.activeElement;
+          const isTyping =
+            active &&
+            (active.tagName === 'INPUT' ||
+              active.tagName === 'TEXTAREA' ||
+              active.tagName === 'SELECT' ||
+              (active instanceof HTMLElement && active.isContentEditable));
+          if (!isTyping && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
             e.preventDefault();
-            setSidebarOpen(!isSidebarOpen());
+            const nextOpen = !isSidebarOpen();
+            setSidebarOpen(nextOpen, true);
+            window.dispatchEvent(new CustomEvent('aramashi-sidebar-manual-toggle', { detail: { open: nextOpen } }));
             return;
           }
           if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {

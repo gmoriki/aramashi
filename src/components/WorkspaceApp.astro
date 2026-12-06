@@ -320,7 +320,7 @@ const payload = {
         <div class="shortcut-grid tabular">
           <span><kbd>1</kbd> フィード / <kbd>2</kbd> 線表 / <kbd>3</kbd> 一覧表 / <kbd>4</kbd> 図解</span>
           <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
-          <span><kbd>⌘\</kbd> サイドバー開閉</span>
+          <span><kbd>Ctrl+B</kbd> メニュー開閉</span>
           <span><kbd>[</kbd> <kbd>]</kbd> 時間軸移動</span>
           <span><kbd>T</kbd> 今日へ</span>
           <span><kbd>D</kbd> 外観切替 / <kbd>⌘,</kbd> 設定</span>
@@ -1804,10 +1804,56 @@ const payload = {
     }
   }
 
+  let prevRenderedView: string | null = null;
+  let sidebarAutoCollapsedForTimeline = false;
+
+  function readStoredSidebarCollapsed(): boolean {
+    try {
+      const raw = localStorage.getItem('aramashi:prefs:v1') ?? localStorage.getItem('mitooshi:prefs:v1');
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.sidebarCollapsed === true;
+    } catch {
+      return false;
+    }
+  }
+
+  window.addEventListener('aramashi-sidebar-manual-toggle', () => {
+    sidebarAutoCollapsedForTimeline = false;
+  });
+
+  function syncSidebarForView(nextView: string) {
+    if (nextView === prevRenderedView) return;
+    const prevView = prevRenderedView;
+    prevRenderedView = nextView;
+
+    if (prevView === null) {
+      if (nextView === 'timeline') {
+        if (!readStoredSidebarCollapsed()) {
+          sidebarAutoCollapsedForTimeline = true;
+        }
+        window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: false, persist: false } }));
+      }
+      return;
+    }
+
+    if (nextView === 'timeline') {
+      const isCurrentlyOpen = document.documentElement.getAttribute('data-sidebar') !== 'collapsed';
+      if (isCurrentlyOpen) {
+        sidebarAutoCollapsedForTimeline = true;
+        window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: false, persist: false } }));
+      }
+    } else if (prevView === 'timeline' && sidebarAutoCollapsedForTimeline) {
+      sidebarAutoCollapsedForTimeline = false;
+      window.dispatchEvent(new CustomEvent('aramashi-sidebar-set', { detail: { open: true, persist: false } }));
+    }
+  }
+
   function render() {
     if (needsHistoricalArchive()) {
       ensureArchiveLoaded(() => render());
     }
+    syncSidebarForView(state.view);
     renderCouncilNav();
     renderActiveFilterChips();
     syncFilterPopoverUi();

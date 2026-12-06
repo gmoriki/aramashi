@@ -8489,8 +8489,87 @@ html[data-theme='dark'] .vg-u-sample-chip.is-ai strong {
 }
 
 .vg-u-sample-chip.is-hold strong {
-  color: var(--accent);
+  color: var(--ink-1);
   margin-right: 4px;
+}
+
+.vg-u-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+
+.vg-u-week-row {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-1);
+  border-radius: var(--r-sm, 6px);
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: 108px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.vg-u-week-row:hover,
+.vg-u-week-row[data-active='true'] {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+.vg-u-week-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.vg-u-week-row[data-active='true'] .vg-u-week-label {
+  color: var(--ink-1);
+  font-weight: 700;
+}
+
+.vg-u-week-track {
+  display: block;
+  height: 14px;
+  background: color-mix(in srgb, var(--ink-1) 8%, transparent);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.vg-u-week-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 180ms var(--ease);
+}
+
+.vg-u-week-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-1);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vg-u-chip-date {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-right: 6px;
+}
+
+.vg-u-chip-head {
+  color: var(--ink-2);
 }
 
 .vg-u-cov-list {
@@ -9273,32 +9352,76 @@ html[data-theme='dark'] .theme-ico-moon {
   display: none;
 }
 
-/* High-affordance Expand Button when sidebar is collapsed */
+/* Quiet Icon-Only Sidebar Toggle Button (AI-app style) */
 .sb-expand-btn {
+  width: 32px;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-1);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
   border-radius: var(--r-sm);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  justify-content: center;
   cursor: pointer;
-  font-family: inherit;
   flex-shrink: 0;
-  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .sb-expand-btn:hover {
   background: var(--brand-soft);
-  border-color: var(--brand-border);
   color: var(--brand);
 }
 .sb-expand-btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.sb-panel-ico .sb-panel-fill {
+  fill: transparent;
+  transition: fill var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.sb-expand-btn:hover .sb-panel-ico .sb-panel-fill,
+.sb-icon-btn:hover .sb-panel-ico .sb-panel-fill {
+  fill: currentColor;
+  opacity: 0.22;
+}
+
+/* Crisp hover tooltip for sidebar toggle buttons */
+.sb-toggle-tip {
+  position: relative;
+}
+@media (hover: hover) {
+  .sb-toggle-tip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: calc(100% + 7px);
+    background: var(--dock-solid);
+    color: var(--dock-fg);
+    border: 1px solid var(--dock-border);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+    transition: opacity 120ms var(--ease), transform 120ms var(--ease);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    z-index: 60;
+  }
+  .sb-toggle-tip-right::after {
+    left: auto;
+    right: 0;
+  }
+  .sb-toggle-tip:hover::after,
+  .sb-toggle-tip:focus-visible::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .app-topbar-brand {
@@ -9509,9 +9632,6 @@ html[data-sidebar='open'] .app-topbar-divider {
     height: 36px;
     padding: 0;
     justify-content: center;
-  }
-  .sb-expand-label {
-    display: none;
   }
 
   .app-topbar-brand,
