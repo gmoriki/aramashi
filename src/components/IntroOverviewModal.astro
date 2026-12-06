@@ -1126,9 +1126,6 @@ const aboutHref = withBase('/about/');
 
     window.addEventListener('open-aramashi-intro', openModal);
 
-    const sbIntroBtn = document.getElementById('sb-intro-btn');
-    sbIntroBtn?.addEventListener('click', openModal);
-
     // Auto-show on first visit unless opted out or deep-linked; force-open with ?intro=1
     const sp = new URLSearchParams(window.location.search);
     const forceIntro = sp.get('intro') === '1';

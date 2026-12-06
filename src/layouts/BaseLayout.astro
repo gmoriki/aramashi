@@ -405,28 +405,6 @@ const siteJsonLd = {
                 <span class="sb-item-text">テーマ一覧</span>
               </a>
 
-              {workspaceChrome ? (
-                <button
-                  type="button"
-                  id="sb-intro-btn"
-                  class="sb-nav-item"
-                >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
-                    <path d="M6.75 6.1L10.25 8L6.75 9.9V6.1Z" fill="currentColor" />
-                  </svg>
-                  <span class="sb-item-text">「あらまし」とは何か</span>
-                </button>
-              ) : (
-                <a href={withBase('/timeline/?intro=1')} class="sb-nav-item">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
-                    <path d="M6.75 6.1L10.25 8L6.75 9.9V6.1Z" fill="currentColor" />
-                  </svg>
-                  <span class="sb-item-text">「あらまし」とは何か</span>
-                </a>
-              )}
-
               <a
                 href={withBase('/about/')}
                 class="sb-nav-item"
