@@ -24,6 +24,9 @@ const groupsWithCouncils = dataset.councilGroups.map((group) => {
 const mcpEndpointUrl = 'https://aramashi.app/mcp';
 const llmsTxtUrl = 'https://aramashi.app/llms.txt';
 const skillInstallCmd = 'npx skills add gmoriki/aramashi';
+const githubRepoUrl = 'https://github.com/gmoriki/aramashi';
+const githubMcpUrl = 'https://github.com/gmoriki/aramashi/blob/main/mcp/README.md';
+const githubSkillUrl = 'https://github.com/gmoriki/aramashi/blob/main/skills/aramashi/SKILL.md';
 
 const snippetClaudeCode = `claude mcp add --transport http aramashi ${mcpEndpointUrl}`;
 const snippetCursorJson = `{
@@ -33,24 +36,31 @@ const snippetCursorJson = `{
     }
   }
 }`;
-const snippetCurl = `# 1. リモート MCP のツール一覧を確認（Streamable HTTP / JSON-RPC 2.0）
+const snippetCurl = `# リモート MCP のツール一覧を確認（Streamable HTTP / JSON-RPC 2.0）
 curl -sS -X POST ${mcpEndpointUrl} \\
   -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
-# 2. 同じページURLから Markdown を直接取得（Content Negotiation）
+# 同じページ URL から Markdown を直接取得（Content Negotiation）
 curl -sS -H "Accept: text/markdown" https://aramashi.app/meetings/shitsu-hosho-13/`;
-const snippetLocalStdio = `{
-  "mcpServers": {
-    "aramashi": {
-      "command": "node",
-      "args": ["/path/to/aramashi/mcp/server.mjs"],
-      "env": {
-        "ARAMASHI_API_BASE": "https://aramashi.app/api/v1"
-      }
-    }
-  }
-}`;
+
+const aiQuickEntries = [
+  {
+    label: 'リモート MCP',
+    note: '推奨・認証不要・読取専用',
+    value: mcpEndpointUrl,
+  },
+  {
+    label: 'llms.txt',
+    note: 'チャット欄へ URL を渡す',
+    value: llmsTxtUrl,
+  },
+  {
+    label: 'Agent Skill',
+    note: '調査・照合の作法を導入',
+    value: skillInstallCmd,
+  },
+];
 
 const mcpTools = [
   { name: 'get_overview', role: '全体統計・全6テーマの現在局面と次回節目・49会議体・直近会議を一括取得' },
@@ -73,7 +83,7 @@ const aiEndpoints = [
 
 <BaseLayout
   title="あらましについて"
-  description={`${dataset.site.title}の概要、対象会議体（${dataset.councils.length}会議体）、リモートMCP・llms.txt・静的APIによるAI接続ガイド。`}
+  description={`${dataset.site.title}の概要、教職員向けの使い方、リモートMCP・llms.txt・静的APIによるAI接続ガイド、収録している${dataset.councils.length}会議体と出典。`}
   currentPath="/about/"
 >
   <main class="about-page-root">
@@ -82,8 +92,8 @@ const aiEndpoints = [
       <div class="about-hero-inner">
         <div class="about-hero-bar">
           <a class="about-hero-back" href={withBase('/timeline/')}>← 年表へ</a>
-          <span class="about-beta-tag" aria-label="オープンベータ版">
-            <span class="about-beta-code">OPEN BETA</span>
+          <span class="about-beta-note">
+            <span class="about-beta-sq" aria-hidden="true"></span>
             <span>オープンベータ版</span>
           </span>
         </div>
@@ -110,7 +120,7 @@ const aiEndpoints = [
           <div class="about-hero-copy" id="about-identity-tap">
             <h1 class="about-hero-title">{dataset.site.title}について</h1>
             <p class="about-hero-lead">
-              散らばる国の公開資料を、人と AI のためのひとつの年表へ。中央教育審議会・文部科学省の検討会・科学技術・学術審議会・国立大学法人評価委員会に加え、内閣府（CSTI）・内閣官房・財務省・国会の公開資料を{minYear}年から時系列で集約した高等教育政策ログです。現在はオープンベータ版として公開しており、収録範囲や AI 連携仕様を継続的に改善しています。
+              中央教育審議会・文部科学省の検討会・科学技術・学術審議会・国立大学法人評価委員会に加え、内閣府（CSTI）・内閣官房・財務省・国会の公開資料を{minYear}年から時系列に集約した高等教育政策ログです。人と AI の双方が審議の流れをつかみ、公式の一次資料へ迷わずたどり着けるように整理しています。
             </p>
           </div>
         </div>
@@ -133,86 +143,297 @@ const aiEndpoints = [
     </section>
 
     <div class="detail-shell detail-shell-wide about-page about-body">
-      <!-- Dual Audience Switcher: Human vs AI -->
-      <div class="about-mode-wrap" id="ai">
-        <div class="about-mode-tabs" role="tablist" aria-label="利用モード切替">
-          <button
-            type="button"
-            class="about-mode-tab is-active"
-            id="tab-human"
-            role="tab"
-            aria-selected="true"
-            aria-controls="panel-human"
-            data-about-mode="human"
-          >
-            <span class="about-mode-tab-kicker">FOR HUMANS</span>
-            <span class="about-mode-tab-title">人が使う</span>
-            <span class="about-mode-tab-desc">ブラウザで年表・図解・公式資料を追う</span>
-          </button>
-
-          <button
-            type="button"
-            class="about-mode-tab"
-            id="tab-ai"
-            role="tab"
-            aria-selected="false"
-            aria-controls="panel-ai"
-            data-about-mode="ai"
-          >
-            <span class="about-mode-tab-kicker">FOR AI &amp; DEVELOPERS</span>
-            <span class="about-mode-tab-title">AI が使う</span>
-            <span class="about-mode-tab-desc">リモート MCP・llms.txt・API で直接繋ぐ</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Shared Interactive Flow Diagram (highlights focus point per active mode) -->
-      <div class="about-shared-diagram">
+      <!-- ACT 2: DIAGRAM-ANCHORED GUIDE (Human / AI Switcher Integrated) -->
+      <div class="about-guide-zone" id="ai">
         <AboutFlowDiagram />
-      </div>
 
-      <!-- PANEL 1: FOR HUMANS -->
-      <section
-        id="panel-human"
-        class="about-mode-panel"
-        role="tabpanel"
-        aria-labelledby="tab-human"
-      >
-        <AboutArchiveMap />
+        <!-- PANEL 1: FOR HUMANS (Detailed Guide for University Staff & Faculty) -->
+        <section
+          id="panel-human"
+          class="about-mode-panel"
+          role="tabpanel"
+          aria-labelledby="tab-human"
+        >
+          <p class="about-mode-lead">
+            国の審議会や検討会は省庁や会議体ごとにページが分かれており、前回の会議から何が変わったのかを業務の合間に追い続けるのは簡単ではありません。あらましは公開資料のありか・審議のつながり・直近の要点を一か所にまとめ、大学の教職員が必要な原本へたどり着きやすくする非公式の補助ツールです。登録やログインは不要で、無料でそのまま使えます。
+          </p>
 
-        <div class="about-chunks">
-          <div class="terms-rows">
-            <section class="terms-row" id="axes">
-              <h2 class="terms-row-key">見方と2つの軸</h2>
+          <!-- 3-Step Workflow for Faculty & Staff -->
+          <ol class="human-steps" aria-label="日々の使い方">
+            <li class="human-step">
+              <div class="human-step-head">
+                <span class="human-step-num tabular" aria-hidden="true">01</span>
+                <h3>新着資料と前回からの変化をつかむ</h3>
+              </div>
+              <p>
+                毎朝4時ごろに公式ページを自動巡回しています。議事録より先に公開された配付資料には琥珀色の目印を付け、直近の主要会議（{fmt(dataset.stats.detailedCount)}回）には要点・前回からの変化・関係部署ごとの確認事項を添えています。
+              </p>
+            </li>
+
+            <li class="human-step">
+              <div class="human-step-head">
+                <span class="human-step-num tabular" aria-hidden="true">02</span>
+                <h3>会議体とテーマの2軸で見比べる</h3>
+              </div>
+              <p>
+                文部科学省や国会などの公式単位（{dataset.councils.length}会議体）で第1回から経緯をたどることも、省庁をまたぐ{dataset.themes.length}つの横断テーマと今後の予定を1本で見渡すこともできます。左サイドバーから担当部署や未確認の会議だけに絞れます。
+              </p>
+            </li>
+
+            <li class="human-step">
+              <div class="human-step-head">
+                <span class="human-step-num tabular" aria-hidden="true">03</span>
+                <h3>判断や引用の前に公式一次資料へ戻る</h3>
+              </div>
+              <p>
+                要点や前回からの変化は膨大な資料のあたりを付けるための二次整理です。原本PDFは再配布せず、各会議ページから文部科学省・国会・WARPの公式URLへ直接移動できます。学内会議の資料作成や規程確認の際は、必ず公式の一次資料をご確認ください。
+              </p>
+            </li>
+          </ol>
+
+          <div class="terms-rows about-guide-rows">
+            <section class="terms-row" id="scenes">
+              <h2 class="terms-row-key">場面ごとの使い方</h2>
               <div class="terms-row-val">
+                <div class="human-scene-grid">
+                  <div class="human-scene">
+                    <h3>教授会・学内会議の前に</h3>
+                    <p>線表で琥珀色の目印（議事録前の新着資料）を開き、前回からの変化と配付資料の論点を短時間で確認します。</p>
+                  </div>
+                  <div class="human-scene">
+                    <h3>担当部署の確認事項を拾う</h3>
+                    <p>左サイドバーの絞り込みから教務・IR・情報・法人経営など7部署の該当会議だけを抽出し、見落としを防ぎます。</p>
+                  </div>
+                  <div class="human-scene">
+                    <h3>制度改正の背景をさかのぼる</h3>
+                    <p>会議体別で表示期間を全期間へ広げ、第1回からの議論や国会答弁、国立国会図書館 WARP の過去資料までたどります。</p>
+                  </div>
+                  <div class="human-scene">
+                    <h3>政策全体の動きを俯瞰する</h3>
+                    <p>テーマ一覧で省庁横断の節目をつかみ、左サイドバーの図解ギャラリーで26年間の審議件数や論点の推移を一望します。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="terms-row" id="axes">
+              <h2 class="terms-row-key">画面の切替と2つの軸</h2>
+              <div class="terms-row-val">
+                <p>
+                  画面下の操作バーから<strong>線表・フィード・一覧表・検索（⌘K）</strong>を1クリックで行き来できます。パソコンでは全体を俯瞰しやすい線表、スマートフォンでは新着順に読みやすいフィードを既定にしています。
+                </p>
                 <div class="about-axes-pair">
                   <div class="about-axis-note">
                     <div class="about-axis-head">
                       <strong>会議体</strong>
-                      <span class="about-axis-tag">公式 · {dataset.councils.length}会議体</span>
+                      <span class="about-axis-tag">公式単位 · {dataset.councils.length}会議体</span>
                     </div>
-                    <p>文部科学省・内閣・国会が設置した公式単位です。左サイドバーや「会議体別」から第1回順に追えます。</p>
+                    <p>文部科学省・内閣・国会が設置した公式の会議体です。左サイドバーや「会議体別」から第1回順に開催履歴と公式資料を追えます。</p>
                   </div>
                   <div class="about-axis-note">
                     <div class="about-axis-head">
                       <strong>テーマ</strong>
                       <span class="about-axis-tag is-editorial">独自整理 · {dataset.themes.length}軸</span>
                     </div>
-                    <p>省庁をまたぐ論点と今後の予定を1本に束ねた編集軸です。4段階の審議段階印も編集目安として添えています。</p>
+                    <p>省庁をまたぐ論点と今後の予定を1本に束ねた編集軸です。4段階の審議局面印と直近要点も、見通しを良くするための編集目安として添えています。</p>
                   </div>
                 </div>
-                <p class="about-chunk-sub">
-                  閲覧は下部の切替バーから<strong>フィード・線表・一覧表</strong>を行き来でき、26年の推移は左サイドバーの<strong>図解ギャラリー</strong>で俯瞰できます。直近の主要会議（{fmt(dataset.stats.detailedCount)}回）には要点・前回からの変化を付記し、それ以前は現行公式ページと国立国会図書館 WARP の一次リンクを収録しています。
-                </p>
-                <div class="about-inline-links">
-                  <a class="text-link" href={withBase('/timeline/')}>年表をひらく →</a>
-                  <a class="text-link" href={withBase('/timeline/?intro=1')}>はじめての線図ガイド →</a>
-                  <a class="text-link" href={withBase('/timeline/?view=visuals')}>図解ギャラリー →</a>
-                  <a class="text-link" href={withBase('/themes/')}>テーマ一覧 →</a>
+                <div class="human-action-bar">
+                  <a class="about-primary-btn" href={withBase('/timeline/')}>
+                    <span>年表をひらく</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                      <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </a>
+                  <div class="about-inline-links human-sub-links">
+                    <a class="text-link" href={withBase('/timeline/?intro=1')}>はじめての線図ガイド →</a>
+                    <a class="text-link" href={withBase('/timeline/?view=visuals')}>図解ギャラリー →</a>
+                    <a class="text-link" href={withBase('/themes/')}>テーマ一覧 →</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- PANEL 2: FOR AI & DEVELOPERS (Clean Documentation Style + GitHub Handoff) -->
+        <section
+          id="panel-ai"
+          class="about-mode-panel"
+          role="tabpanel"
+          aria-labelledby="tab-ai"
+          hidden
+        >
+          <p class="about-mode-lead">
+            手元の AI（Claude・ChatGPT・Gemini・Cursor 等）へ接続すると、自大学の非公開規程や計画書を外部へ送信せずに、{fmt(dataset.stats.meetingCount)}回の高等教育政策ログと公式一次資料 URL を参照しながら照合できます。
+          </p>
+
+          <div class="terms-rows about-guide-rows">
+            <section class="terms-row" id="data">
+              <h2 class="terms-row-key">接続の入口</h2>
+              <div class="terms-row-val">
+                <div class="ai-doc-entries" role="list" aria-label="AI 接続の入口">
+                  {aiQuickEntries.map((entry) => (
+                    <div class="ai-doc-entry" role="listitem">
+                      <div class="ai-doc-entry-meta">
+                        <span class="ai-doc-entry-label">{entry.label}</span>
+                        <span class="ai-doc-entry-note">{entry.note}</span>
+                      </div>
+                      <div class="ai-copy-box">
+                        <code class="ai-copy-val">{entry.value}</code>
+                        <button type="button" class="ai-copy-btn" data-copy-text={entry.value}>コピー</button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
 
+            <section class="terms-row" id="ai-connect">
+              <h2 class="terms-row-key">クイックスタート</h2>
+              <div class="terms-row-val">
+                <div class="ai-client-tabs" role="tablist" aria-label="クライアント別の設定例">
+                  <button type="button" class="ai-client-tab is-active" role="tab" aria-selected="true" data-client-tab="chat">Claude.ai / ChatGPT</button>
+                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="cli">Claude Code</button>
+                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="json">Cursor / JSON</button>
+                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="curl">curl / Markdown</button>
+                </div>
+
+                <div class="ai-client-panel" data-client-panel="chat">
+                  <p>
+                    開発環境がなくても、リモート MCP コネクタ対応のクライアント（Claude.ai・Claude Desktop・ChatGPT 等）の設定画面から次の URL を登録するだけで利用できます。認証は不要です。
+                  </p>
+                  <div class="ai-code-wrap">
+                    <pre class="ai-code-block"><code>{`URL: ${mcpEndpointUrl}
+認証: なし（読み取り専用・公開データのみ）
+
+質問例: 「あらましを使って、質向上・質保証システム部会の最新回と前回からの変化を、公式資料URL付きでまとめて」`}</code></pre>
+                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={mcpEndpointUrl}>URLをコピー</button>
+                  </div>
+                </div>
+
+                <div class="ai-client-panel" data-client-panel="cli" hidden>
+                  <p>Claude Code は次の 1 行で登録できます。</p>
+                  <div class="ai-code-wrap">
+                    <pre class="ai-code-block"><code>{snippetClaudeCode}</code></pre>
+                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetClaudeCode}>コピー</button>
+                  </div>
+                </div>
+
+                <div class="ai-client-panel" data-client-panel="json" hidden>
+                  <p>Cursor や汎用 MCP クライアントの設定ファイルへ次を追記します。</p>
+                  <div class="ai-code-wrap">
+                    <pre class="ai-code-block"><code>{snippetCursorJson}</code></pre>
+                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCursorJson}>コピー</button>
+                  </div>
+                </div>
+
+                <div class="ai-client-panel" data-client-panel="curl" hidden>
+                  <p>
+                    <code>/mcp</code> はステートレスな Streamable HTTP（JSON-RPC 2.0）として応答します。通常の HTML URL へ <code>Accept: text/markdown</code> を付けて取得することもできます。
+                  </p>
+                  <div class="ai-code-wrap">
+                    <pre class="ai-code-block"><code>{snippetCurl}</code></pre>
+                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCurl}>コピー</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="terms-row" id="ai-tools">
+              <h2 class="terms-row-key">提供 MCP ツール（7種）</h2>
+              <div class="terms-row-val">
+                <div class="ai-spec-table" role="table" aria-label="MCP ツール一覧">
+                  {mcpTools.map((t) => (
+                    <div class="ai-spec-row" role="row">
+                      <div class="ai-spec-name" role="cell"><code>{t.name}</code></div>
+                      <div class="ai-spec-desc" role="cell">{t.role}</div>
+                    </div>
+                  ))}
+                </div>
+                <p class="about-chunk-sub ai-resource-note">
+                  階層リソース URI（<code>aramashi://overview.json</code>・<code>aramashi://themes/&#123;slug&#125;.md</code>・<code>aramashi://meetings/&#123;id&#125;.md</code> 等）も提供しています。
+                </p>
+              </div>
+            </section>
+
+            <section class="terms-row" id="ai-endpoints">
+              <h2 class="terms-row-key">公開エンドポイント</h2>
+              <div class="terms-row-val">
+                <div class="ai-spec-table" role="table" aria-label="公開エンドポイント一覧">
+                  {aiEndpoints.map((ep) => (
+                    <div class="ai-spec-row" role="row">
+                      <div class="ai-spec-name" role="cell">
+                        {ep.href ? (
+                          <a class="text-link" href={withBase(ep.href)}><code>{ep.path}</code></a>
+                        ) : (
+                          <code>{ep.path}</code>
+                        )}
+                      </div>
+                      <div class="ai-spec-desc" role="cell">
+                        <span class="ai-spec-fmt">{ep.format}</span>
+                        <span>{ep.desc}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section class="terms-row" id="ai-safety">
+              <h2 class="terms-row-key">負荷と出典の原則</h2>
+              <div class="terms-row-val">
+                <p>
+                  リモート MCP・静的 API・Markdown 応答はいずれも Cloudflare 上の静的生成データのみを参照します。AI が何度検索や比較を行っても、文部科学省や国会等の公式サーバーへ追加リクエストは発生しません（収集は毎朝の定期バッチのみです）。
+                </p>
+                <p>
+                  すべての応答に公式一次資料 URL（<code>officialUrl</code>・<code>materialsUrl</code>・<code>documents[].url</code>）と出典アーカイブ区分を同梱しています。AI 補助の要約と前回変化は二次整理として区別し、学内判断や引用の際は必ず公式一次資料をご確認ください。
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Dedicated GitHub Documentation Handoff -->
+          <aside class="ai-github-handoff" aria-label="GitHub の詳細ドキュメント">
+            <div class="ai-gh-body">
+              <h3 class="ai-gh-title">詳しい仕様・ローカル実行・ソースコードは GitHub で公開しています</h3>
+              <p class="ai-gh-desc">
+                全ツールの引数仕様、審議会 PDF の自前 RAG との違い、オフライン環境向けのローカル stdio MCP サーバー（Node.js 18+・外部依存ゼロ）の設定、Agent Skill（<code>SKILL.md</code>）の全文、および収集パイプラインのコードは GitHub リポジトリにまとめています。
+              </p>
+              <div class="ai-gh-actions">
+                <a class="about-primary-btn" href={githubRepoUrl} target="_blank" rel="noopener noreferrer">
+                  <span>GitHub リポジトリを見る</span>
+                  <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5" /><path d="M9.5 2.5L4 8" /></svg>
+                </a>
+                <div class="about-inline-links ai-gh-links">
+                  <a class="text-link inline-ext-link" href={githubMcpUrl} target="_blank" rel="noopener noreferrer">
+                    <span>MCP 詳細ガイド（mcp/README.md）</span>
+                    <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5" /><path d="M9.5 2.5L4 8" /></svg>
+                  </a>
+                  <a class="text-link inline-ext-link" href={githubSkillUrl} target="_blank" rel="noopener noreferrer">
+                    <span>Agent Skill（SKILL.md）</span>
+                    <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5" /><path d="M9.5 2.5L4 8" /></svg>
+                  </a>
+                  <a class="text-link" href={withBase('/llms.txt')}>llms.txt →</a>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </div>
+
+      <!-- ACT 3: SHARED ARCHIVE & REFERENCE (Always visible for both Humans & AI) -->
+      <div class="about-shared-zone" id="archive">
+        <p class="about-shared-lead">
+          <span class="about-shared-sq" aria-hidden="true"></span>
+          <span>収録データの見取り図と対象会議体は、人がブラウザで見る場合も AI から参照する場合も共通です。</span>
+        </p>
+
+        <AboutArchiveMap />
+
+        <div class="about-chunks">
+          <div class="terms-rows">
             <section class="terms-row" id="councils">
               <h2 class="terms-row-key">収録している会議体</h2>
               <div class="terms-row-val">
@@ -306,237 +527,49 @@ const aiEndpoints = [
                 </div>
               </div>
             </section>
-          </div>
-        </div>
-      </section>
 
-      <!-- PANEL 2: FOR AI & DEVELOPERS -->
-      <section
-        id="panel-ai"
-        class="about-mode-panel"
-        role="tabpanel"
-        aria-labelledby="tab-ai"
-        hidden
-      >
-        <div class="ai-intro">
-          <p class="ai-intro-lead">
-            手元の AI（Claude・ChatGPT・Gemini・Cursor 等）へ接続すると、自大学の非公開規程や計画書を外部へ送信せずに、{fmt(dataset.stats.meetingCount)}件の高等教育政策ログと公式一次資料 URL を引きながら照合できます。
-          </p>
-        </div>
-
-        <!-- 3 Entry Points -->
-        <div class="ai-entry-grid" id="data">
-          <article class="ai-entry-card is-primary">
-            <div class="ai-entry-head">
-              <span class="ai-entry-badge">おすすめ · インストール不要</span>
-              <h3>リモート MCP で繋ぐ</h3>
-            </div>
-            <p class="ai-entry-desc">
-              Streamable HTTP 対応の読み取り専用 MCP サーバーです。クライアント設定に URL を貼るだけで、7つの検索・比較ツールがそのまま使えます。
-            </p>
-            <div class="ai-copy-box">
-              <code class="ai-copy-val">{mcpEndpointUrl}</code>
-              <button type="button" class="ai-copy-btn" data-copy-text={mcpEndpointUrl}>コピー</button>
-            </div>
-          </article>
-
-          <article class="ai-entry-card">
-            <div class="ai-entry-head">
-              <span class="ai-entry-badge">URL を読ませるだけ</span>
-              <h3>llms.txt / Markdown</h3>
-            </div>
-            <p class="ai-entry-desc">
-              チャット欄に URL を渡すか、任意の会議・テーマ URL へ <code>Accept: text/markdown</code>（または末尾 <code>.md</code>）でアクセスするとクリーンな Markdown を返します。
-            </p>
-            <div class="ai-copy-box">
-              <code class="ai-copy-val">{llmsTxtUrl}</code>
-              <button type="button" class="ai-copy-btn" data-copy-text={llmsTxtUrl}>コピー</button>
-            </div>
-          </article>
-
-          <article class="ai-entry-card">
-            <div class="ai-entry-head">
-              <span class="ai-entry-badge">エージェント向け作法</span>
-              <h3>Agent Skill を導入</h3>
-            </div>
-            <p class="ai-entry-desc">
-              前回差分ブリーフ作成・学内規程ギャップ照合・一次資料 URL 併記のルールをまとめたスキルを Claude Code / Codex / Cursor 等へ導入できます。
-            </p>
-            <div class="ai-copy-box">
-              <code class="ai-copy-val">{skillInstallCmd}</code>
-              <button type="button" class="ai-copy-btn" data-copy-text={skillInstallCmd}>コピー</button>
-            </div>
-          </article>
-        </div>
-
-        <!-- Client Setup & Developer Snippets -->
-        <div class="about-chunks">
-          <div class="terms-rows">
-            <section class="terms-row" id="ai-connect">
-              <h2 class="terms-row-key">接続手順・設定例</h2>
+            <section class="terms-row" id="sources">
+              <h2 class="terms-row-key">出典と非公式表示</h2>
               <div class="terms-row-val">
-                <div class="ai-client-tabs" role="tablist" aria-label="クライアント別設定">
-                  <button type="button" class="ai-client-tab is-active" role="tab" aria-selected="true" data-client-tab="chat">Claude.ai / ChatGPT</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="ide">Claude Code / Cursor</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="curl">curl / HTTP</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="stdio">ローカル stdio</button>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="chat">
-                  <p>
-                    開発環境がなくても、リモート MCP コネクタ対応のクライアント（Claude.ai / Claude Desktop / ChatGPT 等）の「カスタムコネクタ / MCP サーバー追加」から、次の URL を登録するだけで使えます。認証は不要です。
-                  </p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{`URL: ${mcpEndpointUrl}
-認証: なし（読み取り専用・公開データのみ）
-
-例: 「あらましを使って、質向上・質保証システム部会の最新回と前回からの変化を、公式資料URL付きでまとめて」`}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={mcpEndpointUrl}>URLをコピー</button>
-                  </div>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="ide" hidden>
-                  <p>Claude Code は 1 行で登録できます。</p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetClaudeCode}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetClaudeCode}>コピー</button>
-                  </div>
-                  <p class="ai-sub-label">Cursor / 汎用 MCP クライアント（JSON 設定）</p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetCursorJson}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCursorJson}>コピー</button>
-                  </div>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="curl" hidden>
-                  <p>
-                    <code>/mcp</code> はステートレスな Streamable HTTP（JSON-RPC 2.0）として動作します。また通常の HTML URL に <code>Accept: text/markdown</code> を付けると対応する Markdown を返します。
-                  </p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetCurl}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCurl}>コピー</button>
-                  </div>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="stdio" hidden>
-                  <p>
-                    オフライン環境や独自に収集したローカルデータを参照したい場合は、リポジトリ同梱の外部依存ゼロ stdio サーバー（Node.js 18+）も引き続き使えます。
-                  </p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetLocalStdio}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetLocalStdio}>コピー</button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="terms-row" id="ai-tools">
-              <h2 class="terms-row-key">提供 MCP ツール（7種）</h2>
-              <div class="terms-row-val">
-                <div class="ai-spec-table" role="table" aria-label="MCP ツール一覧">
-                  {mcpTools.map((t) => (
-                    <div class="ai-spec-row" role="row">
-                      <div class="ai-spec-name" role="cell"><code>{t.name}</code></div>
-                      <div class="ai-spec-desc" role="cell">{t.role}</div>
-                    </div>
-                  ))}
-                </div>
-                <p class="about-chunk-sub">
-                  ツールに加えて、階層リソース（<code>aramashi://overview.json</code>・<code>aramashi://themes/&#123;slug&#125;.md</code>・<code>aramashi://meetings/&#123;id&#125;.md</code> 等）も提供しています。
+                <p>
+                  文部科学省・中央教育審議会その他いかなる行政機関とも無関係の非公式ツールです。公開HTMLと配付資料の参照は政府標準利用規約（CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPI、e-Govの公開情報に基づきます（最終収集：{updatedShort}）。
                 </p>
-              </div>
-            </section>
-
-            <section class="terms-row" id="ai-endpoints">
-              <h2 class="terms-row-key">公開エンドポイント</h2>
-              <div class="terms-row-val">
-                <div class="ai-spec-table" role="table" aria-label="公開エンドポイント一覧">
-                  {aiEndpoints.map((ep) => (
-                    <div class="ai-spec-row" role="row">
-                      <div class="ai-spec-name" role="cell">
-                        {ep.href ? (
-                          <a class="text-link" href={withBase(ep.href)}><code>{ep.path}</code></a>
-                        ) : (
-                          <code>{ep.path}</code>
-                        )}
-                      </div>
-                      <div class="ai-spec-desc" role="cell">
-                        <span class="ai-spec-fmt">{ep.format}</span>
-                        <span>{ep.desc}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <p>
+                  原本PDFの再配布は行わず、すべて公式URLへ直リンクしています。文科省RSS転載およびYouTubeライブ録画・文字起こしは行っていません。外観や既読状態はブラウザ内の <code>localStorage</code> にのみ保存します。
+                </p>
                 <div class="about-inline-links">
-                  <a class="text-link" href={withBase('/llms.txt')}>llms.txt を開く →</a>
-                  <a class="text-link" href={withBase('/llms-full.txt')}>llms-full.txt を開く →</a>
-                  <a class="text-link inline-ext-link" href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer">
-                    <span>GitHub（仕様・ソースコード）</span>
-                    <svg class="ext-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5" /><path d="M9.5 2.5L4 8" /></svg>
-                  </a>
+                  <a class="text-link" href={withBase('/terms/')}>利用規約・プライバシーを見る →</a>
                 </div>
               </div>
             </section>
 
-            <section class="terms-row" id="ai-safety">
-              <h2 class="terms-row-key">官公庁への負荷と出典原則</h2>
+            <section class="terms-row" id="operator">
+              <h2 class="terms-row-key">制作・運営</h2>
               <div class="terms-row-val">
                 <p>
-                  リモート MCP・静的 API・Markdown 応答はいずれも Cloudflare 上の静的生成データのみを参照して応答します。AI が何度検索・比較しても文部科学省や国会等の公式サーバーへ追加リクエストは発生しません（収集は1日1回の定期バッチのみです）。
+                  大学職員向けの生成AI研修・大学の生成AIガイドライン策定に携わる立場から、高等教育政策の一次資料を迷わず追える道具として個人制作・公開しています。
                 </p>
-                <p>
-                  すべての応答には公式一次資料 URL（<code>officialUrl</code> / <code>materialsUrl</code> / <code>documents[].url</code>）と出典アーカイブ区分を同梱しています。AI 補助による要約・前回差分は二次整理として区別し、学内判断や引用の際は必ず公式一次資料をご確認ください。
-                </p>
+                <div class="terms-op-list">
+                  <div class="terms-op-line">
+                    <span class="terms-op-label">制作・運営</span>
+                    <span>森木銀河（gmoriki）</span>
+                  </div>
+                  <div class="terms-op-line">
+                    <span class="terms-op-label">リンク</span>
+                    <span class="terms-op-links">
+                      <a class="text-link" href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">gmoriki.com</a>
+                      <a class="text-link" href="https://note.com/pogohopper8" target="_blank" rel="noopener noreferrer">note</a>
+                      <a class="text-link" href="https://speakerdeck.com/gmoriki" target="_blank" rel="noopener noreferrer">Speaker Deck</a>
+                    </span>
+                  </div>
+                  <div class="terms-op-line">
+                    <span class="terms-op-label">連絡窓口</span>
+                    <a class="text-link tabular" href="mailto:info@gmoriki.com">info@gmoriki.com</a>
+                  </div>
+                </div>
               </div>
             </section>
           </div>
-        </div>
-      </section>
-
-      <!-- SHARED FOOTER REFERENCE (Always visible for both Humans & AI tabs) -->
-      <div class="about-chunks about-shared-footer">
-        <div class="terms-rows">
-          <section class="terms-row" id="sources">
-            <h2 class="terms-row-key">出典と非公式表示</h2>
-            <div class="terms-row-val">
-              <p>
-                文部科学省・中央教育審議会その他いかなる行政機関とも無関係の非公式ツールです。公開HTMLと配付資料の参照は政府標準利用規約（CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPI、e-Govの公開情報に基づきます（最終収集：{updatedShort}）。
-              </p>
-              <p>
-                原本PDFの再配布は行わず、すべて公式URLへ直リンクしています。文科省RSS転載およびYouTubeライブ録画・文字起こしは行っていません。外観や既読状態はブラウザ内の <code>localStorage</code> にのみ保存します。
-              </p>
-              <div class="about-inline-links">
-                <a class="text-link" href={withBase('/terms/')}>利用規約・プライバシーを見る →</a>
-              </div>
-            </div>
-          </section>
-
-          <section class="terms-row" id="operator">
-            <h2 class="terms-row-key">制作・運営</h2>
-            <div class="terms-row-val">
-              <p>
-                大学職員向けの生成AI研修・大学の生成AIガイドライン策定に携わる立場から、高等教育政策の一次資料を迷わず追える道具として個人制作・公開しています。
-              </p>
-              <div class="terms-op-list">
-                <div class="terms-op-line">
-                  <span class="terms-op-label">制作・運営</span>
-                  <span>森木銀河（gmoriki）</span>
-                </div>
-                <div class="terms-op-line">
-                  <span class="terms-op-label">リンク</span>
-                  <span class="terms-op-links">
-                    <a class="text-link" href="https://gmoriki.com/" target="_blank" rel="noopener noreferrer">gmoriki.com</a>
-                    <a class="text-link" href="https://note.com/pogohopper8" target="_blank" rel="noopener noreferrer">note</a>
-                    <a class="text-link" href="https://speakerdeck.com/gmoriki" target="_blank" rel="noopener noreferrer">Speaker Deck</a>
-                  </span>
-                </div>
-                <div class="terms-op-line">
-                  <span class="terms-op-label">連絡窓口</span>
-                  <a class="text-link tabular" href="mailto:info@gmoriki.com">info@gmoriki.com</a>
-                </div>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>
@@ -552,11 +585,11 @@ const aiEndpoints = [
     }
 
     .about-hero-back {
-      font-size: 12px;
-      color: rgba(231, 238, 234, 0.72);
+      font-size: 13px;
+      color: rgba(231, 238, 234, 0.76);
       text-decoration: none;
       letter-spacing: 0.02em;
-      transition: color 120ms ease;
+      transition: color 120ms var(--ease);
     }
 
     .about-hero-back:hover {
@@ -565,184 +598,217 @@ const aiEndpoints = [
       text-underline-offset: 3px;
     }
 
-    .about-shared-diagram {
-      margin-bottom: var(--space-6);
-    }
-
-    .about-beta-tag {
+    .about-beta-note {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      letter-spacing: 0.04em;
+      gap: 7px;
+      font-size: 12.5px;
       color: rgba(231, 238, 234, 0.78);
+      letter-spacing: 0.02em;
     }
 
-    .about-beta-code {
-      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      color: #7cd4ae;
-      border: 1px solid rgba(124, 212, 174, 0.34);
-      border-radius: 3px;
-      padding: 2px 6px;
-      line-height: 1.3;
+    .about-beta-sq {
+      width: 6px;
+      height: 6px;
+      background: #5cc498;
+      flex-shrink: 0;
     }
 
-    .about-mode-wrap {
-      margin-bottom: var(--space-10);
-    }
-
-    .about-mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      background: var(--surface);
-      padding: 4px;
-    }
-
-    .about-mode-tab {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--ink-2);
-      text-align: left;
-      padding: 14px 20px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-    }
-
-    .about-mode-tab:hover:not(.is-active) {
-      background: var(--bg);
-      color: var(--ink-1);
-    }
-
-    .about-mode-tab:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-
-    .about-mode-tab.is-active {
-      background: var(--bg);
-      border-color: var(--brand-border);
-      color: var(--ink-1);
-      box-shadow: 0 1px 2px rgba(11, 31, 22, 0.06);
-    }
-
-    .about-mode-tab-kicker {
-      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--ink-3);
-    }
-
-    .about-mode-tab.is-active .about-mode-tab-kicker {
-      color: var(--brand);
-    }
-
-    .about-mode-tab-title {
-      font-size: 1.0625rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      line-height: 1.35;
-    }
-
-    .about-mode-tab-desc {
-      font-size: 0.8125rem;
-      color: var(--ink-3);
-      line-height: 1.5;
-    }
-
-    .about-mode-tab.is-active .about-mode-tab-desc {
-      color: var(--ink-2);
+    .about-guide-zone {
+      scroll-margin-top: 68px;
     }
 
     .about-mode-panel[hidden] {
       display: none;
     }
 
-    .ai-intro {
-      margin-bottom: var(--space-8);
-    }
-
-    .ai-intro-lead {
-      margin: 0;
-      max-width: 48rem;
-      font-size: 0.9375rem;
-      line-height: 1.8;
+    .about-mode-lead {
+      margin: 0 0 var(--space-8);
+      max-width: 66ch;
+      font-size: var(--text-body);
+      line-height: 1.85;
       color: var(--ink-2);
     }
 
-    .ai-entry-grid {
+    /* Human 3-step open architectural grid (zero nested cards) */
+    .human-steps {
+      list-style: none;
+      margin: 0 0 var(--space-10);
+      padding: var(--space-6) 0 0;
+      border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-4);
-      margin-bottom: var(--space-10);
+      gap: var(--space-6) 0;
     }
 
-    .ai-entry-card {
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
-      padding: var(--space-5);
+    .human-step {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--space-2);
+      padding-right: var(--space-6);
     }
 
-    .ai-entry-card.is-primary {
-      border-color: var(--brand-border);
-      background: var(--surface);
+    .human-step + .human-step {
+      padding-left: var(--space-6);
+      border-left: 1px solid var(--grid-hairline);
     }
 
-    .ai-entry-head {
+    .human-step:last-child {
+      padding-right: 0;
+    }
+
+    .human-step-head {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: baseline;
+      gap: 10px;
     }
 
-    .ai-entry-badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-3);
-      letter-spacing: 0.02em;
-    }
-
-    .ai-entry-card.is-primary .ai-entry-badge {
+    .human-step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
       color: var(--brand);
+      flex-shrink: 0;
     }
 
-    .ai-entry-head h3 {
+    .human-step h3 {
       margin: 0;
-      font-size: 1rem;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink-1);
+      line-height: 1.45;
+    }
+
+    .human-step p {
+      margin: 0;
+      font-size: var(--text-meta);
+      line-height: 1.78;
+      color: var(--ink-2);
+    }
+
+    .about-guide-rows {
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-2);
+    }
+
+    /* Human use-case scenes: clean 2x2 typographic matrix */
+    .human-scene-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-8);
+    }
+
+    .human-scene {
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--grid-hairline);
+    }
+
+    .human-scene h3 {
+      margin: 0 0 6px;
+      font-size: var(--text-meta);
+      font-weight: 700;
+      color: var(--ink-1);
+      line-height: 1.45;
+    }
+
+    .human-scene p {
+      margin: 0 !important;
+      font-size: var(--text-meta) !important;
+      line-height: 1.72 !important;
+      color: var(--ink-2);
+    }
+
+    .human-action-bar {
+      margin-top: var(--space-5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+    }
+
+    .human-sub-links {
+      margin-top: 0;
+    }
+
+    .about-primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--r-sm, 6px);
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: var(--now-fg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 140ms var(--ease);
+    }
+
+    .about-primary-btn:hover {
+      opacity: 0.9;
+    }
+
+    .about-primary-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .about-primary-btn .ext-ico {
+      opacity: 0.9;
+    }
+
+    /* AI Documentation Quick Entry List (replaces marketing 3-card grid) */
+    .ai-doc-entries {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ai-doc-entry {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 8px 20px;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ai-doc-entry:first-child {
+      padding-top: 0;
+    }
+
+    .ai-doc-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .ai-doc-entry-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ai-doc-entry-label {
+      font-size: var(--text-meta);
       font-weight: 700;
       color: var(--ink-1);
     }
 
-    .ai-entry-desc {
-      margin: 0;
-      font-size: 0.84375rem;
-      line-height: 1.68;
-      color: var(--ink-2);
-      flex: 1;
+    .ai-doc-entry-note {
+      font-size: 12px;
+      color: var(--ink-3);
     }
 
     .ai-copy-box {
       display: flex;
       align-items: center;
       gap: 8px;
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      background: var(--bg);
-      padding: 6px 6px 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs, 4px);
+      background: var(--surface);
+      padding: 6px 6px 6px 12px;
       min-width: 0;
     }
 
@@ -754,7 +820,8 @@ const aiEndpoints = [
       border: 0 !important;
       padding: 0 !important;
       background: transparent !important;
-      font-size: 12px !important;
+      font-family: var(--font-mono);
+      font-size: 12.5px !important;
       color: var(--ink-1);
     }
 
@@ -763,19 +830,25 @@ const aiEndpoints = [
       flex-shrink: 0;
       border: 1px solid var(--line-strong);
       border-radius: 3px;
-      background: var(--surface);
+      background: var(--bg);
       color: var(--ink-1);
-      font-size: 11.5px;
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 600;
       padding: 4px 10px;
       cursor: pointer;
-      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+      transition: border-color 120ms var(--ease), background-color 120ms var(--ease), color 120ms var(--ease);
     }
 
     .ai-copy-btn:hover {
       border-color: var(--brand-border);
       background: var(--brand-soft);
       color: var(--brand);
+    }
+
+    .ai-copy-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
 
     .ai-copy-btn.is-copied {
@@ -785,34 +858,36 @@ const aiEndpoints = [
     }
 
     .ai-client-tabs {
-      display: flex;
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
       margin-bottom: var(--space-4);
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
+      padding: 3px;
+      border-radius: var(--r-xs, 4px);
+      background: var(--surface);
+      border: 1px solid var(--line);
     }
 
     .ai-client-tab {
       appearance: none;
       border: 1px solid transparent;
-      border-radius: 4px;
+      border-radius: 3px;
       background: transparent;
       color: var(--ink-2);
+      font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 5px 11px;
       cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      transition: background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
     }
 
     .ai-client-tab:hover:not(.is-active) {
-      background: var(--surface);
       color: var(--ink-1);
     }
 
     .ai-client-tab.is-active {
-      background: var(--brand-soft);
+      background: var(--bg);
       border-color: var(--brand-border);
       color: var(--brand);
     }
@@ -821,27 +896,21 @@ const aiEndpoints = [
       display: none;
     }
 
-    .ai-sub-label {
-      margin: var(--space-4) 0 var(--space-2);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-
     .ai-code-wrap {
       position: relative;
-      margin-top: var(--space-2);
+      margin-top: var(--space-3);
     }
 
     .ai-code-block {
       margin: 0;
-      padding: 14px 86px 14px 16px;
+      padding: 14px 92px 14px 16px;
       border: 1px solid var(--line);
-      border-radius: 4px;
+      border-radius: var(--r-xs, 4px);
       background: var(--surface);
       overflow-x: auto;
+      font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--ink-1);
     }
 
@@ -859,16 +928,21 @@ const aiEndpoints = [
     }
 
     .ai-spec-table {
-      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
     }
 
     .ai-spec-row {
       display: grid;
-      grid-template-columns: 200px minmax(0, 1fr);
+      grid-template-columns: 204px minmax(0, 1fr);
       gap: var(--space-4);
-      padding: 11px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--line);
       align-items: baseline;
+    }
+
+    .ai-spec-row:first-child {
+      padding-top: 0;
     }
 
     .ai-spec-name code {
@@ -877,7 +951,7 @@ const aiEndpoints = [
     }
 
     .ai-spec-desc {
-      font-size: 0.875rem;
+      font-size: var(--text-meta);
       line-height: 1.65;
       color: var(--ink-2);
       display: flex;
@@ -886,39 +960,117 @@ const aiEndpoints = [
     }
 
     .ai-spec-fmt {
-      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       color: var(--ink-3);
     }
 
-    .about-shared-footer {
-      margin-top: var(--space-12);
-      padding-top: var(--space-4);
+    .ai-resource-note {
+      margin-top: var(--space-3);
+    }
+
+    /* Dedicated GitHub Documentation Handoff (single flat surface, no nesting) */
+    .ai-github-handoff {
+      margin-top: var(--space-8);
+      padding: var(--space-6) var(--space-6);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm, 6px);
+      background: var(--surface);
+    }
+
+    .ai-gh-title {
+      margin: 0 0 var(--space-2);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-1);
+      line-height: 1.45;
+    }
+
+    .ai-gh-desc {
+      margin: 0 0 var(--space-5);
+      max-width: 62ch;
+      font-size: var(--text-meta);
+      line-height: 1.78;
+      color: var(--ink-2);
+    }
+
+    .ai-gh-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+    }
+
+    .ai-gh-links {
+      margin-top: 0;
+    }
+
+    /* Shared Foundation Zone (Common to Human & AI) */
+    .about-shared-zone {
+      margin-top: var(--space-16);
+      padding-top: var(--space-12);
       border-top: 1px solid var(--line-strong);
     }
 
+    .about-shared-lead {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin: 0 0 var(--space-6);
+      font-size: var(--text-meta);
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .about-shared-sq {
+      width: 6px;
+      height: 6px;
+      background: var(--brand);
+      flex-shrink: 0;
+      transform: translateY(-2px);
+    }
+
+    .about-shared-zone :global(.about-archive) {
+      margin-top: 0;
+    }
+
     @media (max-width: 900px) {
-      .ai-entry-grid {
+      .human-steps {
         grid-template-columns: 1fr;
+        gap: var(--space-5);
       }
 
+      .human-step,
+      .human-step + .human-step {
+        padding: 0;
+        border-left: none;
+      }
+
+      .human-step + .human-step {
+        padding-top: var(--space-5);
+        border-top: 1px solid var(--grid-hairline);
+      }
+
+      .human-scene-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+      }
+
+      .ai-doc-entry,
       .ai-spec-row {
         grid-template-columns: 1fr;
-        gap: 4px;
+        gap: 6px;
       }
     }
 
     @media (max-width: 640px) {
-      .about-mode-tab {
-        padding: 12px 12px;
+      .ai-github-handoff {
+        padding: var(--space-5);
       }
 
-      .about-mode-tab-title {
-        font-size: 0.9375rem;
-      }
-
-      .about-mode-tab-desc {
-        font-size: 0.75rem;
+      .about-shared-zone {
+        margin-top: var(--space-12);
+        padding-top: var(--space-8);
       }
     }
   </style>
@@ -991,7 +1143,7 @@ const aiEndpoints = [
 
       heroBand?.addEventListener('click', (e) => {
         const t = e.target instanceof Element ? e.target : null;
-        if (!t || t.closest('#about-focus-core, .about-hero-crumb')) return;
+        if (!t || t.closest('#about-focus-core, .about-hero-back')) return;
         if (isTapped) {
           isTapped = false;
           syncState();
@@ -1001,7 +1153,7 @@ const aiEndpoints = [
       syncState();
     }
 
-    // 2. Dual Audience Switcher (Human vs AI)
+    // 2. Integrated Diagram & Guide Mode Switcher (Human vs AI)
     const modeTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-about-mode]'));
     const panelHuman = document.getElementById('panel-human');
     const panelAi = document.getElementById('panel-ai');
@@ -1070,7 +1222,7 @@ const aiEndpoints = [
 
     setAboutMode(detectInitialMode(), false);
 
-    // 3. AI Client Snippet Tabs
+    // 3. AI Client Quickstart Tabs
     const clientTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-client-tab]'));
     const clientPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-client-panel]'));
 
@@ -1104,7 +1256,7 @@ const aiEndpoints = [
             btn.classList.remove('is-copied');
           }, 1600);
         } catch {
-          // Fallback: ignore silently if clipboard is unavailable
+          // Ignore when clipboard API is unavailable
         }
       });
     }

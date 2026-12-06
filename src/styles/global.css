@@ -5623,7 +5623,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   z-index: 1;
   width: min(calc(100% - var(--page-margin) * 2), var(--max-w-editorial));
   margin-inline: auto;
-  padding: 20px 0 36px;
+  padding: 16px 0 28px;
 }
 
 .about-hero-bar {
@@ -5659,9 +5659,9 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 10px auto 0;
-  max-width: 640px;
-  padding: 4px 12px 28px;
+  margin: 6px auto 0;
+  max-width: 680px;
+  padding: 0 12px 22px;
 }
 
 .about-galaxy-btn {
@@ -5669,7 +5669,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 }
 
 .about-galaxy-canvas {
-  width: min(540px, 88vw);
+  width: min(460px, 84vw);
   aspect-ratio: 540 / 236;
   height: auto;
   display: block;
@@ -5695,7 +5695,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 
 .about-hero-lead {
   margin: 14px auto 0;
-  max-width: 38rem;
+  max-width: 41rem;
   font-size: 0.90625rem;
   line-height: 1.82;
   color: #b4c7bc;
@@ -5743,7 +5743,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 }
 
 .about-body {
-  padding-top: var(--space-14);
+  padding-top: var(--space-10);
 }
 
 .about-grid {
