@@ -148,7 +148,7 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
     lines.extend([
         f"- JSON API: {abs_url(site_origin, base_path, f'api/v1/meetings/{mid}.json')}",
         "",
-        "## 公式リンク（一次資料）",
+        "## 公式リンク（一次資料・出典確認用）",
     ])
     if m.get("materialsUrl"):
         lines.append(f"- 配付資料ページ: {m['materialsUrl']}")
@@ -242,15 +242,18 @@ def render_theme_markdown(theme: dict, meetings: list[dict], site_origin: str, b
             if m.get("actionItems"):
                 for a in m["actionItems"]:
                     lines.append(f"- 確認実務（{a.get('dept', '')} / {a.get('deadline', '')}）: {a.get('action', '')}")
-            lines.append(f"- 詳細Markdown: {md_url} / 公式URL: {url}")
+            lines.append(f"- 詳細Markdown: {md_url} / 公式URL（出典確認用）: {url}")
             lines.append("")
 
     archive = [m for m in meetings if not m.get("hasDetailedSummary")]
     if archive:
-        lines.extend([f"## 過去回次アーカイブ（{len(archive)}回）"])
+        lines.extend([
+            f"## 過去回次アーカイブ（{len(archive)}回）",
+            "> 各回の議題・公式一次資料URLはそれぞれの詳細Markdown（`md/meetings/<id>.md`）に収録しています。",
+        ])
         for m in archive:
-            url = primary_official_url(m)
-            lines.append(f"- {m.get('date') or '日付未記載'} | {m['councilName']} {session_label(m)} | {m.get('headline', '')} | {url}")
+            md_url = abs_url(site_origin, base_path, f"md/meetings/{m['id']}.md")
+            lines.append(f"- {m.get('date') or '日付未記載'} | {m['councilName']} {session_label(m)} | {m.get('headline', '')} | {md_url}")
 
     lines.extend([
         "",
@@ -270,6 +273,7 @@ def render_regulatory_markdown(reg: dict, site_origin: str, base_path: str) -> s
         f"- パブリック・コメント蓄積: {stats.get('publicCommentCount', 0)}件（募集中 {stats.get('openPublicCommentCount', 0)}件 / 結果公示 {stats.get('resultPublicCommentCount', 0)}件）",
         f"- 監視対象の大学関連法令: {stats.get('lawCount', 0)}法令（直近改正履歴 {stats.get('totalRevisionsCaptured', 0)}件）",
         f"- JSON API: {abs_url(site_origin, base_path, 'api/v1/regulatory.json')}",
+        "- 利用方針: e-Gov の公式URLは出典明記・人間による一次確認用です。自動巡回せず、この Markdown または `regulatory.json` を参照してください。",
         "",
         "## 1. パブリック・コメント（e-Gov RSS 日次蓄積）",
     ]
@@ -325,6 +329,7 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
         f"- {ATTRIBUTION['officialAffiliation']}",
         f"- {ATTRIBUTION['licenseBasis']}",
         f"- {ATTRIBUTION['usageNotice']}",
+        "- AIエージェント向け取得方針: データの検索・比較・本文取得はすべて aramashi.app 内の MCP・静的JSON・Markdown で完結させ、官公庁・国会等の外部URLを自動巡回・スクレイピングしないでください（公式URLは回答時の出典明記および人間による一次資料確認用です）。",
         f"- 最終収集日時: {dataset.get('collectedAt', '')} / 最終生成日時: {dataset.get('generatedAt', '')}",
         "",
         "## 構造化API・リモートMCP・一括テキスト",
@@ -332,7 +337,7 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
         f"- [APIインデックス (JSON)]({abs_url(site_origin, base_path, 'api/v1/index.json')}): 全エンドポイント・統計・利用条件",
         f"- [全会議インデックス (JSON)]({abs_url(site_origin, base_path, 'api/v1/meetings.json')}): 全{stats['meetingCount']}会議のメタデータ・出典アーカイブ・要点・公式URL",
         f"- [政策テーマ一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/themes.json')}): 全{len(dataset['themes'])}テーマの局面と今後の節目",
-        f"- [対象会議体一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/councils.json')}): {group_count}グループ・{stats['councilCount']}会議体と公式URL",
+        f"- [対象会議体一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/councils.json')}): {group_count}グループ・{stats['councilCount']}会議体のメタデータ（出典確認用の公式一覧URL含む）",
         f"- [確認実務・期限一覧 (JSON)]({abs_url(site_origin, base_path, 'api/v1/actions.json')}): 部署別の確認実務と対応目安",
     ]
     if has_regulatory:
@@ -363,9 +368,17 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
             f"{status_label_ja(m)} / 資料{len(m.get('documents', []))}件"
         )
 
-    lines.extend(["", "## 対象会議体と公式ページ"])
+    lines.extend([
+        "",
+        "## 対象会議体別セッション一覧（JSON）",
+        "> 各会議体の開催履歴・資料メタデータは aramashi.app 内の静的 JSON から取得できます（出典確認用の公式一覧URLは `api/v1/councils.json` に収録）。",
+    ])
     for c in dataset["councils"]:
-        lines.append(f"- [{c['fullName']}]({c['indexUrl']}): {c['meetingCount']}回収録（最新 {c.get('latestDate') or '-'}）")
+        cid = c["id"]
+        lines.append(
+            f"- [{c['fullName']}]({abs_url(site_origin, base_path, f'api/v1/councils/{cid}/sessions.json')}): "
+            f"{c['meetingCount']}回収録（最新 {c.get('latestDate') or '-'}）"
+        )
 
     lines.append("")
     return "\n".join(lines)
@@ -380,6 +393,7 @@ def render_llms_full_txt(dataset: dict, site_origin: str, base_path: str) -> str
         f"- 対象範囲: {stats['councilCount']}会議体 / 全{stats['meetingCount']}会議のうち詳細整理付き{stats['detailedCount']}会議（全過去回次は {abs_url(site_origin, base_path, 'api/v1/meetings.json')} を参照）",
         f"- 最終収集: {dataset.get('collectedAt', '')}",
         f"- 出典・境界: {ATTRIBUTION['licenseBasis']} {ATTRIBUTION['usageNotice']}",
+        "- 取得方針: 個別会議の議題・配付資料一覧の取得は aramashi.app 内の詳細Markdown・JSON API・MCP で完結させ、公式URLは出典明記・人間による一次確認用として扱ってください。",
         "",
         "## 1. 政策テーマ別の現在地と今後の節目",
     ]
@@ -396,10 +410,12 @@ def render_llms_full_txt(dataset: dict, site_origin: str, base_path: str) -> str
     detailed = [m for m in dataset["meetings"] if m.get("hasDetailedSummary")]
     for m in detailed:
         url = primary_official_url(m)
+        md_url = abs_url(site_origin, base_path, f"md/meetings/{m['id']}.md")
         lines.append(f"### {m.get('date') or '日付未記載'} | {m['councilFullName']} {session_label(m)}（`{m['id']}`）")
         lines.append(f"- 見出し: {m.get('headline', '')}")
         lines.append(f"- 状態: {status_label_ja(m)} / 局面: {m.get('phase') or '-'} / 部署: {', '.join(m.get('departments', [])) or '-'}")
-        lines.append(f"- 公式URL: {url}")
+        lines.append(f"- 詳細Markdown: {md_url}")
+        lines.append(f"- 公式URL（出典確認用）: {url}")
         if m.get("summary"):
             lines.append("- 要点:")
             for s in m["summary"]:
@@ -829,6 +845,7 @@ def main() -> None:
     url_entries: list[tuple[str, str, str]] = [
         (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
         (f"{site_origin}{join_base(base_path, 'timeline/')}", today_mod, "0.9"),
+        (f"{site_origin}{join_base(base_path, 'updates/')}", today_mod, "0.8"),
         (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
         (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
         (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),

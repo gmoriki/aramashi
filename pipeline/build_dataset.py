@@ -415,6 +415,7 @@ def main() -> None:
                 "themes": themes,
                 "agenda": cleaned_agenda,
                 "minutesStatus": minutes_status,
+                "minutesDetectedAt": m.get("minutesDetectedAt"),
                 "minutesType": m.get("minutesType"),
                 "noticeUrl": m.get("noticeUrl"),
                 "materialsUrl": m.get("materialsUrl"),

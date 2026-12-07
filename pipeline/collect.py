@@ -113,6 +113,17 @@ def fetch_html_conditional(
         raise
 
 
+def resolve_minutes_detected_at(prev: dict | None, has_minutes_url: bool, now_iso: str) -> str | None:
+    """議事録公開検知日時を返す（既知の検知日時を保持し、未公開→公開遷移時のみ新規記録する）。"""
+    if not has_minutes_url:
+        return None
+    if prev is not None and prev.get("minutesDetectedAt"):
+        return prev.get("minutesDetectedAt")
+    if prev is not None and prev.get("minutesStatus") != "published":
+        return now_iso
+    return None
+
+
 def compute_content_hash(entry: dict) -> str:
     """URL一覧だけでなく議題・資料メタ・抽出本文・PDFバイナリSHA・議事録抜粋を含めたハッシュを算出する。"""
     pdf_http_meta = (entry.get("httpMeta") or {}).get("pdfs") or {}
@@ -636,6 +647,9 @@ def main() -> None:
 
             if entry.get("minutesUrl"):
                 entry["minutesStatus"] = "published"
+                detected_at = resolve_minutes_detected_at(prev, True, now_entry_iso)
+                if detected_at:
+                    entry["minutesDetectedAt"] = detected_at
             elif entry.get("materialsUrl"):
                 entry["minutesStatus"] = "pending"
             else:

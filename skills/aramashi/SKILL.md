@@ -9,8 +9,8 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
 
 ## 必須ルール（品質と出典の境界）
 
-1. **公式一次資料 URL を必ず添える**  
-   あらましの要約・前回差分（`diffFromPrevious`）・確認実務（`actionItems`）は編集・AI 補助による二次整理です。学内判断や引用に使えるよう、必ず同梱の公式 URL（`materialsUrl` / `minutesUrl` / `documents[].url`）を併記する。
+1. **公式一次資料 URL を必ず添え、自動巡回先にはしない**  
+   あらましの要約・前回差分（`diffFromPrevious`）・確認実務（`actionItems`）は編集・AI 補助による二次整理です。データの検索・取得は `aramashi` MCP または `aramashi.app` の静的エンドポイント内で完結させ、官公庁・国会等の外部 URL を自動巡回・スクレイピングしないでください。一方で学内判断や引用に使えるよう、回答には必ず同梱の公式 URL（`materialsUrl` / `minutesUrl` / `documents[].url`）を出典確認用として併記する。
 2. **公開状態と出典アーカイブを混同しない**  
    - `minutesStatus`：`published`（議事録公開済）／`pending`（資料公開のみ・議事録前）／`materials_only`（資料のみ収録）／`scheduled`（開催予定）を区別し、確定事項（答申・省令公布）と検討段階（部会案・資料速報）を書き分ける。
    - `sourceArchive`：`official`（各府省の現行公式ページ）／`ndl-warp`（国立国会図書館 WARP 過去アーカイブ）／`ndl-kokkai`（国会会議録検索 API）を必要に応じて明示する。

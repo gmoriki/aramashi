@@ -275,6 +275,20 @@ def main() -> None:
             errors.append("public/llms.txt に旧表記 '4グループ' が残っています")
         if "https://aramashi.app/api/v1/index.json" not in llms_text:
             errors.append("public/llms.txt のエンドポイントが絶対URL (https://aramashi.app/...) になっていません")
+        external_gov_domains = (
+            "mext.go.jp",
+            "cao.go.jp",
+            "cas.go.jp",
+            "mof.go.jp",
+            "kokkai.ndl.go.jp",
+            "warp.ndl.go.jp",
+            "e-gov.go.jp",
+        )
+        leaked_domains = [d for d in external_gov_domains if d in llms_text]
+        if leaked_domains:
+            errors.append(
+                f"public/llms.txt に官公庁・国会等の外部URLが含まれています（静的JSONへ誘導してください）: {', '.join(leaked_domains)}"
+            )
 
         headers_path = PUBLIC_DIR / "_headers"
         if not headers_path.exists():
@@ -285,8 +299,12 @@ def main() -> None:
                 errors.append("public/_headers に 'text/plain; charset=utf-8' の指定がありません")
 
         sitemap_path = PUBLIC_DIR / "sitemap.xml"
-        if sitemap_path.exists() and "/design-system/" in sitemap_path.read_text(encoding="utf-8"):
-            errors.append("public/sitemap.xml に除外済みの '/design-system/' が含まれています")
+        if sitemap_path.exists():
+            sitemap_text = sitemap_path.read_text(encoding="utf-8")
+            if "/design-system/" in sitemap_text:
+                errors.append("public/sitemap.xml に除外済みの '/design-system/' が含まれています")
+            if "/updates/" not in sitemap_text:
+                errors.append("public/sitemap.xml に '/updates/' が含まれていません")
 
         feed_path = PUBLIC_DIR / "feed.xml"
         if not feed_path.exists():
@@ -335,6 +353,7 @@ def main() -> None:
         sample_htmls = [
             DIST_DIR / "index.html",
             DIST_DIR / "timeline" / "index.html",
+            DIST_DIR / "updates" / "index.html",
             DIST_DIR / "about" / "index.html",
             DIST_DIR / "themes" / "index.html",
             DIST_DIR / "terms" / "index.html",
@@ -357,6 +376,40 @@ def main() -> None:
                     broken_links.append(f"{hp.relative_to(DIST_DIR)} -> {rel}")
         if broken_links:
             errors.append(f"dist/ 内にリンク切れがあります: {', '.join(broken_links[:5])}")
+
+        # /updates/ ビルド済み HTML に直近120日以内の法令イベントが反映されているか検証
+        updates_html_path = DIST_DIR / "updates" / "index.html"
+        reg_json_path = PUBLIC_DIR / "api" / "v1" / "regulatory.json"
+        if updates_html_path.exists() and reg_json_path.exists():
+            try:
+                reg_data = json.loads(reg_json_path.read_text(encoding="utf-8"))
+                ref_date_str = (
+                    (dataset.get("recentUpdates") or {}).get("collectedAt")
+                    or dataset.get("collectedAt")
+                    or dataset.get("generatedAt")
+                    or ""
+                )[:10]
+                if len(ref_date_str) == 10:
+                    ref_dt = datetime.strptime(ref_date_str, "%Y-%m-%d")
+                    win_start = (ref_dt - timedelta(days=120)).strftime("%Y-%m-%d")
+                    expected_laws = [
+                        law for law in reg_data.get("laws", [])
+                        if (law.get("latestEnforcementDate") or "") >= win_start
+                    ]
+                    if expected_laws:
+                        updates_html = updates_html_path.read_text(encoding="utf-8", errors="ignore")
+                        missing_laws = [
+                            law.get("title", law.get("lawId", ""))
+                            for law in expected_laws
+                            if law.get("title") and law["title"] not in updates_html
+                        ]
+                        if missing_laws:
+                            errors.append(
+                                f"dist/updates/index.html に直近120日以内の法令イベントが含まれていません: {', '.join(missing_laws)}"
+                            )
+            except Exception as exc:
+                warnings.append(f"dist/updates/index.html の法令イベント検証でエラー: {exc}")
+
         checks["distVerified"] = True
 
     # 7. 鮮度チェック

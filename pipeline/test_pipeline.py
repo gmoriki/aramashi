@@ -263,6 +263,109 @@ class PipelineRegressionTests(unittest.TestCase):
         self.assertEqual(reversals, [])
         self.assertEqual(prev_map["kenkyuhi-7"]["id"], "kenkyuhi-6")
 
+    def test_llms_txt_and_theme_archive_avoid_external_crawl_links(self) -> None:
+        sample_dataset = {
+            "site": {"title": "あらまし", "subtitle": "高等教育政策ログ"},
+            "collectedAt": "2026-12-07T08:00:00+09:00",
+            "generatedAt": "2026-12-07T08:05:00+09:00",
+            "stats": {
+                "councilCount": 1,
+                "meetingCount": 2,
+                "detailedCount": 1,
+                "documentCount": 3,
+                "minDate": "2025-01-01",
+                "maxDate": "2026-12-01",
+            },
+            "councilGroups": [{"id": "chukyo", "name": "中教審"}],
+            "themes": [
+                {
+                    "slug": "quality-assurance",
+                    "title": "認証評価・質保証",
+                    "description": "説明",
+                    "departments": ["IR・評価"],
+                    "meetingCount": 2,
+                    "earliestDate": "2025-01-01",
+                    "latestDate": "2026-12-01",
+                }
+            ],
+            "councils": [
+                {
+                    "id": "shitsu-hosho",
+                    "fullName": "質向上・質保証システム部会",
+                    "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chukyo/chukyo4/055/index.html",
+                    "meetingCount": 2,
+                    "latestDate": "2026-12-01",
+                }
+            ],
+            "meetings": [
+                {
+                    "id": "shitsu-hosho-13",
+                    "councilId": "shitsu-hosho",
+                    "councilName": "質向上・質保証システム部会",
+                    "councilFullName": "大学分科会 質向上・質保証システム部会",
+                    "sessionNumber": 13,
+                    "date": "2026-12-01",
+                    "headline": "最新回",
+                    "hasDetailedSummary": True,
+                    "minutesStatus": "pending",
+                    "materialsUrl": "https://www.mext.go.jp/example/13.html",
+                    "documents": [],
+                    "summary": ["要点A"],
+                },
+                {
+                    "id": "shitsu-hosho-12",
+                    "councilId": "shitsu-hosho",
+                    "councilName": "質向上・質保証システム部会",
+                    "councilFullName": "大学分科会 質向上・質保証システム部会",
+                    "sessionNumber": 12,
+                    "date": "2026-10-01",
+                    "headline": "過去回",
+                    "hasDetailedSummary": False,
+                    "minutesStatus": "published",
+                    "materialsUrl": "https://www.mext.go.jp/example/12.html",
+                    "documents": [],
+                },
+            ],
+        }
+        llms_txt = build_ai_exports.render_llms_txt(sample_dataset, "https://aramashi.app", "/")
+        self.assertNotIn("mext.go.jp", llms_txt)
+        self.assertIn("https://aramashi.app/api/v1/councils/shitsu-hosho/sessions.json", llms_txt)
+
+        llms_full = build_ai_exports.render_llms_full_txt(sample_dataset, "https://aramashi.app", "/")
+        self.assertIn("https://aramashi.app/md/meetings/shitsu-hosho-13.md", llms_full)
+
+        theme_md = build_ai_exports.render_theme_markdown(
+            sample_dataset["themes"][0],
+            sample_dataset["meetings"],
+            "https://aramashi.app",
+            "/",
+        )
+        archive_part = theme_md.split("## 過去回次アーカイブ", 1)[1]
+        self.assertIn("https://aramashi.app/md/meetings/shitsu-hosho-12.md", archive_part)
+        self.assertNotIn("mext.go.jp", archive_part)
+
+    def test_collect_records_and_preserves_minutes_detected_at(self) -> None:
+        """pending -> published 遷移時に minutesDetectedAt を記録し、次回以降も保持する"""
+        prev = {
+            "id": "c1-1",
+            "minutesStatus": "pending",
+        }
+        now_iso = "2026-12-07T09:00:00+09:00"
+        detected = collect.resolve_minutes_detected_at(prev, True, now_iso)
+        self.assertEqual(detected, now_iso)
+
+        # 既存 minutesDetectedAt がある場合は上書きしない
+        prev2 = {
+            "id": "c1-1",
+            "minutesStatus": "published",
+            "minutesDetectedAt": now_iso,
+        }
+        preserved = collect.resolve_minutes_detected_at(prev2, True, "2026-12-08T09:00:00+09:00")
+        self.assertEqual(preserved, now_iso)
+
+        # 初回から published の過去回次には現在時刻を捏造しない
+        self.assertIsNone(collect.resolve_minutes_detected_at(None, True, now_iso))
+
 
 if __name__ == "__main__":
     unittest.main()

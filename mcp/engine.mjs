@@ -13,7 +13,7 @@ export const SERVER_INFO = {
 export const SUPPORTED_PROTOCOLS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25']);
 
 export const SERVER_INSTRUCTIONS =
-  '「あらまし」は文部科学省・内閣府（CSTI）・内閣官房・財務省の審議会、国立国会図書館 WARP、および国会会議録の公開情報を構造化した非公式データです。回答時は公式URL（officialUrl / materialsUrl / minutesUrl / documents[].url）と必要に応じ sourceArchive を併記し、isAiSummary=true の項目は二次整理であることを踏まえて一次資料の確認を促してください。';
+  '「あらまし」は文部科学省・内閣府（CSTI）・内閣官房・財務省の審議会、国立国会図書館 WARP、および国会会議録の公開情報を構造化した非公式データです。データの検索・比較・詳細取得は本MCPツールとリソース内で完結させ、官公庁等の外部URLを自動巡回・スクレイピングしないでください。回答時は公式URL（officialUrl / materialsUrl / minutesUrl / documents[].url）と必要に応じ sourceArchive を出典として併記し、isAiSummary=true の項目は二次整理であることを踏まえて人間による一次資料の確認を促してください。';
 
 export const FALLBACK_ATTRIBUTION = {
   service: 'あらまし（非公式）',
