@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutFlowDiagram from '../components/AboutFlowDiagram.astro';
 import AboutArchiveMap from '../components/AboutArchiveMap.astro';
+import IntroOverviewModal from '../components/IntroOverviewModal.astro';
 import { dataset, formatDateShort, withBase } from '../lib/data';
 import { renderInitialGalaxySvg } from '../lib/lpGalaxyEngine';
 
@@ -86,6 +87,29 @@ const aiEndpoints = [
   description={`${dataset.site.title}の概要、教職員向けの使い方、リモートMCP・llms.txt・静的APIによるAI接続ガイド、収録している${dataset.councils.length}会議体と出典。`}
   currentPath="/about/"
 >
+  <Fragment slot="dock">
+    <button type="button" class="dock-btn" data-dock-about-mode="human" aria-selected="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="5.5" r="2.7" stroke="currentColor" stroke-width="1.4" />
+        <path d="M3 13.2c.6-2.4 2.5-3.6 5-3.6s4.4 1.2 5 3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      <span>人間向け</span>
+    </button>
+    <button type="button" class="dock-btn" data-dock-about-mode="ai" aria-selected="false">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="3" y="4.5" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+        <path d="M8 2v2.5M6 8.3h.01M10 8.3h.01M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      <span>AI・MCP</span>
+    </button>
+    <button type="button" id="about-dock-intro" class="dock-btn" title="「あらまし」とは何か（3ステップ案内）">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <polygon points="5.5,3.5 13,8 5.5,12.5" fill="currentColor" />
+      </svg>
+      <span>3ステップ案内</span>
+    </button>
+  </Fragment>
+
   <main class="about-page-root">
     <!-- Full-bleed Deep Pine Sumi Hero Band -->
     <section class="about-hero-band" id="about-hero-band" aria-label="あらましについて">
@@ -122,6 +146,14 @@ const aiEndpoints = [
             <p class="about-hero-lead">
               中央教育審議会・文部科学省の検討会・科学技術・学術審議会・国立大学法人評価委員会に加え、内閣府（CSTI）・内閣官房・財務省・国会の公開資料を{minYear}年から時系列に集約した高等教育政策ログです。人と AI の双方が審議の流れをつかみ、公式の一次資料へ迷わずたどり着けるように整理しています。
             </p>
+            <div class="about-hero-actions">
+              <button type="button" id="about-open-intro-btn" class="about-intro-btn">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <polygon points="5.5,3.5 13,8 5.5,12.5" fill="currentColor" />
+                </svg>
+                <span>「あらまし」とは何か（3ステップ案内を見る）</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -302,7 +334,7 @@ const aiEndpoints = [
 
                 <div class="ai-client-panel" data-client-panel="chat">
                   <p>
-                    開発環境がなくても、リモート MCP コネクタ対応のクライアント（Claude.ai・Claude Desktop・ChatGPT 等）の設定画面から次の URL を登録するだけで利用できます。認証は不要です。
+                    Claude.ai・Claude Desktop や ChatGPT（Plus / Pro 等の Developer Mode 対応プラン）では、設定画面から次の URL をカスタム MCP として登録するだけで利用できます（認証不要）。
                   </p>
                   <div class="ai-code-wrap">
                     <pre class="ai-code-block"><code>{`URL: ${mcpEndpointUrl}
@@ -311,6 +343,9 @@ const aiEndpoints = [
 質問例: 「あらましを使って、質向上・質保証システム部会の最新回と前回からの変化を、公式資料URL付きでまとめて」`}</code></pre>
                     <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={mcpEndpointUrl}>URLをコピー</button>
                   </div>
+                  <p class="ai-fallback-note">
+                    <strong>MCP が使えない環境（無料版 ChatGPT・Gemini・NotebookLM 等）</strong>では、チャット欄に <code>{llmsTxtUrl}</code> を渡して参照させるか、全文版 <code>https://aramashi.app/llms-full.txt</code> をソースに追加、または各会議・テーマページの「MDコピー」ボタンでそのまま貼り付けて使えます。
+                  </p>
                 </div>
 
                 <div class="ai-client-panel" data-client-panel="cli" hidden>
@@ -612,6 +647,40 @@ const aiEndpoints = [
       height: 6px;
       background: #5cc498;
       flex-shrink: 0;
+    }
+
+    .about-hero-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .about-intro-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      border: 1px solid rgba(124, 212, 174, 0.36);
+      background: rgba(22, 89, 64, 0.28);
+      color: #e7eeea;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .about-intro-btn:hover {
+      background: rgba(22, 89, 64, 0.48);
+      border-color: rgba(124, 212, 174, 0.62);
+      color: #ffffff;
+    }
+
+    .about-intro-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 1px #091510, 0 0 0 2.5px #5cc498;
     }
 
     .about-guide-zone {
@@ -1063,7 +1132,91 @@ const aiEndpoints = [
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 767px) {
+      .about-hero-back {
+        font-size: 0.96875rem;
+      }
+
+      .about-beta-note {
+        font-size: 0.9375rem;
+        gap: 8px;
+      }
+
+      .about-beta-sq {
+        width: 8px;
+        height: 8px;
+      }
+
+      .about-hero-actions {
+        margin-top: 22px;
+      }
+
+      .about-intro-btn {
+        min-height: 48px;
+        padding: 11px 20px;
+        font-size: 1rem;
+        gap: 9px;
+      }
+
+      .about-intro-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .human-step-num {
+        font-size: 0.9375rem;
+      }
+
+      .human-step h3 {
+        font-size: 1.125rem;
+      }
+
+      .human-step p,
+      .human-scene p,
+      .ai-spec-desc,
+      .ai-gh-desc,
+      .about-shared-lead {
+        font-size: 1.03125rem !important;
+        line-height: 1.76 !important;
+      }
+
+      .human-scene h3,
+      .ai-doc-entry-label,
+      .ai-gh-title {
+        font-size: 1.0625rem;
+      }
+
+      .ai-doc-entry-note,
+      .ai-spec-fmt {
+        font-size: 0.875rem;
+      }
+
+      .about-primary-btn {
+        height: 48px;
+        padding: 0 22px;
+        font-size: 1rem;
+      }
+
+      .ai-copy-box {
+        padding: 8px 8px 8px 12px;
+      }
+
+      .ai-copy-val,
+      .ai-spec-name code,
+      .ai-code-block {
+        font-size: 0.875rem !important;
+      }
+
+      .ai-copy-btn {
+        font-size: 0.875rem;
+        padding: 7px 13px;
+      }
+
+      .ai-client-tab {
+        font-size: 0.90625rem;
+        padding: 8px 14px;
+      }
+
       .ai-github-handoff {
         padding: var(--space-5);
       }
@@ -1155,6 +1308,7 @@ const aiEndpoints = [
 
     // 2. Integrated Diagram & Guide Mode Switcher (Human vs AI)
     const modeTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-about-mode]'));
+    const dockModeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dock-about-mode]'));
     const panelHuman = document.getElementById('panel-human');
     const panelAi = document.getElementById('panel-ai');
 
@@ -1164,6 +1318,9 @@ const aiEndpoints = [
         const active = tab.dataset.aboutMode === mode;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', String(active));
+      }
+      for (const btn of dockModeBtns) {
+        btn.setAttribute('aria-selected', String(btn.dataset.dockAboutMode === mode));
       }
       if (panelHuman) panelHuman.hidden = isAi;
       if (panelAi) panelAi.hidden = !isAi;
@@ -1175,6 +1332,20 @@ const aiEndpoints = [
         const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
         window.history.replaceState(null, '', nextUrl);
       }
+    }
+
+    for (const btn of dockModeBtns) {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.dockAboutMode === 'ai' ? 'ai' : 'human';
+        setAboutMode(nextMode, true);
+        const guideEl = document.getElementById('ai');
+        if (guideEl) {
+          const rect = guideEl.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.65 || rect.bottom < 80) {
+            guideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
     }
 
     window.addEventListener('aramashi-flow-scenario-change', (e) => {
@@ -1248,7 +1419,12 @@ const aiEndpoints = [
         if (!text) return;
         const originalLabel = btn.textContent || 'コピー';
         try {
-          await navigator.clipboard.writeText(text);
+          const copyFn = (window as Window & { __aramashiCopyText?: (t: string, el?: Element | null) => Promise<boolean> })
+            .__aramashiCopyText;
+          const ok = copyFn
+            ? await copyFn(text, btn)
+            : await navigator.clipboard.writeText(text).then(() => true);
+          if (!ok) return;
           btn.textContent = 'コピー済';
           btn.classList.add('is-copied');
           window.setTimeout(() => {
@@ -1260,5 +1436,14 @@ const aiEndpoints = [
         }
       });
     }
+    // 5. Open Intro Overview Modal button (Hero + Bottom Dock)
+    const openIntro = (e: Event) => {
+      e.stopPropagation();
+      window.dispatchEvent(new CustomEvent('open-aramashi-intro'));
+    };
+    document.getElementById('about-open-intro-btn')?.addEventListener('click', openIntro);
+    document.getElementById('about-dock-intro')?.addEventListener('click', openIntro);
   </script>
+
+  <IntroOverviewModal autoOpen={false} onAboutPage={true} />
 </BaseLayout>

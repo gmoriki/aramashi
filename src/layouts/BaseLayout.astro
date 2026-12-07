@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
-import { dataset, formatDateMonthDay, formatDateTimeShort, formatMonthDayJa, safeJsonForScript, withBase } from '../lib/data';
+import UpdateKindIcon from '../components/UpdateKindIcon.astro';
+import { dataset, formatDateMonthDay, formatDateTimeShort, safeJsonForScript, withBase } from '../lib/data';
+import { buildUpdatesFeed, UPDATE_KIND_META, UPDATE_KINDS } from '../lib/updates';
 
 interface Props {
   title?: string;
@@ -28,13 +30,11 @@ const fullTitle =
   title === dataset.site.title ? `${title} — ${dataset.site.subtitle}` : `${title} | ${dataset.site.title}`;
 const siteOrigin = Astro.site ?? new URL('https://aramashi.app');
 const recentUpdates = dataset.recentUpdates;
-const latestUpdateKey = recentUpdates?.latestEnrichedAt || dataset.collectedAt || dataset.generatedAt || '';
-const lastCollectedLabel = formatDateTimeShort(recentUpdates?.collectedAt || dataset.collectedAt || '');
-const updateDays = (recentUpdates?.days || []).slice(0, 3);
-const recentHeldMeetings = (recentUpdates?.recentMeetings || []).slice(0, 4);
-const daily14 = recentUpdates?.daily14 || [];
-const daily14Max = Math.max(1, ...daily14.map((d) => d.meetingCount));
-const latestDayCount = updateDays[0]?.count || 0;
+const updatesFeed = buildUpdatesFeed();
+const latestUpdateKey = updatesFeed.latestUpdateKey;
+const lastCollectedLabel = updatesFeed.collectedLabel || formatDateTimeShort(recentUpdates?.collectedAt || dataset.collectedAt || '');
+const quickSummaryItems = updatesFeed.quickItems.filter((i) => i.kind === 'summary').slice(0, 3);
+const quickOfficialItems = updatesFeed.quickItems.filter((i) => i.kind !== 'summary').slice(0, 3);
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
 const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
@@ -69,7 +69,7 @@ const siteJsonLd = {
 ---
 
 <!doctype html>
-<html lang="ja" data-theme="light" data-sidebar={workspaceChrome ? 'open' : 'collapsed'}>
+<html lang="ja" data-theme="light" data-sidebar="open">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -102,6 +102,8 @@ const siteJsonLd = {
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
     <link rel="manifest" href={withBase('/manifest.webmanifest')} />
     <link rel="alternate" type="application/atom+xml" title={`${dataset.site.title} 更新フィード`} href={withBase('/feed.xml')} />
+    <link rel="alternate" type="text/markdown" title={`${dataset.site.title} AI向け案内（llms.txt）`} href={withBase('/llms.txt')} />
+    <link rel="alternate" type="application/json" title={`${dataset.site.title} 公開API`} href={withBase('/api/v1/index.json')} />
     <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
     {extraJsonLdList.map((ld) => (
       <script type="application/ld+json" set:html={safeJsonForScript(ld)} />
@@ -125,7 +127,7 @@ const siteJsonLd = {
       ))}
       <link rel="stylesheet" href={monoFontStylesheet} />
     </noscript>
-    <script is:inline define:vars={{ workspaceChrome }}>
+    <script is:inline>
       try {
         let raw = localStorage.getItem('aramashi:prefs:v1');
         if (raw === null) {
@@ -143,8 +145,43 @@ const siteJsonLd = {
           if (p.density === 'compact' || p.density === 'comfortable') {
             document.documentElement.setAttribute('data-density', p.density);
           }
-          if (workspaceChrome && typeof p.sidebarCollapsed === 'boolean') {
+          if (typeof p.sidebarCollapsed === 'boolean') {
             document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
+          }
+        }
+      } catch {}
+      try {
+        const spMode = new URLSearchParams(location.search);
+        const qViewMode = spMode.get('view');
+        const hasWorkspaceDeepLink = Boolean(
+          spMode.get('council') ||
+            spMode.get('group') ||
+            spMode.get('m') ||
+            spMode.get('meeting') ||
+            spMode.get('search') ||
+            spMode.get('dept') ||
+            spMode.get('status') ||
+            spMode.get('phase') ||
+            qViewMode === 'feed' ||
+            qViewMode === 'timeline' ||
+            qViewMode === 'archive'
+        );
+        if (spMode.get('desktop') === '1') {
+          try {
+            localStorage.setItem('aramashi:force-desktop:v1', 'true');
+          } catch {}
+          document.documentElement.setAttribute('data-force-desktop', 'true');
+        } else if (spMode.get('mobile') === '1') {
+          try {
+            localStorage.removeItem('aramashi:force-desktop:v1');
+          } catch {}
+        } else {
+          let storedForceDesktop = false;
+          try {
+            storedForceDesktop = localStorage.getItem('aramashi:force-desktop:v1') === 'true';
+          } catch {}
+          if (hasWorkspaceDeepLink || storedForceDesktop) {
+            document.documentElement.setAttribute('data-force-desktop', 'true');
           }
         }
       } catch {}
@@ -181,27 +218,175 @@ const siteJsonLd = {
               </button>
             </div>
 
-            <!-- Scrollable Upper Area: Council Tree + Calm Filters -->
+            <!-- Scrollable Upper Area: 4 Flat Primary Rooms + Institution Filter Zone -->
             <div class="sb-scroll">
-              <div class="sb-section">
-                <div class="sb-section-label">所管機関</div>
+              <!-- Tier 1: Primary Views (Fixed 3 Rooms: 年表 → 図解 → お知らせ) -->
+              <nav class="sb-section sb-primary-nav" aria-label="メインナビゲーション">
+                {workspaceChrome ? (
+                  <button
+                    type="button"
+                    id="sb-timeline-btn"
+                    class="sb-nav-item sb-room-item"
+                    data-group="all"
+                    aria-selected="true"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.45" />
+                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.65" />
+                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.65" />
+                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.45" />
+                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.65" />
+                    </svg>
+                    <span class="sb-item-text">年表</span>
+                  </button>
+                ) : (
+                  <a
+                    href={withBase('/timeline/')}
+                    class="sb-nav-item sb-room-item"
+                    aria-current={currentPath.startsWith('/timeline') ? 'page' : undefined}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.45" />
+                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.65" />
+                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.65" />
+                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.45" />
+                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.65" />
+                    </svg>
+                    <span class="sb-item-text">年表</span>
+                  </a>
+                )}
 
-                <nav id="cat-rail" class="sb-tree" aria-label="所管機関と会議体">
-                  {workspaceChrome ? (
-                    <button
-                      type="button"
-                      class="sb-item sb-item-all"
-                      data-group="all"
-                      aria-selected="true"
+                {workspaceChrome ? (
+                  <button
+                    type="button"
+                    class="sb-nav-item sb-room-item"
+                    id="sb-visuals-btn"
+                    data-dock-view="visuals"
+                    aria-selected="false"
+                    title="図解ギャラリー (4)"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.5" />
+                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.76" />
+                      <rect x="11" y="2.2" width="2.8" height="11.6" rx="0.6" fill="currentColor" />
+                    </svg>
+                    <span class="sb-item-text">図解</span>
+                  </button>
+                ) : (
+                  <a href={withBase('/timeline/?view=visuals')} class="sb-nav-item sb-room-item" title="図解ギャラリー">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.5" />
+                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.76" />
+                      <rect x="11" y="2.2" width="2.8" height="11.6" rx="0.6" fill="currentColor" />
+                    </svg>
+                    <span class="sb-item-text">図解</span>
+                  </a>
+                )}
+
+                <a
+                  href={withBase('/updates/')}
+                  id="sb-updates-link"
+                  class="sb-nav-item sb-room-item"
+                  aria-current={currentPath.startsWith('/updates') ? 'page' : undefined}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.02-.58 3.22-1.22 4.02a.65.65 0 0 0 .5 1.06h8.94a.65.65 0 0 0 .5-1.06c-.64-.8-1.22-2-1.22-4.02A3.75 3.75 0 0 0 8 2Z"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                  <span class="sb-item-text">お知らせ</span>
+                  <span class="sb-unread-dot" aria-hidden="true"></span>
+                </a>
+              </nav>
+
+              <!-- Tier 2: Two Equal Facets for Exploring the Timeline (テーマで読む × 所管機関で絞る) -->
+              <div class="sb-section sb-section-divider sb-filter-zone">
+                <div class="sb-theme-block">
+                  <div class="sb-section-head sb-filter-head">
+                    <span class="sb-section-label sb-filter-label">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                        <line x1="5" y1="6.2" x2="11" y2="6.2" stroke="currentColor" stroke-width="1.3" />
+                        <line x1="5" y1="9.4" x2="9.5" y2="9.4" stroke="currentColor" stroke-width="1.3" />
+                      </svg>
+                      <span>テーマで読む</span>
+                    </span>
+                  </div>
+
+                  <nav class="sb-tree sb-filter-tree" aria-label="テーマ一覧">
+                    <div
+                      class="sb-tree-group"
+                      data-tree-group="themes"
+                      data-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
                     >
-                      <span class="sb-item-text">すべての会議体</span>
-                    </button>
-                  ) : (
-                    <a href={withBase('/timeline/')} class="sb-item sb-item-all">
-                      <span class="sb-item-text">すべての会議体</span>
-                    </a>
-                  )}
+                      <div class="sb-tree-row">
+                        <button
+                          type="button"
+                          class="sb-caret-btn"
+                          data-tree-toggle="themes"
+                          aria-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
+                          aria-label="6テーマを展開"
+                        >
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                        <a
+                          href={withBase('/themes/')}
+                          class="sb-item sb-filter-item"
+                          aria-current={currentPath === '/themes/' ? 'page' : undefined}
+                        >
+                          <span class="sb-item-text">テーマ一覧</span>
+                          <span class="sb-filter-ind" aria-hidden="true"></span>
+                        </a>
+                      </div>
 
+                      <div class="sb-tree-children" data-tree-children="themes">
+                        {dataset.themes.map((t) => (
+                          <a
+                            href={withBase(`/themes/${t.slug}/`)}
+                            class="sb-child-item sb-filter-child"
+                            aria-current={currentPath === `/themes/${t.slug}/` ? 'page' : undefined}
+                            title={t.title}
+                          >
+                            <span class="sb-item-text">{t.shortTitle}</span>
+                            <span class="sb-filter-ind" aria-hidden="true"></span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </nav>
+                </div>
+
+                <div class="sb-section-head sb-filter-head">
+                  <span class="sb-section-label sb-filter-label">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M2.25 3.25h11.5L9.5 8.4v4.1l-3 1.25V8.4L2.25 3.25Z"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>絞り込む</span>
+                  </span>
+                  {workspaceChrome && (
+                    <div class="sb-head-actions">
+                      <button type="button" id="sb-clear-scope-btn" class="sb-mini-action hidden">
+                        機関解除
+                      </button>
+                      <button type="button" id="dock-reset-filters" class="sb-mini-action hidden">
+                        解除
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <nav id="cat-rail" class="sb-tree sb-filter-tree" aria-label="所管機関と条件で絞り込み">
                   {councilGroupsWithItems.map((g) => {
                     const councils = g.councils;
                     const hasMultiple = councils.length > 1;
@@ -227,14 +412,15 @@ const siteJsonLd = {
                           {workspaceChrome ? (
                             <button
                               type="button"
-                              class="sb-item sb-group-btn"
+                              class="sb-item sb-filter-item sb-group-btn"
                               data-group={g.id}
                               aria-selected="false"
                             >
                               <span class="sb-item-text">{g.name}</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
                             </button>
                           ) : (
-                            <a href={withBase(`/timeline/?group=${g.id}`)} class="sb-item sb-group-btn">
+                            <a href={withBase(`/timeline/?group=${g.id}`)} class="sb-item sb-filter-item sb-group-btn">
                               <span class="sb-item-text">{g.name}</span>
                             </a>
                           )}
@@ -246,18 +432,19 @@ const siteJsonLd = {
                               workspaceChrome ? (
                                 <button
                                   type="button"
-                                  class="sb-child-item"
+                                  class="sb-child-item sb-filter-child"
                                   data-tree-council={c.id}
                                   data-tree-parent={g.id}
                                   aria-selected="false"
                                   title={c.fullName}
                                 >
                                   <span class="sb-item-text">{c.name}</span>
+                                  <span class="sb-filter-ind" aria-hidden="true"></span>
                                 </button>
                               ) : (
                                 <a
                                   href={withBase(`/timeline/?council=${c.id}`)}
-                                  class="sb-child-item"
+                                  class="sb-child-item sb-filter-child"
                                   title={c.fullName}
                                 >
                                   <span class="sb-item-text">{c.name}</span>
@@ -269,131 +456,156 @@ const siteJsonLd = {
                       </div>
                     );
                   })}
-                </nav>
-              </div>
 
-              {workspaceChrome && (
-                <div class="sb-section sb-section-divider" id="sb-filters-section">
-                  <div class="sb-section-head">
-                    <span class="sb-section-label">絞り込み</span>
-                    <button type="button" id="dock-reset-filters" class="sb-mini-action hidden">
-                      解除
-                    </button>
-                  </div>
+                  {workspaceChrome && (
+                    <div id="sb-filters-section" class="sb-tree-extra">
+                      <div class="sb-tree-divider" aria-hidden="true"></div>
 
-                  <label class="sb-check-row">
-                    <input type="checkbox" id="dock-unread-only" class="sb-checkbox" />
-                    <span>未確認のみ</span>
-                  </label>
-
-                  <details class="sb-accordion" id="sb-more-filters">
-                    <summary class="sb-accordion-summary">
-                      <span>公開状況・局面・部署・テーマ</span>
-                      <svg class="sb-acc-caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                        <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </summary>
-
-                    <div class="sb-accordion-body" id="sb-filter-chips-host">
-                      <div class="sb-subfilter-group">
-                        <div class="sb-subfilter-label">公開状況</div>
-                        <div class="dock-chips" id="dock-status-chips">
-                          <button type="button" class="dock-chip" data-f-status="" aria-pressed="true">すべて</button>
-                          <button type="button" class="dock-chip" data-f-status="detailed" aria-pressed="false">要点あり</button>
-                          <button type="button" class="dock-chip" data-f-status="pending" aria-pressed="false">資料公開</button>
-                          <button type="button" class="dock-chip" data-f-status="materials_only" aria-pressed="false">資料のみ</button>
-                          <button type="button" class="dock-chip" data-f-status="published" aria-pressed="false">議事録済</button>
+                      <div id="sb-filter-chips-host" class="sb-tree">
+                        <div class="sb-tree-group" data-tree-group="filter-dept" data-expanded="false">
+                          <div class="sb-tree-row">
+                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-dept" aria-expanded="false" aria-label="関係部署を展開">
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </button>
+                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-dept" data-filter-group-head="dept" aria-selected="false">
+                              <span class="sb-item-text">関係部署</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
+                          <div class="sb-tree-children" data-tree-children="filter-dept" id="dock-dept-chips">
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-dept="" aria-selected="true" aria-pressed="true">
+                              <span class="sb-item-text">すべて</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            {dataset.departments.map((d) => (
+                              <button type="button" class="sb-child-item sb-filter-child" data-f-dept={d} aria-selected="false" aria-pressed="false">
+                                <span class="sb-item-text">{d}</span>
+                                <span class="sb-filter-ind" aria-hidden="true"></span>
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
 
-                      <div class="sb-subfilter-group">
-                        <div class="sb-subfilter-label">局面</div>
-                        <div class="dock-chips" id="dock-phase-chips">
-                          <button type="button" class="dock-chip" data-f-phase="" aria-pressed="true">すべて</button>
-                          {dataset.phases.map((p) => (
-                            <button type="button" class="dock-chip" data-f-phase={p} aria-pressed="false">{p}</button>
-                          ))}
+                        <div class="sb-tree-group" data-tree-group="filter-status" data-expanded="false">
+                          <div class="sb-tree-row">
+                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-status" aria-expanded="false" aria-label="公開状況を展開">
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </button>
+                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-status" data-filter-group-head="status" aria-selected="false">
+                              <span class="sb-item-text">公開状況</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
+                          <div class="sb-tree-children" data-tree-children="filter-status" id="dock-status-chips">
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="" aria-selected="true" aria-pressed="true">
+                              <span class="sb-item-text">すべて</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="detailed" aria-selected="false" aria-pressed="false">
+                              <span class="sb-item-text">要点あり</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="pending" aria-selected="false" aria-pressed="false">
+                              <span class="sb-item-text">資料公開</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="materials_only" aria-selected="false" aria-pressed="false">
+                              <span class="sb-item-text">資料のみ</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="published" aria-selected="false" aria-pressed="false">
+                              <span class="sb-item-text">議事録済</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
                         </div>
-                      </div>
 
-                      <div class="sb-subfilter-group">
-                        <div class="sb-subfilter-label">関係部署</div>
-                        <div class="dock-chips" id="dock-dept-chips">
-                          <button type="button" class="dock-chip" data-f-dept="" aria-pressed="true">すべて</button>
-                          {dataset.departments.map((d) => (
-                            <button type="button" class="dock-chip" data-f-dept={d} aria-pressed="false">{d}</button>
-                          ))}
+                        <div class="sb-tree-group" data-tree-group="filter-phase" data-expanded="false">
+                          <div class="sb-tree-row">
+                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-phase" aria-expanded="false" aria-label="局面を展開">
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </button>
+                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-phase" data-filter-group-head="phase" aria-selected="false">
+                              <span class="sb-item-text">局面</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
+                          <div class="sb-tree-children" data-tree-children="filter-phase" id="dock-phase-chips">
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-phase="" aria-selected="true" aria-pressed="true">
+                              <span class="sb-item-text">すべて</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            {dataset.phases.map((p) => (
+                              <button type="button" class="sb-child-item sb-filter-child" data-f-phase={p} aria-selected="false" aria-pressed="false">
+                                <span class="sb-item-text">{p}</span>
+                                <span class="sb-filter-ind" aria-hidden="true"></span>
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
 
-                      <div class="sb-subfilter-group">
-                        <div class="sb-subfilter-label">テーマ</div>
-                        <div class="dock-chips" id="dock-theme-chips">
-                          <button type="button" class="dock-chip" data-f-theme="" aria-pressed="true">すべて</button>
-                          {dataset.themes.map((t) => (
-                            <button type="button" class="dock-chip" data-f-theme={t.slug} aria-pressed="false">{t.shortTitle}</button>
-                          ))}
+                        <div class="sb-tree-group" data-tree-group="filter-theme" data-expanded="false">
+                          <div class="sb-tree-row">
+                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-theme" aria-expanded="false" aria-label="テーマを展開">
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </button>
+                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-theme" data-filter-group-head="theme" aria-selected="false">
+                              <span class="sb-item-text">テーマ</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
+                          <div class="sb-tree-children" data-tree-children="filter-theme" id="dock-theme-chips">
+                            <button type="button" class="sb-child-item sb-filter-child" data-f-theme="" aria-selected="true" aria-pressed="true">
+                              <span class="sb-item-text">すべて</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                            {dataset.themes.map((t) => (
+                              <button type="button" class="sb-child-item sb-filter-child" data-f-theme={t.slug} aria-selected="false" aria-pressed="false">
+                                <span class="sb-item-text">{t.shortTitle}</span>
+                                <span class="sb-filter-ind" aria-hidden="true"></span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div class="sb-tree-group">
+                          <div class="sb-tree-row">
+                            <span class="sb-caret-spacer" aria-hidden="true"></span>
+                            <button type="button" id="dock-unread-only" class="sb-item sb-filter-item" aria-selected="false" aria-pressed="false">
+                              <span class="sb-item-text">未確認のみ</span>
+                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </details>
-                </div>
-              )}
+                  )}
+                </nav>
+              </div>
             </div>
 
-            <!-- Anchored Lower Utility Navigation -->
+            <!-- Tier 3: Quiet AI Connection Card + Lower Utility Navigation -->
             <div class="sb-bottom-nav">
-              {workspaceChrome ? (
-                <button
-                  type="button"
-                  class="sb-nav-item sb-visuals-feature"
-                  id="sb-visuals-btn"
-                  data-dock-view="visuals"
-                  aria-selected="false"
-                  title="図解ギャラリー (4)"
-                >
-                  <span class="sb-visuals-ico" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <rect x="2" y="9" width="3" height="5" rx="0.6" fill="currentColor" opacity="0.45" />
-                      <rect x="6.5" y="5.5" width="3" height="8.5" rx="0.6" fill="currentColor" opacity="0.72" />
-                      <rect x="11" y="2" width="3" height="12" rx="0.6" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <span class="sb-visuals-copy">
-                    <span class="sb-visuals-title">図解ギャラリー</span>
-                    <span class="sb-visuals-sub">26年の推移を6図で一望</span>
-                  </span>
-                  <span class="sb-visuals-arrow" aria-hidden="true">→</span>
-                </button>
-              ) : (
-                <a href={withBase('/timeline/?view=visuals')} class="sb-nav-item sb-visuals-feature">
-                  <span class="sb-visuals-ico" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <rect x="2" y="9" width="3" height="5" rx="0.6" fill="currentColor" opacity="0.45" />
-                      <rect x="6.5" y="5.5" width="3" height="8.5" rx="0.6" fill="currentColor" opacity="0.72" />
-                      <rect x="11" y="2" width="3" height="12" rx="0.6" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <span class="sb-visuals-copy">
-                    <span class="sb-visuals-title">図解ギャラリー</span>
-                    <span class="sb-visuals-sub">26年の推移を6図で一望</span>
-                  </span>
-                  <span class="sb-visuals-arrow" aria-hidden="true">→</span>
+              <div class="sb-ai-card" aria-label="AIとつなぐ">
+                <a href={withBase('/about/#ai')} class="sb-ai-card-head">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="4.5" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M8 2v2.5M6 8.3h.01M10 8.3h.01M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                  <span class="sb-ai-card-title">AIとつなぐ</span>
                 </a>
-              )}
-
-              <a
-                href={withBase('/themes/')}
-                class="sb-nav-item"
-                aria-current={currentPath.startsWith('/themes') ? 'page' : undefined}
-              >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect x="2.5" y="3" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35" />
-                  <line x1="5" y1="6.2" x2="11" y2="6.2" stroke="currentColor" stroke-width="1.3" />
-                  <line x1="5" y1="9.2" x2="9.5" y2="9.2" stroke="currentColor" stroke-width="1.3" />
-                </svg>
-                <span class="sb-item-text">テーマ一覧</span>
-              </a>
+                <div class="sb-ai-card-links mono">
+                  <a href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer" title="GitHubリポジトリ（ソース・MCP・Skill）">GitHub</a>
+                </div>
+              </div>
 
               <a
                 href={withBase('/about/')}
@@ -408,25 +620,23 @@ const siteJsonLd = {
                 <span class="sb-item-text">あらましについて</span>
               </a>
 
-              {workspaceChrome && (
-                <button
-                  type="button"
-                  id="dock-settings-btn"
-                  class="sb-nav-item"
-                  title="表示設定 (⌘,)"
-                >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
-                    <path
-                      d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3"
-                      stroke="currentColor"
-                      stroke-width="1.3"
-                      stroke-linecap="square"
-                    />
-                  </svg>
-                  <span class="sb-item-text">表示設定</span>
-                </button>
-              )}
+              <button
+                type="button"
+                id="dock-settings-btn"
+                class="sb-nav-item"
+                title="表示設定 (⌘,)"
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
+                  <path
+                    d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="square"
+                  />
+                </svg>
+                <span class="sb-item-text">表示設定</span>
+              </button>
             </div>
           </div>
         </aside>
@@ -443,7 +653,7 @@ const siteJsonLd = {
                   data-tooltip="メニューを開く  Ctrl+B"
                   aria-label="メニューを開く"
                   aria-controls="app-sidebar"
-                  aria-expanded={workspaceChrome ? 'true' : 'false'}
+                  aria-expanded="true"
                 >
                   <svg class="sb-panel-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <rect class="sb-panel-fill" x="2" y="2.5" width="4" height="11" rx="1" />
@@ -457,10 +667,9 @@ const siteJsonLd = {
                   <span>{dataset.site.title}</span>
                 </a>
 
-                <span class="app-topbar-divider" aria-hidden="true"></span>
-
-                {workspaceChrome ? (
+                {workspaceChrome && (
                   <>
+                    <span id="app-topbar-divider" class="app-topbar-divider" aria-hidden="true"></span>
                     <div class="app-topbar-context" id="ws-topbar-context">
                       <div id="council-combo" class="council-combo" data-active="false">
                         <button
@@ -492,10 +701,7 @@ const siteJsonLd = {
                       </a>
                       <span id="ws-meta-inline" class="ws-meta-inline tabular"></span>
                     </div>
-                    <span id="ws-topbar-visuals-title" class="app-topbar-page-title hidden">図解ギャラリー</span>
                   </>
-                ) : (
-                  <span class="app-topbar-page-title">{title !== dataset.site.title ? title : ''}</span>
                 )}
               </div>
 
@@ -554,8 +760,8 @@ const siteJsonLd = {
                     aria-haspopup="true"
                     aria-expanded="false"
                     aria-controls="updates-popover"
-                    aria-label="更新履歴を開く"
-                    title={`更新履歴（最終更新 ${lastCollectedLabel}）`}
+                    aria-label="お知らせを開く"
+                    title={`お知らせ（最終巡回 ${lastCollectedLabel}）`}
                   >
                     <span class="updates-bell-wrap" aria-hidden="true">
                       <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -569,108 +775,96 @@ const siteJsonLd = {
                       </svg>
                       <span class="updates-alert-dot"></span>
                     </span>
-                    <span class="updates-trigger-label">更新</span>
+                    <span class="updates-trigger-label">お知らせ</span>
                   </button>
 
-                  <div id="updates-popover" class="updates-popover hidden" role="dialog" aria-label="更新履歴">
+                  <div id="updates-popover" class="updates-popover hidden" role="dialog" aria-label="お知らせ">
                     <div class="updates-pop-head">
-                      <div class="updates-pop-title">更新履歴</div>
+                      <div class="updates-pop-title">お知らせ</div>
                       <div class="updates-pop-status tabular">
                         <span class="updates-status-dot" aria-hidden="true"></span>
                         <span id="updates-pop-status-text">{lastCollectedLabel} 巡回</span>
                       </div>
                     </div>
 
-                    {daily14.length > 0 && (
-                      <div class="updates-pop-summary tabular">
-                        <div class="updates-mini-viz">
-                          <div class="updates-spark-block">
-                            <div class="updates-spark-head">
-                              <span class="updates-spark-label">直近14日の会議開催</span>
-                              <span class="updates-spark-legend tabular">
-                                <span>計 {daily14.reduce((a, d) => a + d.meetingCount, 0)}件</span>
-                              </span>
-                            </div>
-                            <div class="updates-spark-bars" role="img" aria-label="直近14日間の会議開催数の推移">
-                              {daily14.map((d) => {
-                                const hHold = d.meetingCount > 0 ? Math.max(20, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
-                                return (
-                                  <span
-                                    class="updates-spark-col"
-                                    title={`${d.date}開催: ${d.meetingCount}件`}
-                                  >
-                                    <span class="updates-spark-stack">
-                                      {hHold > 0 && <span class="updates-spark-seg is-hold" style={`height:${Math.min(100, hHold)}%;`}></span>}
-                                      {d.meetingCount === 0 && <span class="updates-spark-seg is-zero"></span>}
-                                    </span>
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <div class="updates-viz-link-row">
-                            <span class="updates-total-meta">毎朝 04:00 頃に自動更新</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                    <div class="updates-pop-kinds tabular" aria-label="直近14日の種別ごとの件数">
+                      {UPDATE_KINDS.map((kind) => {
+                        const meta = UPDATE_KIND_META[kind];
+                        const count = updatesFeed.recent14Counts[kind];
+                        return (
+                          <a
+                            href={withBase(`/updates/?kind=${kind}`)}
+                            class={`updates-kind-cell is-${kind}`}
+                            data-updates-close
+                            title={`${meta.label}（直近14日: ${count}件）`}
+                          >
+                            <span class={`updates-kind-ico is-${kind}`} aria-hidden="true">
+                              <UpdateKindIcon kind={kind} size={15} />
+                            </span>
+                            <span class="updates-kind-name">{meta.shortLabel}</span>
+                            <span class="updates-kind-num">{count}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
 
                     <div class="updates-pop-body">
-                      {updateDays.length > 0 && (
+                      {quickSummaryItems.length > 0 && (
                         <div class="updates-pop-section">
                           <div class="updates-pop-sec-head">
-                            <span class="updates-pop-sec-label">サイト更新ログ（直近の解説追加）</span>
-                            {latestDayCount > 0 && <span class="updates-pop-sec-badge tabular">最新 +{latestDayCount}件</span>}
+                            <span class="updates-pop-sec-label">あらましによる要点整理</span>
+                            {updatesFeed.latestCounts.summary > 0 && (
+                              <span class="updates-pop-sec-badge tabular">最新 +{updatesFeed.latestCounts.summary}件</span>
+                            )}
                           </div>
-                          {updateDays.map((day, idx) => {
-                            const limit = idx === 0 ? 5 : 2;
-                            const shown = day.items.slice(0, limit);
-                            const rest = day.count - shown.length;
-                            return (
-                              <div class="updates-day-group">
-                                <div class="updates-day-head tabular">
-                                  <span>{formatMonthDayJa(day.date)}</span>
-                                  <span class="updates-day-count">+{day.count}件</span>
-                                </div>
-                                <ul class="updates-item-list">
-                                  {shown.map((item) => (
-                                    <li>
-                                      <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
-                                        <div class="updates-item-meta">
-                                          <span class="updates-item-council">{item.councilName}</span>
-                                          <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}開催</span>
-                                        </div>
-                                        <div class="updates-item-headline">{item.headline}</div>
-                                      </a>
-                                    </li>
-                                  ))}
-                                </ul>
-                                {rest > 0 && (
-                                  <div class="updates-day-rest tabular">ほか {rest}件に要点まとめを追加</div>
-                                )}
-                              </div>
-                            );
-                          })}
+                          <ul class="updates-item-list">
+                            {quickSummaryItems.map((item) => (
+                              <li>
+                                <a href={item.href} class="updates-item-link updates-item-with-ico" data-updates-close>
+                                  <span class="updates-row-ico is-summary" aria-hidden="true">
+                                    <UpdateKindIcon kind="summary" size={18} />
+                                  </span>
+                                  <span class="updates-item-copy">
+                                    <span class="updates-item-meta">
+                                      <span class="updates-item-council">{item.councilName}</span>
+                                      <span class="updates-item-date tabular">{formatDateMonthDay(item.eventDate)}</span>
+                                    </span>
+                                    <span class="updates-item-headline">{item.headline}</span>
+                                  </span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
 
-                      {recentHeldMeetings.length > 0 && (
+                      {quickOfficialItems.length > 0 && (
                         <div class="updates-pop-section">
                           <div class="updates-pop-sec-head">
-                            <span class="updates-pop-sec-label">直近の開催会議</span>
-                            <span class="updates-pop-sec-badge is-subtle tabular">最新 {recentHeldMeetings.length}件</span>
+                            <span class="updates-pop-sec-label">公的機関の公式更新</span>
+                            <span class="updates-pop-sec-badge is-subtle tabular">直近</span>
                           </div>
                           <ul class="updates-item-list">
-                            {recentHeldMeetings.map((item) => (
+                            {quickOfficialItems.map((item) => (
                               <li>
-                                <a href={withBase(`/meetings/${item.id}/`)} class="updates-item-link">
-                                  <div class="updates-item-meta">
-                                    <span class="updates-item-council">{item.councilName}</span>
-                                    <span class="updates-item-date tabular">{formatDateMonthDay(item.date)}</span>
-                                    {item.hasDetailedSummary && <span class="updates-mini-tag">要点あり</span>}
-                                  </div>
-                                  <div class="updates-item-headline">{item.headline}</div>
+                                <a
+                                  href={item.href}
+                                  class="updates-item-link updates-item-with-ico"
+                                  target={item.external ? '_blank' : undefined}
+                                  rel={item.external ? 'noopener noreferrer' : undefined}
+                                  data-updates-close
+                                >
+                                  <span class={`updates-row-ico is-${item.kind}`} aria-hidden="true">
+                                    <UpdateKindIcon kind={item.kind} subKind={item.subKind} size={17} />
+                                  </span>
+                                  <span class="updates-item-copy">
+                                    <span class="updates-item-meta">
+                                      <span class={`updates-item-kind-txt is-${item.kind}`}>{UPDATE_KIND_META[item.kind].shortLabel}</span>
+                                      <span class="updates-item-council">{item.councilName}</span>
+                                      <span class="updates-item-date tabular">{formatDateMonthDay(item.eventDate)}</span>
+                                    </span>
+                                    <span class="updates-item-headline">{item.headline}</span>
+                                  </span>
                                 </a>
                               </li>
                             ))}
@@ -680,8 +874,8 @@ const siteJsonLd = {
                     </div>
 
                     <div class="updates-pop-foot">
-                      <a href={withBase('/timeline/?view=archive')} class="updates-foot-link" data-updates-close>すべての会議を見る →</a>
-                      <a href={withBase('/feed.xml')} class="updates-foot-link" target="_blank" rel="noopener noreferrer">Atomフィード</a>
+                      <a href={withBase('/updates/')} class="updates-foot-link updates-foot-primary" data-updates-close>すべてのお知らせを見る →</a>
+                      <a href={withBase('/feed.xml')} class="updates-foot-link" target="_blank" rel="noopener noreferrer">Atom</a>
                     </div>
                   </div>
                 </div>
@@ -738,6 +932,8 @@ const siteJsonLd = {
                     <div class="footer-col">
                       <div class="footer-col-title">案内</div>
                       <ul class="footer-list">
+                        <li><a href={withBase('/themes/')}>テーマ一覧</a></li>
+                        <li><a href={withBase('/updates/')}>お知らせ</a></li>
                         <li><a href={withBase('/about/')}>あらましについて</a></li>
                         <li><a href={withBase('/terms/')}>利用規約・プライバシー</a></li>
                         <li><a href={withBase('/feed.xml')}>更新フィード（Atom）</a></li>
@@ -770,10 +966,139 @@ const siteJsonLd = {
             </footer>
           )}
         </div>
+
+        <!-- Context-Adaptive Floating Mini Dock & Global Search (Non-Workspace Pages) -->
+        {!workspaceChrome && (
+          <>
+            <div class="cmd-dock-wrap" id="global-dock-wrap">
+              <nav class="cmd-dock cmd-dock-mini" aria-label="ページ操作と検索">
+                <slot name="dock">
+                  <a href={withBase('/timeline/')} class="dock-btn">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10.25 3.75L5.75 8L10.25 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>年表へ</span>
+                  </a>
+                </slot>
+
+                <span class="dock-sep" aria-hidden="true"></span>
+
+                <button
+                  type="button"
+                  id="global-dock-search-btn"
+                  class="dock-btn"
+                  title="横断検索 (⌘K / /)"
+                >
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+                    <line x1="10.4" y1="10.4" x2="13.8" y2="13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <span>検索</span>
+                  <kbd class="dock-kbd">⌘K</kbd>
+                </button>
+              </nav>
+            </div>
+
+            <div id="global-cmd-backdrop" class="cmd-backdrop" data-open="false" aria-hidden="true">
+              <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="横断検索">
+                <div class="cmd-head">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+                    <line x1="10.4" y1="10.4" x2="13.8" y2="13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <input
+                    id="global-cmd-input"
+                    class="cmd-input"
+                    type="search"
+                    placeholder="会議・会議体・テーマを検索…"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span class="mono kbd-esc">Esc</span>
+                </div>
+                <div id="global-cmd-list" class="cmd-list"></div>
+              </div>
+            </div>
+
+            <div id="global-hud" class="key-hud" role="status" aria-live="polite" data-visible="false"></div>
+          </>
+        )}
+
+        <!-- Global Display Settings Modal (⌘,) -->
+        <div id="settings-backdrop" class="cmd-backdrop settings-backdrop" data-open="false" aria-hidden="true">
+          <div class="cmd-dialog settings-dialog settings-dialog-slim" role="dialog" aria-modal="true" aria-label="表示設定">
+            <div class="sheet-header">
+              <div class="sheet-path"><strong>表示設定</strong></div>
+              <div class="sheet-actions">
+                <button type="button" id="settings-close" class="sheet-action">閉じる</button>
+              </div>
+            </div>
+
+            <div class="settings-controls settings-controls-single">
+              <div class="settings-group">
+                <div class="settings-label">年表の初期軸</div>
+                <div class="segmented-fill segmented-sm">
+                  <button type="button" class="seg-btn" data-pref-axis="theme" aria-pressed="true">テーマ別</button>
+                  <button type="button" class="seg-btn" data-pref-axis="council" aria-pressed="false">会議体別</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-label">初期の表示期間</div>
+                <div class="segmented-fill segmented-sm">
+                  <button type="button" class="seg-btn" data-pref-period="recent3m" aria-pressed="true">直近3ヶ月</button>
+                  <button type="button" class="seg-btn" data-pref-period="recent6m" aria-pressed="false">直近半年</button>
+                  <button type="button" class="seg-btn" data-pref-period="all" aria-pressed="false">全期間</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-label">外観</div>
+                <div class="segmented-fill segmented-sm">
+                  <button type="button" class="seg-btn" data-pref-theme="light" aria-pressed="true">ライト</button>
+                  <button type="button" class="seg-btn" data-pref-theme="dark" aria-pressed="false">ダーク</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-label">表示密度</div>
+                <div class="segmented-fill segmented-sm">
+                  <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">標準</button>
+                  <button type="button" class="seg-btn" data-pref-density="compact" aria-pressed="false">コンパクト</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-label">トップページ</div>
+                <div class="segmented-fill segmented-sm">
+                  <button type="button" class="seg-btn" data-pref-skip-lp="false" aria-pressed="true">LPを表示</button>
+                  <button type="button" class="seg-btn" data-pref-skip-lp="true" aria-pressed="false">年表を直接ひらく</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-label">はじめての案内</div>
+                <a href={withBase('/about/')} id="settings-open-about" class="sheet-action">「あらまし」とは何かを見る →</a>
+              </div>
+
+              <div class="settings-shortcuts">
+                <div class="settings-label">ショートカット</div>
+                <div class="shortcut-grid tabular">
+                  <span><kbd>1</kbd> フィード / <kbd>2</kbd> 線表 / <kbd>3</kbd> 一覧表 / <kbd>4</kbd> 図解</span>
+                  <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
+                  <span><kbd>Ctrl+B</kbd> メニュー開閉</span>
+                  <span><kbd>[</kbd> <kbd>]</kbd> 時間軸移動</span>
+                  <span><kbd>T</kbd> 今日へ</span>
+                  <span><kbd>D</kbd> 外観切替 / <kbd>⌘,</kbd> 設定</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     )}
 
-    <script define:vars={{ timelineUrl: withBase('/timeline/'), latestUpdateKey, workspaceChrome }}>
+    <script define:vars={{ basePrefix: withBase('/'), timelineUrl: withBase('/timeline/'), latestUpdateKey, workspaceChrome }}>
       const PREF_KEY = 'aramashi:prefs:v1';
       const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
       const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
@@ -799,7 +1124,118 @@ const siteJsonLd = {
           localStorage.setItem(PREF_KEY, JSON.stringify(next));
         } catch {}
         if (next.theme) document.documentElement.setAttribute('data-theme', next.theme);
-        window.dispatchEvent(new CustomEvent('aramashi-prefs-change', { detail: next }));
+        if (next.density) document.documentElement.setAttribute('data-density', next.density);
+        syncSettingsUi(next);
+        window.dispatchEvent(new CustomEvent('aramashi-prefs-change', { detail: { ...next, patch } }));
+      }
+
+      // Global Display Settings Modal (⌘,)
+      const settingsBtn = document.getElementById('dock-settings-btn');
+      const settingsBackdrop = document.getElementById('settings-backdrop');
+      const settingsClose = document.getElementById('settings-close');
+      let lastSettingsTrigger = null;
+
+      function syncSettingsUi(p = readPrefs()) {
+        if (!settingsBackdrop) return;
+        const theme = p.theme === 'dark' ? 'dark' : 'light';
+        const density = p.density === 'compact' ? 'compact' : 'comfortable';
+        const axis = p.defaultAxis === 'council' ? 'council' : 'theme';
+        const period = p.defaultPeriod === 'recent6m' || p.defaultPeriod === 'all' ? p.defaultPeriod : 'recent3m';
+        const skipLp = Boolean(p.skipLp);
+        settingsBackdrop.querySelectorAll('[data-pref-theme]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-theme') === theme))
+        );
+        settingsBackdrop.querySelectorAll('[data-pref-density]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-density') === density))
+        );
+        settingsBackdrop.querySelectorAll('[data-pref-axis]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-axis') === axis))
+        );
+        settingsBackdrop.querySelectorAll('[data-pref-period]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-period') === period))
+        );
+        settingsBackdrop.querySelectorAll('[data-pref-skip-lp]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-skip-lp') === String(skipLp)))
+        );
+      }
+
+      function openSettings() {
+        if (!settingsBackdrop) return;
+        lastSettingsTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'settings' } }));
+        syncSettingsUi();
+        settingsBackdrop.setAttribute('data-open', 'true');
+        settingsBackdrop.setAttribute('aria-hidden', 'false');
+        window.setTimeout(() => settingsClose?.focus(), 20);
+      }
+
+      function closeSettings() {
+        if (!settingsBackdrop) return;
+        settingsBackdrop.setAttribute('data-open', 'false');
+        settingsBackdrop.setAttribute('aria-hidden', 'true');
+        const toFocus = lastSettingsTrigger;
+        lastSettingsTrigger = null;
+        if (toFocus && document.contains(toFocus)) toFocus.focus();
+      }
+
+      if (settingsBackdrop) {
+        syncSettingsUi();
+        settingsBtn?.addEventListener('click', openSettings);
+        settingsClose?.addEventListener('click', closeSettings);
+        settingsBackdrop.addEventListener('click', (e) => {
+          if (e.target === settingsBackdrop) {
+            closeSettings();
+            return;
+          }
+          const t = e.target instanceof Element ? e.target : null;
+          const th = t?.closest('[data-pref-theme]');
+          if (th) {
+            writePrefs({ theme: th.getAttribute('data-pref-theme') === 'dark' ? 'dark' : 'light' });
+            return;
+          }
+          const dn = t?.closest('[data-pref-density]');
+          if (dn) {
+            writePrefs({ density: dn.getAttribute('data-pref-density') === 'compact' ? 'compact' : 'comfortable' });
+            return;
+          }
+          const ax = t?.closest('[data-pref-axis]');
+          if (ax) {
+            writePrefs({ defaultAxis: ax.getAttribute('data-pref-axis') === 'council' ? 'council' : 'theme' });
+            return;
+          }
+          const pr = t?.closest('[data-pref-period]');
+          if (pr) {
+            const val = pr.getAttribute('data-pref-period') || 'recent3m';
+            writePrefs({ defaultPeriod: val === 'recent6m' || val === 'all' ? val : 'recent3m' });
+            return;
+          }
+          const sl = t?.closest('[data-pref-skip-lp]');
+          if (sl) {
+            writePrefs({ skipLp: sl.getAttribute('data-pref-skip-lp') === 'true' });
+            return;
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const active = document.activeElement;
+          const isTyping =
+            active &&
+            (active.tagName === 'INPUT' ||
+              active.tagName === 'TEXTAREA' ||
+              active.tagName === 'SELECT' ||
+              (active instanceof HTMLElement && active.isContentEditable));
+          if (!isTyping && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key === ',') {
+            e.preventDefault();
+            if (settingsBackdrop.getAttribute('data-open') === 'true') closeSettings();
+            else openSettings();
+            return;
+          }
+          if (e.key === 'Escape' && settingsBackdrop.getAttribute('data-open') === 'true') {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            closeSettings();
+          }
+        });
       }
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
@@ -833,7 +1269,7 @@ const siteJsonLd = {
           document.documentElement.setAttribute('data-sidebar-mobile', open ? 'open' : 'closed');
         } else {
           document.documentElement.setAttribute('data-sidebar', open ? 'open' : 'collapsed');
-          if (persist && workspaceChrome) {
+          if (persist) {
             writePrefs({ sidebarCollapsed: !open });
           }
           emitSidebarResize();
@@ -866,7 +1302,9 @@ const siteJsonLd = {
             if (groupEl) {
               const next = groupEl.getAttribute('data-expanded') !== 'true';
               groupEl.setAttribute('data-expanded', String(next));
-              toggleBtn.setAttribute('aria-expanded', String(next));
+              groupEl.querySelectorAll(`[data-tree-toggle="${gid}"]`).forEach((b) =>
+                b.setAttribute('aria-expanded', String(next))
+              );
             }
             return;
           }
@@ -919,9 +1357,11 @@ const siteJsonLd = {
             }
           }
         } catch {}
+        const sbUpdatesLink = document.getElementById('sb-updates-link');
         const hasUnseen = Boolean(latestUpdateKey && seenKey !== latestUpdateKey);
         if (hasUnseen) {
           updatesBtn.setAttribute('data-unread', 'true');
+          sbUpdatesLink?.setAttribute('data-unread', 'true');
         } else if (updatesStatusText && seenKey) {
           updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
         }
@@ -935,6 +1375,7 @@ const siteJsonLd = {
           if (open && latestUpdateKey) {
             const wasUnread = updatesBtn.getAttribute('data-unread') === 'true';
             updatesBtn.setAttribute('data-unread', 'false');
+            sbUpdatesLink?.setAttribute('data-unread', 'false');
             if (updatesStatusText && !wasUnread && !(updatesStatusText.textContent || '').startsWith('確認済')) {
               updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
             }
@@ -994,17 +1435,304 @@ const siteJsonLd = {
         });
       }
 
-      document.addEventListener('keydown', (e) => {
-        const tag = (document.activeElement?.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.getElementById('workspace-root')) {
-          e.preventDefault();
-          window.location.href = `${timelineUrl}?search=1`;
-        } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey && !document.getElementById('workspace-root')) {
-          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-          writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+      // Global Cross-Site Search Modal (Non-Workspace Pages)
+      const gCmdBackdrop = document.getElementById('global-cmd-backdrop');
+      const gCmdInput = document.getElementById('global-cmd-input');
+      const gCmdList = document.getElementById('global-cmd-list');
+      const gDockSearchBtn = document.getElementById('global-dock-search-btn');
+      const gHud = document.getElementById('global-hud');
+      let gHudTimer = null;
+      if (gHud) {
+        window.addEventListener('aramashi-hud', (e) => {
+          const msg = e.detail;
+          if (!msg) return;
+          gHud.textContent = msg;
+          gHud.setAttribute('data-visible', 'true');
+          if (gHudTimer) window.clearTimeout(gHudTimer);
+          gHudTimer = window.setTimeout(() => gHud.setAttribute('data-visible', 'false'), 1700);
+        });
+      }
+
+      if (gCmdBackdrop && gCmdInput && gCmdList) {
+        const joinPath = (p) => `${basePrefix.replace(/\/$/, '')}${p.startsWith('/') ? p : `/${p}`}`;
+        const norm = (s) => (s || '').toLowerCase().normalize('NFKC');
+        const escHtml = (s) =>
+          String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const staticPages = [
+          { group: '移動', label: '年表（線表・フィード・一覧表）', sub: '/timeline/', href: joinPath('/timeline/') },
+          { group: '移動', label: 'テーマ一覧', sub: '/themes/', href: joinPath('/themes/') },
+          { group: '移動', label: '図解ギャラリー', sub: '26年の推移を6図で一望', href: joinPath('/timeline/?view=visuals') },
+          { group: '移動', label: 'お知らせ', sub: '/updates/', href: joinPath('/updates/') },
+          { group: '移動', label: 'あらましについて', sub: '使い方・AI接続・出典', href: joinPath('/about/') },
+        ];
+
+        let gThemes = [];
+        let gCouncils = [];
+        let gMeetings = [];
+        let gMetaLoaded = false;
+        let gMeetingsLoaded = false;
+        let gMeetingsLoading = false;
+        let gEntries = [];
+        let gActiveIdx = 0;
+        let gLastTrigger = null;
+
+        async function ensureSearchData() {
+          if (!gMetaLoaded) {
+            gMetaLoaded = true;
+            try {
+              const [tRes, cRes] = await Promise.all([
+                fetch(joinPath('/api/v1/themes.json')),
+                fetch(joinPath('/api/v1/councils.json')),
+              ]);
+              if (tRes.ok) {
+                const tj = await tRes.json();
+                gThemes = Array.isArray(tj.themes) ? tj.themes : [];
+              }
+              if (cRes.ok) {
+                const cj = await cRes.json();
+                gCouncils = Array.isArray(cj.councils) ? cj.councils : [];
+              }
+              renderGlobalCmd(gCmdInput.value);
+            } catch {}
+          }
+          if (!gMeetingsLoaded && !gMeetingsLoading) {
+            gMeetingsLoading = true;
+            try {
+              const mRes = await fetch(joinPath('/api/v1/meetings.json'));
+              if (mRes.ok) {
+                const mj = await mRes.json();
+                gMeetings = Array.isArray(mj.meetings) ? mj.meetings : [];
+              }
+              gMeetingsLoaded = true;
+              if (gCmdBackdrop.getAttribute('data-open') === 'true') {
+                renderGlobalCmd(gCmdInput.value);
+              }
+            } catch {
+              gMeetingsLoading = false;
+            }
+          }
         }
-      });
+
+        function renderGlobalCmd(rawQ) {
+          const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
+          const matches = (hay) => {
+            if (!tokens.length) return true;
+            const nh = norm(hay);
+            return tokens.every((tk) => nh.includes(tk));
+          };
+          const list = [];
+
+          if (!tokens.length) {
+            staticPages.forEach((p) => list.push(p));
+            gThemes.forEach((t) =>
+              list.push({
+                group: 'テーマ',
+                label: t.title,
+                sub: t.meetingCount ? `${t.meetingCount}回` : '',
+                href: joinPath(`/themes/${t.slug}/`),
+              })
+            );
+          } else {
+            gThemes.forEach((t) => {
+              if (matches(`${t.title} ${t.shortTitle || ''} ${t.description || ''}`)) {
+                list.push({
+                  group: 'テーマ',
+                  label: t.title,
+                  sub: t.meetingCount ? `${t.meetingCount}回` : '',
+                  href: joinPath(`/themes/${t.slug}/`),
+                });
+              }
+            });
+            gCouncils.forEach((c) => {
+              if (matches(`${c.name} ${c.fullName || ''} ${c.category || ''}`)) {
+                list.push({
+                  group: '会議体',
+                  label: c.name,
+                  sub: c.meetingCount ? `${c.meetingCount}回` : '',
+                  href: joinPath(`/timeline/?council=${c.id}`),
+                });
+              }
+            });
+            let hitCount = 0;
+            for (let i = 0; i < gMeetings.length && hitCount < 24; i++) {
+              const m = gMeetings[i];
+              const hay = `${m.councilName || ''} ${m.headline || ''} ${(m.agenda || []).join(' ')} ${(m.summary || []).join(' ')}`;
+              if (matches(hay)) {
+                hitCount += 1;
+                list.push({
+                  group: '会議',
+                  label: m.headline || m.councilName,
+                  sub: `${m.date || ''} · ${m.councilName || ''}`,
+                  href: joinPath(`/meetings/${m.id}/`),
+                });
+              }
+            }
+            staticPages.forEach((p) => {
+              if (matches(`${p.label} ${p.sub}`)) list.push(p);
+            });
+          }
+
+          gEntries = list;
+          gActiveIdx = 0;
+
+          if (!list.length) {
+            gCmdList.innerHTML = `<div class="cmd-empty">${
+              tokens.length && !gMeetingsLoaded ? '会議データを読み込み中…' : '一致する項目がありません'
+            }</div>`;
+            return;
+          }
+
+          let html = '';
+          let lastGroup = '';
+          list.forEach((item, i) => {
+            if (item.group !== lastGroup) {
+              lastGroup = item.group;
+              html += `<div class="cmd-group-label">${escHtml(item.group)}</div>`;
+            }
+            html += `<button type="button" class="cmd-item" data-gcmd-idx="${i}" aria-selected="${i === 0 ? 'true' : 'false'}">
+              <span class="cmd-item-label">${escHtml(item.label)}</span>
+              <span class="cmd-item-sub tabular">${escHtml(item.sub)}</span>
+            </button>`;
+          });
+          if (tokens.length && !gMeetingsLoaded) {
+            html += `<div class="cmd-empty">会議データを読み込み中…</div>`;
+          }
+          gCmdList.innerHTML = html;
+        }
+
+        function openGlobalCmd() {
+          gLastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'cmd' } }));
+          gCmdBackdrop.setAttribute('data-open', 'true');
+          gCmdBackdrop.setAttribute('aria-hidden', 'false');
+          gCmdInput.value = '';
+          renderGlobalCmd('');
+          ensureSearchData();
+          window.setTimeout(() => gCmdInput.focus(), 20);
+        }
+
+        function closeGlobalCmd() {
+          gCmdBackdrop.setAttribute('data-open', 'false');
+          gCmdBackdrop.setAttribute('aria-hidden', 'true');
+          const toFocus = gLastTrigger;
+          gLastTrigger = null;
+          if (toFocus && document.contains(toFocus)) toFocus.focus();
+        }
+
+        gDockSearchBtn?.addEventListener('click', openGlobalCmd);
+        gCmdInput.addEventListener('input', () => renderGlobalCmd(gCmdInput.value));
+        gCmdBackdrop.addEventListener('click', (e) => {
+          if (e.target === gCmdBackdrop) {
+            closeGlobalCmd();
+            return;
+          }
+          const btn = e.target instanceof Element ? e.target.closest('[data-gcmd-idx]') : null;
+          if (btn) {
+            const idx = Number(btn.getAttribute('data-gcmd-idx') || '-1');
+            const item = gEntries[idx];
+            if (item?.href) {
+              closeGlobalCmd();
+              window.location.href = item.href;
+            }
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const isOpen = gCmdBackdrop.getAttribute('data-open') === 'true';
+          if (isOpen) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              closeGlobalCmd();
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (!gEntries.length) return;
+              gActiveIdx = (gActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + gEntries.length) % gEntries.length;
+              gCmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
+                const active = i === gActiveIdx;
+                el.setAttribute('aria-selected', String(active));
+                if (active) el.scrollIntoView({ block: 'nearest' });
+              });
+            } else if (e.key === 'Enter') {
+              const item = gEntries[gActiveIdx];
+              if (item?.href) {
+                e.preventDefault();
+                closeGlobalCmd();
+                window.location.href = item.href;
+              }
+            }
+            return;
+          }
+
+          const active = document.activeElement;
+          const isTyping =
+            active &&
+            (active.tagName === 'INPUT' ||
+              active.tagName === 'TEXTAREA' ||
+              active.tagName === 'SELECT' ||
+              (active instanceof HTMLElement && active.isContentEditable));
+          if (isTyping) return;
+
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openGlobalCmd();
+          } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            openGlobalCmd();
+          } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+          }
+        });
+      }
+
+      // Shared Clipboard Helper (works on HTTPS and HTTP LAN previews like http://mac-studio:4322)
+      async function copyTextToClipboard(text, anchorEl) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            // Fall back to execCommand below
+          }
+        }
+        const host = anchorEl?.closest?.('dialog, [role="dialog"]') || document.body;
+        const prevActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.width = '1px';
+        ta.style.height = '1px';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        host.appendChild(ta);
+        let ok = false;
+        try {
+          ta.focus({ preventScroll: true });
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        } finally {
+          ta.remove();
+          if (prevActive && prevActive.isConnected) {
+            try {
+              prevActive.focus({ preventScroll: true });
+            } catch {}
+          }
+        }
+        return ok;
+      }
+      window.__aramashiCopyText = copyTextToClipboard;
 
       // Shared 1-Click Clean Markdown Copy (Meetings, Detail Sheet, Themes)
       const mdCache = new Map();
@@ -1020,14 +1748,38 @@ const siteJsonLd = {
           labelEl.setAttribute('data-orig-label', origLabel);
         }
         try {
-          let text = mdCache.get(mdUrl);
-          if (!text) {
-            const res = await fetch(mdUrl);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            text = await res.text();
-            mdCache.set(mdUrl, text);
+          let copied = false;
+          // Safari 等で非同期 fetch 後のユーザージェスチャー失効を防ぐため、ClipboardItem(Promise) が使えれば優先
+          if (
+            !mdCache.has(mdUrl) &&
+            typeof ClipboardItem !== 'undefined' &&
+            navigator.clipboard &&
+            typeof navigator.clipboard.write === 'function'
+          ) {
+            try {
+              const textPromise = fetch(mdUrl).then(async (res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const body = await res.text();
+                mdCache.set(mdUrl, body);
+                return new Blob([body], { type: 'text/plain' });
+              });
+              await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textPromise })]);
+              copied = true;
+            } catch {
+              copied = false;
+            }
           }
-          await navigator.clipboard.writeText(text);
+          if (!copied) {
+            let text = mdCache.get(mdUrl);
+            if (!text) {
+              const res = await fetch(mdUrl);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              text = await res.text();
+              mdCache.set(mdUrl, text);
+            }
+            copied = await copyTextToClipboard(text, btn);
+          }
+          if (!copied) throw new Error('Clipboard write failed');
           btn.setAttribute('data-copied', 'true');
           if (labelEl) labelEl.textContent = 'コピーしました';
           window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: 'AI用Markdownをコピーしました' }));
@@ -1036,7 +1788,11 @@ const siteJsonLd = {
             if (labelEl) labelEl.textContent = origLabel;
           }, 1800);
         } catch {
-          window.open(mdUrl, '_blank', 'noopener');
+          window.dispatchEvent(
+            new CustomEvent('aramashi-hud', {
+              detail: 'コピーできませんでした（右の .md から開けます）',
+            })
+          );
         }
       });
     </script>

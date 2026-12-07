@@ -421,9 +421,19 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
     border-color: var(--brand-border);
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 767px) {
     .am-plate {
-      padding: 12px 12px 10px;
+      padding: 14px 12px 12px;
+    }
+
+    .am-leg-btn {
+      font-size: 0.84375rem;
+      padding: 6px 10px;
+    }
+
+    .am-unit-note,
+    .am-scroll-hint {
+      font-size: 0.84375rem;
     }
 
     .am-scroll-hint {
@@ -433,6 +443,20 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
     .am-readout {
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+
+    .am-ro-badge,
+    .am-ro-link {
+      font-size: 0.90625rem;
+    }
+
+    .am-ro-text {
+      font-size: 0.96875rem;
+    }
+
+    .am-ro-clear {
+      font-size: 0.84375rem;
+      padding: 6px 11px;
     }
 
     .am-ro-actions {

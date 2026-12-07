@@ -163,6 +163,14 @@ export interface VisualsGalleryScope {
   council: string;
 }
 
+export interface VisualsDockState {
+  index: number;
+  total: number;
+  num: string;
+  title: string;
+  showAll: boolean;
+}
+
 export interface VisualsGalleryOptions {
   container: HTMLElement;
   data: VisualsPayload;
@@ -172,10 +180,14 @@ export interface VisualsGalleryOptions {
   onJumpGroup?: (groupId: string) => void;
   onClearScope: () => void;
   onSwitchTimeline: () => void;
+  onStateChange?: (st: VisualsDockState) => void;
 }
 
 export interface VisualsGalleryApi {
   setScope: (scope: VisualsGalleryScope) => void;
+  stepPlate: (delta: -1 | 1) => void;
+  toggleAllPlates: () => void;
+  getDockState: () => VisualsDockState;
   redraw: () => void;
   destroy: () => void;
 }
@@ -276,7 +288,17 @@ function setupCanvasDpr(canvas: HTMLCanvasElement, logicalW: number, logicalH: n
 const ARROW_SVG = `<svg class="vg-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /><path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" /></svg>`;
 
 export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGalleryApi {
-  const { container, data, archiveMapData, onOpenMeeting, onJumpCouncil, onJumpGroup, onClearScope, onSwitchTimeline } = opts;
+  const {
+    container,
+    data,
+    archiveMapData,
+    onOpenMeeting,
+    onJumpCouncil,
+    onJumpGroup,
+    onClearScope,
+    onSwitchTimeline,
+    onStateChange,
+  } = opts;
   const M = data.meta;
   const groupById = new Map(data.groups.map((g, i) => [g.id, { ...g, idx: i }]));
   const councilIdToIdx = new Map(data.councils.map((c, i) => [c[0], i]));
@@ -673,6 +695,18 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     activePlateId = initHash;
   }
 
+  function getDockState(): VisualsDockState {
+    const idx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+    const cur = shelfItems[idx] || shelfItems[0];
+    return {
+      index: idx,
+      total: shelfItems.length,
+      num: cur?.num || '01',
+      title: cur?.title || '',
+      showAll: showAllPlates,
+    };
+  }
+
   function applyGalleryView(centerActiveCard = false) {
     root.setAttribute('data-gallery-mode', showAllPlates ? 'all' : 'single');
     layoutToggleBtn?.setAttribute('aria-pressed', String(showAllPlates));
@@ -691,6 +725,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const visible = showAllPlates || el.id === activePlateId;
       el.classList.toggle('vg-plate-hidden', !visible);
     });
+    onStateChange?.(getDockState());
     requestAnimationFrame(() => {
       updateShelfEdges();
       redrawAll();
@@ -1766,6 +1801,19 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       updateScopeBanner();
       drawMap();
     },
+    stepPlate(delta: -1 | 1) {
+      const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+      const nextIdx = (curIdx + delta + shelfItems.length) % shelfItems.length;
+      activePlateId = shelfItems[nextIdx].plateId;
+      showAllPlates = false;
+      applyGalleryView(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    toggleAllPlates() {
+      showAllPlates = !showAllPlates;
+      applyGalleryView(true);
+    },
+    getDockState,
     redraw: redrawAll,
     destroy() {
       shelfWrap?.dispatchEvent(new Event('vg-cleanup'));

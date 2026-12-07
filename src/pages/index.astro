@@ -64,6 +64,8 @@ const siteJsonLd = {
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
     <link rel="manifest" href={withBase('/manifest.webmanifest')} />
     <link rel="alternate" type="application/atom+xml" title={`${dataset.site.title} 更新フィード`} href={withBase('/feed.xml')} />
+    <link rel="alternate" type="text/markdown" title={`${dataset.site.title} AI向け案内（llms.txt）`} href={withBase('/llms.txt')} />
+    <link rel="alternate" type="application/json" title={`${dataset.site.title} 公開API`} href={withBase('/api/v1/index.json')} />
     <link rel="prefetch" href={timelineUrl} />
     <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
 
@@ -432,13 +434,24 @@ const siteJsonLd = {
         opacity: 1;
       }
       @media (max-width: 767px) {
-        .poster-inner { padding: 18px 16px 24px; }
-        .poster-stage { gap: 12px; padding: 12px 0 28px; }
-        .poster-focus-core { gap: 16px; padding: 6px 8px; }
-        .poster-artwork { width: min(372px, 94vw); }
-        .poster-colophon { flex-direction: column; gap: 6px; }
+        .poster-inner { padding: 20px 18px 28px; }
+        .poster-top { gap: 10px; }
+        .poster-beta-tag { font-size: 13.5px; gap: 8px; }
+        .poster-beta-code { font-size: 11.5px; padding: 3px 7px; }
+        .poster-pin-btn { font-size: 13.5px; min-height: 38px; padding: 6px 13px; }
+        .poster-stage { gap: 16px; padding: 16px 0 32px; }
+        .poster-focus-core { gap: 20px; padding: 6px 4px; max-width: 100%; }
+        .poster-artwork { width: min(440px, 96vw); }
+        .poster-title { font-size: clamp(2.65rem, 11vw, 3.25rem); }
+        .poster-copy { margin-top: 16px; font-size: 1.125rem; line-height: 1.65; }
+        .poster-entry { margin-top: 34px; gap: 18px; }
+        .poster-enter-btn { height: 54px; padding: 0 32px; font-size: 1.0625rem; }
+        .poster-skip-btn { font-size: 14.5px; padding: 8px 10px; gap: 9px; }
+        .poster-skip-box { width: 16px; height: 16px; }
+        .poster-colophon { flex-direction: column; gap: 8px; font-size: 13.5px; }
+        .poster-creator-wordmark { height: 18px; }
         .poster-colophon-sep-primary { display: none; }
-        .poster-colophon-links { display: inline-flex; align-items: center; gap: 10px; }
+        .poster-colophon-links { display: inline-flex; align-items: center; gap: 14px; }
       }
     </style>
   </head>

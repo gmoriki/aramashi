@@ -180,3 +180,16 @@ html[data-density='compact'] {
   --rm-row-h: 78px;
   --rm-tick-h: 8px;
 }
+
+/* Mobile Native Scale Baseline (<= 767px): aligned to iOS / X app readability (17px body, 58px topbar) */
+@media (max-width: 767px) {
+  :root {
+    --masthead-h: 58px;
+    --dock-clearance: 112px;
+    --text-page: 1.9375rem;    /* 31px */
+    --text-section: 1.4375rem; /* 23px */
+    --text-body: 1.0625rem;    /* 17px */
+    --text-meta: 0.9375rem;    /* 15px */
+    --text-micro: 0.875rem;    /* 14px */
+  }
+}

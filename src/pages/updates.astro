@@ -1,0 +1,1298 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UpdateKindIcon from '../components/UpdateKindIcon.astro';
+import { dataset, formatDateMonthDay, withBase } from '../lib/data';
+import { buildUpdatesFeed, UPDATE_KIND_META, UPDATE_KINDS } from '../lib/updates';
+
+const feed = buildUpdatesFeed();
+const daily14 = dataset.recentUpdates?.daily14 || [];
+const daily14Max = Math.max(1, ...daily14.map((d) => d.meetingCount));
+const daily14Total = daily14.reduce((a, d) => a + d.meetingCount, 0);
+const DEFAULT_CLUSTER_VISIBLE = 4;
+
+const pageTitle = 'お知らせ';
+const pageDescription =
+  'あらましによる要点・確認事項の整理と、文科省・内閣府・国会などの公式更新（新着資料・議事録公開・開催予定・法令改正）を種別ごとに一目で確認できます。';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} currentPath="/updates/">
+  <Fragment slot="dock">
+    <button type="button" id="upd-dock-expand-all" class="dock-btn" aria-pressed="false" title="束ねられた更新をすべて展開 / 折りたたむ">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4.5 6L8 2.75L11.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M4.5 10L8 13.25L11.5 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span data-dock-expand-label>すべて展開</span>
+    </button>
+    <button type="button" id="upd-dock-top" class="dock-btn" title="ページの先頭へ戻る">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 12.5V3.5M4.5 7L8 3.5L11.5 7" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>一番上へ</span>
+    </button>
+  </Fragment>
+
+  <div class="updates-page" data-latest-key={feed.latestUpdateKey}>
+    <!-- LP-Infused Full-Bleed Deep Pine Sumi Horizon -->
+    <header class="upd-horizon">
+      <svg class="upd-horizon-motif" viewBox="0 0 420 148" fill="none" aria-hidden="true">
+        <line x1="0" y1="116" x2="420" y2="116" stroke="#5cc498" stroke-opacity="0.16" stroke-width="1" />
+        <line x1="220" y1="148" x2="278" y2="116" stroke="#80a18d" stroke-opacity="0.18" stroke-width="1" />
+        <line x1="360" y1="148" x2="306" y2="116" stroke="#80a18d" stroke-opacity="0.18" stroke-width="1" />
+        <path d="M276 116V50h32v66" stroke="#e7eeea" stroke-opacity="0.14" stroke-width="1.2" />
+        <path d="M244 116V78h32M340 116V78h-32" stroke="#e7eeea" stroke-opacity="0.1" stroke-width="1.1" />
+        <line x1="292" y1="38" x2="292" y2="50" stroke="#e7eeea" stroke-opacity="0.16" stroke-width="1.2" />
+        <rect x="289" y="61" width="6" height="6" rx="1" fill="#f59e0b" fill-opacity="0.72" />
+        <circle cx="98" cy="52" r="1.5" fill="#5cc498" fill-opacity="0.34" />
+        <circle cx="152" cy="74" r="1.5" fill="#e7eeea" fill-opacity="0.22" />
+        <circle cx="196" cy="40" r="1.5" fill="#f59e0b" fill-opacity="0.36" />
+        <circle cx="378" cy="58" r="1.5" fill="#5cc498" fill-opacity="0.28" />
+      </svg>
+
+      <div class="upd-horizon-inner">
+        <div class="upd-horizon-copy">
+          <div class="upd-horizon-status tabular">
+            <span class="upd-beacon-dot" aria-hidden="true"></span>
+            <span>{feed.collectedLabel} 巡回済</span>
+            <span class="upd-status-sep" aria-hidden="true">·</span>
+            <span>毎朝 04:00 自動更新</span>
+            <span class="upd-status-sep" aria-hidden="true">·</span>
+            <a href={withBase('/feed.xml')} class="upd-atom-link" target="_blank" rel="noopener noreferrer">Atom</a>
+          </div>
+          <h1 class="upd-horizon-title">お知らせ</h1>
+          <p class="upd-horizon-lead">
+            あらましが資料を読み解いた要点整理と、文科省・内閣府・国会の公式更新を種別ごとに並べています。
+          </p>
+        </div>
+
+        {daily14.length > 0 && (
+          <div class="upd-horizon-rhythm tabular">
+            <div class="upd-rhythm-head">
+              <span>直近14日の開催</span>
+              <span class="upd-rhythm-total">計 {daily14Total}件</span>
+            </div>
+            <div class="upd-rhythm-bars" role="img" aria-label="直近14日間の会議開催数の推移">
+              {daily14.map((d) => {
+                const h = d.meetingCount > 0 ? Math.max(18, Math.round((d.meetingCount / daily14Max) * 100)) : 0;
+                return (
+                  <span class="upd-rhythm-col" title={`${d.date}: ${d.meetingCount}件`}>
+                    {h > 0 ? (
+                      <span class="upd-rhythm-bar" style={`height:${Math.min(100, h)}%;`}></span>
+                    ) : (
+                      <span class="upd-rhythm-zero"></span>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+
+    <!-- Sticky Twitter-Style Kind Filter Bar -->
+    <div class="upd-tabs-bar">
+      <nav class="upd-tabs" role="tablist" aria-label="更新種別の絞り込み">
+        <button
+          type="button"
+          role="tab"
+          class="upd-tab is-all"
+          data-tab-kind="all"
+          aria-selected="true"
+        >
+          <span>すべて</span>
+          <span class="upd-tab-count tabular">{feed.totalCounts.all}</span>
+        </button>
+
+        <span class="upd-tab-sep" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          role="tab"
+          class="upd-tab is-summary"
+          data-tab-kind="summary"
+          aria-selected="false"
+          title={UPDATE_KIND_META.summary.description}
+        >
+          <span class="upd-tab-ico is-summary" aria-hidden="true">
+            <UpdateKindIcon kind="summary" size={15} />
+          </span>
+          <span>{UPDATE_KIND_META.summary.label}</span>
+          <span class="upd-tab-count tabular">{feed.totalCounts.summary}</span>
+        </button>
+
+        <span class="upd-tab-sep" aria-hidden="true"></span>
+
+        {(['materials', 'minutes', 'scheduled'] as const).map((kind) => {
+          const meta = UPDATE_KIND_META[kind];
+          return (
+            <button
+              type="button"
+              role="tab"
+              class={`upd-tab is-${kind}`}
+              data-tab-kind={kind}
+              aria-selected="false"
+              title={meta.description}
+            >
+              <span class={`upd-tab-ico is-${kind}`} aria-hidden="true">
+                <UpdateKindIcon kind={kind} size={15} />
+              </span>
+              <span>{meta.label}</span>
+              <span class="upd-tab-count tabular">{feed.totalCounts[kind]}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+
+    <!-- Notification Stream -->
+    <main class="upd-main">
+      <section class="upd-stream" id="upd-stream" aria-label="更新タイムライン">
+        {feed.days.map((day, dayIdx) => (
+          <div class="upd-day-section" data-day-date={day.date}>
+            <div class="upd-day-header">
+              <div class="upd-day-title-wrap">
+                <h2 class="upd-day-title tabular">{day.dateLabel}</h2>
+                {dayIdx === 0 && <span class="upd-latest-label">最新</span>}
+                <span class="upd-new-dot hidden" data-day-new-dot title="前回確認以降の更新" aria-label="新着"></span>
+              </div>
+
+              <div class="upd-day-breakdown tabular" aria-label="この日の種別内訳">
+                {UPDATE_KINDS.map((kind) => {
+                  const c = day.counts[kind];
+                  if (c === 0) return null;
+                  return (
+                    <span class={`upd-day-stat is-${kind}`} data-day-stat={kind}>
+                      <span class={`upd-stat-dot is-${kind}`} aria-hidden="true"></span>
+                      <span>{UPDATE_KIND_META[kind].shortLabel} {c}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div class="upd-day-clusters">
+              {day.clusters.map((cluster) => {
+                if (cluster.isBundled) {
+                  const overflowCount = Math.max(0, cluster.items.length - DEFAULT_CLUSTER_VISIBLE);
+                  return (
+                    <article
+                      class={`upd-cluster is-${cluster.kind} is-${cluster.sourceType}`}
+                      data-event-kind={cluster.kind}
+                      data-cluster-id={cluster.id}
+                      data-expanded="false"
+                    >
+                      <div class="upd-cluster-head">
+                        <div class={`upd-gutter is-${cluster.kind}`} aria-hidden="true">
+                          <UpdateKindIcon
+                            kind={cluster.kind}
+                            size={cluster.kind === 'summary' ? 30 : 23}
+                          />
+                        </div>
+
+                        <div class="upd-cluster-head-body">
+                          <div class="upd-cluster-title-row">
+                            <h3 class={`upd-cluster-title is-${cluster.kind}`}>{cluster.summaryTitle}</h3>
+                            {cluster.sourceType === 'curated' && (
+                              <span class="upd-curated-caption">あらましによる整理</span>
+                            )}
+                          </div>
+                          {cluster.summaryNote && (
+                            <p class="upd-cluster-note tabular">{cluster.summaryNote}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <ol class="upd-cluster-list">
+                        {cluster.items.map((item, idx) => (
+                          <li class={`upd-subrow ${idx >= DEFAULT_CLUSTER_VISIBLE ? 'is-overflow' : ''}`}>
+                            <a
+                              href={item.href}
+                              class="upd-subrow-link"
+                              target={item.external ? '_blank' : undefined}
+                              rel={item.external ? 'noopener noreferrer' : undefined}
+                            >
+                              <div class="upd-subrow-meta tabular">
+                                <span class="upd-council-name">{item.councilName}</span>
+                                {item.sessionLabel && <span class="upd-meta-muted">{item.sessionLabel}</span>}
+                                {item.meetingDate && item.meetingDate !== item.eventDate && (
+                                  <span class="upd-meta-muted">{formatDateMonthDay(item.meetingDate)} 開催</span>
+                                )}
+                                <span class="upd-subrow-right">
+                                  {item.docCount > 0 && <span>資料 {item.docCount}</span>}
+                                  {item.metaNotes.map((note) => (
+                                    <span class="upd-inline-note">{note}</span>
+                                  ))}
+                                  {item.departments.length > 0 && (
+                                    <span class="upd-dept-note">{item.departments[0]}</span>
+                                  )}
+                                </span>
+                              </div>
+                              <div class="upd-subrow-headline">{item.headline}</div>
+                            </a>
+                          </li>
+                        ))}
+                      </ol>
+
+                      {overflowCount > 0 && (
+                        <div class="upd-cluster-foot">
+                          <button
+                            type="button"
+                            class="upd-expand-btn"
+                            data-cluster-toggle={cluster.id}
+                            data-rest-count={overflowCount}
+                            aria-expanded="false"
+                          >
+                            <span data-expand-label>ほか {overflowCount}件を表示</span>
+                            <svg class="upd-expand-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                }
+
+                const item = cluster.items[0];
+                return (
+                  <article
+                    class={`upd-single is-${item.kind} is-${item.sourceType}`}
+                    data-event-kind={item.kind}
+                  >
+                    <a
+                      href={item.href}
+                      class="upd-single-link"
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                    >
+                      <span class={`upd-gutter is-${item.kind}`} aria-hidden="true">
+                        <UpdateKindIcon
+                          kind={item.kind}
+                          subKind={item.subKind}
+                          size={item.kind === 'summary' ? 30 : 23}
+                        />
+                      </span>
+
+                      <span class="upd-single-body">
+                        <span class="upd-single-top">
+                          <span class={`upd-action-label is-${item.kind}`}>
+                            {item.sourceType === 'curated' ? `あらましが${item.actionText}` : item.actionText}
+                          </span>
+                          <span class="upd-row-sep" aria-hidden="true">·</span>
+                          <span class="upd-council-name">{item.councilName}</span>
+                          {item.sessionLabel && <span class="upd-meta-muted tabular">{item.sessionLabel}</span>}
+                          {item.sourceType === 'curated' && (
+                            <span class="upd-curated-caption">あらましによる整理</span>
+                          )}
+                        </span>
+
+                        <span class="upd-single-headline">{item.headline}</span>
+
+                        <span class="upd-single-meta tabular">
+                          {item.meetingDate && item.meetingDate !== item.eventDate && (
+                            <span>{formatDateMonthDay(item.meetingDate)} 開催</span>
+                          )}
+                          {item.docCount > 0 && <span>資料 {item.docCount}件</span>}
+                          {item.metaNotes.map((note) => (
+                            <span class="upd-inline-note">{note}</span>
+                          ))}
+                          {item.departments.map((dept) => (
+                            <span class="upd-dept-note">{dept}</span>
+                          ))}
+                          {item.themes.map((t) => (
+                            <span class="upd-theme-tag">{t.shortTitle}</span>
+                          ))}
+                          {item.external && <span class="upd-ext-label">外部公式</span>}
+                        </span>
+                      </span>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        <div id="upd-empty" class="upd-empty hidden">
+          該当する種別の更新はありません。
+        </div>
+      </section>
+
+      <footer class="upd-foot-note">
+        <span>直近120日間の公式更新と、あらましによる要点整理の履歴を表示しています。</span>
+        <a href={withBase('/timeline/')} class="upd-foot-back">年表へ戻る →</a>
+      </footer>
+    </main>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Semantic Event Palette — WCAG AA/AAA verified in Light Paper & Dark Pine Sumi */
+  .updates-page {
+    --upd-summary: var(--brand);
+    --upd-materials: var(--signal);
+    --upd-minutes: #1e4f8a;
+    --upd-scheduled: #6b3fa0;
+  }
+
+  :global(html[data-theme='dark']) .updates-page {
+    --upd-minutes: #68a8e8;
+    --upd-scheduled: #b794f4;
+  }
+
+  /* ==========================================================================
+     1. LP-Infused Full-Bleed Deep Pine Sumi Horizon
+     ========================================================================== */
+  .upd-horizon {
+    position: relative;
+    overflow: hidden;
+    background-color: #091510;
+    background-image:
+      radial-gradient(ellipse 55% 110% at 85% 100%, rgba(22, 89, 64, 0.34), transparent 72%),
+      radial-gradient(rgba(231, 238, 234, 0.065) 1px, transparent 1px);
+    background-size: 100% 100%, 20px 20px;
+    border-bottom: 1px solid rgba(92, 196, 152, 0.2);
+    color: #f1f4f2;
+  }
+
+  .upd-horizon-motif {
+    position: absolute;
+    right: max(0px, calc((100% - var(--max-w-reading)) / 2 - 40px));
+    bottom: 0;
+    width: 420px;
+    height: 148px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .upd-horizon-inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max-w-reading);
+    margin: 0 auto;
+    padding: 30px var(--page-margin) 26px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 216px;
+    gap: var(--space-8);
+    align-items: end;
+  }
+
+  .upd-horizon-status {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: #9cb3a6;
+    margin-bottom: 8px;
+  }
+
+  .upd-beacon-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: #5cc498;
+    box-shadow: 0 0 0 3px rgba(92, 196, 152, 0.18);
+    flex-shrink: 0;
+  }
+
+  .upd-status-sep {
+    opacity: 0.4;
+  }
+
+  .upd-atom-link {
+    color: #7cd4ae;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .upd-atom-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .upd-horizon-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f5f8f6;
+    line-height: 1.2;
+  }
+
+  .upd-horizon-lead {
+    margin: 10px 0 0;
+    font-size: 0.875rem;
+    color: #b5c6bc;
+    line-height: 1.65;
+    max-width: 36rem;
+  }
+
+  .upd-horizon-rhythm {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 20px;
+    border-left: 1px solid rgba(231, 238, 234, 0.14);
+  }
+
+  .upd-rhythm-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.73rem;
+    color: #9cb3a6;
+  }
+
+  .upd-rhythm-total {
+    color: #d8e5de;
+    font-weight: 600;
+  }
+
+  .upd-rhythm-bars {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 3px;
+    align-items: end;
+    height: 28px;
+  }
+
+  .upd-rhythm-col {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+  }
+
+  .upd-rhythm-bar {
+    width: 100%;
+    border-radius: 1.5px;
+    background: #5cc498;
+    opacity: 0.86;
+  }
+
+  .upd-rhythm-zero {
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(231, 238, 234, 0.16);
+  }
+
+  /* ==========================================================================
+     2. Sticky Twitter-Style Filter Tab Bar
+     ========================================================================== */
+  .upd-tabs-bar {
+    position: sticky;
+    top: var(--masthead-h);
+    z-index: 15;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .upd-tabs {
+    max-width: var(--max-w-reading);
+    margin: 0 auto;
+    padding: 0 var(--page-margin);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .upd-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .upd-tab-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .upd-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 13px 11px;
+    background: transparent;
+    border: none;
+    color: var(--ink-3);
+    font-size: var(--text-meta);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .upd-tab:hover {
+    color: var(--ink-1);
+    background: var(--row-hover);
+  }
+
+  .upd-tab:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .upd-tab[aria-selected='true'] {
+    color: var(--ink-1);
+  }
+
+  .upd-tab::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+  }
+
+  .upd-tab.is-all[aria-selected='true']::after { background: var(--ink-1); }
+  .upd-tab.is-summary[aria-selected='true']::after { background: var(--upd-summary); }
+  .upd-tab.is-materials[aria-selected='true']::after { background: var(--upd-materials); }
+  .upd-tab.is-minutes[aria-selected='true']::after { background: var(--upd-minutes); }
+  .upd-tab.is-scheduled[aria-selected='true']::after { background: var(--upd-scheduled); }
+
+  .upd-tab-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .upd-tab-ico.is-materials { color: var(--upd-materials); }
+  .upd-tab-ico.is-minutes { color: var(--upd-minutes); }
+  .upd-tab-ico.is-scheduled { color: var(--upd-scheduled); }
+
+  .upd-tab-count {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .upd-tab[aria-selected='true'] .upd-tab-count {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     3. Main Notification Stream
+     ========================================================================== */
+  .upd-main {
+    max-width: var(--max-w-reading);
+    margin: 0 auto;
+    padding: var(--space-6) var(--page-margin) var(--space-16);
+  }
+
+  .upd-day-section {
+    margin-bottom: var(--space-8);
+  }
+
+  .upd-day-section.hidden {
+    display: none;
+  }
+
+  .upd-day-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: 0 2px 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .upd-day-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .upd-day-title {
+    margin: 0;
+    font-size: var(--text-meta);
+    font-weight: 700;
+    color: var(--ink-1);
+    letter-spacing: 0.01em;
+  }
+
+  .upd-latest-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .upd-new-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    flex-shrink: 0;
+  }
+
+  .upd-new-dot.hidden {
+    display: none;
+  }
+
+  .upd-day-breakdown {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .upd-day-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+
+  .upd-day-stat.hidden {
+    display: none;
+  }
+
+  .upd-stat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .upd-stat-dot.is-summary { background: var(--upd-summary); }
+  .upd-stat-dot.is-materials { background: var(--upd-materials); }
+  .upd-stat-dot.is-minutes { background: var(--upd-minutes); }
+  .upd-stat-dot.is-scheduled { background: var(--upd-scheduled); }
+
+  .upd-day-clusters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Gutter icon — raw distinct silhouettes (no uniform square boxes) */
+  .upd-gutter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .upd-gutter.is-materials { color: var(--upd-materials); }
+  .upd-gutter.is-minutes { color: var(--upd-minutes); }
+  .upd-gutter.is-scheduled { color: var(--upd-scheduled); }
+
+  /* Curated Layer (あらましによる整理): subtle green paper plane + hairline border */
+  .upd-cluster.is-curated,
+  .upd-single.is-curated {
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
+    border-radius: var(--r-md);
+  }
+
+  :global(html[data-theme='dark']) .upd-cluster.is-curated,
+  :global(html[data-theme='dark']) .upd-single.is-curated {
+    border-color: rgba(92, 196, 152, 0.26);
+  }
+
+  /* Official Layer (公的機関の公式更新): clean transparent stream on --bg */
+  .upd-cluster.is-official,
+  .upd-single.is-official {
+    background: transparent;
+    border-bottom: 1px solid var(--grid-hairline);
+  }
+
+  .upd-cluster.hidden,
+  .upd-single.hidden {
+    display: none;
+  }
+
+  /* ==========================================================================
+     4. Bundled Cluster (Twitter-style grouped notification)
+     ========================================================================== */
+  .upd-cluster.is-curated {
+    padding: 14px 16px 12px;
+  }
+
+  .upd-cluster.is-official {
+    padding: 12px 4px 14px;
+  }
+
+  .upd-cluster-head {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .upd-cluster-head .upd-gutter {
+    margin-top: 2px;
+  }
+
+  .upd-cluster-head-body {
+    min-width: 0;
+  }
+
+  .upd-cluster-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .upd-cluster-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-1);
+  }
+
+  .upd-cluster-title.is-summary { color: var(--ink-1); }
+  .upd-cluster-title.is-materials { color: var(--upd-materials); }
+  .upd-cluster-title.is-minutes { color: var(--upd-minutes); }
+  .upd-cluster-title.is-scheduled { color: var(--upd-scheduled); }
+
+  .upd-curated-caption {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--brand);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .upd-cluster-note {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  .upd-cluster-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0 0 0 46px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .upd-subrow {
+    border-top: 1px solid var(--grid-hairline);
+  }
+
+  .upd-cluster[data-expanded='false'] .upd-subrow.is-overflow {
+    display: none;
+  }
+
+  .upd-subrow-link {
+    display: block;
+    padding: 9px 8px;
+    margin: 0 -8px;
+    border-radius: var(--r-xs);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .upd-subrow-link:hover {
+    background: var(--row-hover);
+  }
+
+  .upd-cluster.is-curated .upd-subrow-link:hover {
+    background: var(--surface-2);
+  }
+
+  .upd-subrow-link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .upd-subrow-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    margin-bottom: 2px;
+  }
+
+  .upd-subrow-right {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .upd-subrow-headline {
+    font-size: 0.915rem;
+    font-weight: 500;
+    color: var(--ink-1);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .upd-subrow-link:hover .upd-subrow-headline {
+    color: var(--brand);
+  }
+
+  .upd-cluster-foot {
+    padding: 8px 0 0 46px;
+    border-top: 1px solid var(--grid-hairline);
+  }
+
+  .upd-expand-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    margin-left: -8px;
+    border: none;
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--brand);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .upd-expand-btn:hover {
+    background: var(--brand-soft);
+  }
+
+  .upd-expand-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .upd-expand-caret {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .upd-cluster[data-expanded='true'] .upd-expand-caret {
+    transform: rotate(180deg);
+  }
+
+  /* ==========================================================================
+     5. Single Event Row (Un-bundled)
+     ========================================================================== */
+  .upd-single-link {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--r-md);
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .upd-single.is-curated .upd-single-link {
+    padding: 14px 16px;
+  }
+
+  .upd-single.is-curated .upd-single-link:hover {
+    background: var(--surface-2);
+  }
+
+  .upd-single.is-official .upd-single-link {
+    padding: 12px 6px 14px;
+    border-radius: var(--r-xs);
+  }
+
+  .upd-single.is-official .upd-single-link:hover {
+    background: var(--row-hover);
+  }
+
+  .upd-single-link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .upd-single-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .upd-single-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+  }
+
+  .upd-single-top .upd-curated-caption {
+    margin-left: auto;
+  }
+
+  .upd-action-label {
+    font-weight: 700;
+  }
+
+  .upd-action-label.is-summary { color: var(--upd-summary); }
+  .upd-action-label.is-materials { color: var(--upd-materials); }
+  .upd-action-label.is-minutes { color: var(--upd-minutes); }
+  .upd-action-label.is-scheduled { color: var(--upd-scheduled); }
+
+  .upd-row-sep {
+    color: var(--ink-3);
+    opacity: 0.55;
+  }
+
+  .upd-council-name {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .upd-meta-muted {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  .upd-single-headline {
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .upd-single-link:hover .upd-single-headline {
+    color: var(--brand);
+  }
+
+  .upd-single-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+  }
+
+  .upd-inline-note {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .upd-dept-note {
+    color: var(--ink-3);
+  }
+
+  .upd-theme-tag {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+
+  .upd-theme-tag::before {
+    content: '#';
+    opacity: 0.5;
+    margin-right: 1px;
+  }
+
+  .upd-ext-label {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 0 5px;
+  }
+
+  .upd-empty {
+    padding: var(--space-12) var(--space-4);
+    text-align: center;
+    color: var(--ink-3);
+    font-size: var(--text-meta);
+  }
+
+  .upd-empty.hidden {
+    display: none;
+  }
+
+  .upd-foot-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+  }
+
+  .upd-foot-back {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .upd-foot-back:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .upd-horizon-motif {
+      opacity: 0.55;
+      right: -60px;
+    }
+
+    .upd-horizon-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+      padding: 24px var(--page-margin-mobile) 22px;
+    }
+
+    .upd-horizon-title {
+      font-size: 1.9375rem;
+    }
+
+    .upd-horizon-rhythm {
+      padding-left: 0;
+      padding-top: 14px;
+      border-left: none;
+      border-top: 1px solid rgba(231, 238, 234, 0.14);
+    }
+
+    .upd-tabs {
+      padding: 0 var(--page-margin-mobile);
+    }
+
+    .upd-tab {
+      padding: 14px 12px;
+      font-size: 0.96875rem;
+    }
+
+    .upd-main {
+      padding: var(--space-5) var(--page-margin-mobile) var(--space-12);
+    }
+
+    .upd-cluster.is-curated {
+      padding: 15px 14px 13px;
+    }
+
+    .upd-cluster-head,
+    .upd-single-link {
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .upd-gutter {
+      width: 34px;
+      height: 34px;
+    }
+
+    .upd-cluster-title {
+      font-size: 1.0625rem;
+    }
+
+    .upd-curated-caption,
+    .upd-cluster-note,
+    .upd-subrow-meta,
+    .upd-subrow-right,
+    .upd-single-meta,
+    .upd-theme-tag,
+    .upd-ext-label {
+      font-size: 0.875rem;
+    }
+
+    .upd-subrow-headline,
+    .upd-single-headline {
+      font-size: 1.0625rem;
+      line-height: 1.54;
+    }
+
+    .upd-expand-btn {
+      font-size: 0.9375rem;
+      padding: 8px 10px;
+    }
+
+    .upd-cluster-list,
+    .upd-cluster-foot {
+      padding-left: 0;
+    }
+
+    .upd-subrow-right {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('.updates-page');
+    if (!root) return;
+
+    // 1. Unread indicator comparison before marking seen
+    const SEEN_KEY = 'aramashi:updates-seen:v1';
+    const latestKey = root.getAttribute('data-latest-key') || '';
+    let prevSeenDate = '';
+    try {
+      const prevSeen = localStorage.getItem(SEEN_KEY) || '';
+      if (prevSeen) prevSeenDate = prevSeen.slice(0, 10);
+    } catch {}
+
+    const daySections = Array.from(root.querySelectorAll('.upd-day-section'));
+    if (prevSeenDate) {
+      daySections.forEach((section) => {
+        const d = section.getAttribute('data-day-date') || '';
+        const dot = section.querySelector('[data-day-new-dot]');
+        if (dot && d && d > prevSeenDate) {
+          dot.classList.remove('hidden');
+        }
+      });
+    }
+
+    if (latestKey) {
+      try {
+        localStorage.setItem(SEEN_KEY, latestKey);
+      } catch {}
+      const topBtn = document.getElementById('updates-trigger-btn');
+      if (topBtn) topBtn.setAttribute('data-unread', 'false');
+      const sbUpd = document.getElementById('sb-updates-link');
+      if (sbUpd) sbUpd.setAttribute('data-unread', 'false');
+    }
+
+    // 2. Cluster expand / collapse
+    function setClusterExpanded(clusterEl, expanded) {
+      clusterEl.setAttribute('data-expanded', String(expanded));
+      const btn = clusterEl.querySelector('[data-cluster-toggle]');
+      if (!btn) return;
+      btn.setAttribute('aria-expanded', String(expanded));
+      const label = btn.querySelector('[data-expand-label]');
+      const rest = btn.getAttribute('data-rest-count') || '';
+      if (label) {
+        label.textContent = expanded ? '折りたたむ' : `ほか ${rest}件を表示`;
+      }
+    }
+
+    root.querySelectorAll('[data-cluster-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clusterEl = btn.closest('.upd-cluster');
+        if (!clusterEl) return;
+        const isExpanded = clusterEl.getAttribute('data-expanded') === 'true';
+        setClusterExpanded(clusterEl, !isExpanded);
+        syncDockExpandBtn();
+      });
+    });
+
+    // Dock controls: Expand/Collapse all bundles + Back to top
+    const dockExpandAllBtn = document.getElementById('upd-dock-expand-all');
+    const dockTopBtn = document.getElementById('upd-dock-top');
+    const allExpandableClusters = Array.from(root.querySelectorAll('.upd-cluster')).filter((c) =>
+      Boolean(c.querySelector('[data-cluster-toggle]'))
+    );
+
+    function syncDockExpandBtn() {
+      if (!dockExpandAllBtn) return;
+      const visibleClusters = allExpandableClusters.filter((c) => !c.classList.contains('hidden'));
+      const allOpen =
+        visibleClusters.length > 0 && visibleClusters.every((c) => c.getAttribute('data-expanded') === 'true');
+      dockExpandAllBtn.setAttribute('aria-pressed', String(allOpen));
+      const label = dockExpandAllBtn.querySelector('[data-dock-expand-label]');
+      if (label) label.textContent = allOpen ? '折りたたむ' : 'すべて展開';
+    }
+
+    dockExpandAllBtn?.addEventListener('click', () => {
+      const visibleClusters = allExpandableClusters.filter((c) => !c.classList.contains('hidden'));
+      const nextOpen = !(
+        visibleClusters.length > 0 && visibleClusters.every((c) => c.getAttribute('data-expanded') === 'true')
+      );
+      visibleClusters.forEach((c) => setClusterExpanded(c, nextOpen));
+      syncDockExpandBtn();
+    });
+
+    dockTopBtn?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 3. Kind filter tabs
+    const tabs = Array.from(root.querySelectorAll('[data-tab-kind]'));
+    const emptyEl = document.getElementById('upd-empty');
+    const validKinds = new Set(['all', 'summary', 'materials', 'minutes', 'scheduled']);
+
+    function applyFilter(kind, pushUrl) {
+      const nextKind = validKinds.has(kind) ? kind : 'all';
+
+      tabs.forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.getAttribute('data-tab-kind') === nextKind));
+      });
+
+      let visibleTotal = 0;
+      daySections.forEach((section) => {
+        const blocks = Array.from(section.querySelectorAll('[data-event-kind]'));
+        let visibleInDay = 0;
+        blocks.forEach((block) => {
+          const match = nextKind === 'all' || block.getAttribute('data-event-kind') === nextKind;
+          block.classList.toggle('hidden', !match);
+          if (match) {
+            visibleInDay += 1;
+            // When filtering a specific kind, auto-expand bundled clusters for full inspection
+            if (block.classList.contains('upd-cluster') && nextKind !== 'all') {
+              setClusterExpanded(block, true);
+            }
+          }
+        });
+        section.classList.toggle('hidden', visibleInDay === 0);
+        visibleTotal += visibleInDay;
+
+        section.querySelectorAll('[data-day-stat]').forEach((stat) => {
+          const statKind = stat.getAttribute('data-day-stat');
+          stat.classList.toggle('hidden', nextKind !== 'all' && statKind !== nextKind);
+        });
+      });
+
+      if (emptyEl) {
+        emptyEl.classList.toggle('hidden', visibleTotal > 0);
+      }
+
+      syncDockExpandBtn();
+
+      if (pushUrl) {
+        const url = new URL(window.location.href);
+        if (nextKind === 'all') {
+          url.searchParams.delete('kind');
+        } else {
+          url.searchParams.set('kind', nextKind);
+        }
+        window.history.replaceState(null, '', url.toString());
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.getAttribute('data-tab-kind') || 'all', true);
+      });
+    });
+
+    const initial = new URLSearchParams(window.location.search).get('kind') || 'all';
+    applyFilter(initial, false);
+  })();
+</script>

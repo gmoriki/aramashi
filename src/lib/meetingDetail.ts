@@ -289,12 +289,63 @@ export function renderSessionScrubberMarkup(opts: {
   `;
 }
 
+function parseDocLabel(rawTitle: string): { code: string; title: string; isRef: boolean } {
+  const s = (rawTitle || '').trim();
+  if (!s) return { code: '資料', title: '', isRef: false };
+
+  // 【参考資料1-2】... / 【資料1】... / 【議事次第】...
+  const bracketed = s.match(/^【([^】]+)】\s*(.*)$/);
+  if (bracketed) {
+    const rawTag = bracketed[1].trim();
+    const rest = bracketed[2].trim();
+    const isRef = /参考/.test(rawTag);
+    const shortTag = rawTag
+      .replace(/^参考資料\s*/, '参考')
+      .replace(/\s+/g, '');
+    return {
+      code: shortTag.slice(0, 12),
+      title: rest || rawTag,
+      isRef,
+    };
+  }
+
+  // 議事次第 / 委員名簿 / 開催要綱 など単体ラベル
+  if (/^(議事次第|配付資料一覧|委員名簿|出席者名簿|開催要綱|座席表)$/.test(s)) {
+    return { code: s, title: s, isRef: false };
+  }
+
+  // 参考資料1-1 ○○ / 資料1 ○○
+  const prefixed = s.match(/^(参考資料|参考|資料)\s*([0-9０-９]+(?:[-－・][0-9０-９]+)?)\s*[：:　\s]+(.+)$/);
+  if (prefixed) {
+    const kind = prefixed[1] === '参考資料' || prefixed[1] === '参考' ? '参考' : '資料';
+    const num = prefixed[2].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/－/g, '-');
+    return {
+      code: `${kind}${num}`,
+      title: prefixed[3].trim(),
+      isRef: kind === '参考',
+    };
+  }
+
+  const isRef = /^参考/.test(s);
+  return { code: isRef ? '参考' : '資料', title: s, isRef };
+}
+
+function extractMeaningfulDocMemo(rawNote?: string): string {
+  const note = (rawNote || '').trim();
+  if (!note) return '';
+  // 自動生成で「公式配付資料（102KB）」等とサイズ・種別のみを繰り返すメモは非表示にする
+  if (/^(?:公式)?(?:配付資料|資料|議事次第|参考資料|添付資料|PDF)(?:[（(][^）)]*[）)])?$/i.test(note)) {
+    return '';
+  }
+  return note;
+}
+
 /**
  * Renders the unified meeting body for BOTH Detail Sheet Modal and Standalone Page (/meetings/[id]/):
- * 1. Formal council subtitle + Title
- * 2. Chunked 4-column Metadata Table (2x2 on mobile)
- * 3. Zone 01: Primary Official Sources FIRST (Direct links, Official Agenda, Official PDFs with >5 fold, Official Minutes)
- * 4. Zone 02: Secondary AI Notes SECOND on a calm flat surface with generous heading-to-heading breathing room
+ * - Quiet single-column editorial dossier ("政策調書")
+ * 1. Editorial masthead (council kicker + heading + hairline meta strip)
+ * 2. Zone 01: Primary Official Sources FIRST (1 primary CTA + quiet inline links, numbered agenda, normalized document catalog)
+ * 3. Zone 02: Secondary AI Notes SECOND on a calm flat paper-shift band
  */
 export function renderMeetingBodyMarkup(opts: {
   meeting: DetailMeeting;
@@ -313,23 +364,23 @@ export function renderMeetingBodyMarkup(opts: {
         (m.minutesUrl && m.minutesUrl.includes('warp.ndl.go.jp'))
     );
 
-  // Status cell
+  // Publication status
   const pubStatusHtml =
     m.minutesStatus === 'published'
-      ? `<span class="meta-pub is-published"><span class="meta-dot is-published"></span>${escHtml(m.minutesType || '議事録公開済')}</span>`
+      ? `<span class="meta-pub is-published"><span class="meta-dot is-published"></span>${escHtml(m.minutesType ? `${m.minutesType}公開済` : '議事録公開済')}</span>`
       : m.minutesStatus === 'scheduled'
         ? `<span class="meta-pub"><span class="meta-dot"></span>開催予定</span>`
         : m.minutesStatus === 'materials_only'
-          ? `<span class="meta-pub is-archive"><span class="meta-dot"></span>資料のみ収録</span><span class="meta-sub">議事録未収録</span>`
-          : `<span class="meta-pub is-pending"><span class="meta-dot is-pending"></span>資料公開</span><span class="meta-sub">議事録未公開</span>`;
+          ? `<span class="meta-pub is-archive"><span class="meta-dot"></span>資料のみ収録</span>`
+          : `<span class="meta-pub is-pending"><span class="meta-dot is-pending"></span>資料公開（議事録前）</span>`;
 
-  // Phase cell
+  // Phase
   const phaseIdx = m.phase ? phases.indexOf(m.phase) : -1;
   const phaseHtml = m.phase
     ? `<span class="meta-phase">${statusGlyphSvg(phaseIdx)}<span>${escHtml(m.phase)}</span></span>`
-    : `<span class="meta-muted">—</span>`;
+    : '';
 
-  // Themes & departments cell
+  // Themes & departments
   const themeLinks = (m.themes || [])
     .map((slug) => {
       const t = themeBySlug.get(slug);
@@ -339,58 +390,112 @@ export function renderMeetingBodyMarkup(opts: {
     })
     .filter(Boolean)
     .join('<span class="meta-sep"> / </span>');
-  const deptSub = (m.departments || []).length
-    ? `<span class="meta-sub">${escHtml((m.departments || []).join('、'))}</span>`
-    : '';
+  const deptText = (m.departments || []).join('、');
 
-  // Official direct links bar
-  const officialBtns: string[] = [];
+  // Official direct links: 1 primary CTA + quiet inline links
+  const officialLinks: { label: string; url: string }[] = [];
   if (m.materialsUrl) {
-    officialBtns.push(
-      `<a class="src-btn is-primary" href="${escHtml(m.materialsUrl)}" target="_blank" rel="noopener noreferrer"><span>公式配付資料ページ</span>${EXT_ICON_SVG}</a>`
-    );
+    officialLinks.push({ label: '公式配付資料ページ', url: m.materialsUrl });
   }
   if (m.minutesUrl) {
-    officialBtns.push(
-      `<a class="src-btn${!m.materialsUrl ? ' is-primary' : ''}" href="${escHtml(m.minutesUrl)}" target="_blank" rel="noopener noreferrer"><span>公式${escHtml(m.minutesType || '議事録')}</span>${EXT_ICON_SVG}</a>`
-    );
+    officialLinks.push({
+      label: isWarp
+        ? `WARP 公式${m.minutesType || '議事録'}`
+        : `公式${m.minutesType || '議事録'}`,
+      url: m.minutesUrl,
+    });
   }
   if (m.noticeUrl) {
-    officialBtns.push(
-      `<a class="src-btn" href="${escHtml(m.noticeUrl)}" target="_blank" rel="noopener noreferrer"><span>開催案内</span>${EXT_ICON_SVG}</a>`
-    );
+    officialLinks.push({ label: '開催案内', url: m.noticeUrl });
   }
   if (c?.indexUrl) {
     const idxLabel = m.councilId === 'diet-mext' ? '国会会議録検索（公式）' : `${c.name} トップ`;
-    officialBtns.push(
-      `<a class="src-btn${!m.materialsUrl && !m.minutesUrl ? ' is-primary' : ''}" href="${escHtml(c.indexUrl)}" target="_blank" rel="noopener noreferrer"><span>${escHtml(idxLabel)}</span>${EXT_ICON_SVG}</a>`
-    );
+    officialLinks.push({ label: idxLabel, url: c.indexUrl });
   }
 
-  // Official Agenda
+  const primaryOfficial = officialLinks[0] || null;
+  const subOfficials = officialLinks.slice(1);
+
+  const minutesNoteText =
+    m.minutesStatus === 'published'
+      ? m.minutesUrl
+        ? ''
+        : '公式議事録公開済（直リンク未収録）'
+      : m.minutesStatus === 'scheduled'
+        ? '開催予定のため資料・議事録は公開後に追記'
+        : m.minutesStatus === 'materials_only'
+          ? '過去アーカイブから配付資料のみ収録'
+          : m.councilId === 'diet-mext'
+            ? '国会会議録の公開前（審議中継アーカイブを参照）'
+            : '議事録未公開のため配付資料を先行掲載';
+
+  const officialBarHtml =
+    primaryOfficial || minutesNoteText
+      ? `
+      <div class="official-bar">
+        ${
+          primaryOfficial
+            ? `<a class="src-btn is-primary" href="${escHtml(primaryOfficial.url)}" target="_blank" rel="noopener noreferrer"><span>${escHtml(primaryOfficial.label)}</span>${EXT_ICON_SVG}</a>`
+            : ''
+        }
+        ${
+          subOfficials.length
+            ? `<div class="official-inline-links">${subOfficials
+                .map(
+                  (lnk) =>
+                    `<a class="official-inline-link" href="${escHtml(lnk.url)}" target="_blank" rel="noopener noreferrer"><span>${escHtml(lnk.label)}</span>${EXT_ICON_SVG}</a>`
+                )
+                .join('')}</div>`
+            : ''
+        }
+        ${
+          minutesNoteText
+            ? `<span class="official-status-note${m.minutesStatus === 'pending' ? ' is-pending' : ''}">${escHtml(minutesNoteText)}</span>`
+            : ''
+        }
+      </div>
+    `
+      : '';
+
+  // Official Agenda (numbered 01, 02, ...)
   const agendaHtml = (m.agenda || []).length
     ? `
       <div class="doc-block">
         <h3 class="doc-subhead">公式議題</h3>
-        <ol class="prose-list">${(m.agenda || []).map((a) => `<li>${escHtml(a)}</li>`).join('')}</ol>
+        <ol class="agenda-list">
+          ${(m.agenda || [])
+            .map(
+              (a, i) =>
+                `<li><span class="agenda-idx tabular">${String(i + 1).padStart(2, '0')}</span><span>${escHtml(a)}</span></li>`
+            )
+            .join('')}
+        </ol>
       </div>
     `
     : '';
 
-  // Official Documents (Top 5 visible by default, rest disclosed inline on 1 tap/click)
+  // Official Documents (Normalized code | title + meaningful memo | size, >5 folded)
   const docs = m.documents || [];
   const visibleDocs = docs.slice(0, 5);
   const hiddenDocs = docs.slice(5);
-  const renderDocRow = (d: { title: string; url: string; size?: string; note?: string }) => `
-    <a class="doc-row" href="${escHtml(d.url)}" target="_blank" rel="noopener noreferrer">
-      <div class="doc-row-main">
-        <div class="doc-title">${escHtml(d.title)}</div>
-        ${d.note ? `<div class="doc-note">編集メモ：${escHtml(d.note)}</div>` : ''}
-      </div>
-      <span class="doc-size tabular">${escHtml(d.size || 'PDF')}${EXT_ICON_SVG}</span>
-    </a>
-  `;
-  const docsHeading = m.councilId === 'diet-mext' ? `公式審議中継・記録（${docs.length}件）` : `公式配付資料（全${docs.length}件）`;
+  const renderDocRow = (d: { title: string; url: string; size?: string; note?: string }) => {
+    const parsed = parseDocLabel(d.title);
+    const memo = extractMeaningfulDocMemo(d.note);
+    return `
+      <a class="doc-row" href="${escHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="doc-code tabular${parsed.isRef ? ' is-ref' : ''}">${escHtml(parsed.code)}</span>
+        <div class="doc-row-main">
+          <div class="doc-title">${escHtml(parsed.title)}</div>
+          ${memo ? `<div class="doc-note">${escHtml(memo)}</div>` : ''}
+        </div>
+        <span class="doc-size tabular">${escHtml(d.size || 'PDF')}${EXT_ICON_SVG}</span>
+      </a>
+    `;
+  };
+  const docsHeading =
+    m.councilId === 'diet-mext'
+      ? `公式審議中継・記録<span class="doc-subhead-count tabular">${docs.length}件</span>`
+      : `公式配付資料<span class="doc-subhead-count tabular">${docs.length}件</span>`;
   const docsHtml = docs.length
     ? `
       <div class="doc-block">
@@ -415,28 +520,6 @@ export function renderMeetingBodyMarkup(opts: {
     `
     : '';
 
-  // Official Minutes (Primary official link & publication status only; editorial highlights live in Zone 02)
-  const minutesHtml = `
-    <div class="doc-block">
-      <h3 class="doc-subhead">公式${escHtml(m.minutesType || '議事録')}</h3>
-      ${
-        m.minutesStatus === 'published'
-          ? `${
-              m.minutesUrl
-                ? `<p class="minutes-link-row"><a class="text-link inline-ext-link" href="${escHtml(m.minutesUrl)}" target="_blank" rel="noopener noreferrer"><span>${isWarp ? '国立国会図書館 WARP で' : m.councilId === 'diet-mext' ? '' : '文部科学省 '}公式${escHtml(m.minutesType || '議事録')}を開く</span>${EXT_ICON_SVG}</a></p>`
-                : '<p class="muted-note">公式議事録が公開されています（直リンク未収録）。</p>'
-            }`
-          : m.minutesStatus === 'scheduled'
-            ? '<p class="muted-note">開催予定の会議です。配付資料・議事録は公開後に追記されます。</p>'
-            : m.minutesStatus === 'materials_only'
-              ? '<p class="muted-note">過去アーカイブから配付資料ページのみ収録しています（議事録リンクは未収録）。</p>'
-              : m.councilId === 'diet-mext'
-                ? '<p class="muted-note">公式会議録（国会会議録検索システム）の公開前です。上記の公式審議中継アーカイブをご参照ください。</p>'
-                : '<p class="muted-note">議事録はまだ公開されていません。開催時に公開された公式配付資料を先に掲載しています。</p>'
-      }
-    </div>
-  `;
-
   // Zone 02: Secondary AI Notes & Unofficial Reference Links (Strictly AFTER Primary Official Sources)
   const hasSummary = (m.summary || []).length > 0;
   const hasDiff = Boolean(m.diffFromPrevious?.hasDiff && (m.diffFromPrevious.points || []).length > 0);
@@ -454,11 +537,12 @@ export function renderMeetingBodyMarkup(opts: {
             .map(
               (r) => `
             <a class="doc-row" href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+              <span class="doc-code is-ref">参考</span>
               <div class="doc-row-main">
                 <div class="doc-title">${escHtml(r.title)}</div>
                 ${r.note ? `<div class="doc-note">${escHtml(r.note)}</div>` : ''}
               </div>
-              <span class="doc-size tabular">参考${EXT_ICON_SVG}</span>
+              <span class="doc-size tabular">外部${EXT_ICON_SVG}</span>
             </a>
           `
             )
@@ -472,7 +556,10 @@ export function renderMeetingBodyMarkup(opts: {
     ? `
       <section class="detail-zone detail-zone-ai" aria-label="AIによる整理メモ">
         <div class="zone-header">
-          <span class="zone-badge is-ai">02 · AIによる整理メモ（参考）</span>
+          <div class="zone-heading-group">
+            <span class="zone-num is-ai tabular">02</span>
+            <span class="zone-badge is-ai">AIによる整理メモ（参考）</span>
+          </div>
           <span class="zone-caption">公式配付資料・議事録をもとに自動整理</span>
         </div>
 
@@ -538,90 +625,74 @@ export function renderMeetingBodyMarkup(opts: {
     : `
       <section class="detail-zone detail-zone-ai is-archive-only" aria-label="収録範囲">
         <div class="zone-header">
-          <span class="zone-badge is-ai">収録メモ</span>
+          <div class="zone-heading-group">
+            <span class="zone-num is-ai tabular">02</span>
+            <span class="zone-badge is-ai">収録メモ</span>
+          </div>
           <span class="zone-caption">${isWarp ? '国立国会図書館 WARP 過去アーカイブ収録' : '公式公開ページより自動収録'}</span>
         </div>
         <p class="muted-note">この回次は公式の議題・配付資料・議事録リンクの一次情報のみを収録しています（AI整理メモは未生成）。</p>
       </section>
     `;
 
-  const sourceAgency =
-    m.councilId === 'csti-plenary'
-      ? '内閣府 公開資料'
-      : m.councilId === 'kyouiku-mirai' || m.councilId === 'digital-gyozai'
-        ? '内閣官房 公開資料'
-        : m.councilId === 'zaisei-shingi'
-          ? '財務省 公開資料'
-          : '文部科学省 公開資料';
-  const sourceTag = isWarp
-    ? '01 · 公式の一次情報（国立国会図書館 WARP 収録）'
+  const sourceAgency = isWarp
+    ? '国立国会図書館 WARP 収録'
     : m.councilId === 'diet-mext'
-      ? '01 · 公式の一次情報（国会会議録・公式審議記録）'
-      : `01 · 公式の一次情報（${sourceAgency}）`;
+      ? '国会会議録・公式審議記録'
+      : m.councilId === 'csti-plenary'
+        ? '内閣府 公開資料'
+        : m.councilId === 'kyouiku-mirai' || m.councilId === 'digital-gyozai'
+          ? '内閣官房 公開資料'
+          : m.councilId === 'zaisei-shingi'
+            ? '財務省 公開資料'
+            : '文部科学省 公開資料';
 
   const titleClass = headingTag === 'h1' ? 'detail-h1' : 'sheet-title';
   const sessStr = sessionText(m);
   const fullLabel = m.councilFullName || m.councilName;
-  const kickerText = fullLabel.includes(sessStr) ? fullLabel : `${fullLabel} ${sessStr}`;
+  const kickerHtml = fullLabel.includes(sessStr)
+    ? `<span class="doc-kicker-council">${escHtml(fullLabel)}</span>`
+    : `<span class="doc-kicker-council">${escHtml(fullLabel)}</span><span class="doc-kicker-sep" aria-hidden="true">·</span><span class="doc-kicker-sess tabular">${escHtml(sessStr)}</span>`;
+
+  const hasMetaRow2 = Boolean(themeLinks || deptText);
 
   return `
     <div class="doc-hero">
-      <div class="doc-kicker-row">
-        <div class="doc-kicker">${escHtml(kickerText)}</div>
-        <div class="doc-ai-tools no-print">
-          <button
-            type="button"
-            class="md-copy-btn"
-            data-copy-md="${escHtml(joinBase(`/md/meetings/${m.id}.md`))}"
-            title="手元のAIや議事メモにそのまま貼れる出典URL付きMarkdownをコピー"
-          >
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
-              <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
-            </svg>
-            <span data-copy-md-label>AI用Markdownをコピー</span>
-          </button>
-          <a
-            class="md-raw-link tabular"
-            href="${escHtml(joinBase(`/md/meetings/${m.id}.md`))}"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="クリーンMarkdown（.md）を別タブで開く"
-          >.md</a>
-        </div>
-      </div>
+      <div class="doc-kicker">${kickerHtml}</div>
       <${headingTag} id="${headingTag === 'h2' ? 'sheet-title' : 'detail-title'}" class="${titleClass}">${escHtml(m.headline)}</${headingTag}>
 
-      <div class="meta-table-wrap">
-        <div class="meta-cell">
-          <div class="meta-th">開催日</div>
-          <div class="meta-td tabular meta-date">${escHtml(fmtDateDot(m.date))}</div>
+      <div class="meta-strip">
+        <div class="meta-row-1">
+          <span class="meta-date tabular">${escHtml(fmtDateDot(m.date))}</span>
+          <span class="meta-divider" aria-hidden="true">·</span>
+          ${pubStatusHtml}
+          ${phaseHtml ? `<span class="meta-divider" aria-hidden="true">·</span>${phaseHtml}` : ''}
         </div>
-        <div class="meta-cell">
-          <div class="meta-th">公開状況</div>
-          <div class="meta-td">${pubStatusHtml}</div>
-        </div>
-        <div class="meta-cell">
-          <div class="meta-th">ステータス</div>
-          <div class="meta-td">${phaseHtml}</div>
-        </div>
-        <div class="meta-cell">
-          <div class="meta-th">テーマ・関係分野</div>
-          <div class="meta-td">${themeLinks || '<span class="meta-muted">—</span>'}${deptSub}</div>
-        </div>
+        ${
+          hasMetaRow2
+            ? `
+          <div class="meta-row-2">
+            ${themeLinks ? `<span class="meta-kv"><span class="meta-kv-label">テーマ</span><span>${themeLinks}</span></span>` : ''}
+            ${deptText ? `<span class="meta-kv"><span class="meta-kv-label">関係</span><span>${escHtml(deptText)}</span></span>` : ''}
+          </div>
+        `
+            : ''
+        }
       </div>
     </div>
 
     <section class="detail-zone detail-zone-primary" aria-label="公式の一次情報">
       <div class="zone-header">
-        <span class="zone-badge">${escHtml(sourceTag)}</span>
-        <span class="zone-caption">原本を先に確認できます</span>
+        <div class="zone-heading-group">
+          <span class="zone-num tabular">01</span>
+          <span class="zone-badge">公式の一次情報</span>
+        </div>
+        <span class="zone-caption">${escHtml(sourceAgency)}</span>
       </div>
 
-      ${officialBtns.length ? `<div class="src-btn-row">${officialBtns.join('')}</div>` : ''}
+      ${officialBarHtml}
       ${agendaHtml}
       ${docsHtml}
-      ${minutesHtml}
     </section>
 
     ${aiZoneHtml}

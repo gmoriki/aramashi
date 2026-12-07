@@ -23,6 +23,9 @@ interface Props {
 }
 
 const { theme } = Astro.props;
+const themeIdx = dataset.themes.findIndex((t) => t.slug === theme.slug);
+const prevTheme = dataset.themes[(themeIdx - 1 + dataset.themes.length) % dataset.themes.length];
+const nextTheme = dataset.themes[(themeIdx + 1) % dataset.themes.length];
 const meetings = dataset.meetings.filter((m) => m.themes.includes(theme.slug));
 const regulatory = getThemeRegulatory(theme.slug);
 const hasRegulatory = regulatory.publicComments.length > 0 || regulatory.laws.length > 0;
@@ -92,6 +95,35 @@ const themeJsonLd = [
   currentPath={`/themes/${theme.slug}/`}
   extraJsonLd={themeJsonLd}
 >
+  <Fragment slot="dock">
+    <a href={withBase(`/themes/${prevTheme.slug}/`)} class="dock-btn" title={`前のテーマ：${prevTheme.title}`}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10.25 3.75L5.75 8L10.25 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>前のテーマ</span>
+    </a>
+
+    <a href={withBase(`/themes/${nextTheme.slug}/`)} class="dock-btn" title={`次のテーマ：${nextTheme.title}`}>
+      <span>次のテーマ</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M5.75 3.75L10.25 8L5.75 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+
+    <button
+      type="button"
+      class="dock-btn"
+      data-copy-md={withBase(`/md/themes/${theme.slug}.md`)}
+      title="このテーマのAI用Markdownをコピー"
+    >
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+        <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+      </svg>
+      <span data-copy-md-label>MDコピー</span>
+    </button>
+  </Fragment>
+
   <main class="detail-shell detail-shell-wide">
     <div class="detail-crumb-bar">
       <nav class="crumb" aria-label="現在地">
@@ -101,26 +133,35 @@ const themeJsonLd = [
         <span> / </span>
         <span class="crumb-current">{theme.shortTitle}</span>
       </nav>
-      <div class="doc-ai-tools no-print">
+      <div class="md-split no-print" role="group" aria-label="AI用Markdown操作">
         <button
           type="button"
-          class="md-copy-btn"
+          class="md-split-main"
           data-copy-md={withBase(`/md/themes/${theme.slug}.md`)}
-          title="このテーマ全体の審議経緯と一次資料URLをまとめたMarkdownをコピー"
+          aria-label="AI用Markdownをコピー"
+          title="AI用Markdownをコピー"
         >
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg class="md-ico-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
             <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
           </svg>
-          <span data-copy-md-label>AI用Markdownをコピー</span>
+          <svg class="md-ico-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </button>
         <a
-          class="md-raw-link tabular"
+          class="md-split-raw tabular"
           href={withBase(`/md/themes/${theme.slug}.md`)}
           target="_blank"
           rel="noopener noreferrer"
           title="クリーンMarkdown（.md）を別タブで開く"
-        >.md</a>
+        >
+          <span>.md</span>
+          <svg class="ext-ico" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 2.5h5v5" />
+            <path d="M9.5 2.5L4 8" />
+          </svg>
+        </a>
       </div>
     </div>
 

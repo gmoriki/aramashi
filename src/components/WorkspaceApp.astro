@@ -178,36 +178,66 @@ const payload = {
   <div id="col-filter-popover" class="col-filter-popover hidden" role="dialog" aria-label="列フィルタ"></div>
 </main>
 
-<!-- Floating Mini Dock (4-Element Console: フィード | 線表 | 一覧表 | 検索) -->
+<!-- Floating Mini Dock (Timeline: フィード | 線表 | 一覧表 / Visuals: 図版切替 | 並べて表示 + 検索) -->
 <div class="cmd-dock-wrap" id="cmd-dock-wrap">
   <nav class="cmd-dock cmd-dock-mini" aria-label="表示切替と検索">
-    <button type="button" class="dock-btn" data-dock-view="feed" aria-selected="false" title="フィード (1)">
-      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="2.5" y="2.75" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
-        <rect x="2.5" y="9" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
-      </svg>
-      <span>フィード</span>
-    </button>
+    <div id="dock-timeline-group" class="dock-group">
+      <button type="button" class="dock-btn" data-dock-view="feed" aria-selected="false" title="フィード (1)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.75" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+          <rect x="2.5" y="9" width="11" height="4.25" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+        </svg>
+        <span>フィード</span>
+      </button>
 
-    <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="線表 (2)">
-      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.4" />
-        <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.6" />
-        <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.6" />
-        <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.4" />
-        <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-      <span>線表</span>
-    </button>
+      <button type="button" class="dock-btn" data-dock-view="timeline" aria-selected="true" title="線表 (2)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.4" />
+          <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.6" />
+          <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.6" />
+          <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.4" />
+          <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <span>線表</span>
+      </button>
 
-    <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧表 (3)">
-      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
-        <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" stroke-width="1.4" />
-        <line x1="2.5" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.4" />
-      </svg>
-      <span>一覧表</span>
-    </button>
+      <button type="button" class="dock-btn" data-dock-view="archive" aria-selected="false" title="一覧表 (3)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <line x1="2.5" y1="4" x2="13.5" y2="4" stroke="currentColor" stroke-width="1.4" />
+          <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" stroke-width="1.4" />
+          <line x1="2.5" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.4" />
+        </svg>
+        <span>一覧表</span>
+      </button>
+    </div>
+
+    <div id="dock-visuals-group" class="dock-group hidden">
+      <button type="button" id="vg-dock-prev" class="dock-btn" title="前の図版">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10.25 3.75L5.75 8L10.25 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>前の図版</span>
+      </button>
+
+      <span id="vg-dock-pos" class="dock-pos tabular" aria-live="polite">01 / 06</span>
+
+      <button type="button" id="vg-dock-next" class="dock-btn" title="次の図版">
+        <span>次の図版</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5.75 3.75L10.25 8L5.75 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button type="button" id="vg-dock-all" class="dock-btn" aria-pressed="false" title="すべての図版を並べて表示 / 1枚ずつ表示">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2.25" y="2.5" width="4.75" height="4.75" rx="0.9" stroke="currentColor" stroke-width="1.35" />
+          <rect x="9" y="2.5" width="4.75" height="4.75" rx="0.9" stroke="currentColor" stroke-width="1.35" />
+          <rect x="2.25" y="9" width="4.75" height="4.75" rx="0.9" stroke="currentColor" stroke-width="1.35" />
+          <rect x="9" y="9" width="4.75" height="4.75" rx="0.9" stroke="currentColor" stroke-width="1.35" />
+        </svg>
+        <span id="vg-dock-all-label">並べて表示</span>
+      </button>
+    </div>
 
     <span class="dock-sep" aria-hidden="true"></span>
 
@@ -231,6 +261,38 @@ const payload = {
     <div class="sheet-header">
       <div class="sheet-path" id="sheet-path"></div>
       <div class="sheet-actions">
+        <div class="md-split no-print" role="group" aria-label="AI用Markdown操作">
+          <button
+            type="button"
+            id="sheet-md-copy"
+            class="md-split-main"
+            data-copy-md=""
+            aria-label="AI用Markdownをコピー"
+            title="AI用Markdownをコピー"
+          >
+            <svg class="md-ico-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+              <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <svg class="md-ico-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <a
+            id="sheet-md-raw"
+            class="md-split-raw tabular"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="クリーンMarkdown（.md）を別タブで開く"
+          >
+            <span>.md</span>
+            <svg class="ext-ico" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 2.5h5v5" />
+              <path d="M9.5 2.5L4 8" />
+            </svg>
+          </a>
+        </div>
         <a id="sheet-full-link" class="sheet-util-btn" href="#" title="ページで開く">
           <span>ページで開く</span>
         </a>
@@ -239,8 +301,8 @@ const payload = {
         </button>
         <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
-            <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+            <path d="M6.7 9.3a3.2 3.2 0 0 0 4.5.1l1.8-1.8a3.2 3.2 0 0 0-4.5-4.5L7.4 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M9.3 6.7a3.2 3.2 0 0 0-4.5-.1L3 8.4a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
           </svg>
         </button>
         <span class="sheet-head-sep" aria-hidden="true"></span>
@@ -270,70 +332,6 @@ const payload = {
       <span class="mono kbd-esc">Esc</span>
     </div>
     <div id="cmd-list" class="cmd-list"></div>
-  </div>
-</div>
-
-<!-- Lean Display Settings Modal (⌘,) -->
-<div id="settings-backdrop" class="cmd-backdrop settings-backdrop" data-open="false" aria-hidden="true">
-  <div class="cmd-dialog settings-dialog settings-dialog-slim" role="dialog" aria-modal="true" aria-label="表示設定">
-    <div class="sheet-header">
-      <div class="sheet-path"><strong>表示設定</strong></div>
-      <div class="sheet-actions">
-        <button type="button" id="settings-close" class="sheet-action">閉じる</button>
-      </div>
-    </div>
-
-    <div class="settings-controls settings-controls-single">
-      <div class="settings-group">
-        <div class="settings-label">年表の初期軸</div>
-        <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-axis="theme" aria-pressed="true">テーマ別</button>
-          <button type="button" class="seg-btn" data-pref-axis="council" aria-pressed="false">会議体別</button>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-label">初期の表示期間</div>
-        <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-period="recent3m" aria-pressed="true">直近3ヶ月</button>
-          <button type="button" class="seg-btn" data-pref-period="recent6m" aria-pressed="false">直近半年</button>
-          <button type="button" class="seg-btn" data-pref-period="all" aria-pressed="false">全期間</button>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-label">外観</div>
-        <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-theme="light" aria-pressed="true">ライト</button>
-          <button type="button" class="seg-btn" data-pref-theme="dark" aria-pressed="false">ダーク</button>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-label">表示密度</div>
-        <div class="segmented-fill segmented-sm">
-          <button type="button" class="seg-btn" data-pref-density="comfortable" aria-pressed="true">標準</button>
-          <button type="button" class="seg-btn" data-pref-density="compact" aria-pressed="false">コンパクト</button>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-label">はじめての案内</div>
-        <button type="button" id="settings-open-intro" class="sheet-action">「あらまし」とは何かを表示</button>
-      </div>
-
-      <div class="settings-shortcuts">
-        <div class="settings-label">ショートカット</div>
-        <div class="shortcut-grid tabular">
-          <span><kbd>1</kbd> フィード / <kbd>2</kbd> 線表 / <kbd>3</kbd> 一覧表 / <kbd>4</kbd> 図解</span>
-          <span><kbd>⌘K</kbd> / <kbd>/</kbd> 検索</span>
-          <span><kbd>Ctrl+B</kbd> メニュー開閉</span>
-          <span><kbd>[</kbd> <kbd>]</kbd> 時間軸移動</span>
-          <span><kbd>T</kbd> 今日へ</span>
-          <span><kbd>D</kbd> 外観切替 / <kbd>⌘,</kbd> 設定</span>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -632,11 +630,20 @@ const payload = {
 
   // DOM References
   const catRail = document.getElementById('cat-rail')!;
+  const sbTimelineBtn = document.getElementById('sb-timeline-btn');
+  const sbClearScopeBtn = document.getElementById('sb-clear-scope-btn');
   const sbFiltersSection = document.getElementById('sb-filters-section');
   const sbFilterChipsHost = document.getElementById('sb-filter-chips-host');
   const sbTopbarControls = document.getElementById('ws-topbar-controls');
   const wsTopbarContext = document.getElementById('ws-topbar-context');
-  const wsTopbarVisualsTitle = document.getElementById('ws-topbar-visuals-title');
+  const appTopbarDivider = document.getElementById('app-topbar-divider');
+  const dockTimelineGroup = document.getElementById('dock-timeline-group');
+  const dockVisualsGroup = document.getElementById('dock-visuals-group');
+  const vgDockPrev = document.getElementById('vg-dock-prev');
+  const vgDockNext = document.getElementById('vg-dock-next');
+  const vgDockPos = document.getElementById('vg-dock-pos');
+  const vgDockAll = document.getElementById('vg-dock-all');
+  const vgDockAllLabel = document.getElementById('vg-dock-all-label');
   const councilCombo = document.getElementById('council-combo')!;
   const councilTrigger = document.getElementById('council-trigger')!;
   const councilTriggerVal = document.getElementById('council-trigger-val')!;
@@ -681,6 +688,23 @@ const payload = {
     };
     requestAnimationFrame(() => requestAnimationFrame(() => attempt(5)));
   }
+
+  function syncVisualsDock(st: { index: number; total: number; num: string; title: string; showAll: boolean }) {
+    if (vgDockPos) {
+      vgDockPos.textContent = st.showAll ? `全${st.total}図` : `${st.num} / 0${st.total}`;
+      vgDockPos.setAttribute('title', st.showAll ? `全${st.total}図を表示中` : `${st.num}. ${st.title}`);
+    }
+    if (vgDockAll) {
+      vgDockAll.setAttribute('aria-pressed', String(st.showAll));
+    }
+    if (vgDockAllLabel) {
+      vgDockAllLabel.textContent = st.showAll ? '1枚ずつ' : '並べて表示';
+    }
+  }
+
+  vgDockPrev?.addEventListener('click', () => visualsApi?.stepPlate(-1));
+  vgDockNext?.addEventListener('click', () => visualsApi?.stepPlate(1));
+  vgDockAll?.addEventListener('click', () => visualsApi?.toggleAllPlates());
 
   function ensureVisualsMounted(shouldScrollHash = false) {
     if (visualsApi) {
@@ -756,7 +780,9 @@ const payload = {
             syncUrlState();
             render();
           },
+          onStateChange: syncVisualsDock,
         });
+        syncVisualsDock(visualsApi.getDockState());
         visualsApi.setScope({ group: state.group, council: state.council });
         requestAnimationFrame(() => {
           visualsApi?.redraw();
@@ -788,15 +814,16 @@ const payload = {
 
   const dockViewBtns = Array.from(document.querySelectorAll('[data-dock-view]'));
   const dockSearchBtn = document.getElementById('dock-search-btn')!;
-  const dockUnreadOnly = document.getElementById('dock-unread-only') as HTMLInputElement;
+  const dockUnreadOnly = document.getElementById('dock-unread-only') as HTMLElement | null;
   const dockResetFilters = document.getElementById('dock-reset-filters')!;
-  const dockSettingsBtn = document.getElementById('dock-settings-btn')!;
 
   const sheetBackdrop = document.getElementById('sheet-backdrop')!;
   const sheetPath = document.getElementById('sheet-path')!;
   const sheetSessions = document.getElementById('sheet-sessions')!;
   const sheetBody = document.getElementById('sheet-body')!;
   const sheetFullLink = document.getElementById('sheet-full-link') as HTMLAnchorElement;
+  const sheetMdCopy = document.getElementById('sheet-md-copy') as HTMLButtonElement | null;
+  const sheetMdRaw = document.getElementById('sheet-md-raw') as HTMLAnchorElement | null;
   const sheetCopyBtn = document.getElementById('sheet-copy-btn')!;
   const sheetReadToggle = document.getElementById('sheet-read-toggle')!;
   const sheetClose = document.getElementById('sheet-close')!;
@@ -805,8 +832,7 @@ const payload = {
   const cmdInput = document.getElementById('cmd-input') as HTMLInputElement;
   const cmdList = document.getElementById('cmd-list')!;
 
-  const settingsBackdrop = document.getElementById('settings-backdrop')!;
-  const settingsClose = document.getElementById('settings-close')!;
+  const settingsBackdrop = document.getElementById('settings-backdrop');
 
   const mobileMq = window.matchMedia('(max-width: 767px)');
   let lastWasMobile = mobileMq.matches;
@@ -931,7 +957,7 @@ const payload = {
     councilPopFlat = [];
     const htmlParts: string[] = [];
 
-    if (!q) {
+    if (!qTokens.length) {
       councilPopFlat.push({ id: '', label: 'すべての会議体' });
       htmlParts.push(`
         <button type="button" class="council-pop-opt" role="option" data-pop-council="" data-pop-idx="0" aria-selected="${state.council === '' && state.group === 'all'}">
@@ -1020,6 +1046,9 @@ const payload = {
     const hasChildNode = Boolean(
       state.council && catRail.querySelector(`[data-tree-council="${CSS.escape(state.council)}"]`)
     );
+    sbTimelineBtn?.setAttribute('aria-selected', String(!isVisuals));
+    const hasInstitutionFilter = Boolean(state.council || state.group !== 'all');
+    sbClearScopeBtn?.classList.toggle('hidden', isVisuals || !hasInstitutionFilter);
     catRail.querySelectorAll('[data-group]').forEach((btn) => {
       const g = btn.getAttribute('data-group');
       btn.setAttribute('aria-selected', String(!isVisuals && g === state.group && (!state.council || !hasChildNode)));
@@ -1112,19 +1141,34 @@ const payload = {
   }
 
   function syncFilterPopoverUi() {
-    document.querySelectorAll('[data-f-status]').forEach((b) =>
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-status') || '') === state.status))
-    );
-    document.querySelectorAll('[data-f-phase]').forEach((b) =>
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-phase') || '') === state.phase))
-    );
-    document.querySelectorAll('[data-f-dept]').forEach((b) =>
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-dept') || '') === state.dept))
-    );
-    document.querySelectorAll('[data-f-theme]').forEach((b) =>
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-f-theme') || '') === state.theme))
-    );
-    dockUnreadOnly.checked = state.unreadOnly;
+    document.querySelectorAll('[data-f-status]').forEach((b) => {
+      const on = (b.getAttribute('data-f-status') || '') === state.status;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-f-phase]').forEach((b) => {
+      const on = (b.getAttribute('data-f-phase') || '') === state.phase;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-f-dept]').forEach((b) => {
+      const on = (b.getAttribute('data-f-dept') || '') === state.dept;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-f-theme]').forEach((b) => {
+      const on = (b.getAttribute('data-f-theme') || '') === state.theme;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelector('[data-filter-group-head="dept"]')?.setAttribute('aria-selected', String(Boolean(state.dept)));
+    document.querySelector('[data-filter-group-head="status"]')?.setAttribute('aria-selected', String(Boolean(state.status)));
+    document.querySelector('[data-filter-group-head="phase"]')?.setAttribute('aria-selected', String(Boolean(state.phase)));
+    document.querySelector('[data-filter-group-head="theme"]')?.setAttribute('aria-selected', String(Boolean(state.theme)));
+    if (dockUnreadOnly) {
+      dockUnreadOnly.setAttribute('aria-selected', String(state.unreadOnly));
+      dockUnreadOnly.setAttribute('aria-pressed', String(state.unreadOnly));
+    }
   }
 
   function syncUrlState() {
@@ -1850,7 +1894,9 @@ const payload = {
       rmPanGroup.classList.add('hidden');
     }
     wsTopbarContext?.classList.toggle('hidden', isVisuals);
-    wsTopbarVisualsTitle?.classList.toggle('hidden', !isVisuals);
+    appTopbarDivider?.classList.toggle('hidden', isVisuals);
+    dockTimelineGroup?.classList.toggle('hidden', isVisuals);
+    dockVisualsGroup?.classList.toggle('hidden', !isVisuals);
     sbFiltersSection?.classList.toggle('hidden', isVisuals);
     periodTriggerMobile.classList.toggle('hidden', !(isTimeline || isFeed));
     if (!(isTimeline || isFeed)) {
@@ -1878,7 +1924,6 @@ const payload = {
 
   let lastSheetTrigger: HTMLElement | null = null;
   let lastCmdTrigger: HTMLElement | null = null;
-  let lastSettingsTrigger: HTMLElement | null = null;
 
   function captureActiveElement(excludeRoot: HTMLElement): HTMLElement | null {
     const el = document.activeElement;
@@ -1913,9 +1958,16 @@ const payload = {
 
     const c = councilById.get(slim.councilId) || null;
     sheetPath.innerHTML = `
-      <strong>${escHtml(slim.councilName)} ${escHtml(sessionText(slim))}</strong>
-      <span class="mono tabular" style="color:var(--ink-3);">${escHtml(fmtDateDot(slim.date))}</span>
+      <span class="sheet-path-council">${escHtml(slim.councilName)}</span>
+      <span class="sheet-path-sep" aria-hidden="true">/</span>
+      <strong class="tabular">${escHtml(sessionText(slim))}</strong>
     `;
+    const mdHref = joinBase(`/md/meetings/${slim.id}.md`);
+    if (sheetMdCopy) {
+      sheetMdCopy.setAttribute('data-copy-md', mdHref);
+      sheetMdCopy.removeAttribute('data-copied');
+    }
+    if (sheetMdRaw) sheetMdRaw.href = mdHref;
     sheetFullLink.href = joinBase(`/meetings/${slim.id}/`);
     sheetReadToggle.textContent = readIds.has(meetingId) ? '未確認に戻す' : '確認済にする';
 
@@ -2029,24 +2081,6 @@ const payload = {
     cmdBackdrop.setAttribute('aria-hidden', 'true');
     const toFocus = lastCmdTrigger;
     lastCmdTrigger = null;
-    restoreTriggerFocus(toFocus);
-  }
-
-  function openSettings() {
-    lastSettingsTrigger = captureActiveElement(settingsBackdrop);
-    tooltipApi.hide();
-    closeFilterPopover();
-    applyPrefs();
-    settingsBackdrop.setAttribute('data-open', 'true');
-    settingsBackdrop.setAttribute('aria-hidden', 'false');
-    setTimeout(() => settingsClose.focus(), 20);
-  }
-
-  function closeSettings() {
-    settingsBackdrop.setAttribute('data-open', 'false');
-    settingsBackdrop.setAttribute('aria-hidden', 'true');
-    const toFocus = lastSettingsTrigger;
-    lastSettingsTrigger = null;
     restoreTriggerFocus(toFocus);
   }
 
@@ -2182,6 +2216,26 @@ const payload = {
     }
   });
 
+  function resetInstitutionScope() {
+    if (state.view === 'visuals') {
+      state.view = mobileMq.matches ? 'feed' : 'timeline';
+    }
+    state.group = 'all';
+    state.council = '';
+    state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    feedLimit = 60;
+    if (autoAllForCouncil) {
+      state.rmWindow = prefs.defaultPeriod;
+      state.axis = prefs.defaultAxis;
+      autoAllForCouncil = false;
+    }
+    syncUrlState();
+    render();
+  }
+
+  sbTimelineBtn?.addEventListener('click', resetInstitutionScope);
+  sbClearScopeBtn?.addEventListener('click', resetInstitutionScope);
+
   catRail.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
     const councilBtn = target?.closest('[data-tree-council]');
@@ -2195,6 +2249,11 @@ const payload = {
     const g = btn.getAttribute('data-group') || 'all';
     if (state.view === 'visuals') {
       state.view = mobileMq.matches ? 'feed' : 'timeline';
+    }
+    // Toggle off if clicking the currently active group filter directly (when no single council selected)
+    if (g !== 'all' && state.group === g && !state.council) {
+      resetInstitutionScope();
+      return;
     }
     state.group = g;
     state.council = '';
@@ -2639,7 +2698,6 @@ const payload = {
   });
 
   dockSearchBtn.addEventListener('click', openCmd);
-  dockSettingsBtn.addEventListener('click', openSettings);
 
   window.addEventListener('aramashi-close-popovers', (e: Event) => {
     const except = (e as CustomEvent)?.detail?.except;
@@ -2692,8 +2750,8 @@ const payload = {
     }
   });
 
-  dockUnreadOnly.addEventListener('change', () => {
-    state.unreadOnly = dockUnreadOnly.checked;
+  dockUnreadOnly?.addEventListener('click', () => {
+    state.unreadOnly = !state.unreadOnly;
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
     syncUrlState();
     render();
@@ -2711,63 +2769,27 @@ const payload = {
     render();
   });
 
-  // Settings Modal Wiring
-  settingsClose.addEventListener('click', closeSettings);
-  settingsBackdrop.addEventListener('click', (e) => {
-    if (e.target === settingsBackdrop) {
-      closeSettings();
-      return;
-    }
-    const t = e.target instanceof Element ? e.target : null;
-    if (t?.closest('#settings-open-intro')) {
-      closeSettings();
-      window.dispatchEvent(new CustomEvent('open-aramashi-intro'));
-      return;
-    }
-    const th = t?.closest('[data-pref-theme]');
-    if (th) {
-      updatePrefs({ theme: (th.getAttribute('data-pref-theme') || 'light') as 'light' | 'dark' });
-      return;
-    }
-    const dn = t?.closest('[data-pref-density]');
-    if (dn) {
-      updatePrefs({ density: (dn.getAttribute('data-pref-density') || 'comfortable') as 'comfortable' | 'compact' });
-      return;
-    }
-    const hv = t?.closest('[data-pref-hover]');
-    if (hv) {
-      updatePrefs({ hoverMode: (hv.getAttribute('data-pref-hover') || 'popup') as 'popup' | 'off' });
-      return;
-    }
-    const ax = t?.closest('[data-pref-axis]');
-    if (ax) {
-      const nextAxis = (ax.getAttribute('data-pref-axis') || 'theme') as 'theme' | 'council';
-      updatePrefs({ defaultAxis: nextAxis });
-      if (!state.council) {
-        state.axis = nextAxis;
-        syncUrlState();
-        render();
-      }
-      return;
-    }
-    const pr = t?.closest('[data-pref-period]');
-    if (pr) {
-      const nextPeriod = (pr.getAttribute('data-pref-period') || 'recent3m') as 'recent3m' | 'recent6m' | 'all';
-      updatePrefs({ defaultPeriod: nextPeriod });
-      if (!state.council) {
-        state.rmWindow = nextPeriod;
-        syncUrlState();
-        render();
-      }
-    }
-  });
-
+  // Sync with Global Display Settings Modal (BaseLayout)
   window.addEventListener('aramashi-prefs-change', (e: any) => {
     prefs = loadUserPrefs();
+    const patch = e?.detail?.patch || {};
     if (e?.detail?.theme) {
       prefs.theme = e.detail.theme;
     }
     applyPrefs();
+    let needsRender = false;
+    if (patch.defaultAxis && !state.council) {
+      state.axis = patch.defaultAxis;
+      needsRender = true;
+    }
+    if (patch.defaultPeriod && !state.council) {
+      state.rmWindow = patch.defaultPeriod;
+      needsRender = true;
+    }
+    if (needsRender) {
+      syncUrlState();
+      render();
+    }
   });
 
   // Detail Sheet & Scrubber Wiring
@@ -2823,8 +2845,12 @@ const payload = {
     if (!state.activeSheetId) return;
     const url = new URL(joinBase(`/meetings/${state.activeSheetId}/`), window.location.origin).toString();
     try {
-      await navigator.clipboard.writeText(url);
-      showHud('URLをコピーしました');
+      const copyFn = (window as Window & { __aramashiCopyText?: (t: string, el?: Element | null) => Promise<boolean> })
+        .__aramashiCopyText;
+      const ok = copyFn
+        ? await copyFn(url, sheetCopyBtn)
+        : await navigator.clipboard.writeText(url).then(() => true);
+      showHud(ok ? 'URLをコピーしました' : url);
     } catch {
       showHud(url);
     }
@@ -2882,13 +2908,6 @@ const payload = {
       return;
     }
 
-    if ((e.metaKey || e.ctrlKey) && e.key === ',') {
-      e.preventDefault();
-      if (settingsBackdrop.getAttribute('data-open') === 'true') closeSettings();
-      else openSettings();
-      return;
-    }
-
     if (cmdBackdrop.getAttribute('data-open') === 'true') {
       if (e.key === 'Escape') closeCmd();
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -2908,10 +2927,6 @@ const payload = {
         closeColFilterPopover();
         return;
       }
-      if (settingsBackdrop.getAttribute('data-open') === 'true') {
-        closeSettings();
-        return;
-      }
       if (state.activeSheetId) {
         closeSheet();
         return;
@@ -2926,7 +2941,7 @@ const payload = {
       }
     }
 
-    if (typing || state.activeSheetId || settingsBackdrop.getAttribute('data-open') === 'true') return;
+    if (typing || state.activeSheetId || settingsBackdrop?.getAttribute('data-open') === 'true') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === '/') {

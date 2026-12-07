@@ -92,20 +92,107 @@ const meetingJsonLd = [
   currentPath={`/meetings/${meeting.id}/`}
   extraJsonLd={meetingJsonLd}
 >
+  <Fragment slot="dock">
+    {prevMeeting ? (
+      <a
+        href={withBase(`/meetings/${prevMeeting.id}/`)}
+        class="dock-btn"
+        title={`前の回：${sessLabel(prevMeeting)}（${prevMeeting.date || ''}）`}
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10.25 3.75L5.75 8L10.25 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>前回</span>
+      </a>
+    ) : (
+      <span class="dock-btn is-disabled" aria-disabled="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10.25 3.75L5.75 8L10.25 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>前回</span>
+      </span>
+    )}
+
+    {nextMeeting ? (
+      <a
+        href={withBase(`/meetings/${nextMeeting.id}/`)}
+        class="dock-btn"
+        title={`次の回：${sessLabel(nextMeeting)}（${nextMeeting.date || ''}）`}
+      >
+        <span>次回</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5.75 3.75L10.25 8L5.75 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    ) : (
+      <span class="dock-btn is-disabled" aria-disabled="true">
+        <span>次回</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5.75 3.75L10.25 8L5.75 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    )}
+
+    <button
+      type="button"
+      class="dock-btn"
+      data-copy-md={withBase(`/md/meetings/${meeting.id}.md`)}
+      title="この会議のAI用Markdownをコピー"
+    >
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+        <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+      </svg>
+      <span data-copy-md-label>MDコピー</span>
+    </button>
+  </Fragment>
+
   <main class="detail-shell">
-    <nav class="crumb" aria-label="現在地">
-      <a href={withBase('/timeline/')}>年表</a>
-      <span> / </span>
-      {group && group.name !== meeting.councilName && (
-        <>
-          <span>{group.name}</span>
-          <span> / </span>
-        </>
-      )}
-      <a href={withBase(`/timeline/?council=${meeting.councilId}#archive`)}>{meeting.councilName}</a>
-      <span> / </span>
-      <span class="tabular crumb-current">{sessLabel(meeting)}</span>
-    </nav>
+    <div class="detail-crumb-bar">
+      <nav class="crumb" aria-label="現在地">
+        <a href={withBase('/timeline/')}>年表</a>
+        <span> / </span>
+        {group && group.name !== meeting.councilName && (
+          <>
+            <span>{group.name}</span>
+            <span> / </span>
+          </>
+        )}
+        <a href={withBase(`/timeline/?council=${meeting.councilId}#archive`)}>{meeting.councilName}</a>
+        <span> / </span>
+        <span class="tabular crumb-current">{sessLabel(meeting)}</span>
+      </nav>
+      <div class="md-split no-print" role="group" aria-label="AI用Markdown操作">
+        <button
+          type="button"
+          class="md-split-main"
+          data-copy-md={withBase(`/md/meetings/${meeting.id}.md`)}
+          aria-label="AI用Markdownをコピー"
+          title="AI用Markdownをコピー"
+        >
+          <svg class="md-ico-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+            <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+          </svg>
+          <svg class="md-ico-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a
+          class="md-split-raw tabular"
+          href={withBase(`/md/meetings/${meeting.id}.md`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="クリーンMarkdown（.md）を別タブで開く"
+        >
+          <span>.md</span>
+          <svg class="ext-ico" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 2.5h5v5" />
+            <path d="M9.5 2.5L4 8" />
+          </svg>
+        </a>
+      </div>
+    </div>
 
     {scrubberHtml && (
       <div id="detail-scrubber" class="detail-scrubber-wrap" set:html={scrubberHtml} />

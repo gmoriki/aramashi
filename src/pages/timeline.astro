@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkspaceApp from '../components/WorkspaceApp.astro';
+import MobileAppShell from '../components/MobileAppShell.astro';
 import { dataset } from '../lib/data';
 ---
 
@@ -10,5 +11,6 @@ import { dataset } from '../lib/data';
   currentPath="/timeline/"
   workspaceChrome={true}
 >
+  <MobileAppShell />
   <WorkspaceApp />
 </BaseLayout>

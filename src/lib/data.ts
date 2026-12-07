@@ -39,6 +39,8 @@ export interface Meeting {
   headline: string;
   hasDetailedSummary: boolean;
   enrichedAt?: string | null;
+  minutesDetectedAt?: string | null;
+  minutesPublishedAt?: string | null;
   summary: string[];
   phase: string;
   departments: string[];

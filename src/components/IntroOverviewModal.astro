@@ -1,6 +1,12 @@
 ---
 import { dataset, withBase } from '../lib/data';
 
+interface Props {
+  autoOpen?: boolean;
+  onAboutPage?: boolean;
+}
+
+const { autoOpen = true, onAboutPage = false } = Astro.props;
 const councilCount = dataset.councils.length;
 const meetingCount = dataset.stats.meetingCount.toLocaleString('ja-JP');
 const pendingCount = dataset.stats.pendingMinutesCount.toLocaleString('ja-JP');
@@ -23,7 +29,7 @@ const aboutHref = withBase('/about/');
     aria-labelledby="intro-modal-title"
   >
     <header class="intro-head">
-      <h2 id="intro-modal-title" class="intro-title">「あらまし」とは何か</h2>
+      <h2 id="intro-modal-title" class="intro-title">「<span class="intro-title-brand">あらまし</span>」とは何か</h2>
       <button
         type="button"
         id="intro-close-x"
@@ -81,19 +87,25 @@ const aboutHref = withBase('/about/');
 
     <!-- Footer: Don't show again + Open Timeline -->
     <footer class="intro-foot">
-      <label class="intro-check-label">
-        <input type="checkbox" id="intro-dont-show" class="intro-checkbox" />
-        <span>次回以降は表示しない</span>
-      </label>
+      {!onAboutPage ? (
+        <label class="intro-check-label">
+          <input type="checkbox" id="intro-dont-show" class="intro-checkbox" />
+          <span>次回以降は表示しない</span>
+        </label>
+      ) : (
+        <span></span>
+      )}
 
       <div class="intro-foot-actions">
-        <a href={aboutHref} class="intro-about-link">くわしく見る</a>
+        {!onAboutPage && <a href={aboutHref} class="intro-about-link">くわしく見る</a>}
         <button type="button" id="intro-enter-btn" class="intro-primary-btn">
-          <span>線表をひらく</span>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-            <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
-          </svg>
+          <span>{onAboutPage ? '閉じる' : '線表をひらく'}</span>
+          {!onAboutPage && (
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              <path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+          )}
         </button>
       </div>
     </footer>
@@ -163,12 +175,18 @@ const aboutHref = withBase('/about/');
 
   .intro-title {
     margin: 0;
-    font-family: var(--font-brand);
+    font-family: var(--font-sans);
     font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-1);
+  }
+
+  .intro-title-brand {
+    font-family: var(--font-brand);
     font-weight: 400;
     font-synthesis-weight: none;
     letter-spacing: 0.06em;
-    color: var(--ink-1);
   }
 
   .intro-close-x {
@@ -433,9 +451,9 @@ const aboutHref = withBase('/about/');
     opacity: 0.9;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 767px) {
     .intro-head {
-      padding: 14px 16px 10px;
+      padding: 16px 16px 12px;
     }
 
     .intro-body {
@@ -443,20 +461,47 @@ const aboutHref = withBase('/about/');
     }
 
     .intro-foot {
-      padding: 12px 16px 14px;
+      padding: 14px 16px 16px;
+    }
+
+    .intro-cap-step {
+      font-size: 0.8125rem;
+    }
+
+    .intro-cap-title {
+      font-size: 1.125rem;
+    }
+
+    .intro-cap-sub {
+      font-size: 0.96875rem;
     }
 
     .intro-chap-btn {
-      padding: 6px 8px;
+      padding: 9px 10px;
     }
 
     .intro-chap-meta {
-      font-size: 11px;
+      font-size: 0.84375rem;
+    }
+
+    .intro-chap-num {
+      font-size: 0.78125rem;
+    }
+
+    .intro-check-label,
+    .intro-about-link {
+      font-size: 0.90625rem;
+    }
+
+    .intro-primary-btn {
+      height: 44px;
+      padding: 0 18px;
+      font-size: 0.96875rem;
     }
   }
 </style>
 
-<script define:vars={{ councilCount, meetingCount, pendingCount, themeCount }}>
+<script define:vars={{ councilCount, meetingCount, pendingCount, themeCount, autoOpen }}>
   (() => {
     const PREF_KEY = 'aramashi:prefs:v1';
     const backdrop = document.getElementById('intro-modal-backdrop');
@@ -1047,6 +1092,22 @@ const aboutHref = withBase('/about/');
       if (playing) startLoop();
     }
 
+    const SESSION_SEEN_KEY = 'aramashi:intro-seen-session:v1';
+
+    function readSessionSeen() {
+      try {
+        return sessionStorage.getItem(SESSION_SEEN_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function markSessionSeen() {
+      try {
+        sessionStorage.setItem(SESSION_SEEN_KEY, '1');
+      } catch {}
+    }
+
     function readHidePref() {
       try {
         const raw = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
@@ -1066,6 +1127,7 @@ const aboutHref = withBase('/about/');
 
     function openModal() {
       isOpen = true;
+      markSessionSeen();
       if (dontShowInput) dontShowInput.checked = readHidePref();
       prevSceneIdx = -1;
       sceneIdx = 0;
@@ -1080,6 +1142,7 @@ const aboutHref = withBase('/about/');
 
     function closeModal() {
       isOpen = false;
+      markSessionSeen();
       if (dontShowInput) saveHidePref(dontShowInput.checked);
       backdrop.setAttribute('data-open', 'false');
       backdrop.setAttribute('aria-hidden', 'true');
@@ -1127,11 +1190,18 @@ const aboutHref = withBase('/about/');
 
     window.addEventListener('open-aramashi-intro', openModal);
 
-    // Auto-show on first visit unless opted out or deep-linked; force-open with ?intro=1
+    // Auto-show once per browser session on pure timeline view (never on visuals or deep links); force-open with ?intro=1
     const sp = new URLSearchParams(window.location.search);
     const forceIntro = sp.get('intro') === '1';
-    const hasDeepLink = Boolean(sp.get('m') || sp.get('meeting') || sp.get('council'));
-    if (forceIntro) {
+    const vParam = sp.get('view');
+    const hash = window.location.hash;
+    const isVisualsEntry = vParam === 'visuals' || hash === '#visuals' || hash.startsWith('#vg-plate-');
+    const hasDeepLink = Boolean(
+      sp.get('m') || sp.get('meeting') || sp.get('council') || sp.get('group') || sp.get('search')
+    );
+    const isMobileNativeShell =
+      Boolean(document.getElementById('mobile-app-shell')) && window.matchMedia('(max-width: 767px)').matches;
+    if (forceIntro && !isMobileNativeShell) {
       sp.delete('intro');
       const qs = sp.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
@@ -1139,7 +1209,7 @@ const aboutHref = withBase('/about/');
       window.setTimeout(() => {
         openModal();
       }, 120);
-    } else if (!readHidePref() && !hasDeepLink) {
+    } else if (autoOpen && !isMobileNativeShell && !isVisualsEntry && !hasDeepLink && !readHidePref() && !readSessionSeen()) {
       window.setTimeout(() => {
         openModal();
       }, 180);
