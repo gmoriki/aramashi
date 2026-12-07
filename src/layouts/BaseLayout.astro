@@ -607,6 +607,19 @@ const siteJsonLd = {
                 </div>
               </div>
 
+              <button
+                type="button"
+                id="sb-return-mobile-btn"
+                class="sb-nav-item sb-return-mobile-item"
+                data-mobile-home={withBase('/timeline/?mobile=1')}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+                  <line x1="6.75" y1="11.75" x2="9.25" y2="11.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                </svg>
+                <span class="sb-item-text">スマホ版に戻す</span>
+              </button>
+
               <a
                 href={withBase('/about/')}
                 class="sb-nav-item"
@@ -1291,6 +1304,26 @@ const siteJsonLd = {
         sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false, true));
         sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true, true));
         sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
+
+        const sbReturnMobileBtn = document.getElementById('sb-return-mobile-btn');
+        sbReturnMobileBtn?.addEventListener('click', () => {
+          try {
+            localStorage.removeItem('aramashi:force-desktop:v1');
+          } catch {}
+          document.documentElement.removeAttribute('data-force-desktop');
+          setSidebarOpen(false, false);
+          if (document.getElementById('mobile-app-shell')) {
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.delete('desktop');
+              window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+            } catch {}
+            window.dispatchEvent(new CustomEvent('aramashi-return-mobile'));
+          } else {
+            const target = sbReturnMobileBtn.getAttribute('data-mobile-home') || '/timeline/?mobile=1';
+            window.location.href = target;
+          }
+        });
 
         sidebarEl.addEventListener('click', (e) => {
           const target = e.target instanceof Element ? e.target : null;

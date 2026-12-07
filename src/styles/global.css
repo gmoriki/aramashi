@@ -10165,6 +10165,18 @@ html[data-theme='dark'] .sb-ai-card {
   font-weight: 600;
 }
 
+.sb-return-mobile-item {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html[data-force-desktop='true'] .sb-return-mobile-item {
+    display: flex;
+    color: var(--brand);
+    font-weight: 600;
+  }
+}
+
 /* Featured Visuals Gallery Card in Sidebar */
 .sb-visuals-feature {
   min-height: 52px;

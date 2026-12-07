@@ -45,6 +45,9 @@ const aboutHref = withBase('/about/');
 
     <!-- Line-Art Blueprint Motion Viewport (adapts to Light Paper & Dark Pine Sumi) -->
     <div class="intro-body">
+      <p class="intro-lead">
+        高等教育政策の専門家でなくても、全体の潮流や大まかな意図（あらまし）を知りたい人のためにつくりました。
+      </p>
       <div class="intro-stage" id="intro-stage" title="クリックで一時停止 / 再生">
         <canvas
           id="intro-vbm-canvas"
@@ -215,6 +218,13 @@ const aboutHref = withBase('/about/');
     flex-direction: column;
     gap: 12px;
     padding: 0 20px;
+  }
+
+  .intro-lead {
+    margin: -2px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-2);
   }
 
   .intro-stage {

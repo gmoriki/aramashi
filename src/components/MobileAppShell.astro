@@ -357,61 +357,14 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
   </div>
 </div>
 
-<!-- Return-to-Mobile Bar (only visible on <=767px when user explicitly switched to PC/classic view) -->
-<div id="mob-return-mobile-bar" class="mob-return-mobile-bar">
-  <span class="mob-return-label">従来表示（PCサイト）</span>
-  <button type="button" id="mob-return-mobile-btn" class="mob-return-mobile-btn">
-    スマホ版に戻す
-  </button>
-</div>
-
 <script type="application/json" id="mob-app-data" set:html={safeJsonForScript(mobilePayload)} />
 
 <style is:global>
-  #mobile-app-shell,
-  #mob-return-mobile-bar {
+  #mobile-app-shell {
     display: none;
   }
 
   @media (max-width: 767px) {
-    /* Return bar at top of content when force-desktop is active on narrow screens (zero overlap with peek/dock) */
-    html[data-force-desktop='true'] #mob-return-mobile-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 16px;
-      background: var(--surface-subtle, var(--surface));
-      border-bottom: 1px solid var(--border);
-    }
-
-    html[data-force-desktop='true'] .mob-return-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-
-    html[data-force-desktop='true'] .mob-return-mobile-btn {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      height: 32px;
-      padding: 0 13px;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--brand-border);
-      background: var(--brand);
-      color: #fff;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    html[data-force-desktop='true'][data-theme='dark'] .mob-return-mobile-btn {
-      color: #081c14;
-    }
-
     /* When mobile shell is active (not force-desktop), cleanly hide ALL desktop workspace chrome & overlays */
     html:not([data-force-desktop='true']) body:has(#mobile-app-shell) .app-sidebar,
     html:not([data-force-desktop='true']) body:has(#mobile-app-shell) .sb-backdrop,
@@ -2351,12 +2304,8 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
       selectHorizon(activeIdx, false);
     }
 
-    // Always bind return-to-mobile button even if page loaded in force-desktop mode
-    document.getElementById('mob-return-mobile-btn')?.addEventListener('click', () => {
-      try {
-        localStorage.removeItem('aramashi:force-desktop:v1');
-      } catch {}
-      document.documentElement.removeAttribute('data-force-desktop');
+    // Always listen for return-to-mobile event from sidebar even if page loaded in force-desktop mode
+    window.addEventListener('aramashi-return-mobile', () => {
       bootMobileShell();
       applySkin(getSkin());
       window.dispatchEvent(new Event('resize'));
