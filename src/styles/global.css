@@ -17,8 +17,11 @@ html {
   color: var(--ink-1);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'palt' 1;
   overflow-x: clip;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
 }
 
 body {
@@ -4451,6 +4454,7 @@ html[data-theme='dark'] .rm-tooltip {
 
 .detail-h1 {
   margin: 0 0 14px;
+  font-family: var(--font-display);
   font-size: var(--text-page);
   font-weight: 700;
   line-height: 1.38;
@@ -4502,6 +4506,7 @@ html[data-theme='dark'] .rm-tooltip {
 .detail-section h2,
 .detail-section h3 {
   margin: 0 0 14px;
+  font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--ink-1);
@@ -5761,6 +5766,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 
 .about-sec-head h2 {
   margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
   font-size: var(--text-section);
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -6178,7 +6184,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 }
 
 .terms-h1 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -6321,7 +6327,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
 
 .notfound-title {
   margin: 0 0 12px;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: 1.625rem;
   font-weight: 700;
   color: var(--ink-1);

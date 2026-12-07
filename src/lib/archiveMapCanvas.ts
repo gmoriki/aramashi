@@ -655,7 +655,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
         ctx!.fillRect(x2021 - 2.5, 53.5, 5, 5);
         ctx!.textAlign = 'left';
         ctx!.fillStyle = pal.brand;
-        ctx!.font = '600 11px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx!.font = '600 11px "Gen Interface JP", "Hiragino Sans", sans-serif';
         ctx!.fillText('2021年〜 議論が急増', x2021 + 8, 60);
       }
     }
@@ -688,11 +688,11 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
 
         const midY = b.y0 + Math.min(20, b.h * 0.44);
         ctx!.textAlign = 'left';
-        ctx!.font = (isHi ? '700' : '600') + ' 12px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx!.font = (isHi ? '700' : '600') + ' 12px "Gen Interface JP", "Hiragino Sans", sans-serif';
         ctx!.fillStyle = isHi ? pal.brand : pal.label;
         ctx!.fillText(b.label, 18, midY);
 
-        ctx!.font = '500 10.5px "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ctx!.font = '500 10.5px "Gen Interface JP", "Hiragino Sans", sans-serif';
         ctx!.fillStyle = pal.sub;
         ctx!.fillText(b.sub, 18, midY + 14);
       });

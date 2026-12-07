@@ -11,6 +11,12 @@ const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
 const initialGalaxySvg = renderInitialGalaxySvg('poster-artwork poster-artwork-ssr');
 
+const GEN_INTERFACE_VERSION = '0.8.1';
+const lpGenFontStylesheets = ['400', '600'].map(
+  (w) => `https://cdn.jsdelivr.net/npm/gen-interface-jp@${GEN_INTERFACE_VERSION}/cdn/${w}.css`,
+);
+const lpMonoFontStylesheet = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=swap';
+
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -84,19 +90,23 @@ const siteJsonLd = {
     <!-- Preload 4-glyph brand dot font (2.8KB WOFF2, zero FOUT) -->
     <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/jf-dot-ayu20-aramashi.woff2')} crossorigin />
     <!-- Non-render-blocking web fonts (zero first-paint delay) -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {lpGenFontStylesheets.map((href) => (
+      <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />
+    ))}
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&display=swap"
+      href={lpMonoFontStylesheet}
       media="print"
       onload="this.media='all'"
     />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Noto+Sans+JP:wght@400;600&display=swap"
-      />
+      {lpGenFontStylesheets.map((href) => (
+        <link rel="stylesheet" href={href} />
+      ))}
+      <link rel="stylesheet" href={lpMonoFontStylesheet} />
     </noscript>
 
     <!-- Self-contained critical LP styles (eliminates 172KB blocking global.css waterfall) -->
@@ -109,8 +119,8 @@ const siteJsonLd = {
         font-display: swap;
       }
       :root {
-        --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-        --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+        --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+        --font-sans: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
         --r-xs: 4px;
         --r-sm: 6px;
@@ -126,7 +136,6 @@ const siteJsonLd = {
         font-family: var(--font-sans);
         font-size: 16px;
         -webkit-font-smoothing: antialiased;
-        font-feature-settings: 'palt' 1;
         overflow-x: clip;
       }
       body { display: flex; flex-direction: column; }

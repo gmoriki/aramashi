@@ -859,7 +859,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       ctx.globalAlpha = 1;
 
       ctx.textAlign = 'left';
-      ctx.font = (isHi ? '700' : '600') + ' 11.5px "Hiragino Sans", "Noto Sans JP", sans-serif';
+      ctx.font = (isHi ? '700' : '600') + ' 11.5px "Gen Interface JP", "Hiragino Sans", sans-serif';
       ctx.fillStyle = isHi ? pal.brand : pal.ink1;
       ctx.fillText(row.name, 22, y + mRowH * 0.5 + 4);
 
@@ -1113,7 +1113,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
     if (!focus) {
       ctx.save();
-      ctx.font = '600 11px "Hiragino Sans", "Noto Sans JP", sans-serif';
+      ctx.font = '600 11px "Gen Interface JP", "Hiragino Sans", sans-serif';
       data.clusters.forEach((cl) => {
         const [ox, oy] = nameOffsets[cl.name] || [0, -14];
         const lx = Math.max(82, Math.min(PW - 82, toX(cl.mx) + ox));
@@ -1333,7 +1333,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         endLabels[k].y = endLabels[k - 1].y + 18;
       }
     }
-    ctx.font = '700 11px "Hiragino Sans", "Noto Sans JP", sans-serif';
+    ctx.font = '700 11px "Gen Interface JP", "Hiragino Sans", sans-serif';
     ctx.textAlign = 'left';
     endLabels.forEach((lb) => {
       ctx.fillStyle = lb.col;

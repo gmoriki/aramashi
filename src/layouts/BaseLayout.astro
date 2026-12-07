@@ -45,6 +45,12 @@ const councilGroupsWithItems = dataset.councilGroups.map((g) => ({
     .map((id) => councilById.get(id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c)),
 }));
+const GEN_INTERFACE_VERSION = '0.8.1';
+const genFontStylesheets = ['400', '500', '600', '700', 'display-700'].map(
+  (w) => `https://cdn.jsdelivr.net/npm/gen-interface-jp@${GEN_INTERFACE_VERSION}/cdn/${w}.css`,
+);
+const monoFontStylesheet =
+  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -101,19 +107,23 @@ const siteJsonLd = {
       <script type="application/ld+json" set:html={safeJsonForScript(ld)} />
     ))}
     <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/jf-dot-ayu20-aramashi.woff2')} crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {genFontStylesheets.map((href) => (
+      <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />
+    ))}
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+      href={monoFontStylesheet}
       media="print"
       onload="this.media='all'"
     />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
-      />
+      {genFontStylesheets.map((href) => (
+        <link rel="stylesheet" href={href} />
+      ))}
+      <link rel="stylesheet" href={monoFontStylesheet} />
     </noscript>
     <script is:inline define:vars={{ workspaceChrome }}>
       try {

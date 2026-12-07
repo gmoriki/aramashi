@@ -1,6 +1,7 @@
 # あらまし デザインシステム仕様書
 
 - **単一トークン正本**: [src/styles/tokens.css](src/styles/tokens.css)
+- **書体**: 本文・UI `Gen Interface JP`（400/500/600/700）、見出し `Gen Interface JP Display`（700）、等幅 `JetBrains Mono`、ブランドロゴ `JF-Dot-Ayu20-Aramashi`（v0.8.1 固定・OFL-1.1）
 - **適用範囲**: `/`（LP）・`/timeline/`（年表）・`/themes/`（テーマ一覧）・`/themes/[slug]/`・`/meetings/[id]/`・`/about/`（出典・会議一覧）・`/terms/`（利用規約）
 
 ---
