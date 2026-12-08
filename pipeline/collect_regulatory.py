@@ -4,7 +4,7 @@
 いまの「あらまし」の審議会データ（meetings_raw.json / dataset.json）や画面UIには
 一切干渉せず、独立した data/raw/regulatory_raw.json のみを生成・日次蓄積する。
 
-収集対象（いずれも認証不要・政府標準利用規約2.0準拠の公式ソース）:
+収集対象（いずれも認証不要・公共データ利用規約第1.0版／政府標準利用規約第2.0版準拠の公式ソース）:
   1. e-Gov パブリック・コメント RSS
      - 意見募集中: https://public-comment.e-gov.go.jp/rss/pcm_list.xml
      - 結果公示  : https://public-comment.e-gov.go.jp/rss/pcm_result.xml
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "raw" / "regulatory_raw.json"
 
 JST = timezone(timedelta(hours=9))
-USER_AGENT = "AramashiRegulatoryCollector/0.1 (+https://github.com/daigaku-watch)"
+USER_AGENT = "AramashiBot/1.0 (+https://aramashi.app/about/; info@gmoriki.com)"
 
 EGOV_PCM_FEEDS = {
     "open": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml",
@@ -351,7 +351,7 @@ def main() -> None:
                 "e-Gov パブリック・コメント（デジタル庁）",
                 "e-Gov 法令検索・法令API Version 2（デジタル庁）",
             ],
-            "licenseBasis": "政府標準利用規約（第2.0版）・公共データ利用規約に準拠し、公式URLへ直リンクしています。",
+            "licenseBasis": "公共データ利用規約（第1.0版）・政府標準利用規約（第2.0版）に準拠し、公式URLへ直リンクしています。",
             "note": "パブリック・コメントRSSは直近新着のみ配信されるため、日次収集による蓄積データです。最新・網羅確認は必ずe-Gov公式ページをご確認ください。",
         },
         "stats": {

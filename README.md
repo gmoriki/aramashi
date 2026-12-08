@@ -249,7 +249,7 @@ python3 pipeline/health_check.py --check-dist
 
 ## 出典・規約遵守とドキュメント
 
-- **出典**: 各府省ウェブサイト利用規約（政府標準利用規約第2.0版・CC BY 4.0 互換）、国立国会図書館 WARP、国会会議録検索システム API、e-Gov 法令 API の公開情報に基づきます。
-- **一次資料の扱い**: 原本 PDF は再配布せず、すべて公式 URL へ直リンクします。
+- **出典**: 各府省ウェブサイト利用規約（公共データ利用規約第1.0版／政府標準利用規約第2.0版・CC BY 4.0 互換）、国立国会図書館 WARP、国会会議録検索システム API、e-Gov 法令 API の公開情報に基づきます。
+- **一次資料の扱い**: 原本 PDF は再配布せず、すべて公式 URL へ直リンクします。要約生成のための一時抽出テキストも公開リポジトリには保存しません。
 - **取得しないもの**: 文部科学省の RSS 利用規約を遵守し、RSS の取得・再配布および YouTube ライブの録画・文字起こしは行っていません。
 - **関連ドキュメント**: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) / [mcp/README.md](mcp/README.md) / [skills/aramashi/SKILL.md](skills/aramashi/SKILL.md) / [利用規約・プライバシー](https://aramashi.app/terms/)

@@ -31,7 +31,7 @@ SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 LIVE_RAW_PATH = ROOT / "data" / "raw" / "meetings_raw.json"
 OUT_PATH = ROOT / "data" / "raw" / "warp_archive.json"
 
-USER_AGENT = "DaigakuPolicyWatch/0.2 (+https://aramashi.app)"
+USER_AGENT = "AramashiBot/1.0 (+https://aramashi.app/about/; info@gmoriki.com)"
 JST = timezone(timedelta(hours=9))
 MAX_WORKERS = 6
 

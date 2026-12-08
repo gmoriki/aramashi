@@ -104,6 +104,7 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.equal(ov.dataSourceMode, expectedMode);
     assert.equal(ov.themes.length, 6);
     assert.equal(ov.recentMeetings.length, 5);
+    assert.ok(ov.attribution.licenseBasis.includes('公共データ利用規約'));
     assert.ok(ov.attribution.licenseBasis.includes('政府標準利用規約'));
     assert.ok(ov.attribution.licenseBasis.includes('WARP'));
     assert.ok(ov.attribution.licenseBasis.includes('内閣府'));

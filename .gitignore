@@ -5,6 +5,7 @@ dist/
 __pycache__/
 *.pyc
 data/raw/pdfs/
+data/raw/source_excerpts.json
 data/raw/collect_report.json
 data/raw/summarize_report.json
 data/health_report.json

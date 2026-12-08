@@ -15,9 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 
 import build_ai_exports  # noqa: E402
+import check_universe  # noqa: E402
 import collect  # noqa: E402
 import collect_cabinet  # noqa: E402
+import collect_diet  # noqa: E402
 import collect_regulatory  # noqa: E402
+import collect_warp  # noqa: E402
 import summarize  # noqa: E402
 
 
@@ -124,6 +127,7 @@ class PipelineRegressionTests(unittest.TestCase):
             with (
                 mock.patch.object(collect, "SOURCES_PATH", sources_path),
                 mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", td_path / "source_excerpts.json"),
                 mock.patch.object(collect, "REPORT_PATH", report_path),
                 mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
                 mock.patch.object(collect, "parse_council_index", return_value=entries),
@@ -135,6 +139,10 @@ class PipelineRegressionTests(unittest.TestCase):
                 collect.main()
 
             self.assertEqual(len(pdf_calls), 4, f"All 4 meetings must recheck PDFs on --refresh, got {pdf_calls}")
+            written_raw = json.loads(raw_path.read_text(encoding="utf-8"))
+            self.assertTrue(all("extractedDocuments" not in m and "minutesExcerpt" not in m for m in written_raw["meetings"]))
+            written_exc = json.loads((td_path / "source_excerpts.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(written_exc["excerpts"]), 4)
 
     def test_collect_rechecks_4th_meeting_pdf_on_periodic_recheck_without_refresh(self) -> None:
         """--refresh なしの通常実行でも、4件目の定期再確認期限到来時に force_recheck=True でPDF再検証されること。"""
@@ -188,6 +196,7 @@ class PipelineRegressionTests(unittest.TestCase):
             with (
                 mock.patch.object(collect, "SOURCES_PATH", sources_path),
                 mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", td_path / "source_excerpts.json"),
                 mock.patch.object(collect, "REPORT_PATH", report_path),
                 mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
                 mock.patch.object(collect, "parse_council_index", return_value=entries),
@@ -433,6 +442,913 @@ class PipelineRegressionTests(unittest.TestCase):
             )
         self.assertEqual(len(preserved), 1)
         self.assertEqual(preserved[0]["id"], "digital-gyozai-14")
+
+    def test_meetings_raw_contains_no_raw_source_excerpts_and_preserves_hashes(self) -> None:
+        raw = json.loads((ROOT / "data" / "raw" / "meetings_raw.json").read_text(encoding="utf-8"))
+        meetings = raw.get("meetings", [])
+        self.assertGreater(len(meetings), 400)
+        for m in meetings:
+            self.assertNotIn("extractedDocuments", m, f"{m.get('id')} must not store raw extractedDocuments in public repo")
+            self.assertNotIn("minutesExcerpt", m, f"{m.get('id')} must not store raw minutesExcerpt in public repo")
+            self.assertIsInstance(m.get("sourceTextDigest"), dict, f"{m.get('id')} must keep sourceTextDigest")
+            if m.get("contentHash"):
+                self.assertEqual(
+                    collect.compute_content_hash(m),
+                    m["contentHash"],
+                    f"contentHash drift detected for {m.get('id')}",
+                )
+
+    def test_summarize_attaches_private_excerpts_without_polluting_raw(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            exc_path = Path(td) / "source_excerpts.json"
+            exc_path.write_text(
+                json.dumps(
+                    {
+                        "updatedAt": "2026-12-08T04:00:00+09:00",
+                        "excerpts": {
+                            "m-1": {
+                                "extractedDocuments": [{"title": "資料1", "url": "https://www.mext.go.jp/a.pdf", "excerpt": "抽出本文テスト"}],
+                                "minutesExcerpt": "議事録抜粋テスト",
+                            }
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            meetings = [{"id": "m-1", "date": "2026-12-01", "sourceTextDigest": {"hasExtractedDocuments": True, "hasMinutesExcerpt": True}}]
+            attached = summarize.attach_source_excerpts(meetings, exc_path)
+            self.assertEqual(attached[0]["extractedDocuments"][0]["excerpt"], "抽出本文テスト")
+            self.assertEqual(attached[0]["minutesExcerpt"], "議事録抜粋テスト")
+            self.assertNotIn("extractedDocuments", meetings[0])
+
+    def test_crawler_user_agents_and_polite_intervals(self) -> None:
+        modules = (collect, check_universe, collect_cabinet, collect_diet, collect_warp, collect_regulatory)
+        for mod in modules:
+            ua = getattr(mod, "USER_AGENT", "")
+            self.assertIn("AramashiBot/", ua, f"{mod.__name__} must identify as AramashiBot")
+            self.assertIn("https://aramashi.app/about/", ua, f"{mod.__name__} must include canonical site URL")
+            self.assertIn("info@gmoriki.com", ua, f"{mod.__name__} must include contact email")
+            self.assertNotIn("daigaku-watch", ua, f"{mod.__name__} must not keep legacy repo URL")
+        self.assertGreaterEqual(collect.REQUEST_INTERVAL_SEC, 0.5)
+        self.assertGreaterEqual(check_universe.REQUEST_INTERVAL_SEC, 0.5)
+
+    def test_collect_preserves_digest_hash_and_last_checked_on_pdf_fetch_failure(self) -> None:
+        """PDFキャッシュなし・定期再確認・HTML 304・PDF取得失敗時に既存ダイジェスト/contentHash/lastCheckedAtが壊れないこと。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            sources_path = td_path / "sources.json"
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            report_path = td_path / "collect_report.json"
+            pdf_dir = td_path / "pdfs"
+            pdf_dir.mkdir()
+
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
+
+            url = "https://example.com/doc-1.pdf"
+            prev_checked = "2026-11-20T00:00:00+09:00"
+            m = {
+                "id": "c1-1",
+                "councilId": "c1",
+                "councilName": "C1",
+                "councilFullName": "Council 1",
+                "councilCategory": "cat",
+                "sessionNumber": 1,
+                "termLabel": None,
+                "heading": "第1回",
+                "date": "2026-06-01",
+                "sourceIndexUrl": "https://example.com/idx",
+                "materialsUrl": "https://example.com/mat-1.html",
+                "minutesUrl": None,
+                "noticeUrl": None,
+                "documents": [{"title": "資料1", "url": url, "size": "1MB"}],
+                "agenda": ["議題1"],
+                "httpMeta": {"materials": {"etag": "m1"}, "pdfs": {url: {"etag": "p1", "sha256": "oldsha1"}}},
+                "sourceTextDigest": {
+                    "extractedDocuments": [{"url": url, "excerptHash": "deadbeef12345678", "pdfSha256": "oldsha1"}],
+                    "minutesExcerptHash": collect.hashlib.sha256(b"").hexdigest()[:16],
+                    "hasExtractedDocuments": True,
+                    "hasMinutesExcerpt": False,
+                },
+                "lastCheckedAt": prev_checked,
+            }
+            orig_hash = collect.compute_content_hash(m)
+            m["contentHash"] = orig_hash
+            raw_path.write_text(json.dumps({"meetings": [m]}), encoding="utf-8")
+            entry = {k: m[k] for k in ("id", "councilId", "councilName", "councilFullName", "councilCategory", "sessionNumber", "termLabel", "heading", "date", "sourceIndexUrl", "materialsUrl", "minutesUrl", "noticeUrl")}
+
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(collect, "REPORT_PATH", report_path),
+                mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                mock.patch.object(collect, "parse_council_index", return_value=[entry]),
+                mock.patch.object(collect, "fetch_html_conditional", return_value=(None, {"etag": "m1"}, True)),
+                mock.patch.object(collect, "fetch_bytes_conditional", side_effect=OSError("network down")),
+                mock.patch.object(collect.time, "sleep", return_value=None),
+                mock.patch.object(sys, "argv", ["collect.py"]),
+            ):
+                collect.main()
+
+            after = json.loads(raw_path.read_text(encoding="utf-8"))["meetings"][0]
+            self.assertEqual(after["contentHash"], orig_hash)
+            self.assertTrue(after["sourceTextDigest"]["hasExtractedDocuments"])
+            self.assertEqual(after["lastCheckedAt"], prev_checked)
+
+    def test_collect_paces_every_consecutive_request_including_index_to_detail_and_errors(self) -> None:
+        """一覧→詳細およびエラー後→次リクエストを含む全連続HTTPリクエスト間で待機が発生すること。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            sources_path = td_path / "sources.json"
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            report_path = td_path / "collect_report.json"
+            pdf_dir = td_path / "pdfs"
+            pdf_dir.mkdir()
+
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
+
+            index_html = (
+                '<h3>第2回（令和8年6月2日）</h3><ul>'
+                '<li><a href="mat2.html">配付資料</a></li>'
+                '<li><a href="min2.html">議事録</a></li></ul>'
+                '<h3>第1回（令和8年6月1日）</h3><ul>'
+                '<li><a href="mat1.html">配付資料</a></li></ul>'
+            ).encode("utf-8")
+            mat_html = b"<h1>Mat</h1><h2>\xe8\xad\xb0\xe9\xa1\x8c</h2><ul><li>\xe8\xad\xb0\xe9\xa1\x8cA</li></ul>"
+
+            events: list[str] = []
+
+            class FakeResp:
+                def __init__(self, body: bytes) -> None:
+                    self._body = body
+                    self.headers = {}
+
+                def read(self) -> bytes:
+                    return self._body
+
+                def __enter__(self) -> "FakeResp":
+                    return self
+
+                def __exit__(self, *args) -> None:
+                    return None
+
+            def fake_urlopen(req, timeout=25):
+                url = req.full_url
+                events.append(f"REQ:{url}")
+                if url.endswith("/idx"):
+                    return FakeResp(index_html)
+                if url.endswith("min2.html"):
+                    raise OSError("minutes failed")
+                return FakeResp(mat_html)
+
+            def fake_sleep(sec: float) -> None:
+                events.append(f"SLEEP:{sec:.2f}")
+
+            orig_last = collect._LAST_REQUEST_MONOTONIC
+            collect._LAST_REQUEST_MONOTONIC = None
+            try:
+                with (
+                    mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                    mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                    mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                    mock.patch.object(collect, "REPORT_PATH", report_path),
+                    mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                    mock.patch.object(collect.urllib.request, "urlopen", side_effect=fake_urlopen),
+                    mock.patch.object(collect.time, "sleep", side_effect=fake_sleep),
+                    mock.patch.object(collect.time, "monotonic", return_value=100.0),
+                    mock.patch.object(sys, "argv", ["collect.py", "--no-pdf"]),
+                ):
+                    collect.main()
+            finally:
+                collect._LAST_REQUEST_MONOTONIC = orig_last
+
+            req_indices = [i for i, e in enumerate(events) if e.startswith("REQ:")]
+            self.assertEqual(len(req_indices), 4, f"Expected 4 requests (idx, mat2, min2-fail, mat1), got {events}")
+            # 2回目以降すべてのリクエスト直前に SLEEP が挟まっていること
+            for r_idx in req_indices[1:]:
+                self.assertTrue(
+                    r_idx > 0 and events[r_idx - 1].startswith("SLEEP:"),
+                    f"Missing sleep before {events[r_idx]} in {events}",
+                )
+
+    def test_summarize_fresh_env_hydrates_4th_meeting_and_blocks_sourceless_save(self) -> None:
+        """フレッシュ環境で4件目および比較対象の本文をオンデマンド復元し、取得失敗時はスカスカ要約を保存しないこと。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            enriched_dir = td_path / "enriched"
+            enriched_dir.mkdir()
+            report_path = td_path / "summarize_report.json"
+            sources_path = td_path / "sources.json"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "themes": [{"slug": "quality-assurance", "title": "質保証"}],
+                        "phases": ["論点整理"],
+                        "departments": ["教務"],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            meetings = []
+            for num in (4, 3, 2, 1):
+                m = {
+                    "id": f"c1-{num}",
+                    "councilId": "c1",
+                    "councilName": "C1",
+                    "councilFullName": "Council 1 Full",
+                    "councilCategory": "cat",
+                    "sessionNumber": num,
+                    "date": f"2026-0{num}-01",
+                    "agenda": [f"議題{num}"],
+                    "documents": [{"title": f"資料{num}", "url": f"https://example.com/doc-{num}.pdf", "size": "1MB"}],
+                    "minutesUrl": f"https://example.com/min-{num}.html",
+                    "minutesStatus": "published",
+                    "sourceTextDigest": {
+                        "extractedDocuments": [{"url": f"https://example.com/doc-{num}.pdf", "excerptHash": f"hash{num}", "pdfSha256": f"sha{num}"}],
+                        "minutesExcerptHash": f"minhash{num}",
+                        "hasExtractedDocuments": True,
+                        "hasMinutesExcerpt": True,
+                    },
+                    "contentHash": f"chash-{num}",
+                }
+                meetings.append(m)
+            raw_path.write_text(json.dumps({"meetings": meetings}, ensure_ascii=False), encoding="utf-8")
+
+            captured_prompts: dict[str, str] = {}
+
+            def fake_gemini(prompt: str, api_key: str, model: str):
+                mid = "c1-2" if "回次: 第2回" in prompt else "c1-1"
+                captured_prompts[mid] = prompt
+                return (
+                    {
+                        "headline": "テスト見出し",
+                        "summary": ["要点1", "要点2"],
+                        "phase": "論点整理",
+                        "themes": ["quality-assurance"],
+                        "departments": ["教務"],
+                        "actionItems": [],
+                        "diffFromPrevious": {"hasDiff": True, "previousRef": "第1回", "points": ["変化"]},
+                    },
+                    {"model": model, "backend": "gemini-api"},
+                )
+
+            def fake_extract_pdf(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                return f"PDF本文({url})", {"etag": "e", "sha256": "s"}
+
+            def fake_fetch_html(url: str, etag=None, last_modified=None, timeout=25):
+                return f"<div id='contentsMain'>議事録本文({url})</div><!-- /contentsMain -->", {"etag": "e"}, False
+
+            # 1) 4件目(c1-1)と3件目(c1-2, prev=c1-1)がフレッシュ環境でオンデマンド復元され、プロンプトに本文が入ること
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=fake_gemini),
+                mock.patch.object(summarize.time, "sleep", return_value=None),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_extract_pdf),
+                mock.patch.object(collect, "fetch_html_conditional", side_effect=fake_fetch_html),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(
+                    sys,
+                    "argv",
+                    ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1", "--meeting-id", "c1-2"],
+                ),
+            ):
+                summarize.main()
+
+            self.assertIn("PDF本文(https://example.com/doc-1.pdf)", captured_prompts["c1-1"])
+            self.assertIn("議事録本文(https://example.com/min-1.html)", captured_prompts["c1-1"])
+            self.assertIn("PDF本文(https://example.com/doc-1.pdf)", captured_prompts["c1-2"])
+            self.assertIn("議事録本文(https://example.com/min-1.html)", captured_prompts["c1-2"])
+            self.assertTrue((enriched_dir / "c1-1.json").exists())
+            self.assertTrue((enriched_dir / "c1-2.json").exists())
+
+            # 2) 本文キャッシュ無し＋オンデマンド取得失敗時は、スカスカ要約を保存せず failed に記録されること
+            excerpts_path.unlink()
+            (enriched_dir / "c1-1.json").unlink()
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=AssertionError("LLM must not run when excerpts failed")),
+                mock.patch.object(collect, "extract_pdf_text", return_value=("", {"_fetchFailed": True})),
+                mock.patch.object(collect, "fetch_html_conditional", side_effect=OSError("down")),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+
+            self.assertFalse((enriched_dir / "c1-1.json").exists())
+            rep = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(rep["failed"]), 1)
+            self.assertEqual(rep["failed"][0]["id"], "c1-1")
+            self.assertIn("missing_source_excerpts", rep["failed"][0]["reason"])
+
+    def test_summarize_partial_pdf_cache_retries_missing_url_and_blocks_until_complete(self) -> None:
+        """PDF A成功・B失敗でAだけキャッシュされた次回実行でもBを再取得し、揃うまで要約を保存しないこと。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            enriched_dir = td_path / "enriched"
+            enriched_dir.mkdir()
+            report_path = td_path / "summarize_report.json"
+            sources_path = td_path / "sources.json"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "themes": [{"slug": "quality-assurance", "title": "質保証"}],
+                        "phases": ["論点整理"],
+                        "departments": ["教務"],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            url_a = "https://example.com/a.pdf"
+            url_b = "https://example.com/b.pdf"
+            m = {
+                "id": "c1-1",
+                "councilId": "c1",
+                "councilName": "C1",
+                "councilFullName": "Council 1 Full",
+                "councilCategory": "cat",
+                "sessionNumber": 1,
+                "date": "2026-06-01",
+                "agenda": ["議題1"],
+                "documents": [
+                    {"title": "資料A", "url": url_a, "size": "1MB"},
+                    {"title": "資料B", "url": url_b, "size": "1MB"},
+                ],
+                "minutesUrl": None,
+                "minutesStatus": "pending",
+                "sourceTextDigest": {
+                    "extractedDocuments": [
+                        {"url": url_a, "excerptHash": "ha", "pdfSha256": "sa"},
+                        {"url": url_b, "excerptHash": "hb", "pdfSha256": "sb"},
+                    ],
+                    "minutesExcerptHash": collect.hashlib.sha256(b"").hexdigest()[:16],
+                    "hasExtractedDocuments": True,
+                    "hasMinutesExcerpt": False,
+                },
+                "contentHash": "chash-ab",
+            }
+            raw_path.write_text(json.dumps({"meetings": [m]}, ensure_ascii=False), encoding="utf-8")
+
+            # 1回目: A成功・B失敗 -> 保存抑止、Aのみキャッシュ
+            run1_calls: list[str] = []
+
+            def fake_pdf_run1(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                run1_calls.append(url)
+                if url == url_a:
+                    return "本文A", {"etag": "ea", "sha256": "sa"}
+                return "", {"_fetchFailed": True}
+
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=AssertionError("Must not summarize partial PDFs")),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_pdf_run1),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+
+            self.assertEqual(run1_calls, [url_a, url_b])
+            self.assertFalse((enriched_dir / "c1-1.json").exists())
+            self.assertTrue(excerpts_path.exists())
+
+            # 2回目: Aはキャッシュ済みなのでBだけ再取得。Bが再び失敗なら依然として保存抑止
+            run2_calls: list[str] = []
+
+            def fake_pdf_run2(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                run2_calls.append(url)
+                return "", {"_fetchFailed": True}
+
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=AssertionError("Must not summarize when B still fails")),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_pdf_run2),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+
+            self.assertEqual(run2_calls, [url_b])
+            self.assertFalse((enriched_dir / "c1-1.json").exists())
+
+            # 3回目: Bが復旧 -> Bのみ取得し、A+B両方がプロンプトに入って保存される
+            run3_calls: list[str] = []
+            prompts: list[str] = []
+
+            def fake_pdf_run3(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                run3_calls.append(url)
+                return "本文B", {"etag": "eb", "sha256": "sb"}
+
+            def fake_gemini_run3(prompt: str, api_key: str, model: str):
+                prompts.append(prompt)
+                return (
+                    {
+                        "headline": "完全見出し",
+                        "summary": ["要点A", "要点B"],
+                        "phase": "論点整理",
+                        "themes": ["quality-assurance"],
+                        "departments": ["教務"],
+                        "actionItems": [],
+                        "diffFromPrevious": {"hasDiff": False, "previousRef": "", "points": []},
+                    },
+                    {"model": model, "backend": "gemini-api"},
+                )
+
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=fake_gemini_run3),
+                mock.patch.object(summarize.time, "sleep", return_value=None),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_pdf_run3),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+
+            self.assertEqual(run3_calls, [url_b])
+            self.assertEqual(len(prompts), 1)
+            self.assertIn("本文A", prompts[0])
+            self.assertIn("本文B", prompts[0])
+            self.assertTrue((enriched_dir / "c1-1.json").exists())
+
+    def test_summarize_fail_then_collect_reuse_then_summarize_retry_preserves_expected_urls(self) -> None:
+        """要約失敗(部分キャッシュAのみ)→collect.main()(4件目can_reuse)→要約再試行で、期待URL[A,B]とcontentHashが縮小せずBが再取得されること。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            sources_path = td_path / "sources.json"
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            report_path = td_path / "collect_report.json"
+            sum_report_path = td_path / "summarize_report.json"
+            enriched_dir = td_path / "enriched"
+            enriched_dir.mkdir()
+            pdf_dir = td_path / "pdfs"
+            pdf_dir.mkdir()
+
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://example.com/idx"}],
+                        "themes": [{"slug": "quality-assurance", "title": "質保証"}],
+                        "phases": ["論点整理"],
+                        "departments": ["教務"],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            now_recent = datetime.now(collect.JST).isoformat(timespec="seconds")
+            url_a = "https://example.com/a.pdf"
+            url_b = "https://example.com/b.pdf"
+            existing_meetings = []
+            entries = []
+            for num in (4, 3, 2, 1):
+                docs = (
+                    [{"title": "資料A", "url": url_a, "size": "1MB"}, {"title": "資料B", "url": url_b, "size": "1MB"}]
+                    if num == 1
+                    else [{"title": f"資料{num}", "url": f"https://example.com/d{num}.pdf", "size": "1MB"}]
+                )
+                digest_docs = (
+                    [
+                        {"url": url_a, "excerptHash": "ha", "pdfSha256": "sa"},
+                        {"url": url_b, "excerptHash": "hb", "pdfSha256": "sb"},
+                    ]
+                    if num == 1
+                    else [{"url": f"https://example.com/d{num}.pdf", "excerptHash": f"h{num}", "pdfSha256": f"s{num}"}]
+                )
+                m = {
+                    "id": f"c1-{num}",
+                    "councilId": "c1",
+                    "councilName": "C1",
+                    "councilFullName": "Council 1 Full",
+                    "councilCategory": "cat",
+                    "sessionNumber": num,
+                    "termLabel": None,
+                    "heading": f"第{num}回",
+                    "date": f"2026-0{num}-01",
+                    "sourceIndexUrl": "https://example.com/idx",
+                    "materialsUrl": f"https://example.com/mat-{num}.html",
+                    "minutesUrl": None,
+                    "minutesStatus": "pending",
+                    "noticeUrl": None,
+                    "pageTitle": f"Mat {num}",
+                    "documents": docs,
+                    "agenda": [f"議題{num}"],
+                    "httpMeta": {
+                        "materials": {"etag": f"m{num}"},
+                        "pdfs": {d["url"]: {"etag": "e", "sha256": d["pdfSha256"]} for d in digest_docs},
+                    },
+                    "sourceTextDigest": {
+                        "extractedDocuments": digest_docs,
+                        "minutesExcerptHash": collect.hashlib.sha256(b"").hexdigest()[:16],
+                        "hasExtractedDocuments": True,
+                        "hasMinutesExcerpt": False,
+                    },
+                    "lastCheckedAt": now_recent,
+                }
+                m["contentHash"] = collect.compute_content_hash(m)
+                existing_meetings.append(m)
+                entries.append({k: m[k] for k in ("id", "councilId", "councilName", "councilFullName", "councilCategory", "sessionNumber", "termLabel", "heading", "date", "sourceIndexUrl", "materialsUrl", "minutesUrl", "noticeUrl")})
+
+            orig_c1_1_hash = existing_meetings[-1]["contentHash"]
+            raw_path.write_text(json.dumps({"meetings": existing_meetings}, ensure_ascii=False), encoding="utf-8")
+
+            # Step 1: 要約失敗（4件目 c1-1 の PDF A 成功、B 失敗 -> A のみ非公開キャッシュへ）
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", sum_report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=AssertionError("Must not summarize partial PDFs")),
+                mock.patch.object(
+                    collect,
+                    "extract_pdf_text",
+                    side_effect=lambda url, **kw: ("本文A", {"etag": "ea", "sha256": "sa"}) if url == url_a else ("", {"_fetchFailed": True}),
+                ),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+            self.assertFalse((enriched_dir / "c1-1.json").exists())
+
+            # Step 2: 収集処理 collect.main()（c1-1 は 4件目・URL不変・再確認期限前で can_reuse）
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(collect, "REPORT_PATH", report_path),
+                mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                mock.patch.object(collect, "parse_council_index", return_value=entries),
+                mock.patch.object(collect, "fetch_html_conditional", return_value=(None, {"etag": "m"}, True)),
+                mock.patch.object(collect, "extract_pdf_text", return_value=("ok", {"etag": "e", "sha256": "s"})),
+                mock.patch.object(collect.time, "sleep", return_value=None),
+                mock.patch.object(sys, "argv", ["collect.py"]),
+            ):
+                collect.main()
+
+            after_collect = {m["id"]: m for m in json.loads(raw_path.read_text(encoding="utf-8"))["meetings"]}
+            c1_1_after = after_collect["c1-1"]
+            self.assertEqual([d["url"] for d in c1_1_after["sourceTextDigest"]["extractedDocuments"]], [url_a, url_b])
+            self.assertEqual(c1_1_after["contentHash"], orig_c1_1_hash)
+
+            # Step 3: 要約再試行 -> キャッシュに無い B を確実に再取得し、A+B 揃ってから要約保存
+            retry_calls: list[str] = []
+            prompts: list[str] = []
+
+            def fake_retry_pdf(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                retry_calls.append(url)
+                return "本文B", {"etag": "eb", "sha256": "sb"}
+
+            def fake_retry_gemini(prompt: str, api_key: str, model: str):
+                prompts.append(prompt)
+                return (
+                    {
+                        "headline": "再試行完全見出し",
+                        "summary": ["要点A", "要点B"],
+                        "phase": "論点整理",
+                        "themes": ["quality-assurance"],
+                        "departments": ["教務"],
+                        "actionItems": [],
+                        "diffFromPrevious": {"hasDiff": False, "previousRef": "", "points": []},
+                    },
+                    {"model": model, "backend": "gemini-api"},
+                )
+
+            with (
+                mock.patch.object(summarize, "RAW_PATH", raw_path),
+                mock.patch.object(summarize, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(summarize, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(summarize, "REPORT_PATH", sum_report_path),
+                mock.patch.object(summarize, "SOURCES_PATH", sources_path),
+                mock.patch.object(summarize, "call_gemini_api", side_effect=fake_retry_gemini),
+                mock.patch.object(summarize.time, "sleep", return_value=None),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_retry_pdf),
+                mock.patch.dict(summarize.os.environ, {"GEMINI_API_KEY": "dummy"}),
+                mock.patch.object(sys, "argv", ["summarize.py", "--backend", "gemini-api", "--meeting-id", "c1-1"]),
+            ):
+                summarize.main()
+
+            self.assertEqual(retry_calls, [url_b])
+            self.assertIn("本文A", prompts[0])
+            self.assertIn("本文B", prompts[0])
+            self.assertTrue((enriched_dir / "c1-1.json").exists())
+
+    def test_collect_preserves_failed_pdf_in_expected_urls_when_materials_list_changes(self) -> None:
+        """資料一覧が[A,B]→[A,B,C]に更新されA・C成功・B失敗（または新規C失敗）でも、失敗URLがsourceTextDigestに残り要約時に再取得されること。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            sources_path = td_path / "sources.json"
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            report_path = td_path / "collect_report.json"
+            pdf_dir = td_path / "pdfs"
+            pdf_dir.mkdir()
+
+            sources_path.write_text(
+                json.dumps(
+                    {"councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://example.com/idx"}]},
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            url_a = "https://example.com/a.pdf"
+            url_b = "https://example.com/b.pdf"
+            url_c = "https://example.com/c.pdf"
+            prev_checked = "2026-11-20T00:00:00+09:00"
+            m = {
+                "id": "c1-1",
+                "councilId": "c1",
+                "councilName": "C1",
+                "councilFullName": "Council 1 Full",
+                "councilCategory": "cat",
+                "sessionNumber": 1,
+                "termLabel": None,
+                "heading": "第1回",
+                "date": "2026-06-01",
+                "sourceIndexUrl": "https://example.com/idx",
+                "materialsUrl": "https://example.com/mat-1.html",
+                "minutesUrl": None,
+                "minutesStatus": "pending",
+                "noticeUrl": None,
+                "pageTitle": "Mat 1",
+                "documents": [
+                    {"title": "資料A", "url": url_a, "size": "1MB"},
+                    {"title": "資料B", "url": url_b, "size": "1MB"},
+                ],
+                "agenda": ["議題1"],
+                "httpMeta": {
+                    "materials": {"etag": "m1"},
+                    "pdfs": {
+                        url_a: {"etag": "ea", "sha256": "sa"},
+                        url_b: {"etag": "eb", "sha256": "sb"},
+                    },
+                },
+                "sourceTextDigest": {
+                    "extractedDocuments": [
+                        {"url": url_a, "excerptHash": "ha", "pdfSha256": "sa"},
+                        {"url": url_b, "excerptHash": "hb", "pdfSha256": "sb"},
+                    ],
+                    "minutesExcerptHash": collect.hashlib.sha256(b"").hexdigest()[:16],
+                    "hasExtractedDocuments": True,
+                    "hasMinutesExcerpt": False,
+                },
+                "lastCheckedAt": prev_checked,
+            }
+            m["contentHash"] = collect.compute_content_hash(m)
+            raw_path.write_text(json.dumps({"meetings": [m]}, ensure_ascii=False), encoding="utf-8")
+            # 非公開キャッシュには A のみ存在
+            excerpts_path.write_text(
+                json.dumps(
+                    {"updatedAt": prev_checked, "excerpts": {"c1-1": {"extractedDocuments": [{"title": "資料A", "url": url_a, "excerpt": "本文A"}], "minutesExcerpt": ""}}},
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            entry = {k: m[k] for k in ("id", "councilId", "councilName", "councilFullName", "councilCategory", "sessionNumber", "termLabel", "heading", "date", "sourceIndexUrl", "materialsUrl", "minutesUrl", "noticeUrl")}
+            updated_mat_html = (
+                "<h1>Mat 1</h1><h2>議題</h2><ul><li>議題1</li></ul><h2>配付資料</h2>"
+                f'<a href="{url_a}">資料A (PDF:1MB)</a>'
+                f'<a href="{url_b}">資料B (PDF:1MB)</a>'
+                f'<a href="{url_c}">資料C (PDF:1MB)</a>'
+            )
+
+            # ケース1: 資料一覧 [A,B] -> [A,B,C]、A・C 成功、既存 B 失敗
+            def fake_pdf_b_fail(url: str, max_chars: int = 8000, pdf_meta=None, force_recheck: bool = False):
+                if url == url_a:
+                    return "本文A", {"etag": "ea", "sha256": "sa"}
+                if url == url_c:
+                    return "本文C", {"etag": "ec", "sha256": "sc"}
+                return "", {"_fetchFailed": True}
+
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(collect, "REPORT_PATH", report_path),
+                mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                mock.patch.object(collect, "parse_council_index", return_value=[entry]),
+                mock.patch.object(collect, "fetch_html_conditional", return_value=(updated_mat_html, {"etag": "m2"}, False)),
+                mock.patch.object(collect, "extract_pdf_text", side_effect=fake_pdf_b_fail),
+                mock.patch.object(collect.time, "sleep", return_value=None),
+                mock.patch.object(sys, "argv", ["collect.py"]),
+            ):
+                collect.main()
+
+            after = json.loads(raw_path.read_text(encoding="utf-8"))["meetings"][0]
+            self.assertNotIn("_mergedExtractedDigests", after)
+            self.assertEqual([d["url"] for d in after["sourceTextDigest"]["extractedDocuments"]], [url_a, url_b, url_c])
+            self.assertEqual(after["sourceTextDigest"]["extractedDocuments"][1]["excerptHash"], "hb")
+            self.assertEqual(after["lastCheckedAt"], prev_checked)
+
+            # 続く hydrate で欠損 B を必ず再取得し、失敗中は欠損チェックでブロックされること
+            exc_map = summarize.load_excerpts_map(excerpts_path)
+            b_retry_calls: list[str] = []
+            with mock.patch.object(
+                collect,
+                "extract_pdf_text",
+                side_effect=lambda url, **kw: (b_retry_calls.append(url) or "", {"_fetchFailed": True}),
+            ):
+                hydrated, _, had_err = summarize.hydrate_meeting_excerpts(after, exc_map)
+            self.assertEqual(b_retry_calls, [url_b])
+            self.assertIsNotNone(summarize.missing_required_excerpts_reason(hydrated, had_err))
+
+            # ケース2: 新規追加 URL C が通信失敗した場合（キャッシュ無し）も、期待URLに C が残り hydrate が C を再取得すること
+            raw_path.write_text(json.dumps({"meetings": [m]}, ensure_ascii=False), encoding="utf-8")
+            excerpts_path.unlink()
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(collect, "REPORT_PATH", report_path),
+                mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                mock.patch.object(collect, "parse_council_index", return_value=[entry]),
+                mock.patch.object(collect, "fetch_html_conditional", return_value=(updated_mat_html, {"etag": "m3"}, False)),
+                mock.patch.object(
+                    collect,
+                    "extract_pdf_text",
+                    side_effect=lambda url, **kw: ("", {"_fetchFailed": True}) if url == url_c else (f"本文({url})", {"etag": "e", "sha256": "s"}),
+                ),
+                mock.patch.object(collect.time, "sleep", return_value=None),
+                mock.patch.object(sys, "argv", ["collect.py"]),
+            ):
+                collect.main()
+
+            after2 = json.loads(raw_path.read_text(encoding="utf-8"))["meetings"][0]
+            self.assertEqual([d["url"] for d in after2["sourceTextDigest"]["extractedDocuments"]], [url_a, url_b, url_c])
+            exc_map2 = summarize.load_excerpts_map(excerpts_path)
+            c_retry_calls: list[str] = []
+            with mock.patch.object(
+                collect,
+                "extract_pdf_text",
+                side_effect=lambda url, **kw: (c_retry_calls.append(url) or "本文C復旧", {"etag": "ec", "sha256": "sc"}),
+            ):
+                hydrated2, _, had_err2 = summarize.hydrate_meeting_excerpts(after2, exc_map2)
+            self.assertEqual(c_retry_calls, [url_c])
+            self.assertIsNone(summarize.missing_required_excerpts_reason(hydrated2, had_err2))
+            self.assertEqual([d["url"] for d in hydrated2["extractedDocuments"]], [url_a, url_b, url_c])
+
+    def test_collect_preserves_digest_on_http_200_identical_materials_when_pdf_fails(self) -> None:
+        """資料ページがHTTP 200で同一の資料一覧を返した状態でPDF取得失敗しても既存ダイジェストとcontentHashを保全すること。"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            sources_path = td_path / "sources.json"
+            raw_path = td_path / "meetings_raw.json"
+            excerpts_path = td_path / "source_excerpts.json"
+            report_path = td_path / "collect_report.json"
+            pdf_dir = td_path / "pdfs"
+            pdf_dir.mkdir()
+
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
+
+            url = "https://example.com/doc-1.pdf"
+            prev_checked = "2026-11-20T00:00:00+09:00"
+            m = {
+                "id": "c1-1",
+                "councilId": "c1",
+                "councilName": "C1",
+                "councilFullName": "Council 1",
+                "councilCategory": "cat",
+                "sessionNumber": 1,
+                "termLabel": None,
+                "heading": "第1回",
+                "date": "2026-06-01",
+                "sourceIndexUrl": "https://example.com/idx",
+                "materialsUrl": "https://example.com/mat-1.html",
+                "minutesUrl": None,
+                "noticeUrl": None,
+                "pageTitle": "Mat 1",
+                "documents": [{"title": "資料1", "url": url, "size": "1MB"}],
+                "agenda": ["議題1"],
+                "httpMeta": {"materials": {"etag": "m1"}, "pdfs": {url: {"etag": "p1", "sha256": "oldsha1"}}},
+                "sourceTextDigest": {
+                    "extractedDocuments": [{"url": url, "excerptHash": "deadbeef12345678", "pdfSha256": "oldsha1"}],
+                    "minutesExcerptHash": collect.hashlib.sha256(b"").hexdigest()[:16],
+                    "hasExtractedDocuments": True,
+                    "hasMinutesExcerpt": False,
+                },
+                "lastCheckedAt": prev_checked,
+            }
+            orig_hash = collect.compute_content_hash(m)
+            m["contentHash"] = orig_hash
+            raw_path.write_text(json.dumps({"meetings": [m]}), encoding="utf-8")
+            entry = {k: m[k] for k in ("id", "councilId", "councilName", "councilFullName", "councilCategory", "sessionNumber", "termLabel", "heading", "date", "sourceIndexUrl", "materialsUrl", "minutesUrl", "noticeUrl")}
+            same_mat_html = (
+                '<h1>Mat 1</h1><h2>議題</h2><ul><li>議題1</li></ul>'
+                '<h2>配付資料</h2><a href="https://example.com/doc-1.pdf">資料1 (PDF:1MB)</a>'
+            )
+
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", sources_path),
+                mock.patch.object(collect, "OUTPUT_PATH", raw_path),
+                mock.patch.object(collect, "EXCERPTS_PATH", excerpts_path),
+                mock.patch.object(collect, "REPORT_PATH", report_path),
+                mock.patch.object(collect, "PDF_CACHE_DIR", pdf_dir),
+                mock.patch.object(collect, "parse_council_index", return_value=[entry]),
+                mock.patch.object(collect, "fetch_html_conditional", return_value=(same_mat_html, {"etag": "m2"}, False)),
+                mock.patch.object(collect, "fetch_bytes_conditional", side_effect=OSError("pdf down")),
+                mock.patch.object(collect.time, "sleep", return_value=None),
+                mock.patch.object(sys, "argv", ["collect.py"]),
+            ):
+                collect.main()
+
+            after = json.loads(raw_path.read_text(encoding="utf-8"))["meetings"][0]
+            self.assertEqual(after["contentHash"], orig_hash)
+            self.assertTrue(after["sourceTextDigest"]["hasExtractedDocuments"])
+            self.assertEqual(after["lastCheckedAt"], prev_checked)
+
+    def test_check_universe_paces_after_slow_response_and_after_final_retry_failure(self) -> None:
+        """check_universe.fetch_html が1秒かかる応答完了後および最終リトライ失敗後にも設定間隔を空けること。"""
+        clock = {"now": 100.0}
+        sleeps: list[float] = []
+
+        def fake_monotonic() -> float:
+            return clock["now"]
+
+        def fake_sleep(sec: float) -> None:
+            sleeps.append(sec)
+            clock["now"] += sec
+
+        class SlowResp:
+            headers = {}
+
+            def read(self) -> bytes:
+                clock["now"] += 1.0
+                return b"<html>ok</html>"
+
+            def __enter__(self) -> "SlowResp":
+                return self
+
+            def __exit__(self, *args) -> None:
+                return None
+
+        call_num = {"n": 0}
+
+        def fake_urlopen(req, timeout=20):
+            call_num["n"] += 1
+            if call_num["n"] == 1:
+                return SlowResp()
+            if call_num["n"] == 2:
+                return SlowResp()
+            clock["now"] += 1.0
+            raise OSError("fail")
+
+        orig_last = check_universe._LAST_REQUEST_MONOTONIC
+        check_universe._LAST_REQUEST_MONOTONIC = None
+        try:
+            with (
+                mock.patch.object(check_universe.urllib.request, "urlopen", side_effect=fake_urlopen),
+                mock.patch.object(check_universe.time, "monotonic", side_effect=fake_monotonic),
+                mock.patch.object(check_universe.time, "sleep", side_effect=fake_sleep),
+            ):
+                check_universe.fetch_html("https://example.com/1", retries=1)
+                sleeps_before_second = len(sleeps)
+                check_universe.fetch_html("https://example.com/2", retries=1)
+                self.assertGreater(len(sleeps), sleeps_before_second)
+                self.assertAlmostEqual(sleeps[sleeps_before_second], check_universe.REQUEST_INTERVAL_SEC, places=5)
+
+                with self.assertRaises(OSError):
+                    check_universe.fetch_html("https://example.com/3", retries=1)
+                sleeps_after_fail = len(sleeps)
+                with self.assertRaises(OSError):
+                    check_universe.fetch_html("https://example.com/4", retries=1)
+                self.assertGreater(len(sleeps), sleeps_after_fail)
+                self.assertAlmostEqual(sleeps[sleeps_after_fail], check_universe.REQUEST_INTERVAL_SEC, places=5)
+        finally:
+            check_universe._LAST_REQUEST_MONOTONIC = orig_last
 
 
 if __name__ == "__main__":

@@ -6,7 +6,8 @@
 注意:
 - 文科省のRSS利用規約（再配布・サイト作成禁止）を遵守し、RSSは使用せず公開HTMLのみを参照する。
 - 原本PDFは再配布せず、公式URLを保持する。
-- 既収集済みの直近データ（data/raw/meetings_raw.json）の抽出テキスト・議事録抜粋は保全する。
+- 要約生成のための一時抽出テキスト・議事録抜粋は非公開キャッシュ（data/raw/source_excerpts.json）へ分離し、
+  公開リポジトリ上の data/raw/meetings_raw.json には非可逆ダイジェスト（sourceTextDigest）とメタデータのみを保存する。
 """
 
 from __future__ import annotations
@@ -33,10 +34,24 @@ SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_DIR = ROOT / "data" / "raw"
 PDF_CACHE_DIR = RAW_DIR / "pdfs"
 OUTPUT_PATH = RAW_DIR / "meetings_raw.json"
+EXCERPTS_PATH = RAW_DIR / "source_excerpts.json"
 REPORT_PATH = RAW_DIR / "collect_report.json"
 
-USER_AGENT = "DaigakuPolicyWatch/0.2 (+https://github.com/daigaku-watch)"
+USER_AGENT = "AramashiBot/1.0 (+https://aramashi.app/about/; info@gmoriki.com)"
+REQUEST_INTERVAL_SEC = float(os.environ.get("COLLECT_REQUEST_INTERVAL_SEC", "0.7"))
 JST = timezone(timedelta(hours=9))
+_LAST_REQUEST_MONOTONIC: float | None = None
+
+
+def pace_request() -> None:
+    """直前のHTTPリクエストから最低 REQUEST_INTERVAL_SEC 秒の間隔を保証する。"""
+    global _LAST_REQUEST_MONOTONIC
+    now = time.monotonic()
+    if _LAST_REQUEST_MONOTONIC is not None and REQUEST_INTERVAL_SEC > 0:
+        elapsed = now - _LAST_REQUEST_MONOTONIC
+        if elapsed < REQUEST_INTERVAL_SEC:
+            time.sleep(REQUEST_INTERVAL_SEC - elapsed)
+    _LAST_REQUEST_MONOTONIC = time.monotonic()
 
 
 def normalize_text(text: str) -> str:
@@ -47,10 +62,19 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
+def _mark_request_done() -> None:
+    global _LAST_REQUEST_MONOTONIC
+    _LAST_REQUEST_MONOTONIC = time.monotonic()
+
+
 def fetch_bytes(url: str, timeout: int = 25) -> bytes:
+    pace_request()
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read()
+    finally:
+        _mark_request_done()
 
 
 def fetch_bytes_conditional(
@@ -60,6 +84,7 @@ def fetch_bytes_conditional(
     timeout: int = 30,
 ) -> tuple[bytes | None, dict[str, str], bool]:
     """条件付きGETでバイナリを取得する。304 Not Modified の場合は (None, meta, True) を返す。"""
+    pace_request()
     headers = {"User-Agent": USER_AGENT}
     if etag:
         headers["If-None-Match"] = etag
@@ -79,6 +104,8 @@ def fetch_bytes_conditional(
         if exc.code == 304:
             return None, {"etag": etag or "", "lastModified": last_modified or ""}, True
         raise
+    finally:
+        _mark_request_done()
 
 
 def fetch_html_conditional(
@@ -88,6 +115,7 @@ def fetch_html_conditional(
     timeout: int = 25,
 ) -> tuple[str | None, dict[str, str], bool]:
     """条件付きGETでHTMLを取得する。304 Not Modified の場合は (None, meta, True) を返す。"""
+    pace_request()
     headers = {"User-Agent": USER_AGENT}
     if etag:
         headers["If-None-Match"] = etag
@@ -111,6 +139,8 @@ def fetch_html_conditional(
         if exc.code == 304:
             return None, {"etag": etag or "", "lastModified": last_modified or ""}, True
         raise
+    finally:
+        _mark_request_done()
 
 
 def resolve_minutes_detected_at(prev: dict | None, has_minutes_url: bool, now_iso: str) -> str | None:
@@ -124,23 +154,121 @@ def resolve_minutes_detected_at(prev: dict | None, has_minutes_url: bool, now_is
     return None
 
 
-def compute_content_hash(entry: dict) -> str:
-    """URL一覧だけでなく議題・資料メタ・抽出本文・PDFバイナリSHA・議事録抜粋を含めたハッシュを算出する。"""
+def build_source_text_digest(entry: dict, fallback_digest: dict | None = None) -> dict:
+    """抽出本文・議事録抜粋から公開安全な非可逆ダイジェストのみを構築する。"""
     pdf_http_meta = (entry.get("httpMeta") or {}).get("pdfs") or {}
-    extracted_digests = [
-        {
-            "url": d.get("url", ""),
-            "excerptHash": hashlib.sha256((d.get("excerpt") or "").encode("utf-8")).hexdigest()[:16],
-            "pdfSha256": (pdf_http_meta.get(d.get("url", "")) or {}).get("sha256", ""),
+    fb = fallback_digest if isinstance(fallback_digest, dict) else {}
+
+    if "_mergedExtractedDigests" in entry:
+        extracted_digests = [
+            {
+                "url": d.get("url", ""),
+                "excerptHash": d.get("excerptHash", ""),
+                "pdfSha256": (pdf_http_meta.get(d.get("url", "")) or {}).get("sha256", d.get("pdfSha256", "")),
+            }
+            for d in entry.get("_mergedExtractedDigests") or []
+            if isinstance(d, dict)
+        ]
+        has_extracted = bool(extracted_digests)
+    elif "extractedDocuments" in entry:
+        extracted_digests = [
+            {
+                "url": d.get("url", ""),
+                "excerptHash": hashlib.sha256((d.get("excerpt") or "").encode("utf-8")).hexdigest()[:16],
+                "pdfSha256": (pdf_http_meta.get(d.get("url", "")) or {}).get("sha256", ""),
+            }
+            for d in entry.get("extractedDocuments") or []
+        ]
+        has_extracted = bool(extracted_digests)
+    else:
+        extracted_digests = [
+            {
+                "url": d.get("url", ""),
+                "excerptHash": d.get("excerptHash", ""),
+                "pdfSha256": (pdf_http_meta.get(d.get("url", "")) or {}).get("sha256", d.get("pdfSha256", "")),
+            }
+            for d in (fb.get("extractedDocuments") or [])
+            if isinstance(d, dict)
+        ]
+        has_extracted = bool(fb.get("hasExtractedDocuments")) or bool(extracted_digests)
+
+    if "minutesExcerpt" in entry:
+        raw_min = entry.get("minutesExcerpt") or ""
+        minutes_excerpt_hash = hashlib.sha256(raw_min.encode("utf-8")).hexdigest()[:16]
+        has_minutes = bool(raw_min.strip())
+    elif isinstance(fb.get("minutesExcerptHash"), str) and fb.get("minutesExcerptHash"):
+        minutes_excerpt_hash = fb["minutesExcerptHash"]
+        has_minutes = bool(fb.get("hasMinutesExcerpt"))
+    else:
+        minutes_excerpt_hash = hashlib.sha256(b"").hexdigest()[:16]
+        has_minutes = False
+
+    return {
+        "extractedDocuments": extracted_digests,
+        "minutesExcerptHash": minutes_excerpt_hash,
+        "hasExtractedDocuments": has_extracted,
+        "hasMinutesExcerpt": has_minutes,
+    }
+
+
+def strip_source_excerpts(entry: dict, fallback_digest: dict | None = None) -> tuple[dict, dict | None]:
+    """公開用レコードから生テキストを除去して sourceTextDigest のみを残し、退避用抜粋を返す。"""
+    digest = build_source_text_digest(entry, fallback_digest or entry.get("sourceTextDigest"))
+    raw_docs = entry.get("extractedDocuments")
+    raw_minutes = entry.get("minutesExcerpt")
+    excerpt_rec: dict | None = None
+    if raw_docs or (isinstance(raw_minutes, str) and raw_minutes.strip()):
+        excerpt_rec = {
+            "extractedDocuments": raw_docs or [],
+            "minutesExcerpt": raw_minutes or "",
         }
-        for d in entry.get("extractedDocuments") or []
-    ]
+
+    cleaned = {
+        k: v for k, v in entry.items() if k not in ("extractedDocuments", "minutesExcerpt", "_mergedExtractedDigests")
+    }
+    cleaned["sourceTextDigest"] = digest
+    return cleaned, excerpt_rec
+
+
+def load_existing_excerpts(excerpts_path: Path, legacy_meetings: list[dict]) -> dict[str, dict]:
+    """ローカル非公開キャッシュ（source_excerpts.json）および移行前の旧データから抜粋を読み込む。"""
+    excerpts: dict[str, dict] = {}
+    if excerpts_path.exists():
+        try:
+            payload = json.loads(excerpts_path.read_text(encoding="utf-8"))
+            raw_map = payload.get("excerpts") if isinstance(payload, dict) else {}
+            if isinstance(raw_map, dict):
+                for mid, rec in raw_map.items():
+                    if isinstance(mid, str) and isinstance(rec, dict):
+                        excerpts[mid] = {
+                            "extractedDocuments": rec.get("extractedDocuments") or [],
+                            "minutesExcerpt": rec.get("minutesExcerpt") or "",
+                        }
+        except Exception:
+            pass
+    for m in legacy_meetings:
+        mid = m.get("id")
+        if not isinstance(mid, str) or mid in excerpts:
+            continue
+        if m.get("extractedDocuments") or (isinstance(m.get("minutesExcerpt"), str) and m.get("minutesExcerpt", "").strip()):
+            excerpts[mid] = {
+                "extractedDocuments": m.get("extractedDocuments") or [],
+                "minutesExcerpt": m.get("minutesExcerpt") or "",
+            }
+    return excerpts
+
+
+def compute_content_hash(entry: dict) -> str:
+    """URL一覧だけでなく議題・資料メタ・抽出本文ダイジェスト・PDFバイナリSHA・議事録ダイジェストを含めたハッシュを算出する。"""
+    pdf_http_meta = (entry.get("httpMeta") or {}).get("pdfs") or {}
+    digest = build_source_text_digest(entry, entry.get("sourceTextDigest"))
+    extracted_digests = digest["extractedDocuments"]
     pdf_sha_map = {
         url: meta.get("sha256", "")
         for url, meta in sorted(pdf_http_meta.items())
         if isinstance(meta, dict) and meta.get("sha256")
     }
-    minutes_excerpt_hash = hashlib.sha256((entry.get("minutesExcerpt") or "").encode("utf-8")).hexdigest()[:16]
+    minutes_excerpt_hash = digest["minutesExcerptHash"]
     sig_payload = json.dumps(
         {
             "agenda": entry.get("agenda") or [],
@@ -388,9 +516,10 @@ def extract_pdf_text(
         )
     except Exception as exc:
         print(f"  [warn] PDF download failed ({url}): {exc}", file=sys.stderr)
+        err_meta = {**prev_meta, "_fetchFailed": True}
         if cache_txt.exists():
-            return cache_txt.read_text(encoding="utf-8")[:max_chars], prev_meta
-        return "", prev_meta
+            return cache_txt.read_text(encoding="utf-8")[:max_chars], err_meta
+        return "", err_meta
 
     if not_modified and cache_txt.exists():
         merged_meta = {**prev_meta, **{k: v for k, v in new_meta.items() if v}}
@@ -457,14 +586,18 @@ def main() -> None:
 
     existing_by_id: dict[str, dict] = {}
     existing_by_council: dict[str, list[dict]] = {}
+    legacy_meetings: list[dict] = []
     if OUTPUT_PATH.exists():
         try:
             old = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
-            for m in old.get("meetings", []):
+            legacy_meetings = old.get("meetings", [])
+            for m in legacy_meetings:
                 existing_by_id[m["id"]] = m
                 existing_by_council.setdefault(m["councilId"], []).append(m)
         except Exception:
             pass
+    existing_excerpts = load_existing_excerpts(EXCERPTS_PATH, legacy_meetings)
+    saved_excerpts: dict[str, dict] = {}
 
     all_meetings: list[dict] = []
     ok_councils: list[str] = []
@@ -487,7 +620,13 @@ def main() -> None:
             prev_items = existing_by_council.get(cid, [])
             if prev_items:
                 print(f"  [fallback] preserving {len(prev_items)} existing sessions for {cid}", file=sys.stderr)
-                all_meetings.extend(prev_items)
+                for old_item in prev_items:
+                    cleaned_old, exc_old = strip_source_excerpts(old_item)
+                    all_meetings.append(cleaned_old)
+                    if exc_old:
+                        saved_excerpts[cleaned_old["id"]] = exc_old
+                    elif cleaned_old["id"] in existing_excerpts:
+                        saved_excerpts[cleaned_old["id"]] = existing_excerpts[cleaned_old["id"]]
                 fallback_preserved += len(prev_items)
             failed_councils.append({"councilId": cid, "name": council["name"], "url": target_url, "error": str(exc), "preserved": len(prev_items)})
             continue
@@ -496,7 +635,13 @@ def main() -> None:
             print(f"  [warn] parsed 0 sessions for {cid}; preserving existing sessions if any", file=sys.stderr)
             prev_items = existing_by_council.get(cid, [])
             if prev_items:
-                all_meetings.extend(prev_items)
+                for old_item in prev_items:
+                    cleaned_old, exc_old = strip_source_excerpts(old_item)
+                    all_meetings.append(cleaned_old)
+                    if exc_old:
+                        saved_excerpts[cleaned_old["id"]] = exc_old
+                    elif cleaned_old["id"] in existing_excerpts:
+                        saved_excerpts[cleaned_old["id"]] = existing_excerpts[cleaned_old["id"]]
                 fallback_preserved += len(prev_items)
             empty_councils.append(cid)
             continue
@@ -509,6 +654,8 @@ def main() -> None:
         force_refresh = "--refresh" in sys.argv
         for idx, entry in enumerate(entries):
             prev = existing_by_id.get(entry["id"])
+            prev_excerpts = existing_excerpts.get(entry["id"]) or {}
+            prev_digest = build_source_text_digest(prev, prev.get("sourceTextDigest")) if prev is not None else None
             entry["lastAttemptedAt"] = now_entry_iso
             prev_http_meta = (prev or {}).get("httpMeta") or {}
             same_urls = (
@@ -525,8 +672,7 @@ def main() -> None:
                 entry["pageTitle"] = prev.get("pageTitle", "")
                 entry["agenda"] = prev.get("agenda", [])
                 entry["documents"] = prev.get("documents", [])
-                entry["extractedDocuments"] = prev.get("extractedDocuments", [])
-                entry["minutesExcerpt"] = prev.get("minutesExcerpt", "")
+                entry["sourceTextDigest"] = prev_digest
                 entry["httpMeta"] = prev_http_meta
                 entry["lastCheckedAt"] = prev.get("lastCheckedAt")
                 if not entry["date"] and prev.get("date"):
@@ -540,6 +686,7 @@ def main() -> None:
                 check_succeeded = True
                 mat_target = entry.get("materialsUrl") or entry.get("noticeUrl")
                 materials_changed = prev is None or prev.get("materialsUrl") != entry.get("materialsUrl")
+                docs_list_changed = materials_changed
                 if mat_target:
                     try:
                         m_meta = http_meta.get("materials") or {}
@@ -562,7 +709,19 @@ def main() -> None:
                             entry["documents"] = mat["documents"]
                             if not entry["date"] and mat.get("dateFallback"):
                                 entry["date"] = mat["dateFallback"]
-                            materials_changed = True
+                            if prev is None:
+                                materials_changed = True
+                                docs_list_changed = True
+                            else:
+                                prev_doc_urls = [d.get("url", "") for d in (prev.get("documents") or [])]
+                                curr_doc_urls = [d.get("url", "") for d in (entry.get("documents") or [])]
+                                docs_list_changed = docs_list_changed or (prev_doc_urls != curr_doc_urls)
+                                materials_changed = (
+                                    materials_changed
+                                    or docs_list_changed
+                                    or prev.get("pageTitle", "") != entry["pageTitle"]
+                                    or (prev.get("agenda") or []) != entry["agenda"]
+                                )
                     except Exception as exc:
                         check_succeeded = False
                         print(f"    [warn] materials parse failed ({entry['id']}): {exc}", file=sys.stderr)
@@ -574,53 +733,114 @@ def main() -> None:
                             entry["pageTitle"] = ""
                             entry["agenda"] = []
                             entry["documents"] = []
-                    time.sleep(0.12)
                 else:
                     entry["pageTitle"] = ""
                     entry["agenda"] = []
                     entry["documents"] = []
 
-                extracted_docs: list[dict] = []
-                pdf_http_meta = dict(http_meta.get("pdfs") or {})
-                has_prev_extracted = bool(prev is not None and prev.get("extractedDocuments"))
+                prev_pdf_http_meta = dict(http_meta.get("pdfs") or {})
+                pdf_http_meta = dict(prev_pdf_http_meta)
+                prev_extracted_docs = prev_excerpts.get("extractedDocuments") or []
+                prev_extracted_by_url = {
+                    d.get("url", ""): d for d in prev_extracted_docs if isinstance(d, dict) and d.get("url")
+                }
+                has_prev_extracted = bool(prev_extracted_docs) or bool((prev_digest or {}).get("hasExtractedDocuments"))
                 should_extract_pdfs = bool(
                     not skip_pdf
                     and entry["documents"]
                     and (idx < 3 or force_refresh or (has_prev_extracted and should_recheck))
                 )
                 if should_extract_pdfs:
+                    extracted_docs: list[dict] = []
+                    merged_digests: list[dict] = []
+                    prev_digest_by_url = {
+                        d.get("url", ""): d
+                        for d in ((prev_digest or {}).get("extractedDocuments") or [])
+                        if isinstance(d, dict) and d.get("url")
+                    }
+                    pdf_any_failed = False
                     # HTMLが304でも再確認対象（直近3件・既存抜粋持ちの定期再確認・--refresh）では同一URL PDFの差し替えを条件付きGETで検証する
                     recheck_pdfs = bool(materials_changed or should_recheck or force_refresh)
                     for doc in select_key_pdfs(entry["documents"]):
+                        doc_url = doc["url"]
                         txt, new_pdf_meta = extract_pdf_text(
-                            doc["url"],
+                            doc_url,
                             max_chars=5000,
-                            pdf_meta=pdf_http_meta.get(doc["url"]),
+                            pdf_meta=pdf_http_meta.get(doc_url),
                             force_recheck=recheck_pdfs,
                         )
-                        if new_pdf_meta:
-                            pdf_http_meta[doc["url"]] = new_pdf_meta
+                        clean_pdf_meta = dict(new_pdf_meta) if isinstance(new_pdf_meta, dict) else {}
+                        doc_failed = bool(clean_pdf_meta.pop("_fetchFailed", False))
+                        if doc_failed:
+                            pdf_any_failed = True
+                            check_succeeded = False
+                            if doc_url in prev_pdf_http_meta:
+                                pdf_http_meta[doc_url] = prev_pdf_http_meta[doc_url]
+                        elif clean_pdf_meta:
+                            pdf_http_meta[doc_url] = clean_pdf_meta
                         if txt:
-                            extracted_docs.append({"title": doc["title"], "url": doc["url"], "excerpt": txt})
-                    http_meta["pdfs"] = pdf_http_meta
-                elif has_prev_extracted:
-                    extracted_docs = prev.get("extractedDocuments", [])
-                entry["extractedDocuments"] = extracted_docs
+                            extracted_docs.append({"title": doc["title"], "url": doc_url, "excerpt": txt})
+                            merged_digests.append(
+                                {
+                                    "url": doc_url,
+                                    "excerptHash": hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16],
+                                    "pdfSha256": (pdf_http_meta.get(doc_url) or {}).get("sha256", ""),
+                                }
+                            )
+                        elif doc_failed and doc_url in prev_extracted_by_url:
+                            prev_doc_rec = prev_extracted_by_url[doc_url]
+                            extracted_docs.append(prev_doc_rec)
+                            merged_digests.append(
+                                {
+                                    "url": doc_url,
+                                    "excerptHash": hashlib.sha256((prev_doc_rec.get("excerpt") or "").encode("utf-8")).hexdigest()[:16],
+                                    "pdfSha256": (pdf_http_meta.get(doc_url) or {}).get("sha256", ""),
+                                }
+                            )
+                        elif doc_failed:
+                            if doc_url in prev_digest_by_url:
+                                merged_digests.append(dict(prev_digest_by_url[doc_url]))
+                            else:
+                                merged_digests.append({"url": doc_url, "excerptHash": "", "pdfSha256": ""})
+                    preserve_prev_pdf_digest = bool(
+                        pdf_any_failed
+                        and not docs_list_changed
+                        and (prev_digest or {}).get("hasExtractedDocuments")
+                        and (
+                            not extracted_docs
+                            or len(extracted_docs) < len((prev_digest or {}).get("extractedDocuments") or [])
+                        )
+                    )
+                    if preserve_prev_pdf_digest:
+                        # 資料一覧不変かつPDF取得失敗時は既存ダイジェスト・PDFメタ・contentHashを完全保全する
+                        http_meta["pdfs"] = prev_pdf_http_meta
+                    else:
+                        http_meta["pdfs"] = pdf_http_meta
+                        entry["extractedDocuments"] = extracted_docs
+                        if pdf_any_failed:
+                            entry["_mergedExtractedDigests"] = merged_digests
+                elif docs_list_changed and not entry["documents"]:
+                    entry["extractedDocuments"] = []
 
-                minutes_excerpt = ""
-                if entry.get("minutesUrl") and (not light_archive or not entry["agenda"]):
+                prev_minutes_text = prev_excerpts.get("minutesExcerpt") or ""
+                if not entry.get("minutesUrl"):
+                    entry["minutesExcerpt"] = ""
+                elif not light_archive or not entry["agenda"]:
                     try:
                         min_meta = http_meta.get("minutes") or {}
+                        need_local_minutes_text = bool((not prev_minutes_text) and idx < 3 and not light_archive)
+                        use_min_cond = same_urls and not need_local_minutes_text
                         m_html, new_min_meta, not_modified = fetch_html_conditional(
                             entry["minutesUrl"],
-                            etag=min_meta.get("etag") if same_urls else None,
-                            last_modified=min_meta.get("lastModified") if same_urls else None,
+                            etag=min_meta.get("etag") if use_min_cond else None,
+                            last_modified=min_meta.get("lastModified") if use_min_cond else None,
                         )
                         http_meta["minutes"] = new_min_meta
                         if not_modified and prev is not None:
-                            minutes_excerpt = prev.get("minutesExcerpt", "")
+                            pass
                         elif m_html is not None:
                             minutes_excerpt = extract_section_text(m_html)[:12000]
+                            entry["minutesExcerpt"] = minutes_excerpt
                             if not entry["date"]:
                                 entry["date"] = parse_japanese_date(minutes_excerpt[:1200]) or ""
                             if not entry["agenda"]:
@@ -633,16 +853,12 @@ def main() -> None:
                                         if 2 < len(ln.strip()) < 90
                                     ]
                                     entry["agenda"] = lines[:6]
-                        time.sleep(0.12)
                     except Exception as exc:
                         check_succeeded = False
                         print(f"    [warn] minutes fetch failed ({entry['id']}): {exc}", file=sys.stderr)
-                        if prev is not None:
-                            minutes_excerpt = prev.get("minutesExcerpt", "")
-                elif prev is not None:
-                    minutes_excerpt = prev.get("minutesExcerpt", "")
-                entry["minutesExcerpt"] = minutes_excerpt
                 entry["httpMeta"] = http_meta
+                if prev_digest is not None:
+                    entry["sourceTextDigest"] = prev_digest
                 entry["lastCheckedAt"] = now_entry_iso if check_succeeded else (prev.get("lastCheckedAt") if prev else None)
 
             if entry.get("minutesUrl"):
@@ -656,13 +872,34 @@ def main() -> None:
                 entry["minutesStatus"] = "scheduled"
 
             entry["contentHash"] = compute_content_hash(entry)
-            all_meetings.append(entry)
+            cleaned_entry, excerpt_rec = strip_source_excerpts(entry, prev_digest)
+            merged_docs = (
+                (excerpt_rec or {}).get("extractedDocuments")
+                if "extractedDocuments" in entry
+                else (prev_excerpts.get("extractedDocuments") or [])
+            )
+            merged_minutes = (
+                (excerpt_rec or {}).get("minutesExcerpt")
+                if "minutesExcerpt" in entry
+                else (prev_excerpts.get("minutesExcerpt") or "")
+            )
+            if merged_docs or (isinstance(merged_minutes, str) and merged_minutes.strip()):
+                saved_excerpts[cleaned_entry["id"]] = {
+                    "extractedDocuments": merged_docs or [],
+                    "minutesExcerpt": merged_minutes or "",
+                }
+            all_meetings.append(cleaned_entry)
 
         # 文科省の現行ページから過去回次が押し出されても既存収集分を消失させない（追記保全）
         seen_cid_ids = {e["id"] for e in entries}
         for old_item in existing_by_council.get(cid, []):
             if old_item["id"] not in seen_cid_ids:
-                all_meetings.append(old_item)
+                cleaned_old, exc_old = strip_source_excerpts(old_item)
+                all_meetings.append(cleaned_old)
+                if exc_old:
+                    saved_excerpts[cleaned_old["id"]] = exc_old
+                elif cleaned_old["id"] in existing_excerpts:
+                    saved_excerpts[cleaned_old["id"]] = existing_excerpts[cleaned_old["id"]]
                 fallback_preserved += 1
 
     all_meetings.sort(key=lambda x: (x.get("date") or "0000-00-00", x.get("sessionNumber") or 0), reverse=True)
@@ -673,6 +910,12 @@ def main() -> None:
         "meetings": all_meetings,
     }
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    excerpts_payload = {
+        "updatedAt": now_iso,
+        "excerpts": saved_excerpts,
+    }
+    EXCERPTS_PATH.write_text(json.dumps(excerpts_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     report = {
         "collectedAt": now_iso,

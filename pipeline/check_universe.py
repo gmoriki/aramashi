@@ -11,9 +11,9 @@ pipeline/sources.json の収録対象・開催待ち・理由付き除外リス�
 
 from __future__ import annotations
 
-import concurrent.futures
 import gzip
 import json
+import os
 import re
 import sys
 import time
@@ -27,8 +27,21 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 OUT_PATH = ROOT / "data" / "raw" / "universe_report.json"
 
-USER_AGENT = "DaigakuPolicyWatch/0.2 (+https://github.com/daigaku-watch)"
+USER_AGENT = "AramashiBot/1.0 (+https://aramashi.app/about/; info@gmoriki.com)"
+REQUEST_INTERVAL_SEC = float(os.environ.get("UNIVERSE_REQUEST_INTERVAL_SEC", "0.7"))
 JST = timezone(timedelta(hours=9))
+_LAST_REQUEST_MONOTONIC: float | None = None
+
+
+def pace_request() -> None:
+    """直前のHTTPリクエストから最低 REQUEST_INTERVAL_SEC 秒の間隔を保証する。"""
+    global _LAST_REQUEST_MONOTONIC
+    now = time.monotonic()
+    if _LAST_REQUEST_MONOTONIC is not None and REQUEST_INTERVAL_SEC > 0:
+        elapsed = now - _LAST_REQUEST_MONOTONIC
+        if elapsed < REQUEST_INTERVAL_SEC:
+            time.sleep(REQUEST_INTERVAL_SEC - elapsed)
+    _LAST_REQUEST_MONOTONIC = time.monotonic()
 
 
 class LinkParser(HTMLParser):
@@ -60,10 +73,16 @@ class LinkParser(HTMLParser):
             self.buf.append(data)
 
 
+def _mark_request_done() -> None:
+    global _LAST_REQUEST_MONOTONIC
+    _LAST_REQUEST_MONOTONIC = time.monotonic()
+
+
 def fetch_html(url: str, timeout: int = 20, retries: int = 3) -> str:
     last_exc: Exception | None = None
     for attempt in range(retries):
         try:
+            pace_request()
             req = urllib.request.Request(
                 url,
                 headers={
@@ -73,10 +92,13 @@ def fetch_html(url: str, timeout: int = 20, retries: int = 3) -> str:
                     "Accept-Language": "ja,en;q=0.5",
                 },
             )
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
-                if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
-                    raw = gzip.decompress(raw)
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw = resp.read()
+                    if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                        raw = gzip.decompress(raw)
+            finally:
+                _mark_request_done()
             for enc in ("utf-8", "cp932", "euc-jp"):
                 try:
                     return raw.decode(enc)
@@ -162,8 +184,7 @@ def main() -> None:
     pending_by_path = {dir_prefix_from_url(p["path"]): p for p in pending_list}
     excluded_by_path = {dir_prefix_from_url(e["path"]): e for e in excluded_list}
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
-        parent_results = list(ex.map(scan_parent, parent_indexes))
+    parent_results = [scan_parent(parent) for parent in parent_indexes]
 
     fetch_errors: list[dict] = []
     tracked_hits: list[dict] = []

@@ -508,7 +508,12 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
                 {
                     "id": f"backlog-{i}",
                     "date": "2026-06-01",
-                    "extractedDocuments": [{"title": "資料", "excerpt": "本文"}],
+                    "sourceTextDigest": {
+                        "extractedDocuments": [{"url": "https://www.mext.go.jp/a.pdf", "excerptHash": "abc123", "pdfSha256": ""}],
+                        "minutesExcerptHash": "",
+                        "hasExtractedDocuments": True,
+                        "hasMinutesExcerpt": False,
+                    },
                 }
                 for i in range(16)
             ]

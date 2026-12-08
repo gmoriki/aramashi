@@ -327,7 +327,13 @@ def inspect_data_quality(
             date_str = str(m.get("date") or "")
             if date_str < SUMMARIZE_MIN_DATE:
                 continue
-            has_source_text = bool(m.get("extractedDocuments")) or bool(str(m.get("minutesExcerpt") or "").strip())
+            digest = m.get("sourceTextDigest") if isinstance(m.get("sourceTextDigest"), dict) else {}
+            has_source_text = (
+                bool(m.get("extractedDocuments"))
+                or bool(str(m.get("minutesExcerpt") or "").strip())
+                or bool(digest.get("hasExtractedDocuments"))
+                or bool(digest.get("hasMinutesExcerpt"))
+            )
             if has_source_text and mid not in enriched_ids:
                 pending_recent.append(f"{mid} ({date_str})")
         if len(pending_recent) >= 15:
@@ -541,13 +547,24 @@ def run_llm_sample_audit(
     if not samples:
         return []
 
+    excerpts_by_id: dict[str, dict[str, Any]] = {}
+    excerpts_path = raw_meetings_path.parent / "source_excerpts.json"
+    if excerpts_path.is_file():
+        exc_obj, _, _ = _load_json_object(excerpts_path)
+        raw_exc_map = (exc_obj or {}).get("excerpts")
+        if isinstance(raw_exc_map, dict):
+            excerpts_by_id = {
+                k: v for k, v in raw_exc_map.items() if isinstance(k, str) and isinstance(v, dict)
+            }
+
     sample_blocks: list[str] = []
     for item in samples:
         mid = item["id"]
         raw = raw_by_id.get(mid, {})
+        raw_docs = raw.get("extractedDocuments") or (excerpts_by_id.get(mid) or {}).get("extractedDocuments") or []
         docs_excerpt = "\n".join(
             f"  - {d.get('title', '')}: {str(d.get('excerpt', ''))[:500]}"
-            for d in (raw.get("extractedDocuments") or [])[:2]
+            for d in raw_docs[:2]
             if isinstance(d, dict)
         )
         sample_blocks.append(

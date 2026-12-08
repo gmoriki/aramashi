@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_PATH = ROOT / "data" / "raw" / "meetings_raw.json"
+EXCERPTS_PATH = ROOT / "data" / "raw" / "source_excerpts.json"
 ENRICHED_DIR = ROOT / "data" / "enriched"
 REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
 
@@ -395,6 +396,187 @@ def build_prev_map(meetings: list[dict]) -> dict[str, dict | None]:
     return prev_map
 
 
+def load_excerpts_map(excerpts_path: Path | None = None) -> dict[str, dict]:
+    path = excerpts_path or EXCERPTS_PATH
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        raw_map = payload.get("excerpts") if isinstance(payload, dict) else {}
+        if isinstance(raw_map, dict):
+            return {
+                k: {
+                    "extractedDocuments": v.get("extractedDocuments") or [],
+                    "minutesExcerpt": v.get("minutesExcerpt") or "",
+                }
+                for k, v in raw_map.items()
+                if isinstance(k, str) and isinstance(v, dict)
+            }
+    except Exception:
+        pass
+    return {}
+
+
+def save_excerpts_map(excerpts_map: dict[str, dict], excerpts_path: Path | None = None) -> None:
+    path = excerpts_path or EXCERPTS_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "updatedAt": datetime.now(JST).isoformat(timespec="seconds"),
+        "excerpts": excerpts_map,
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def attach_source_excerpts(meetings: list[dict], excerpts_path: Path | None = None) -> list[dict]:
+    """非公開キャッシュ（source_excerpts.json）の抽出テキストをメモリ上で会議レコードへ補完する。"""
+    excerpts_map = load_excerpts_map(excerpts_path)
+
+    merged: list[dict] = []
+    for m in meetings:
+        rec = excerpts_map.get(m.get("id", "")) if isinstance(m, dict) else None
+        if isinstance(rec, dict) and (not m.get("extractedDocuments") or not m.get("minutesExcerpt")):
+            copy_m = dict(m)
+            if not copy_m.get("extractedDocuments") and rec.get("extractedDocuments"):
+                copy_m["extractedDocuments"] = rec["extractedDocuments"]
+            if not copy_m.get("minutesExcerpt") and rec.get("minutesExcerpt"):
+                copy_m["minutesExcerpt"] = rec["minutesExcerpt"]
+            merged.append(copy_m)
+        else:
+            merged.append(m)
+    return merged
+
+
+def hydrate_meeting_excerpts(
+    meeting: dict,
+    excerpts_map: dict[str, dict],
+) -> tuple[dict, bool, bool]:
+    """
+    フレッシュ環境等で非公開キャッシュに本文が無い会議について、要約に必要な範囲だけ
+    PDF抽出本文・議事録抜粋をオンデマンド補完する。
+    返り値: (補完後meetingコピー, キャッシュ更新有無, 取得失敗有無)
+    """
+    pipeline_dir = str(Path(__file__).resolve().parent)
+    if pipeline_dir not in sys.path:
+        sys.path.insert(0, pipeline_dir)
+    import collect  # noqa: PLC0415
+
+    mid = meeting.get("id", "")
+    digest = meeting.get("sourceTextDigest") if isinstance(meeting.get("sourceTextDigest"), dict) else {}
+    hydrated = dict(meeting)
+    cached_rec = excerpts_map.get(mid) or {}
+    if not hydrated.get("extractedDocuments") and cached_rec.get("extractedDocuments"):
+        hydrated["extractedDocuments"] = cached_rec["extractedDocuments"]
+    if not hydrated.get("minutesExcerpt") and cached_rec.get("minutesExcerpt"):
+        hydrated["minutesExcerpt"] = cached_rec["minutesExcerpt"]
+
+    changed = False
+    had_fetch_error = False
+
+    key_docs = collect.select_key_pdfs(hydrated.get("documents") or [])
+    key_docs_by_url = {d.get("url", ""): d for d in key_docs if isinstance(d, dict) and d.get("url")}
+    digest_pdf_urls = [
+        d.get("url", "")
+        for d in (digest.get("extractedDocuments") or [])
+        if isinstance(d, dict) and d.get("url")
+    ]
+    if digest_pdf_urls:
+        target_pdf_docs = [
+            key_docs_by_url.get(u, {"title": Path(u).name, "url": u})
+            for u in digest_pdf_urls
+        ]
+    elif digest.get("hasExtractedDocuments") is False:
+        target_pdf_docs = []
+    else:
+        target_pdf_docs = key_docs
+
+    existing_docs_by_url = {
+        d.get("url", ""): d
+        for d in (hydrated.get("extractedDocuments") or [])
+        if isinstance(d, dict) and d.get("url") and (d.get("excerpt") or "").strip()
+    }
+    missing_pdf_docs = [doc for doc in target_pdf_docs if doc.get("url") not in existing_docs_by_url]
+
+    # 1. PDF本文が未保持のURLごとにオンデマンド取得（部分キャッシュ時は欠損URLのみ再取得）
+    if missing_pdf_docs:
+        pdf_http_meta = dict((hydrated.get("httpMeta") or {}).get("pdfs") or {})
+        fetched_by_url = dict(existing_docs_by_url)
+        for doc in missing_pdf_docs:
+            txt, new_meta = collect.extract_pdf_text(
+                doc["url"],
+                max_chars=5000,
+                pdf_meta=pdf_http_meta.get(doc["url"]),
+                force_recheck=False,
+            )
+            if isinstance(new_meta, dict) and new_meta.get("_fetchFailed"):
+                had_fetch_error = True
+            if txt:
+                fetched_by_url[doc["url"]] = {"title": doc["title"], "url": doc["url"], "excerpt": txt}
+                changed = True
+        ordered_docs = [fetched_by_url[doc["url"]] for doc in target_pdf_docs if doc["url"] in fetched_by_url]
+        for url, doc_rec in fetched_by_url.items():
+            if not any(d["url"] == url for d in ordered_docs):
+                ordered_docs.append(doc_rec)
+        if ordered_docs:
+            hydrated["extractedDocuments"] = ordered_docs
+
+    # 2. 議事録抜粋が未保持かつ議事録URLがある場合にオンデマンド無条件取得
+    need_minutes = bool(
+        not (hydrated.get("minutesExcerpt") or "").strip()
+        and hydrated.get("minutesUrl")
+        and (digest.get("hasMinutesExcerpt") is not False)
+    )
+    if need_minutes:
+        try:
+            m_html, _, _ = collect.fetch_html_conditional(hydrated["minutesUrl"])
+            if m_html is not None:
+                m_txt = collect.extract_section_text(m_html)[:12000]
+                if m_txt.strip():
+                    hydrated["minutesExcerpt"] = m_txt
+                    changed = True
+        except Exception as exc:
+            print(f"  [warn] on-demand minutes fetch failed ({mid}): {exc}", file=sys.stderr)
+            had_fetch_error = True
+
+    if changed and mid:
+        excerpts_map[mid] = {
+            "extractedDocuments": hydrated.get("extractedDocuments") or [],
+            "minutesExcerpt": hydrated.get("minutesExcerpt") or "",
+        }
+    return hydrated, changed, had_fetch_error
+
+
+def missing_required_excerpts_reason(meeting: dict, had_fetch_error: bool) -> str | None:
+    """元来あるはずの一次資料・議事録本文が欠落している場合にスキップ理由を返す。"""
+    digest = meeting.get("sourceTextDigest") if isinstance(meeting.get("sourceTextDigest"), dict) else {}
+    present_pdf_urls = {
+        d.get("url", "")
+        for d in (meeting.get("extractedDocuments") or [])
+        if isinstance(d, dict) and d.get("url") and (d.get("excerpt") or "").strip()
+    }
+    expected_pdf_urls = [
+        d.get("url", "")
+        for d in (digest.get("extractedDocuments") or [])
+        if isinstance(d, dict) and d.get("url")
+    ]
+    missing_pdf_urls = [u for u in expected_pdf_urls if u not in present_pdf_urls]
+    has_pdf_text = bool(present_pdf_urls)
+    has_min_text = bool((meeting.get("minutesExcerpt") or "").strip())
+
+    missing: list[str] = []
+    if missing_pdf_urls:
+        missing.append(f"extractedDocuments({len(missing_pdf_urls)}/{len(expected_pdf_urls)} missing)")
+    elif digest.get("hasExtractedDocuments") is True and not has_pdf_text:
+        missing.append("extractedDocuments")
+    if digest.get("hasMinutesExcerpt") is True and not has_min_text:
+        missing.append("minutesExcerpt")
+    if had_fetch_error:
+        missing.append("source_fetch_failed")
+
+    if missing:
+        return f"missing_source_excerpts ({', '.join(missing)})"
+    return None
+
+
 def main() -> None:
     opts = parse_cli_args(sys.argv[1:])
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -425,7 +607,7 @@ def main() -> None:
 
     sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
     raw_data = json.loads(RAW_PATH.read_text(encoding="utf-8"))
-    meetings = raw_data["meetings"]
+    meetings = attach_source_excerpts(raw_data["meetings"], RAW_PATH.parent / "source_excerpts.json")
 
     prev_map = build_prev_map(meetings)
 
@@ -488,9 +670,35 @@ def main() -> None:
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         return
 
+    excerpts_path = RAW_PATH.parent / "source_excerpts.json"
+    excerpts_map = load_excerpts_map(excerpts_path)
+    excerpts_dirty = False
+
     for m in targets:
         print(f"[summarize:{backend}] {m['id']} ({m['councilName']} 第{m['sessionNumber']}回)")
-        prompt = build_prompt(m, prev_map.get(m["id"]), sources)
+        hydrated_m, m_changed, m_fetch_err = hydrate_meeting_excerpts(m, excerpts_map)
+        if m_changed:
+            excerpts_dirty = True
+        missing_reason = missing_required_excerpts_reason(hydrated_m, m_fetch_err)
+        if missing_reason:
+            print(f"  [error] Skipping {m['id']} to prevent sourceless summary: {missing_reason}", file=sys.stderr)
+            report["failed"].append({"id": m["id"], "reason": missing_reason})
+            continue
+
+        prev_m = prev_map.get(m["id"])
+        if prev_m is not None:
+            hydrated_prev, prev_changed, prev_fetch_err = hydrate_meeting_excerpts(prev_m, excerpts_map)
+            if prev_changed:
+                excerpts_dirty = True
+            prev_missing = missing_required_excerpts_reason(hydrated_prev, prev_fetch_err)
+            if prev_missing:
+                reason = f"prev({prev_m['id']}): {prev_missing}"
+                print(f"  [error] Skipping {m['id']} due to missing previous meeting excerpts: {reason}", file=sys.stderr)
+                report["failed"].append({"id": m["id"], "reason": reason})
+                continue
+            prev_m = hydrated_prev
+
+        prompt = build_prompt(hydrated_m, prev_m, sources)
         try:
             if backend == "agy":
                 try:
@@ -533,6 +741,9 @@ def main() -> None:
         report["succeededIds"].append(m["id"])
         print(f"  [ok] saved {out_path.name} (model={meta['model']}, headline={enriched['headline']})")
         time.sleep(1.0)
+
+    if excerpts_dirty:
+        save_excerpts_map(excerpts_map, excerpts_path)
 
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[summarize] Done: backend={backend}, ok={len(report['succeededIds'])}, failed={len(report['failed'])}, deferred={deferred_count}")

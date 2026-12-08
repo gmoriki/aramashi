@@ -22,7 +22,7 @@ export const FALLBACK_ATTRIBUTION = {
   termsUrl: 'https://aramashi.app/terms/',
   officialAffiliation: '文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。',
   licenseBasis:
-    '文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。',
+    '文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（公共データ利用規約第1.0版／政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。',
   originalPdfRedistribution: false,
   rssUsed: false,
   youtubeTranscribed: false,

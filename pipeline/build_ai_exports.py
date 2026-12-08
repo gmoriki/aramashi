@@ -16,7 +16,7 @@ src/data/dataset.json（単一ソース）から、AI・外部ツール向けの
 
 原則:
   - 原本PDFは再配布せず、文部科学省・国会の公式URLのみを保持する。
-  - 全出力に「出典・政府標準利用規約準拠・AI要約と公式一次情報の区別」を明示する。
+  - 全出力に「出典・公共データ利用規約（第1.0版）／政府標準利用規約（第2.0版）準拠・AI要約と公式一次情報の区別」を明示する。
   - 既存データの後方互換を守るため、v1スキーマは追加のみ・既存キー非削除を原則とする。
 """
 
@@ -49,7 +49,7 @@ ATTRIBUTION = {
     "creatorUrl": "https://gmoriki.com/",
     "termsUrl": "https://aramashi.app/terms/",
     "officialAffiliation": "文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。",
-    "licenseBasis": "文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。",
+    "licenseBasis": "文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（公共データ利用規約第1.0版／政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。",
     "originalPdfRedistribution": False,
     "rssUsed": False,
     "youtubeTranscribed": False,

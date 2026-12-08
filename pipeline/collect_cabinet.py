@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "raw" / "cabinet_archive.json"
 
-USER_AGENT = "DaigakuPolicyWatch/0.2 (+https://aramashi.app)"
+USER_AGENT = "AramashiBot/1.0 (+https://aramashi.app/about/; info@gmoriki.com)"
 JST = timezone(timedelta(hours=9))
 
 
