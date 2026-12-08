@@ -23,11 +23,41 @@ const groupsWithCouncils = dataset.councilGroups.map((group) => {
 });
 
 const mcpEndpointUrl = 'https://aramashi.app/mcp';
+const feedXmlUrl = 'https://aramashi.app/feed.xml';
 const llmsTxtUrl = 'https://aramashi.app/llms.txt';
+const llmsFullTxtUrl = 'https://aramashi.app/llms-full.txt';
 const skillInstallCmd = 'npx skills add gmoriki/aramashi';
 const githubRepoUrl = 'https://github.com/gmoriki/aramashi';
 const githubMcpUrl = 'https://github.com/gmoriki/aramashi/blob/main/mcp/README.md';
 const githubSkillUrl = 'https://github.com/gmoriki/aramashi/blob/main/skills/aramashi/SKILL.md';
+
+const snippetGasSync = `// Google ドキュメント1本を毎日「あらまし」の最新全文で自動上書きする GAS
+// 1) 空の Google ドキュメントを作成し、URL の /d/ と /edit の間の文字列を DOC_ID へ貼る
+// 2) トリガーを「時間主導型・日付ベース・毎日 午前7時〜8時」に設定
+// 3) このドキュメントを Gemini Gems の「知識（ナレッジ）」に紐づける
+const DOC_ID = 'ここにGoogleドキュメントのIDを貼り付け';
+const SOURCE_URL = '${llmsFullTxtUrl}';
+
+function syncAramashiToDoc() {
+  const res = UrlFetchApp.fetch(SOURCE_URL, { muteHttpExceptions: true });
+  const code = res.getResponseCode();
+  if (code !== 200) {
+    throw new Error('取得失敗: HTTP ' + code);
+  }
+  const text = res.getContentText('UTF-8');
+  if (!text || text.length < 1000 || text.trim().startsWith('<') || !text.includes('# あらまし')) {
+    throw new Error('想定外の応答形式のため更新を中止しました');
+  }
+  const doc = DocumentApp.openById(DOC_ID);
+  doc.getBody().setText(text);
+  doc.saveAndClose();
+}`;
+
+const snippetCopilotStudio = `接続先種別: Model Context Protocol (MCP)
+トランスポート: Streamable HTTP
+URL: ${mcpEndpointUrl}
+認証: なし（読み取り専用・公開データのみ）
+オーケストレーション: 生成オーケストレーションを ON`;
 
 const snippetClaudeCode = `claude mcp add --transport http aramashi ${mcpEndpointUrl}`;
 const snippetCursorJson = `{
@@ -48,18 +78,36 @@ curl -sS -H "Accept: text/markdown" https://aramashi.app/meetings/shitsu-hosho-1
 const aiQuickEntries = [
   {
     label: 'リモート MCP',
-    note: '推奨・認証不要・読取専用',
+    note: 'Copilot Studio・Claude・ChatGPT 向け（認証不要）',
     value: mcpEndpointUrl,
   },
   {
-    label: 'llms.txt',
-    note: 'チャット欄へ URL を渡す',
-    value: llmsTxtUrl,
+    label: '更新フィード（Atom / RSS）',
+    note: 'Power Automate × Teams 自動通知向け（標準ライセンス対応）',
+    value: feedXmlUrl,
   },
   {
-    label: 'Agent Skill',
-    note: '調査・照合の作法を導入',
-    value: skillInstallCmd,
+    label: '全文インデックス（同期用）',
+    note: 'GAS × Google ドキュメント自動同期 → Gemini Gems 向け',
+    value: llmsFullTxtUrl,
+  },
+];
+
+const aiPromptTemplates = [
+  {
+    scene: '学内規程・計画とのギャップ照合',
+    prompt:
+      '添付した本学の自己点検・評価規程と、あらましの最新政策動向（2028年4月施行予定の省令改正案を含む）を突き合わせて、見直しが必要な箇所と根拠となる公式一次資料URLを表で洗い出してください。',
+  },
+  {
+    scene: '役員会・部署共有向けの A4 1枚ブリーフ',
+    prompt:
+      'あらましを使って、質向上・質保証システム部会の直近2回を比較し、「前回から前進した点」「次回の節目」「確認すべき公式PDFのURL」を役員会共有向けに A4 1枚分でまとめてください。',
+  },
+  {
+    scene: '部署別の今年度確認事項を抽出',
+    prompt:
+      'あらましを使って、教務・IR 担当が今年度中に確認すべき政策動向と実務インパクトを優先度順に整理し、各項目に根拠となる会議名と公式URLを添えてください。',
   },
 ];
 
@@ -75,8 +123,9 @@ const mcpTools = [
 
 const aiEndpoints = [
   { path: '/mcp', format: 'Streamable HTTP (JSON-RPC 2.0)', desc: 'リモート MCP サーバー本体（読み取り専用・認証不要・CORS許可）', href: '' },
+  { path: '/feed.xml', format: 'Atom / RSS (XML)', desc: '新着会議・資料更新フィード（Power Automate 標準 RSS コネクタや Chat 通知向け）', href: '/feed.xml' },
   { path: '/llms.txt', format: 'Markdown / Text', desc: `llmstxt.org 準拠の案内インデックス（全エンドポイント・6テーマ・最新会議・${dataset.councils.length}会議体）`, href: '/llms.txt' },
-  { path: '/llms-full.txt', format: 'Markdown / Text', desc: '全6テーマと詳細整理付き主要会議を1本に凝縮した全文版', href: '/llms-full.txt' },
+  { path: '/llms-full.txt', format: 'Markdown / Text', desc: '全6テーマと詳細整理付き主要会議を1本に凝縮した全文版（約96KB・GAS 自動同期向け）', href: '/llms-full.txt' },
   { path: '/api/v1/index.json', format: 'JSON (UTF-8)', desc: 'API メタデータ・利用規約・配下エンドポイント一覧（meetings / themes / councils / actions / regulatory）', href: '/api/v1/index.json' },
   { path: '/md/meetings/{id}.md', format: 'Markdown', desc: '会議別・テーマ別（/md/themes/{slug}.md）のクリーン Markdown。通常URLへ Accept: text/markdown でも応答', href: '/md/regulatory.md' },
 ];
@@ -289,7 +338,7 @@ const aiEndpoints = [
           </div>
         </section>
 
-        <!-- PANEL 2: FOR AI & DEVELOPERS (Clean Documentation Style + GitHub Handoff) -->
+        <!-- PANEL 2: FOR AI & WORKPLACE INTEGRATION (Chunked / Progressive Disclosure) -->
         <section
           id="panel-ai"
           class="about-mode-panel"
@@ -298,133 +347,305 @@ const aiEndpoints = [
           hidden
         >
           <p class="about-mode-lead">
-            手元の AI（Claude・ChatGPT・Gemini・Cursor 等）へ接続すると、自大学の規程や計画書をあらまし側へアップロードすることなく、{fmt(dataset.stats.meetingCount)}回の高等教育政策ログと公式一次資料 URL を参照しながら照合できます。なお、接続先 AI における推論時のデータ送信や学習利用の扱いは各サービスの契約と学内規程に従います（外部送信自体を避けるにはローカル推論環境が必要です）。
+            大学でお使いの <strong>Copilot・Gemini・Claude・ChatGPT</strong> に1回つなぐだけで、自大学の資料ファイルをあらまし側へアップロードすることなく、{fmt(dataset.stats.meetingCount)}回の政策ログと公式一次資料 URL を参照できます。推進者が1度設定すれば、部署の教職員は普段の画面のまま使えます。
           </p>
 
           <div class="terms-rows about-guide-rows">
-            <section class="terms-row" id="data">
-              <h2 class="terms-row-key">接続の入口</h2>
-              <div class="terms-row-val">
-                <div class="ai-doc-entries" role="list" aria-label="AI 接続の入口">
-                  {aiQuickEntries.map((entry) => (
-                    <div class="ai-doc-entry" role="listitem">
-                      <div class="ai-doc-entry-meta">
-                        <span class="ai-doc-entry-label">{entry.label}</span>
-                        <span class="ai-doc-entry-note">{entry.note}</span>
-                      </div>
-                      <div class="ai-copy-box">
-                        <code class="ai-copy-val">{entry.value}</code>
-                        <button type="button" class="ai-copy-btn" data-copy-text={entry.value}>コピー</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
             <section class="terms-row" id="ai-connect">
-              <h2 class="terms-row-key">クイックスタート</h2>
+              <h2 class="terms-row-key">職場のAIにつなぐ</h2>
               <div class="terms-row-val">
-                <div class="ai-client-tabs" role="tablist" aria-label="クライアント別の設定例">
-                  <button type="button" class="ai-client-tab is-active" role="tab" aria-selected="true" data-client-tab="chat">Claude.ai / ChatGPT</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="cli">Claude Code</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="json">Cursor / JSON</button>
-                  <button type="button" class="ai-client-tab" role="tab" aria-selected="false" data-client-tab="curl">curl / Markdown</button>
+                <div class="ai-client-tabs" role="tablist" aria-label="ツール別の連携レシピ">
+                  <button type="button" id="ai-tab-m365" class="ai-client-tab is-active" role="tab" aria-selected="true" aria-controls="ai-panel-m365" tabindex="0" data-client-tab="m365">Microsoft 365</button>
+                  <button type="button" id="ai-tab-gws" class="ai-client-tab" role="tab" aria-selected="false" aria-controls="ai-panel-gws" tabindex="-1" data-client-tab="gws">Google Workspace</button>
+                  <button type="button" id="ai-tab-chat" class="ai-client-tab" role="tab" aria-selected="false" aria-controls="ai-panel-chat" tabindex="-1" data-client-tab="chat">Claude・ChatGPT</button>
+                  <button type="button" id="ai-tab-dev" class="ai-client-tab" role="tab" aria-selected="false" aria-controls="ai-panel-dev" tabindex="-1" data-client-tab="dev">開発者</button>
                 </div>
 
-                <div class="ai-client-panel" data-client-panel="chat">
-                  <p>
-                    Claude.ai・Claude Desktop や ChatGPT（Plus / Pro 等の Developer Mode 対応プラン）では、設定画面から次の URL をカスタム MCP として登録するだけで利用できます（認証不要）。
+                <!-- Tab 1: Microsoft 365 (Teams + Copilot) -->
+                <div class="ai-client-panel" id="ai-panel-m365" role="tabpanel" aria-labelledby="ai-tab-m365" data-client-panel="m365">
+                  <p class="ai-tab-intro">
+                    Teams への新着自動通知は追加課金なし（標準ライセンス）で設定できます。Copilot 本体からは MCP または公開サイト登録で参照できます。
                   </p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{`URL: ${mcpEndpointUrl}
-認証: なし（読み取り専用・公開データのみ）
-
-質問例: 「あらましを使って、質向上・質保証システム部会の最新回と前回からの変化を、公式資料URL付きでまとめて」`}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={mcpEndpointUrl}>URLをコピー</button>
-                  </div>
-                  <p class="ai-fallback-note">
-                    <strong>MCP が使えない環境（無料版 ChatGPT・Gemini・NotebookLM 等）</strong>では、チャット欄に <code>{llmsTxtUrl}</code> を渡して参照させるか、全文版 <code>https://aramashi.app/llms-full.txt</code> をソースに追加、または各会議・テーマページの「MDコピー」ボタンでそのまま貼り付けて使えます。
-                  </p>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="cli" hidden>
-                  <p>Claude Code は次の 1 行で登録できます。</p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetClaudeCode}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetClaudeCode}>コピー</button>
-                  </div>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="json" hidden>
-                  <p>Cursor や汎用 MCP クライアントの設定ファイルへ次を追記します。</p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetCursorJson}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCursorJson}>コピー</button>
-                  </div>
-                </div>
-
-                <div class="ai-client-panel" data-client-panel="curl" hidden>
-                  <p>
-                    <code>/mcp</code> はステートレスな Streamable HTTP（JSON-RPC 2.0）として応答します。通常の HTML URL へ <code>Accept: text/markdown</code> を付けて取得することもできます。
-                  </p>
-                  <div class="ai-code-wrap">
-                    <pre class="ai-code-block"><code>{snippetCurl}</code></pre>
-                    <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCurl}>コピー</button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="terms-row" id="ai-tools">
-              <h2 class="terms-row-key">提供 MCP ツール（7種）</h2>
-              <div class="terms-row-val">
-                <div class="ai-spec-table" role="table" aria-label="MCP ツール一覧">
-                  {mcpTools.map((t) => (
-                    <div class="ai-spec-row" role="row">
-                      <div class="ai-spec-name" role="cell"><code>{t.name}</code></div>
-                      <div class="ai-spec-desc" role="cell">{t.role}</div>
-                    </div>
-                  ))}
-                </div>
-                <p class="about-chunk-sub ai-resource-note">
-                  階層リソース URI（<code>aramashi://overview.json</code>・<code>aramashi://themes/&#123;slug&#125;.md</code>・<code>aramashi://meetings/&#123;id&#125;.md</code> 等）も提供しています。
-                </p>
-              </div>
-            </section>
-
-            <section class="terms-row" id="ai-endpoints">
-              <h2 class="terms-row-key">公開エンドポイント</h2>
-              <div class="terms-row-val">
-                <div class="ai-spec-table" role="table" aria-label="公開エンドポイント一覧">
-                  {aiEndpoints.map((ep) => (
-                    <div class="ai-spec-row" role="row">
-                      <div class="ai-spec-name" role="cell">
-                        {ep.href ? (
-                          <a class="text-link" href={withBase(ep.href)}><code>{ep.path}</code></a>
-                        ) : (
-                          <code>{ep.path}</code>
-                        )}
+                  <div class="about-accordions ai-accordions">
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">Teams に新着会議を自動通知</span>
+                        <span class="about-acc-meta">標準ライセンス・約5分</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <p>
+                          Power Automate の <strong>RSS コネクタ</strong>は有料課金なしで使えるため、M365 Education 環境でもそのまま組めます。
+                        </p>
+                        <ol class="ai-recipe-steps">
+                          <li>Power Automate で「自動化したクラウド フロー」を作成し、トリガーに <strong>RSS「フィード項目が公開されたとき」</strong>を選ぶ。</li>
+                          <li>フィード URL に <code>{feedXmlUrl}</code> を貼る。</li>
+                          <li>アクションに <strong>Teams「チャットまたはチャネルでメッセージを投稿する」</strong>を追加し、部署チャネルを指定する。</li>
+                        </ol>
+                        <div class="ai-copy-box">
+                          <code class="ai-copy-val">{feedXmlUrl}</code>
+                          <button type="button" class="ai-copy-btn" data-copy-text={feedXmlUrl}>URLコピー</button>
+                        </div>
+                        <p class="ai-fallback-note">
+                          配信形式は Atom フィード（開催日基準）です。過去会議の遡及追加や既存資料の差し替えは RSS トリガーの仕様上拾えない場合があり、環境により Atom 互換性の事前確認を推奨します。
+                        </p>
                       </div>
-                      <div class="ai-spec-desc" role="cell">
-                        <span class="ai-spec-fmt">{ep.format}</span>
-                        <span>{ep.desc}</span>
+                    </details>
+
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">Copilot Studio に MCP 接続</span>
+                        <span class="about-acc-meta">推進者・情報部門向け</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <p>
+                          リモート MCP を1回登録すると、SharePoint 上の自大学規程や計画書と、あらましの最新政策（7ツール）を同じ会話で照合できます。
+                        </p>
+                        <ol class="ai-recipe-steps">
+                          <li>Copilot Studio でエージェントを開き、<strong>「ツール」→「ツールを追加」→「Model Context Protocol (MCP)」</strong>を選ぶ。</li>
+                          <li>下の設定で接続し、<strong>「生成オーケストレーション」を ON</strong> にする。</li>
+                        </ol>
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{snippetCopilotStudio}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={mcpEndpointUrl}>URLコピー</button>
+                        </div>
+                        <p class="ai-fallback-note">
+                          <strong>Agent Builder / Copilot Chat のみの場合</strong>は、テナントで公開 Web 参照が許可されていればナレッジに <code>https://aramashi.app</code> を追加できます（ただし Bing 検索インデックス経由のため反映遅延・未収録が生じる場合があり、最新データの直接照会には MCP 接続が適しています）。
+                        </p>
                       </div>
-                    </div>
-                  ))}
+                    </details>
+                  </div>
+                </div>
+
+                <!-- Tab 2: Google Workspace (GAS + Gemini Gems) -->
+                <div class="ai-client-panel" id="ai-panel-gws" role="tabpanel" aria-labelledby="ai-tab-gws" data-client-panel="gws" hidden>
+                  <p class="ai-tab-intro">
+                    GAS（約20行）で毎朝 Google ドキュメント1本を自動上書きし、Gemini Gems の知識に紐づけることで手動添付ゼロで最新を維持できます。
+                  </p>
+                  <div class="about-accordions ai-accordions">
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">設定手順（4ステップ）</span>
+                        <span class="about-acc-meta">手動添付ゼロ</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <ol class="ai-recipe-steps">
+                          <li>Google ドライブで空のドキュメントを1本作り、URL の <code>/d/</code> と <code>/edit</code> の間の ID を控える。</li>
+                          <li><a class="text-link" href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Apps Script</a> で新規プロジェクトを作り、下の GAS を貼って <code>DOC_ID</code> を書き換える。</li>
+                          <li>一度手動実行して権限を許可し、トリガーに <code>syncAramashiToDoc</code> を<strong>毎日 午前7時〜8時</strong>で登録する。</li>
+                          <li>Gemini の <strong>Gem マネージャー</strong>で新規 Gem を作り、「知識」にそのドキュメントを追加する（自大学の規程等も同じ知識へ追加可）。</li>
+                        </ol>
+                        <p class="ai-fallback-note">
+                          同じ GAS で <code>{feedXmlUrl}</code> を取得して Google Chat Webhook へ送れば、部署スペースへの新着自動通知も組めます。
+                        </p>
+                      </div>
+                    </details>
+
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">同期用 GAS コード（そのままコピペ）</span>
+                        <span class="about-acc-meta">約20行</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{snippetGasSync}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetGasSync}>GASコピー</button>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Claude / ChatGPT -->
+                <div class="ai-client-panel" id="ai-panel-chat" role="tabpanel" aria-labelledby="ai-tab-chat" data-client-panel="chat" hidden>
+                  <p class="ai-tab-intro">
+                    Claude.ai・Claude Desktop・ChatGPT（カスタム MCP 対応プラン）では、下の URL をリモート MCP として1回登録するだけで7ツールが使えます（認証不要）。
+                  </p>
+                  <div class="ai-copy-box">
+                    <code class="ai-copy-val">{mcpEndpointUrl}</code>
+                    <button type="button" class="ai-copy-btn" data-copy-text={mcpEndpointUrl}>URLコピー</button>
+                  </div>
+                </div>
+
+                <!-- Tab 4: Developers (CLI / Cursor / Skill / curl) -->
+                <div class="ai-client-panel" id="ai-panel-dev" role="tabpanel" aria-labelledby="ai-tab-dev" data-client-panel="dev" hidden>
+                  <p class="ai-tab-intro">
+                    Claude Code・Cursor・Agent Skill・curl から認証なしで接続できます。必要な設定だけ開いてコピーしてください。
+                  </p>
+                  <div class="about-accordions ai-accordions">
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">Claude Code / Agent Skill</span>
+                        <span class="about-acc-meta">CLI 1行</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <div class="ai-spec-subhead">リモート MCP を登録</div>
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{snippetClaudeCode}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetClaudeCode}>コピー</button>
+                        </div>
+                        <div class="ai-spec-subhead">実務ワークフローの Agent Skill を導入</div>
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{skillInstallCmd}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={skillInstallCmd}>コピー</button>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">Cursor / 汎用 MCP クライアント</span>
+                        <span class="about-acc-meta">JSON</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{snippetCursorJson}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCursorJson}>コピー</button>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="about-acc">
+                      <summary class="about-acc-summary">
+                        <span class="about-acc-name">curl / Accept: text/markdown</span>
+                        <span class="about-acc-meta">HTTP</span>
+                      </summary>
+                      <div class="about-acc-body ai-acc-body">
+                        <div class="ai-code-wrap">
+                          <pre class="ai-code-block"><code>{snippetCurl}</code></pre>
+                          <button type="button" class="ai-copy-btn ai-code-copy" data-copy-text={snippetCurl}>コピー</button>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
                 </div>
               </div>
             </section>
 
-            <section class="terms-row" id="ai-safety">
-              <h2 class="terms-row-key">負荷と出典の原則</h2>
+            <section class="terms-row" id="data">
+              <h2 class="terms-row-key">実務ガイド・仕様</h2>
               <div class="terms-row-val">
-                <p>
-                  リモート MCP・静的 API・Markdown 応答はいずれも Cloudflare 上の静的生成データのみを参照します。AI が何度検索や比較を行っても、文部科学省や国会等の公式サーバーへ追加リクエストは発生しません（収集は深夜の定期バッチ 1日1回のみです）。
-                </p>
-                <p>
-                  すべての応答に公式一次資料 URL（<code>officialUrl</code>・<code>materialsUrl</code>・<code>documents[].url</code>）と出典アーカイブ区分を同梱しています。AI 補助の要約と前回変化は二次整理として区別し、学内判断や引用の際は必ず公式一次資料をご確認ください。
-                </p>
+                <div class="about-accordions">
+                  <details class="about-acc" id="ai-prompts">
+                    <summary class="about-acc-summary">
+                      <span class="about-acc-name">接続後に試せる質問例（プロンプト）</span>
+                      <span class="about-acc-meta tabular">{aiPromptTemplates.length}例</span>
+                    </summary>
+                    <div class="about-acc-body ai-acc-body">
+                      <p class="ai-fallback-note">
+                        上の手順で MCP・Gemini Gems の知識・公開サイト参照を接続した AI に対して使います（未接続のチャットへそのまま貼るだけでは最新データは参照されません）。
+                      </p>
+                      <div class="ai-prompt-list">
+                        {aiPromptTemplates.map((item) => (
+                          <div class="ai-prompt-item">
+                            <div class="ai-prompt-head">
+                              <span class="ai-prompt-scene">{item.scene}</span>
+                              <button type="button" class="ai-copy-btn" data-copy-text={item.prompt}>コピー</button>
+                            </div>
+                            <p class="ai-prompt-text">{item.prompt}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
+
+                  <details class="about-acc" id="ai-safety">
+                    <summary class="about-acc-summary">
+                      <span class="about-acc-name">学内相談・安全性の目安（情シス・上司向け）</span>
+                      <span class="about-acc-meta">4項目</span>
+                    </summary>
+                    <div class="about-acc-body ai-acc-body">
+                      <div class="ai-safety-grid">
+                        <div class="ai-safety-item">
+                          <h3>学内資料のアップロード不要（送信範囲の区別）</h3>
+                          <p>
+                            あらましは公開情報を返す<strong>読み取り専用</strong>エンドポイントであり、自大学の資料ファイルをアップロードする必要はありません。ただし、①MCP 検索のクエリ引数に機密情報を含めないこと、②接続先 AI 事業者（Microsoft・Google 等）への推論データ送信や学習利用は大学契約の規約・学内規程に従う点にご留意ください。
+                          </p>
+                        </div>
+                        <div class="ai-safety-item">
+                          <h3>認証・アカウント作成不要</h3>
+                          <p>
+                            ID 登録・API キー・課金は不要で、個人情報を預からない設計のため部署トライアルを始めやすい構成です。
+                          </p>
+                        </div>
+                        <div class="ai-safety-item">
+                          <h3>省庁サーバーへ追加負荷をかけない</h3>
+                          <p>
+                            すべて Cloudflare 上の静的生成データのみを参照します。AI が何度照会しても文科省等の公式サーバーへ直接アクセスは発生しません。
+                          </p>
+                        </div>
+                        <div class="ai-safety-item">
+                          <h3>テナント制限と一次資料確認の原則</h3>
+                          <p>
+                            大学の管理設定により外部 Web・MCP・GAS 通信が制限される場合があります。また学内判断や引用の際は必ず同梱の公式 URL で一次資料をご確認ください。
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+
+                  <details class="about-acc">
+                    <summary class="about-acc-summary">
+                      <span class="about-acc-name">接続 URL をまとめてコピー</span>
+                      <span class="about-acc-meta tabular">{aiQuickEntries.length}本</span>
+                    </summary>
+                    <div class="about-acc-body ai-acc-body">
+                      <div class="ai-doc-entries" role="list" aria-label="AI 接続の入口">
+                        {aiQuickEntries.map((entry) => (
+                          <div class="ai-doc-entry" role="listitem">
+                            <div class="ai-doc-entry-meta">
+                              <span class="ai-doc-entry-label">{entry.label}</span>
+                              <span class="ai-doc-entry-note">{entry.note}</span>
+                            </div>
+                            <div class="ai-copy-box">
+                              <code class="ai-copy-val">{entry.value}</code>
+                              <button type="button" class="ai-copy-btn" data-copy-text={entry.value}>コピー</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
+
+                  <details class="about-acc" id="ai-tools">
+                    <summary class="about-acc-summary">
+                      <span class="about-acc-name">提供 MCP ツール・公開エンドポイント一覧</span>
+                      <span class="about-acc-meta tabular">7ツール · {aiEndpoints.length}口</span>
+                    </summary>
+                    <div class="about-acc-body ai-acc-body">
+                      <div class="ai-spec-subhead">MCP ツール（7種）</div>
+                      <div class="ai-spec-table" role="table" aria-label="MCP ツール一覧">
+                        {mcpTools.map((t) => (
+                          <div class="ai-spec-row" role="row">
+                            <div class="ai-spec-name" role="cell"><code>{t.name}</code></div>
+                            <div class="ai-spec-desc" role="cell">{t.role}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <p class="about-chunk-sub ai-resource-note">
+                        階層リソース URI（<code>aramashi://overview.json</code>・<code>aramashi://themes/&#123;slug&#125;.md</code> 等）も提供しています。
+                      </p>
+
+                      <div class="ai-spec-subhead" id="ai-endpoints">公開エンドポイント</div>
+                      <div class="ai-spec-table" role="table" aria-label="公開エンドポイント一覧">
+                        {aiEndpoints.map((ep) => (
+                          <div class="ai-spec-row" role="row">
+                            <div class="ai-spec-name" role="cell">
+                              {ep.href ? (
+                                <a class="text-link" href={withBase(ep.href)}><code>{ep.path}</code></a>
+                              ) : (
+                                <code>{ep.path}</code>
+                              )}
+                            </div>
+                            <div class="ai-spec-desc" role="cell">
+                              <span class="ai-spec-fmt">{ep.format}</span>
+                              <span>{ep.desc}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
+                </div>
               </div>
             </section>
           </div>
@@ -936,8 +1157,10 @@ const aiEndpoints = [
     }
 
     .ai-client-tabs {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
+      width: fit-content;
+      max-width: 100%;
       gap: 4px;
       margin-bottom: var(--space-4);
       padding: 3px;
@@ -957,6 +1180,7 @@ const aiEndpoints = [
       font-weight: 600;
       padding: 5px 11px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
     }
 
@@ -970,22 +1194,148 @@ const aiEndpoints = [
       color: var(--brand);
     }
 
+    .ai-client-panel {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .ai-client-panel[hidden] {
       display: none;
     }
 
+    .ai-tab-intro {
+      margin: 0 0 var(--space-3) !important;
+      font-size: var(--text-meta);
+      line-height: 1.72;
+      color: var(--ink-2);
+    }
+
+    .ai-accordions {
+      margin-top: var(--space-2);
+    }
+
+    .ai-acc-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .ai-acc-body p {
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .ai-spec-subhead {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.03em;
+      margin-top: var(--space-2);
+    }
+
+    .ai-spec-subhead:first-child {
+      margin-top: 0;
+    }
+
+    .ai-recipe-steps {
+      margin: 0;
+      padding-left: 1.35em;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: var(--text-meta);
+      line-height: 1.72;
+      color: var(--ink-2);
+      min-width: 0;
+    }
+
+    .ai-recipe-steps li::marker {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .ai-prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .ai-prompt-item {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs, 4px);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ai-prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ai-prompt-scene {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .ai-prompt-text {
+      margin: 0 !important;
+      font-size: var(--text-meta);
+      line-height: 1.7;
+      color: var(--ink-2);
+    }
+
+    .ai-safety-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-6);
+    }
+
+    .ai-safety-item {
+      min-width: 0;
+    }
+
+    .ai-safety-item h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-1);
+      line-height: 1.45;
+    }
+
+    .ai-safety-item p {
+      margin: 0 !important;
+      font-size: var(--text-meta);
+      line-height: 1.72;
+      color: var(--ink-2);
+    }
+
     .ai-code-wrap {
       position: relative;
-      margin-top: var(--space-3);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .ai-code-block {
       margin: 0;
-      padding: 14px 92px 14px 16px;
+      padding: 14px 92px 14px 14px;
       border: 1px solid var(--line);
       border-radius: var(--r-xs, 4px);
       background: var(--surface);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      -webkit-text-size-adjust: 100%;
+      max-width: 100%;
       font-family: var(--font-mono);
       font-size: 12.5px;
       line-height: 1.65;
@@ -997,12 +1347,48 @@ const aiEndpoints = [
       padding: 0 !important;
       background: transparent !important;
       font-size: inherit !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
     }
 
     .ai-code-copy {
       position: absolute;
       top: 10px;
       right: 10px;
+    }
+
+    @media (max-width: 767px) {
+      .ai-client-tabs {
+        width: 100%;
+      }
+
+      .ai-client-tab {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 12px;
+      }
+
+      .ai-safety-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+      }
+
+      .ai-code-block {
+        padding: 40px 12px 12px;
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+
+      .ai-code-copy {
+        top: 8px;
+        right: 8px;
+      }
+
+      .ai-spec-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
     }
 
     .ai-spec-table {
@@ -1136,7 +1522,7 @@ const aiEndpoints = [
 
       .ai-doc-entry,
       .ai-spec-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 6px;
       }
     }
@@ -1211,19 +1597,22 @@ const aiEndpoints = [
       }
 
       .ai-copy-val,
-      .ai-spec-name code,
+      .ai-spec-name code {
+        font-size: 0.84375rem !important;
+      }
+
       .ai-code-block {
-        font-size: 0.875rem !important;
+        font-size: 0.8125rem;
       }
 
       .ai-copy-btn {
-        font-size: 0.875rem;
-        padding: 7px 13px;
+        font-size: 0.84375rem;
+        padding: 6px 12px;
       }
 
       .ai-client-tab {
-        font-size: 0.90625rem;
-        padding: 8px 14px;
+        font-size: 0.84375rem;
+        padding: 8px 10px;
       }
 
       .ai-github-handoff {
@@ -1399,29 +1788,70 @@ const aiEndpoints = [
       });
     }
 
+    function openHashDetails(): void {
+      const rawHash = window.location.hash;
+      if (!rawHash || rawHash.length < 2) return;
+      const targetId = decodeURIComponent(rawHash.slice(1));
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+      let cur: Element | null = targetEl;
+      let openedAny = false;
+      while (cur) {
+        if (cur.tagName === 'DETAILS') {
+          (cur as HTMLDetailsElement).open = true;
+          openedAny = true;
+        }
+        cur = cur.parentElement;
+      }
+      if (openedAny) {
+        requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
+
     window.addEventListener('hashchange', () => {
       setAboutMode(detectInitialMode(), false);
+      openHashDetails();
     });
 
     setAboutMode(detectInitialMode(), false);
+    openHashDetails();
 
-    // 3. AI Client Quickstart Tabs
+    // 3. AI Client Quickstart Tabs (ARIA + Keyboard navigation)
     const clientTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-client-tab]'));
     const clientPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-client-panel]'));
 
-    for (const tab of clientTabs) {
+    function selectClientTab(target: string | undefined, focusTab = false): void {
+      if (!target) return;
+      for (const t of clientTabs) {
+        const active = t.dataset.clientTab === target;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
+        if (active && focusTab) t.focus();
+      }
+      for (const p of clientPanels) {
+        p.hidden = p.dataset.clientPanel !== target;
+      }
+    }
+
+    clientTabs.forEach((tab, idx) => {
       tab.addEventListener('click', () => {
-        const target = tab.dataset.clientTab;
-        for (const t of clientTabs) {
-          const active = t.dataset.clientTab === target;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
-        }
-        for (const p of clientPanels) {
-          p.hidden = p.dataset.clientPanel !== target;
+        selectClientTab(tab.dataset.clientTab, false);
+      });
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % clientTabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + clientTabs.length) % clientTabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = clientTabs.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          selectClientTab(clientTabs[nextIdx]?.dataset.clientTab, true);
         }
       });
-    }
+    });
 
     // 4. One-click Copy Buttons
     const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-text]'));

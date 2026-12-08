@@ -6657,6 +6657,11 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   letter-spacing: -0.01em;
 }
 
+.terms-row-val {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .terms-row-val p {
   margin: 0 0 12px;
   font-size: 14.5px;
@@ -6676,6 +6681,8 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   border-radius: 3px;
   background: var(--surface);
   color: var(--ink-1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .terms-op-list {
@@ -6784,13 +6791,13 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   }
 
   .terms-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 20px 0;
   }
 
   .terms-op-line {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
 }
@@ -12360,7 +12367,12 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
     font-size: 1.0625rem;
   }
 
-  .terms-row-val p {
+  .terms-row-val {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.terms-row-val p {
     font-size: 1.03125rem;
     line-height: 1.8;
   }

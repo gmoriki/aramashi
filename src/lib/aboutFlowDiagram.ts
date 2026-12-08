@@ -388,7 +388,7 @@ export function initAboutFlowDiagram(consoleHref: string, githubHref: string): v
     },
     ai: {
       badge: 'AI が使う',
-      caption: '手元の AI が /mcp や llms.txt から直接照会し、学内資料を外へ出さずに公式URL付きの根拠を返します。',
+      caption: 'Copilot・Gemini・Claude など職場の AI から直接照会し、学内資料をあらまし側へアップロードせず公式URL付きの根拠を返します。',
       linkHref: githubHref,
       linkText: 'GitHub で仕様を見る',
       external: true,
