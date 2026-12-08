@@ -2,8 +2,8 @@ name: Monthly Strategy Research (Lane B)
 
 on:
   schedule:
-    # 毎月1日 09:00 JST (毎月1日 00:00 UTC)
-    - cron: '0 0 1 * *'
+    # 毎月2日 03:41 JST (毎月1日 18:41 UTC) — 28〜31日の月差を避けつつ深夜実行・正時回避
+    - cron: '41 18 1 * *'
   workflow_dispatch:
     inputs:
       dry_run:

@@ -2,8 +2,8 @@ name: Weekly Quality Audit (Lane A)
 
 on:
   schedule:
-    # 毎週月曜 05:00 JST (日曜 20:00 UTC)
-    - cron: '0 20 * * 0'
+    # 毎週月曜 03:23 JST (日曜 18:23 UTC) — 日次更新 (02:17 JST) の約1時間後・正時回避
+    - cron: '23 18 * * 0'
   workflow_dispatch:
     inputs:
       dry_run:
