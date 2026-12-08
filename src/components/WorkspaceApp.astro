@@ -1519,7 +1519,7 @@ const payload = {
     const vw = window.innerWidth;
     const estLeftW =
       effectiveAxis === 'theme'
-        ? Math.max(168, Math.min(224, Math.round(vw * 0.115)))
+        ? Math.max(168, Math.min(224, Math.round(vw * 0.11)))
         : Math.max(204, Math.min(252, Math.round(vw * 0.13)));
     const estHasStatus =
       effectiveAxis === 'council' &&
@@ -1528,8 +1528,8 @@ const payload = {
     const estHasRight =
       effectiveAxis === 'theme' &&
       (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4));
-    const estRightW = estHasRight ? Math.max(216, Math.min(316, Math.round(vw * 0.155))) : 0;
-    const availableTrackWidth = Math.max(0, hostW - estLeftW - estStatusW - estRightW);
+    const estRightW = estHasRight ? Math.max(216, Math.min(328, Math.round(vw * 0.155))) : 0;
+    const availableTrackWidth = Math.max(0, hostW - estLeftW - estStatusW - estRightW - 2);
 
     const renderOpts = {
       rows,

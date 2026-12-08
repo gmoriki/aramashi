@@ -505,7 +505,7 @@ function buildTimelineScale(
       baseWidth = 760;
     }
   } else if (nw === 'recent3m') {
-    baseWidth = showRightCol ? 720 : 900;
+    baseWidth = showRightCol ? 680 : 880;
   } else if (nw === 'recent6m') {
     baseWidth = 1240;
   } else if (nw === 'all') {

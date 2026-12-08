@@ -1454,7 +1454,10 @@ html[data-theme='dark'] .period-popover {
 .rm-future-label {
   font-size: 13px;
   color: var(--ink-2);
-  line-height: 1.52;
+  line-height: 1.56;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
 }
 
 /* Central Track */
@@ -10960,14 +10963,25 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 
 /* ==========================================================================
-   Full-Bleed Viewport Workspace Optimization (Desktop >= 768px)
-   Separates interactive spatial canvases (Timeline / Archive) from bounded
-   reading columns (Feed / Visuals / Editorial) per Material 3, Carbon & Fluent 2.
+   Framed Adaptive Workspace Canvas (Desktop >= 768px)
+   Applies 3-tier whitespace architecture + Linear Surface Ladder + Tufte Data-Ink:
+   - Macro framing: quiet recessed botanical mat around an elevated paper sheet,
+     scaling proportionally (1440p: 28px sides -> 2560p: 76px sides, cap 2120px).
+   - Meso structure: softened internal hairlines so data rails & dates lead the eye.
+   - Micro craft: node-to-tick breathing gap, generous cell insets, phrase wrapping.
    ========================================================================== */
 @media (min-width: 768px) {
+  .app-main:has(.workspace-shell #panel-timeline:not(.hidden)) {
+    background: color-mix(in srgb, var(--surface) 54%, var(--bg));
+  }
+
+  html[data-theme='dark'] .app-main:has(.workspace-shell #panel-timeline:not(.hidden)) {
+    background: #090e0c;
+  }
+
   .app-topbar:has(#ws-topbar-context) .app-topbar-inner {
-    max-width: none;
-    padding: 0 clamp(16px, 2vw, 24px);
+    max-width: 2120px;
+    padding: 0 clamp(24px, 3vw, 76px);
   }
 
   .app-content:has(.workspace-shell #panel-timeline:not(.hidden)) {
@@ -10976,20 +10990,18 @@ html[data-sidebar='open'] .app-topbar-divider {
   }
 
   .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) {
-    max-width: none;
+    max-width: 2120px;
     width: 100%;
-    margin-inline: 0;
-    padding: 0;
+    margin-inline: auto;
+    padding: clamp(16px, 2.6vh, 38px) clamp(24px, 3vw, 76px) 0;
     min-height: calc(100dvh - var(--masthead-h));
     display: flex;
     flex-direction: column;
   }
 
   .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) .ws-active-filters {
-    margin: 0;
-    padding: 8px clamp(16px, 2vw, 24px);
-    border-bottom: 1px solid var(--grid-hairline);
-    background: var(--surface);
+    margin: 0 0 14px;
+    padding: 0;
   }
 
   .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) #panel-timeline,
@@ -11000,26 +11012,80 @@ html[data-sidebar='open'] .app-topbar-divider {
   }
 
   .app-main .workspace-shell .rm-year-jumps {
-    margin: 0;
-    padding: 8px clamp(16px, 2vw, 24px);
-    border-bottom: 1px solid var(--grid-hairline);
-    background: var(--surface);
+    margin: 0 0 12px;
+    padding: 0;
   }
 
   .app-main .workspace-shell .rm-frame {
     --rm-left-w: clamp(204px, 13vw, 252px);
     --rm-status-w: clamp(156px, 10vw, 184px);
-    --rm-right-w: clamp(216px, 15.5vw, 316px);
+    --rm-right-w: clamp(216px, 15.5vw, 328px);
     flex: 1 0 auto;
     display: flex;
     flex-direction: column;
-    border: none;
-    border-radius: 0;
-    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line-strong) 78%, transparent);
+    border-radius: var(--r-md);
+    box-shadow:
+      0 1px 2px rgba(11, 51, 36, 0.03),
+      0 12px 32px -20px rgba(11, 51, 36, 0.09);
+  }
+
+  html[data-theme='dark'] .app-main .workspace-shell .rm-frame {
+    border-color: rgba(231, 238, 234, 0.16);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.28),
+      0 14px 36px -22px rgba(0, 0, 0, 0.52);
   }
 
   .app-main .workspace-shell .rm-frame[data-axis='theme'] {
-    --rm-left-w: clamp(168px, 11.5vw, 224px);
+    --rm-left-w: clamp(168px, 11vw, 224px);
+  }
+
+  /* Tufte Data-Ink refinement: quieter table chrome so timelines & dates step forward */
+  .app-main .workspace-shell .rm-header {
+    flex-shrink: 0;
+    height: clamp(40px, 3.2vh, 46px);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .app-main .workspace-shell .rm-h-left {
+    padding: 0 16px 0 20px;
+    background: var(--surface);
+    border-right-color: color-mix(in srgb, var(--line) 82%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-h-status {
+    background: var(--surface);
+    border-right-color: color-mix(in srgb, var(--line) 82%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-h-right {
+    padding: 0 20px 0 22px;
+    background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+    border-inline-start: 1px solid color-mix(in srgb, var(--brand) 36%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-month-col {
+    padding-left: 14px;
+  }
+
+  .app-main .workspace-shell .rm-left {
+    padding: 12px 16px 12px 20px;
+    background: color-mix(in srgb, var(--surface) 44%, var(--bg));
+    border-right-color: color-mix(in srgb, var(--line) 74%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-status {
+    background: color-mix(in srgb, var(--surface) 44%, var(--bg));
+    border-right-color: color-mix(in srgb, var(--line) 74%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-right {
+    padding: 16px 22px 16px 22px;
+    background: color-mix(in srgb, var(--future-bg) 78%, var(--bg));
+    border-inline-start: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
   }
 
   .app-main .workspace-shell .rm-scroll {
@@ -11031,25 +11097,54 @@ html[data-sidebar='open'] .app-topbar-divider {
   .app-main .workspace-shell .rm-grid {
     flex: 1 0 auto;
     min-height: 100%;
-  }
-
-  .app-main .workspace-shell .rm-header {
-    flex-shrink: 0;
-    height: clamp(40px, 3.2vh, 46px);
+    margin-bottom: -1px;
   }
 
   .app-main .workspace-shell .rm-row {
     flex: 1000 0 auto;
-    max-height: 220px;
+    max-height: 204px;
+    border-bottom-color: color-mix(in srgb, var(--line) 72%, transparent);
+  }
+
+  html[data-theme='dark'] .app-main .workspace-shell .rm-row {
+    border-bottom-color: rgba(231, 238, 234, 0.12);
   }
 
   .app-main .workspace-shell .rm-row:has(+ .rm-canvas-filler) {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  }
+
+  html[data-theme='dark'] .app-main .workspace-shell .rm-row:has(+ .rm-canvas-filler) {
+    border-bottom-color: rgba(231, 238, 234, 0.12);
   }
 
   html[data-density='compact'] .app-main .workspace-shell .rm-row {
     flex: 0 0 auto;
     max-height: none;
+  }
+
+  /* Micro whitespace around timeline ticks & labels */
+  .app-main .workspace-shell .rm-label {
+    padding: 3px 7px;
+    gap: 2px;
+  }
+
+  .app-main .workspace-shell .rm-node[data-lane='top'] .rm-label {
+    bottom: calc(var(--rm-tick-h) + 4px);
+  }
+
+  .app-main .workspace-shell .rm-node[data-lane='bottom'] .rm-label {
+    top: calc(var(--rm-tick-h) + 4px);
+  }
+
+  .app-main .workspace-shell .rm-node[data-pending='true'] .rm-label {
+    background: color-mix(in srgb, var(--signal-bg) 56%, var(--bg));
+    border-color: color-mix(in srgb, var(--signal-border) 42%, transparent);
+  }
+
+  html[data-theme='dark'] .app-main .workspace-shell .rm-node[data-pending='true'] .rm-label {
+    background: color-mix(in srgb, var(--signal-bg) 82%, var(--bg));
+    border-color: color-mix(in srgb, var(--signal-border) 40%, transparent);
   }
 
   .app-main .workspace-shell .rm-canvas-filler {
@@ -11065,16 +11160,16 @@ html[data-sidebar='open'] .app-topbar-divider {
     position: sticky;
     left: 0;
     z-index: 18;
-    background: var(--surface);
-    border-right: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 44%, var(--bg));
+    border-right: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
   }
 
   .app-main .workspace-shell .rm-filler-status {
     position: sticky;
     left: var(--rm-left-w);
     z-index: 17;
-    background: var(--surface);
-    border-right: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 44%, var(--bg));
+    border-right: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
   }
 
   .app-main .workspace-shell .rm-filler-track {
@@ -11086,8 +11181,8 @@ html[data-sidebar='open'] .app-topbar-divider {
     position: sticky;
     right: 0;
     z-index: 17;
-    background: var(--future-bg);
-    border-inline-start: 1.5px solid color-mix(in srgb, var(--brand) 48%, transparent);
+    background: color-mix(in srgb, var(--future-bg) 78%, var(--bg));
+    border-inline-start: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
   }
 
   .app-main .workspace-shell .rm-frame[data-sticky-right='false'] .rm-filler-right {
@@ -11096,8 +11191,8 @@ html[data-sidebar='open'] .app-topbar-divider {
 
   .app-main .workspace-shell .rm-foot {
     flex-shrink: 0;
-    padding: 12px clamp(16px, 2vw, 24px) 84px;
-    background: var(--bg);
+    padding: 14px 4px 88px;
+    background: transparent;
   }
 
   .app-main .workspace-shell .rm-preview {
@@ -11108,16 +11203,29 @@ html[data-sidebar='open'] .app-topbar-divider {
   /* Generous data-table canvas on wide monitors while capping row eye-travel on ultrawides */
   .app-main .workspace-shell:has(#panel-archive:not(.hidden)) {
     max-width: 1680px;
-    padding: var(--space-5) clamp(16px, 2.4vw, 32px) var(--dock-clearance);
+    padding: var(--space-5) clamp(20px, 2.4vw, 48px) var(--dock-clearance);
+  }
+}
+
+/* Laptop viewport height calibration (<= 940px tall, e.g. 1440x900):
+   guarantees zero vertical scroll AND generous >=20px breathing gap above the floating dock */
+@media (min-width: 768px) and (max-height: 940px) {
+  .app-main .workspace-shell .rm-frame {
+    --rm-row-h: 82px;
+  }
+
+  .app-main .workspace-shell .rm-row[data-has-bottom='true'] {
+    min-height: calc(var(--rm-row-h) + 30px);
   }
 }
 
 /* Align bottom status rail cleanly around the centered floating mini-dock on wide desktops */
 @media (min-width: 1280px) {
   .app-main .workspace-shell .rm-foot {
-    min-height: 76px;
-    padding: 0 clamp(18px, 2vw, 28px);
+    min-height: 88px;
+    padding: 18px 4px 20px;
     flex-wrap: nowrap;
+    align-items: center;
   }
 
   .app-main .workspace-shell .rm-preview {
@@ -11136,11 +11244,22 @@ html[data-sidebar='open'] .app-topbar-divider {
 
 /* Large-Monitor Ergonomic Scale (>= 1680px: 24"-27"+ FHD/QHD/4K displays) */
 @media (min-width: 1680px) {
+  .app-main .workspace-shell .rm-foot {
+    min-height: 100px;
+    padding: 22px 4px 24px;
+    font-size: 13px;
+  }
+
   .app-main .workspace-shell .rm-legend {
     gap: 8px 16px;
   }
+
   .app-main .workspace-shell .rm-frame {
     --rm-row-h: 102px;
+  }
+
+  .app-main .workspace-shell .rm-label {
+    padding: 4px 8px;
   }
 
   .app-main .workspace-shell .rm-month-name {
@@ -11169,11 +11288,7 @@ html[data-sidebar='open'] .app-topbar-divider {
 
   .app-main .workspace-shell .rm-future-label {
     font-size: 13.5px;
-    line-height: 1.56;
-  }
-
-  .app-main .workspace-shell .rm-foot {
-    font-size: 13px;
+    line-height: 1.58;
   }
 }
 
