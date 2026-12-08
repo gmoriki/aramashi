@@ -158,23 +158,37 @@ const aboutHref = withBase('/about/');
     };
 
     const sp = new URLSearchParams(window.location.search);
-    const forceIntro = sp.get('intro') === '1';
+    let forceIntroPending = sp.get('intro') === '1';
     const vParam = sp.get('view');
     const hash = window.location.hash;
     const isVisualsEntry = vParam === 'visuals' || hash === '#visuals' || hash.startsWith('#vg-plate-');
     const hasDeepLink = Boolean(
       sp.get('m') || sp.get('meeting') || sp.get('council') || sp.get('group') || sp.get('search')
     );
-    const isMobileNativeShell =
-      Boolean(document.getElementById('mobile-app-shell')) && window.matchMedia('(max-width: 767px)').matches;
+    const isMobileNativeShell = () =>
+      Boolean(document.getElementById('mobile-app-shell')) &&
+      window.matchMedia('(max-width: 767px)').matches &&
+      document.documentElement.getAttribute('data-force-desktop') !== 'true';
 
-    if (forceIntro && !isMobileNativeShell) {
-      sp.delete('intro');
-      const qs = sp.toString();
-      window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
-      window.setTimeout(loadAndOpen, 120);
-    } else if (autoOpen && !isMobileNativeShell && !isVisualsEntry && !hasDeepLink && !readHidePref() && !readSessionSeen()) {
-      window.setTimeout(loadAndOpen, 180);
+    let autoOpenScheduled = false;
+    function maybeAutoOpen(delay = 180) {
+      if (autoOpenScheduled || isMobileNativeShell()) return;
+      if (forceIntroPending) {
+        forceIntroPending = false;
+        autoOpenScheduled = true;
+        sp.delete('intro');
+        const qs = sp.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+        window.setTimeout(loadAndOpen, 120);
+      } else if (autoOpen && !isVisualsEntry && !hasDeepLink && !readHidePref() && !readSessionSeen()) {
+        autoOpenScheduled = true;
+        window.setTimeout(loadAndOpen, delay);
+      }
     }
+
+    maybeAutoOpen(180);
+    window.addEventListener('aramashi-force-desktop', () => {
+      maybeAutoOpen(180);
+    });
   }
 </script>
