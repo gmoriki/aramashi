@@ -315,6 +315,8 @@ function parseWindowBounds(
   };
 }
 
+const isoBoundsCache = new Map<string, { startIso: string; endIso: string; showToday: boolean }>();
+
 export function filterMeetingsByWindow<T extends { date: string; minutesStatus?: string }>(
   meetings: T[],
   windowMode: RoadmapWindow,
@@ -324,9 +326,18 @@ export function filterMeetingsByWindow<T extends { date: string; minutesStatus?:
   if (nw === 'all') {
     return meetings.filter((m) => m.minutesStatus === 'scheduled' || Boolean(m.date));
   }
-  const { startDate, endDate, showToday } = parseWindowBounds(nw, todayIso);
-  const startIso = startDate.toISOString().slice(0, 10);
-  const endIso = endDate.toISOString().slice(0, 10);
+  const cacheKey = `${nw}|${todayIso}`;
+  let bounds = isoBoundsCache.get(cacheKey);
+  if (!bounds) {
+    const { startDate, endDate, showToday } = parseWindowBounds(nw, todayIso);
+    bounds = {
+      startIso: startDate.toISOString().slice(0, 10),
+      endIso: endDate.toISOString().slice(0, 10),
+      showToday,
+    };
+    isoBoundsCache.set(cacheKey, bounds);
+  }
+  const { startIso, endIso, showToday } = bounds;
 
   return meetings.filter((m) => {
     if (m.minutesStatus === 'scheduled') return showToday;

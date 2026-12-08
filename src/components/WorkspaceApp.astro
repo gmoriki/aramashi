@@ -1427,7 +1427,9 @@ const payload = {
     } else {
       wsMetaInline.textContent = `${inPeriod.length}回`;
     }
-    renderPeriodPopover(scoped);
+    if (!periodPopover.classList.contains('hidden')) {
+      renderPeriodPopover(scoped);
+    }
   }
 
   function renderFeed() {
@@ -3023,9 +3025,31 @@ const payload = {
   }
 
   readInitialUrlState();
-  render();
-  if (openSearchOnBoot) {
-    openCmd();
-    syncUrlState();
+  const isNativeMobileActive = () =>
+    Boolean(document.getElementById('mobile-app-shell')) &&
+    mobileMq.matches &&
+    document.documentElement.getAttribute('data-force-desktop') !== 'true';
+
+  let workspaceRenderedOnce = false;
+  function renderIfVisible() {
+    if (isNativeMobileActive()) return;
+    workspaceRenderedOnce = true;
+    render();
+    if (openSearchOnBoot) {
+      openSearchOnBoot = false;
+      openCmd();
+      syncUrlState();
+    }
   }
+
+  renderIfVisible();
+  window.addEventListener('aramashi-force-desktop', () => {
+    if (!workspaceRenderedOnce) renderIfVisible();
+    else render();
+  });
+  mobileMq.addEventListener('change', () => {
+    if (!workspaceRenderedOnce && !isNativeMobileActive()) {
+      renderIfVisible();
+    }
+  });
 </script>

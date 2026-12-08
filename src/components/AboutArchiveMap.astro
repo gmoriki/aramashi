@@ -487,7 +487,7 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
 </style>
 
 <script>
-  import { mountArchiveMap, type ArchiveMapPayload } from '../lib/archiveMapCanvas';
+  import type { ArchiveMapPayload } from '../lib/archiveMapCanvas';
 
   const root = document.getElementById('about-archive');
   if (root) {
@@ -497,9 +497,11 @@ const fmt = (n: number) => n.toLocaleString('ja-JP');
     function triggerLoad() {
       if (started) return;
       started = true;
-      fetch(mapUrl)
-        .then((res) => (res.ok ? (res.json() as Promise<ArchiveMapPayload>) : null))
-        .then((json) => {
+      Promise.all([
+        import('../lib/archiveMapCanvas'),
+        fetch(mapUrl).then((res) => (res.ok ? (res.json() as Promise<ArchiveMapPayload>) : null)),
+      ])
+        .then(([{ mountArchiveMap }, json]) => {
           if (json && root) mountArchiveMap({ root, data: json });
         })
         .catch(() => {});

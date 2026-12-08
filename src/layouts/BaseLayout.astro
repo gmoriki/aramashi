@@ -11,6 +11,7 @@ interface Props {
   currentPath?: string;
   minimalChrome?: boolean;
   workspaceChrome?: boolean;
+  hasMobileShell?: boolean;
   noindex?: boolean;
   extraJsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
@@ -21,6 +22,7 @@ const {
   currentPath = '/',
   minimalChrome = false,
   workspaceChrome = false,
+  hasMobileShell = false,
   noindex = false,
   extraJsonLd,
 } = Astro.props;
@@ -46,11 +48,12 @@ const councilGroupsWithItems = dataset.councilGroups.map((g) => ({
     .filter((c): c is NonNullable<typeof c> => Boolean(c)),
 }));
 const GEN_INTERFACE_VERSION = '0.8.1';
-const genFontStylesheets = ['400', '500', '600', '700', 'display-700'].map(
+// 2 essential weights (400 regular + 600 semibold) cut external font requests & payload by ~70% while keeping Gen Interface JP crisp
+const genFontStylesheets = ['400', '600'].map(
   (w) => `https://cdn.jsdelivr.net/npm/gen-interface-jp@${GEN_INTERFACE_VERSION}/cdn/${w}.css`,
 );
 const monoFontStylesheet =
-  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap';
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -69,7 +72,7 @@ const siteJsonLd = {
 ---
 
 <!doctype html>
-<html lang="ja" data-theme="light" data-sidebar="open">
+<html lang="ja" data-theme="light" data-sidebar="open" data-has-mobile-shell={hasMobileShell ? 'true' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -112,15 +115,22 @@ const siteJsonLd = {
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {genFontStylesheets.map((href) => (
-      <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />
-    ))}
-    <link
-      rel="stylesheet"
-      href={monoFontStylesheet}
-      media="print"
-      onload="this.media='all'"
-    />
+    <script is:inline define:vars={{ fontSheets: [...genFontStylesheets, monoFontStylesheet] }}>
+      (function () {
+        var inject = function () {
+          var head = document.head;
+          if (!head) return;
+          for (var i = 0; i < fontSheets.length; i++) {
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = fontSheets[i];
+            head.appendChild(l);
+          }
+        };
+        if (document.readyState === 'complete') inject();
+        else window.addEventListener('load', inject, { once: true });
+      })();
+    </script>
     <noscript>
       {genFontStylesheets.map((href) => (
         <link rel="stylesheet" href={href} />
@@ -191,7 +201,13 @@ const siteJsonLd = {
     {minimalChrome ? (
       <slot />
     ) : (
-      <div class="app-shell" id="app-shell">
+      <div
+        class="app-shell"
+        id="app-shell"
+        data-base-prefix={withBase('/')}
+        data-latest-update-key={latestUpdateKey}
+        data-workspace-chrome={workspaceChrome ? 'true' : 'false'}
+      >
         <a href="#main-content" class="skip-link">本文へスキップ</a>
         <div class="sb-backdrop" id="sb-backdrop" aria-hidden="true"></div>
 
@@ -560,12 +576,11 @@ const siteJsonLd = {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="sb-info-ai-gh"
-                    title="GitHubリポジトリ（ソース・MCP・Skill）"
+                    aria-label="GitHubリポジトリ（新しいタブで開く）"
+                    title="GitHub（gmoriki/aramashi）"
                   >
-                    <span>GitHub</span>
-                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M4.5 2.5h5v5" />
-                      <path d="M9.5 2.5L4 8" />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
                     </svg>
                   </a>
                 </div>
@@ -588,6 +603,25 @@ const siteJsonLd = {
                 </svg>
                 <span class="sb-item-text">表示設定</span>
               </button>
+
+              <a
+                href={withBase('/terms/')}
+                class="sb-nav-item sb-terms-link"
+                aria-current={currentPath.startsWith('/terms') ? 'page' : undefined}
+                title="利用規約・プライバシー"
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M4.25 2.25h5.25L12.75 5.5v8.25a.75.75 0 0 1-.75.75H4.25a.75.75 0 0 1-.75-.75V3a.75.75 0 0 1 .75-.75Z"
+                    stroke="currentColor"
+                    stroke-width="1.35"
+                    stroke-linejoin="round"
+                  />
+                  <path d="M9.5 2.25V5.5h3.25" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                  <path d="M5.75 8.5h4.5M5.75 11h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                <span class="sb-item-text">利用規約</span>
+              </a>
             </div>
           </div>
         </aside>
@@ -1049,743 +1083,9 @@ const siteJsonLd = {
       </div>
     )}
 
-    <script define:vars={{ basePrefix: withBase('/'), timelineUrl: withBase('/timeline/'), latestUpdateKey, workspaceChrome }}>
-      const PREF_KEY = 'aramashi:prefs:v1';
-      const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
-      const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
-      const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
-      function readPrefs() {
-        try {
-          let raw = localStorage.getItem(PREF_KEY);
-          if (raw === null) {
-            raw = localStorage.getItem(LEGACY_PREF_KEY);
-            if (raw !== null) {
-              localStorage.setItem(PREF_KEY, raw);
-              localStorage.removeItem(LEGACY_PREF_KEY);
-            }
-          }
-          return JSON.parse(raw || '{}');
-        } catch {
-          return {};
-        }
-      }
-      function writePrefs(patch) {
-        const next = { ...readPrefs(), ...patch };
-        try {
-          localStorage.setItem(PREF_KEY, JSON.stringify(next));
-        } catch {}
-        if (next.theme) document.documentElement.setAttribute('data-theme', next.theme);
-        if (next.density) document.documentElement.setAttribute('data-density', next.density);
-        syncSettingsUi(next);
-        window.dispatchEvent(new CustomEvent('aramashi-prefs-change', { detail: { ...next, patch } }));
-      }
-
-      // Global Display Settings Modal (⌘,)
-      const settingsBtn = document.getElementById('dock-settings-btn');
-      const settingsBackdrop = document.getElementById('settings-backdrop');
-      const settingsClose = document.getElementById('settings-close');
-      let lastSettingsTrigger = null;
-
-      function syncSettingsUi(p = readPrefs()) {
-        if (!settingsBackdrop) return;
-        const theme = p.theme === 'dark' ? 'dark' : 'light';
-        const density = p.density === 'compact' ? 'compact' : 'comfortable';
-        const axis = p.defaultAxis === 'council' ? 'council' : 'theme';
-        const period = p.defaultPeriod === 'recent6m' || p.defaultPeriod === 'all' ? p.defaultPeriod : 'recent3m';
-        const skipLp = Boolean(p.skipLp);
-        settingsBackdrop.querySelectorAll('[data-pref-theme]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-theme') === theme))
-        );
-        settingsBackdrop.querySelectorAll('[data-pref-density]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-density') === density))
-        );
-        settingsBackdrop.querySelectorAll('[data-pref-axis]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-axis') === axis))
-        );
-        settingsBackdrop.querySelectorAll('[data-pref-period]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-period') === period))
-        );
-        settingsBackdrop.querySelectorAll('[data-pref-skip-lp]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-skip-lp') === String(skipLp)))
-        );
-      }
-
-      function openSettings() {
-        if (!settingsBackdrop) return;
-        lastSettingsTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'settings' } }));
-        syncSettingsUi();
-        settingsBackdrop.setAttribute('data-open', 'true');
-        settingsBackdrop.setAttribute('aria-hidden', 'false');
-        window.setTimeout(() => settingsClose?.focus(), 20);
-      }
-
-      function closeSettings() {
-        if (!settingsBackdrop) return;
-        settingsBackdrop.setAttribute('data-open', 'false');
-        settingsBackdrop.setAttribute('aria-hidden', 'true');
-        const toFocus = lastSettingsTrigger;
-        lastSettingsTrigger = null;
-        if (toFocus && document.contains(toFocus)) toFocus.focus();
-      }
-
-      if (settingsBackdrop) {
-        syncSettingsUi();
-        settingsBtn?.addEventListener('click', openSettings);
-        settingsClose?.addEventListener('click', closeSettings);
-        settingsBackdrop.addEventListener('click', (e) => {
-          if (e.target === settingsBackdrop) {
-            closeSettings();
-            return;
-          }
-          const t = e.target instanceof Element ? e.target : null;
-          const th = t?.closest('[data-pref-theme]');
-          if (th) {
-            writePrefs({ theme: th.getAttribute('data-pref-theme') === 'dark' ? 'dark' : 'light' });
-            return;
-          }
-          const dn = t?.closest('[data-pref-density]');
-          if (dn) {
-            writePrefs({ density: dn.getAttribute('data-pref-density') === 'compact' ? 'compact' : 'comfortable' });
-            return;
-          }
-          const ax = t?.closest('[data-pref-axis]');
-          if (ax) {
-            writePrefs({ defaultAxis: ax.getAttribute('data-pref-axis') === 'council' ? 'council' : 'theme' });
-            return;
-          }
-          const pr = t?.closest('[data-pref-period]');
-          if (pr) {
-            const val = pr.getAttribute('data-pref-period') || 'recent3m';
-            writePrefs({ defaultPeriod: val === 'recent6m' || val === 'all' ? val : 'recent3m' });
-            return;
-          }
-          const sl = t?.closest('[data-pref-skip-lp]');
-          if (sl) {
-            writePrefs({ skipLp: sl.getAttribute('data-pref-skip-lp') === 'true' });
-            return;
-          }
-        });
-
-        document.addEventListener('keydown', (e) => {
-          const active = document.activeElement;
-          const isTyping =
-            active &&
-            (active.tagName === 'INPUT' ||
-              active.tagName === 'TEXTAREA' ||
-              active.tagName === 'SELECT' ||
-              (active instanceof HTMLElement && active.isContentEditable));
-          if (!isTyping && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key === ',') {
-            e.preventDefault();
-            if (settingsBackdrop.getAttribute('data-open') === 'true') closeSettings();
-            else openSettings();
-            return;
-          }
-          if (e.key === 'Escape' && settingsBackdrop.getAttribute('data-open') === 'true') {
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            closeSettings();
-          }
-        });
-      }
-
-      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
-      });
-
-      // Sidebar Open / Collapse & Mobile Drawer Controller
-      const sidebarEl = document.getElementById('app-sidebar');
-      const sbCollapseBtn = document.getElementById('sb-collapse-btn');
-      const sbExpandBtn = document.getElementById('sb-expand-btn');
-      const sbBackdrop = document.getElementById('sb-backdrop');
-      const drawerMq = window.matchMedia('(max-width: 960px)');
-
-      function emitSidebarResize() {
-        window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
-        window.setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
-        }, 220);
-      }
-
-      function syncSidebarInert() {
-        if (!sidebarEl) return;
-        const open = isSidebarOpen();
-        sidebarEl.inert = !open;
-        sbExpandBtn?.setAttribute('aria-expanded', String(open));
-      }
-
-      function setSidebarOpen(open, persist = true) {
-        if (drawerMq.matches) {
-          document.documentElement.setAttribute('data-sidebar-mobile', open ? 'open' : 'closed');
-        } else {
-          document.documentElement.setAttribute('data-sidebar', open ? 'open' : 'collapsed');
-          if (persist) {
-            writePrefs({ sidebarCollapsed: !open });
-          }
-          emitSidebarResize();
-        }
-        syncSidebarInert();
-      }
-
-      function isSidebarOpen() {
-        if (drawerMq.matches) {
-          return document.documentElement.getAttribute('data-sidebar-mobile') === 'open';
-        }
-        return document.documentElement.getAttribute('data-sidebar') !== 'collapsed';
-      }
-
-      if (sidebarEl) {
-        syncSidebarInert();
-        drawerMq.addEventListener('change', syncSidebarInert);
-
-        sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false, true));
-        sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true, true));
-        sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
-
-        const sbReturnMobileBtn = document.getElementById('sb-return-mobile-btn');
-        sbReturnMobileBtn?.addEventListener('click', () => {
-          try {
-            localStorage.removeItem('aramashi:force-desktop:v1');
-          } catch {}
-          document.documentElement.removeAttribute('data-force-desktop');
-          setSidebarOpen(false, false);
-          if (document.getElementById('mobile-app-shell')) {
-            try {
-              const u = new URL(window.location.href);
-              u.searchParams.delete('desktop');
-              window.history.replaceState({}, '', u.pathname + u.search + u.hash);
-            } catch {}
-            window.dispatchEvent(new CustomEvent('aramashi-return-mobile'));
-          } else {
-            const target = sbReturnMobileBtn.getAttribute('data-mobile-home') || '/timeline/?mobile=1';
-            window.location.href = target;
-          }
-        });
-
-        sidebarEl.addEventListener('click', (e) => {
-          const target = e.target instanceof Element ? e.target : null;
-          const condTrigger = target?.closest('[data-cond-trigger]');
-          if (condTrigger) {
-            e.stopPropagation();
-            const key = condTrigger.getAttribute('data-cond-trigger');
-            const wasOpen = condTrigger.getAttribute('aria-expanded') === 'true';
-            sidebarEl.querySelectorAll('[data-cond-trigger]').forEach((b) =>
-              b.setAttribute('aria-expanded', 'false')
-            );
-            sidebarEl.querySelectorAll('[data-cond-drawer]').forEach((d) =>
-              d.classList.remove('is-open')
-            );
-            if (!wasOpen && key) {
-              condTrigger.setAttribute('aria-expanded', 'true');
-              sidebarEl.querySelector(`[data-cond-drawer="${key}"]`)?.classList.add('is-open');
-            }
-            return;
-          }
-          const toggleBtn = target?.closest('[data-tree-toggle]');
-          if (toggleBtn) {
-            e.stopPropagation();
-            const gid = toggleBtn.getAttribute('data-tree-toggle');
-            const groupEl = sidebarEl.querySelector(`[data-tree-group="${gid}"]`);
-            if (groupEl) {
-              const next = groupEl.getAttribute('data-expanded') !== 'true';
-              groupEl.setAttribute('data-expanded', String(next));
-              groupEl.querySelectorAll(`[data-tree-toggle="${gid}"]`).forEach((b) =>
-                b.setAttribute('aria-expanded', String(next))
-              );
-            }
-            return;
-          }
-          if (
-            drawerMq.matches &&
-            target?.closest('.sb-item, .sb-child-item, .sb-nav-item, .sb-theme-link, .sb-sub-chip, .sb-info-main')
-          ) {
-            setSidebarOpen(false, false);
-          }
-        });
-
-        document.addEventListener('keydown', (e) => {
-          const active = document.activeElement;
-          const isTyping =
-            active &&
-            (active.tagName === 'INPUT' ||
-              active.tagName === 'TEXTAREA' ||
-              active.tagName === 'SELECT' ||
-              (active instanceof HTMLElement && active.isContentEditable));
-          if (!isTyping && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
-            e.preventDefault();
-            setSidebarOpen(!isSidebarOpen(), true);
-            return;
-          }
-          if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {
-            const hasBlockingOverlay = Boolean(
-              document.querySelector(
-                '#updates-popover:not(.hidden), #council-popover:not(.hidden), #period-popover:not(.hidden), .cmd-backdrop[data-open="true"], .sheet-backdrop[data-open="true"]'
-              )
-            );
-            if (!hasBlockingOverlay) {
-              e.stopPropagation();
-              setSidebarOpen(false, false);
-            }
-          }
-        });
-      }
-
-      // Updates Bell Popover
-      const updatesBtn = document.getElementById('updates-trigger-btn');
-      const updatesPop = document.getElementById('updates-popover');
-      const updatesStatusText = document.getElementById('updates-pop-status-text');
-      if (updatesBtn && updatesPop) {
-        let seenKey = '';
-        try {
-          seenKey = localStorage.getItem(UPDATES_SEEN_KEY) || '';
-          if (!seenKey) {
-            const legacySeen = localStorage.getItem(LEGACY_UPDATES_SEEN_KEY) || '';
-            if (legacySeen) {
-              seenKey = legacySeen;
-              localStorage.setItem(UPDATES_SEEN_KEY, legacySeen);
-              localStorage.removeItem(LEGACY_UPDATES_SEEN_KEY);
-            }
-          }
-        } catch {}
-        const sbUpdatesLink = document.getElementById('sb-updates-link');
-        const hasUnseen = Boolean(latestUpdateKey && seenKey !== latestUpdateKey);
-        if (hasUnseen) {
-          updatesBtn.setAttribute('data-unread', 'true');
-          sbUpdatesLink?.setAttribute('data-unread', 'true');
-        } else if (updatesStatusText && seenKey) {
-          updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
-        }
-
-        function setUpdatesOpen(open) {
-          if (open) {
-            window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'updates' } }));
-          }
-          updatesPop.classList.toggle('hidden', !open);
-          updatesBtn.setAttribute('aria-expanded', String(open));
-          if (open && latestUpdateKey) {
-            const wasUnread = updatesBtn.getAttribute('data-unread') === 'true';
-            updatesBtn.setAttribute('data-unread', 'false');
-            sbUpdatesLink?.setAttribute('data-unread', 'false');
-            if (updatesStatusText && !wasUnread && !(updatesStatusText.textContent || '').startsWith('確認済')) {
-              updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
-            }
-            try {
-              localStorage.setItem(UPDATES_SEEN_KEY, latestUpdateKey);
-            } catch {}
-          } else if (!open && updatesStatusText && !(updatesStatusText.textContent || '').startsWith('確認済')) {
-            updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
-          }
-        }
-
-        window.addEventListener('aramashi-close-popovers', (e) => {
-          if (e.detail?.except !== 'updates' && !updatesPop.classList.contains('hidden')) {
-            setUpdatesOpen(false);
-          }
-        });
-
-        updatesBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isOpen = !updatesPop.classList.contains('hidden');
-          setUpdatesOpen(!isOpen);
-        });
-
-        updatesPop.querySelectorAll('[data-updates-close]').forEach((el) => {
-          el.addEventListener('click', (e) => {
-            setUpdatesOpen(false);
-            if (!(el instanceof HTMLAnchorElement)) return;
-            const url = new URL(el.href, window.location.origin);
-            if (
-              url.pathname === window.location.pathname &&
-              url.hash &&
-              url.hash.startsWith('#vg-plate-') &&
-              document.getElementById('workspace-root')
-            ) {
-              e.preventDefault();
-              window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-              window.dispatchEvent(new CustomEvent('open-visuals-plate', { detail: { hash: url.hash } }));
-            }
-          });
-        });
-
-        document.addEventListener('click', (e) => {
-          if (updatesPop.classList.contains('hidden')) return;
-          const target = e.target;
-          if (target instanceof Node && !updatesPop.contains(target) && !updatesBtn.contains(target)) {
-            setUpdatesOpen(false);
-          }
-        });
-
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && !updatesPop.classList.contains('hidden')) {
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            setUpdatesOpen(false);
-            updatesBtn.focus();
-          }
-        });
-      }
-
-      // Global Cross-Site Search Modal (Non-Workspace Pages)
-      const gCmdBackdrop = document.getElementById('global-cmd-backdrop');
-      const gCmdInput = document.getElementById('global-cmd-input');
-      const gCmdList = document.getElementById('global-cmd-list');
-      const gDockSearchBtn = document.getElementById('global-dock-search-btn');
-      const gHud = document.getElementById('global-hud');
-      let gHudTimer = null;
-      if (gHud) {
-        window.addEventListener('aramashi-hud', (e) => {
-          const msg = e.detail;
-          if (!msg) return;
-          gHud.textContent = msg;
-          gHud.setAttribute('data-visible', 'true');
-          if (gHudTimer) window.clearTimeout(gHudTimer);
-          gHudTimer = window.setTimeout(() => gHud.setAttribute('data-visible', 'false'), 1700);
-        });
-      }
-
-      if (gCmdBackdrop && gCmdInput && gCmdList) {
-        const joinPath = (p) => `${basePrefix.replace(/\/$/, '')}${p.startsWith('/') ? p : `/${p}`}`;
-        const norm = (s) => (s || '').toLowerCase().normalize('NFKC');
-        const escHtml = (s) =>
-          String(s || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-
-        const staticPages = [
-          { group: '移動', label: '年表（線表・フィード・一覧表）', sub: '/timeline/', href: joinPath('/timeline/') },
-          { group: '移動', label: 'テーマ一覧', sub: '/themes/', href: joinPath('/themes/') },
-          { group: '移動', label: '図解ギャラリー', sub: '26年の推移を6図で一望', href: joinPath('/timeline/?view=visuals') },
-          { group: '移動', label: 'お知らせ', sub: '/updates/', href: joinPath('/updates/') },
-          { group: '移動', label: 'あらましについて', sub: '使い方・AI接続・出典', href: joinPath('/about/') },
-        ];
-
-        let gThemes = [];
-        let gCouncils = [];
-        let gMeetings = [];
-        let gMetaLoaded = false;
-        let gMeetingsLoaded = false;
-        let gMeetingsLoading = false;
-        let gEntries = [];
-        let gActiveIdx = 0;
-        let gLastTrigger = null;
-
-        async function ensureSearchData() {
-          if (!gMetaLoaded) {
-            gMetaLoaded = true;
-            try {
-              const [tRes, cRes] = await Promise.all([
-                fetch(joinPath('/api/v1/themes.json')),
-                fetch(joinPath('/api/v1/councils.json')),
-              ]);
-              if (tRes.ok) {
-                const tj = await tRes.json();
-                gThemes = Array.isArray(tj.themes) ? tj.themes : [];
-              }
-              if (cRes.ok) {
-                const cj = await cRes.json();
-                gCouncils = Array.isArray(cj.councils) ? cj.councils : [];
-              }
-              renderGlobalCmd(gCmdInput.value);
-            } catch {}
-          }
-          if (!gMeetingsLoaded && !gMeetingsLoading) {
-            gMeetingsLoading = true;
-            try {
-              const mRes = await fetch(joinPath('/api/v1/meetings.json'));
-              if (mRes.ok) {
-                const mj = await mRes.json();
-                gMeetings = Array.isArray(mj.meetings) ? mj.meetings : [];
-              }
-              gMeetingsLoaded = true;
-              if (gCmdBackdrop.getAttribute('data-open') === 'true') {
-                renderGlobalCmd(gCmdInput.value);
-              }
-            } catch {
-              gMeetingsLoading = false;
-            }
-          }
-        }
-
-        function renderGlobalCmd(rawQ) {
-          const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
-          const matches = (hay) => {
-            if (!tokens.length) return true;
-            const nh = norm(hay);
-            return tokens.every((tk) => nh.includes(tk));
-          };
-          const list = [];
-
-          if (!tokens.length) {
-            staticPages.forEach((p) => list.push(p));
-            gThemes.forEach((t) =>
-              list.push({
-                group: 'テーマ',
-                label: t.title,
-                sub: t.meetingCount ? `${t.meetingCount}回` : '',
-                href: joinPath(`/themes/${t.slug}/`),
-              })
-            );
-          } else {
-            gThemes.forEach((t) => {
-              if (matches(`${t.title} ${t.shortTitle || ''} ${t.description || ''}`)) {
-                list.push({
-                  group: 'テーマ',
-                  label: t.title,
-                  sub: t.meetingCount ? `${t.meetingCount}回` : '',
-                  href: joinPath(`/themes/${t.slug}/`),
-                });
-              }
-            });
-            gCouncils.forEach((c) => {
-              if (matches(`${c.name} ${c.fullName || ''} ${c.category || ''}`)) {
-                list.push({
-                  group: '会議体',
-                  label: c.name,
-                  sub: c.meetingCount ? `${c.meetingCount}回` : '',
-                  href: joinPath(`/timeline/?council=${c.id}`),
-                });
-              }
-            });
-            let hitCount = 0;
-            for (let i = 0; i < gMeetings.length && hitCount < 24; i++) {
-              const m = gMeetings[i];
-              const hay = `${m.councilName || ''} ${m.headline || ''} ${(m.agenda || []).join(' ')} ${(m.summary || []).join(' ')}`;
-              if (matches(hay)) {
-                hitCount += 1;
-                list.push({
-                  group: '会議',
-                  label: m.headline || m.councilName,
-                  sub: `${m.date || ''} · ${m.councilName || ''}`,
-                  href: joinPath(`/meetings/${m.id}/`),
-                });
-              }
-            }
-            staticPages.forEach((p) => {
-              if (matches(`${p.label} ${p.sub}`)) list.push(p);
-            });
-          }
-
-          gEntries = list;
-          gActiveIdx = 0;
-
-          if (!list.length) {
-            gCmdList.innerHTML = `<div class="cmd-empty">${
-              tokens.length && !gMeetingsLoaded ? '会議データを読み込み中…' : '一致する項目がありません'
-            }</div>`;
-            return;
-          }
-
-          let html = '';
-          let lastGroup = '';
-          list.forEach((item, i) => {
-            if (item.group !== lastGroup) {
-              lastGroup = item.group;
-              html += `<div class="cmd-group-label">${escHtml(item.group)}</div>`;
-            }
-            html += `<button type="button" class="cmd-item" data-gcmd-idx="${i}" aria-selected="${i === 0 ? 'true' : 'false'}">
-              <span class="cmd-item-label">${escHtml(item.label)}</span>
-              <span class="cmd-item-sub tabular">${escHtml(item.sub)}</span>
-            </button>`;
-          });
-          if (tokens.length && !gMeetingsLoaded) {
-            html += `<div class="cmd-empty">会議データを読み込み中…</div>`;
-          }
-          gCmdList.innerHTML = html;
-        }
-
-        function openGlobalCmd() {
-          gLastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'cmd' } }));
-          gCmdBackdrop.setAttribute('data-open', 'true');
-          gCmdBackdrop.setAttribute('aria-hidden', 'false');
-          gCmdInput.value = '';
-          renderGlobalCmd('');
-          ensureSearchData();
-          window.setTimeout(() => gCmdInput.focus(), 20);
-        }
-
-        function closeGlobalCmd() {
-          gCmdBackdrop.setAttribute('data-open', 'false');
-          gCmdBackdrop.setAttribute('aria-hidden', 'true');
-          const toFocus = gLastTrigger;
-          gLastTrigger = null;
-          if (toFocus && document.contains(toFocus)) toFocus.focus();
-        }
-
-        gDockSearchBtn?.addEventListener('click', openGlobalCmd);
-        gCmdInput.addEventListener('input', () => renderGlobalCmd(gCmdInput.value));
-        gCmdBackdrop.addEventListener('click', (e) => {
-          if (e.target === gCmdBackdrop) {
-            closeGlobalCmd();
-            return;
-          }
-          const btn = e.target instanceof Element ? e.target.closest('[data-gcmd-idx]') : null;
-          if (btn) {
-            const idx = Number(btn.getAttribute('data-gcmd-idx') || '-1');
-            const item = gEntries[idx];
-            if (item?.href) {
-              closeGlobalCmd();
-              window.location.href = item.href;
-            }
-          }
-        });
-
-        document.addEventListener('keydown', (e) => {
-          const isOpen = gCmdBackdrop.getAttribute('data-open') === 'true';
-          if (isOpen) {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              e.stopPropagation();
-              closeGlobalCmd();
-            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault();
-              if (!gEntries.length) return;
-              gActiveIdx = (gActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + gEntries.length) % gEntries.length;
-              gCmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
-                const active = i === gActiveIdx;
-                el.setAttribute('aria-selected', String(active));
-                if (active) el.scrollIntoView({ block: 'nearest' });
-              });
-            } else if (e.key === 'Enter') {
-              const item = gEntries[gActiveIdx];
-              if (item?.href) {
-                e.preventDefault();
-                closeGlobalCmd();
-                window.location.href = item.href;
-              }
-            }
-            return;
-          }
-
-          const active = document.activeElement;
-          const isTyping =
-            active &&
-            (active.tagName === 'INPUT' ||
-              active.tagName === 'TEXTAREA' ||
-              active.tagName === 'SELECT' ||
-              (active instanceof HTMLElement && active.isContentEditable));
-          if (isTyping) return;
-
-          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-            e.preventDefault();
-            openGlobalCmd();
-          } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-            e.preventDefault();
-            openGlobalCmd();
-          } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-            const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
-          }
-        });
-      }
-
-      // Shared Clipboard Helper (works on HTTPS and HTTP LAN previews like http://mac-studio:4322)
-      async function copyTextToClipboard(text, anchorEl) {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          try {
-            await navigator.clipboard.writeText(text);
-            return true;
-          } catch {
-            // Fall back to execCommand below
-          }
-        }
-        const host = anchorEl?.closest?.('dialog, [role="dialog"]') || document.body;
-        const prevActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '0';
-        ta.style.left = '0';
-        ta.style.width = '1px';
-        ta.style.height = '1px';
-        ta.style.opacity = '0';
-        ta.style.pointerEvents = 'none';
-        host.appendChild(ta);
-        let ok = false;
-        try {
-          ta.focus({ preventScroll: true });
-          ta.select();
-          ta.setSelectionRange(0, ta.value.length);
-          ok = document.execCommand('copy');
-        } catch {
-          ok = false;
-        } finally {
-          ta.remove();
-          if (prevActive && prevActive.isConnected) {
-            try {
-              prevActive.focus({ preventScroll: true });
-            } catch {}
-          }
-        }
-        return ok;
-      }
-      window.__aramashiCopyText = copyTextToClipboard;
-
-      // Shared 1-Click Clean Markdown Copy (Meetings, Detail Sheet, Themes)
-      const mdCache = new Map();
-      document.addEventListener('click', async (e) => {
-        const target = e.target instanceof Element ? e.target : null;
-        const btn = target?.closest('[data-copy-md]');
-        if (!btn) return;
-        const mdUrl = btn.getAttribute('data-copy-md');
-        if (!mdUrl) return;
-        const labelEl = btn.querySelector('[data-copy-md-label]');
-        const origLabel = labelEl?.getAttribute('data-orig-label') || labelEl?.textContent || 'AI用Markdownをコピー';
-        if (labelEl && !labelEl.hasAttribute('data-orig-label')) {
-          labelEl.setAttribute('data-orig-label', origLabel);
-        }
-        try {
-          let copied = false;
-          // Safari 等で非同期 fetch 後のユーザージェスチャー失効を防ぐため、ClipboardItem(Promise) が使えれば優先
-          if (
-            !mdCache.has(mdUrl) &&
-            typeof ClipboardItem !== 'undefined' &&
-            navigator.clipboard &&
-            typeof navigator.clipboard.write === 'function'
-          ) {
-            try {
-              const textPromise = fetch(mdUrl).then(async (res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const body = await res.text();
-                mdCache.set(mdUrl, body);
-                return new Blob([body], { type: 'text/plain' });
-              });
-              await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textPromise })]);
-              copied = true;
-            } catch {
-              copied = false;
-            }
-          }
-          if (!copied) {
-            let text = mdCache.get(mdUrl);
-            if (!text) {
-              const res = await fetch(mdUrl);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              text = await res.text();
-              mdCache.set(mdUrl, text);
-            }
-            copied = await copyTextToClipboard(text, btn);
-          }
-          if (!copied) throw new Error('Clipboard write failed');
-          btn.setAttribute('data-copied', 'true');
-          if (labelEl) labelEl.textContent = 'コピーしました';
-          window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: 'AI用Markdownをコピーしました' }));
-          window.setTimeout(() => {
-            btn.removeAttribute('data-copied');
-            if (labelEl) labelEl.textContent = origLabel;
-          }, 1800);
-        } catch {
-          window.dispatchEvent(
-            new CustomEvent('aramashi-hud', {
-              detail: 'コピーできませんでした（右の .md から開けます）',
-            })
-          );
-        }
-      });
+    <script>
+      import { initBaseShell } from '../lib/baseShell';
+      initBaseShell();
     </script>
   </body>
 </html>

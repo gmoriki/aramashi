@@ -1,0 +1,777 @@
+// Shared App Shell controller (bundled & immutable-cached across all pages instead of 31KB inline script per HTML)
+
+interface AramashiWindow extends Window {
+  __aramashiCopyText?: (text: string, anchorEl?: Element | null) => Promise<boolean>;
+}
+
+const PREF_KEY = 'aramashi:prefs:v1';
+const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
+const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
+const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
+
+export function initBaseShell(): void {
+  const shellEl = document.getElementById('app-shell');
+  const basePrefix = shellEl?.getAttribute('data-base-prefix') || '/';
+  const latestUpdateKey = shellEl?.getAttribute('data-latest-update-key') || '';
+
+  function readPrefs(): Record<string, any> {
+    try {
+      let raw = localStorage.getItem(PREF_KEY);
+      if (raw === null) {
+        raw = localStorage.getItem(LEGACY_PREF_KEY);
+        if (raw !== null) {
+          localStorage.setItem(PREF_KEY, raw);
+          localStorage.removeItem(LEGACY_PREF_KEY);
+        }
+      }
+      return JSON.parse(raw || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function writePrefs(patch: Record<string, any>): void {
+    const next = { ...readPrefs(), ...patch };
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify(next));
+    } catch {}
+    if (next.theme) document.documentElement.setAttribute('data-theme', next.theme);
+    if (next.density) document.documentElement.setAttribute('data-density', next.density);
+    syncSettingsUi(next);
+    window.dispatchEvent(new CustomEvent('aramashi-prefs-change', { detail: { ...next, patch } }));
+  }
+
+  // Global Display Settings Modal (⌘,)
+  const settingsBtn = document.getElementById('dock-settings-btn');
+  const settingsBackdrop = document.getElementById('settings-backdrop');
+  const settingsClose = document.getElementById('settings-close');
+  let lastSettingsTrigger: HTMLElement | null = null;
+
+  function syncSettingsUi(p: Record<string, any> = readPrefs()): void {
+    if (!settingsBackdrop) return;
+    const theme = p.theme === 'dark' ? 'dark' : 'light';
+    const density = p.density === 'compact' ? 'compact' : 'comfortable';
+    const axis = p.defaultAxis === 'council' ? 'council' : 'theme';
+    const period = p.defaultPeriod === 'recent6m' || p.defaultPeriod === 'all' ? p.defaultPeriod : 'recent3m';
+    const skipLp = Boolean(p.skipLp);
+    settingsBackdrop.querySelectorAll('[data-pref-theme]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-theme') === theme))
+    );
+    settingsBackdrop.querySelectorAll('[data-pref-density]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-density') === density))
+    );
+    settingsBackdrop.querySelectorAll('[data-pref-axis]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-axis') === axis))
+    );
+    settingsBackdrop.querySelectorAll('[data-pref-period]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-period') === period))
+    );
+    settingsBackdrop.querySelectorAll('[data-pref-skip-lp]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-skip-lp') === String(skipLp)))
+    );
+  }
+
+  function openSettings(): void {
+    if (!settingsBackdrop) return;
+    lastSettingsTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'settings' } }));
+    syncSettingsUi();
+    settingsBackdrop.setAttribute('data-open', 'true');
+    settingsBackdrop.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() => settingsClose?.focus(), 20);
+  }
+
+  function closeSettings(): void {
+    if (!settingsBackdrop) return;
+    settingsBackdrop.setAttribute('data-open', 'false');
+    settingsBackdrop.setAttribute('aria-hidden', 'true');
+    const toFocus = lastSettingsTrigger;
+    lastSettingsTrigger = null;
+    if (toFocus && document.contains(toFocus)) toFocus.focus();
+  }
+
+  if (settingsBackdrop) {
+    syncSettingsUi();
+    settingsBtn?.addEventListener('click', openSettings);
+    settingsClose?.addEventListener('click', closeSettings);
+    settingsBackdrop.addEventListener('click', (e) => {
+      if (e.target === settingsBackdrop) {
+        closeSettings();
+        return;
+      }
+      const t = e.target instanceof Element ? e.target : null;
+      const th = t?.closest('[data-pref-theme]');
+      if (th) {
+        writePrefs({ theme: th.getAttribute('data-pref-theme') === 'dark' ? 'dark' : 'light' });
+        return;
+      }
+      const dn = t?.closest('[data-pref-density]');
+      if (dn) {
+        writePrefs({ density: dn.getAttribute('data-pref-density') === 'compact' ? 'compact' : 'comfortable' });
+        return;
+      }
+      const ax = t?.closest('[data-pref-axis]');
+      if (ax) {
+        writePrefs({ defaultAxis: ax.getAttribute('data-pref-axis') === 'council' ? 'council' : 'theme' });
+        return;
+      }
+      const pr = t?.closest('[data-pref-period]');
+      if (pr) {
+        const val = pr.getAttribute('data-pref-period') || 'recent3m';
+        writePrefs({ defaultPeriod: val === 'recent6m' || val === 'all' ? val : 'recent3m' });
+        return;
+      }
+      const sl = t?.closest('[data-pref-skip-lp]');
+      if (sl) {
+        writePrefs({ skipLp: sl.getAttribute('data-pref-skip-lp') === 'true' });
+        return;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const isTyping =
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          (active instanceof HTMLElement && active.isContentEditable));
+      if (!isTyping && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key === ',') {
+        e.preventDefault();
+        if (settingsBackdrop.getAttribute('data-open') === 'true') closeSettings();
+        else openSettings();
+        return;
+      }
+      if (e.key === 'Escape' && settingsBackdrop.getAttribute('data-open') === 'true') {
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        closeSettings();
+      }
+    });
+  }
+
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+  });
+
+  // Sidebar Open / Collapse & Mobile Drawer Controller
+  const sidebarEl = document.getElementById('app-sidebar') as HTMLElement | null;
+  const sbCollapseBtn = document.getElementById('sb-collapse-btn');
+  const sbExpandBtn = document.getElementById('sb-expand-btn');
+  const sbBackdrop = document.getElementById('sb-backdrop');
+  const drawerMq = window.matchMedia('(max-width: 960px)');
+
+  function emitSidebarResize(): void {
+    window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
+    }, 220);
+  }
+
+  function isSidebarOpen(): boolean {
+    if (drawerMq.matches) {
+      return document.documentElement.getAttribute('data-sidebar-mobile') === 'open';
+    }
+    return document.documentElement.getAttribute('data-sidebar') !== 'collapsed';
+  }
+
+  function syncSidebarInert(): void {
+    if (!sidebarEl) return;
+    const open = isSidebarOpen();
+    sidebarEl.inert = !open;
+    sbExpandBtn?.setAttribute('aria-expanded', String(open));
+  }
+
+  function setSidebarOpen(open: boolean, persist = true): void {
+    if (drawerMq.matches) {
+      document.documentElement.setAttribute('data-sidebar-mobile', open ? 'open' : 'closed');
+    } else {
+      document.documentElement.setAttribute('data-sidebar', open ? 'open' : 'collapsed');
+      if (persist) {
+        writePrefs({ sidebarCollapsed: !open });
+      }
+      emitSidebarResize();
+    }
+    syncSidebarInert();
+  }
+
+  if (sidebarEl) {
+    syncSidebarInert();
+    drawerMq.addEventListener('change', syncSidebarInert);
+
+    sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false, true));
+    sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true, true));
+    sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
+
+    const sbReturnMobileBtn = document.getElementById('sb-return-mobile-btn');
+    sbReturnMobileBtn?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('aramashi:force-desktop:v1');
+      } catch {}
+      document.documentElement.removeAttribute('data-force-desktop');
+      setSidebarOpen(false, false);
+      if (document.getElementById('mobile-app-shell')) {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.delete('desktop');
+          window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+        } catch {}
+        window.dispatchEvent(new CustomEvent('aramashi-return-mobile'));
+      } else {
+        const target = sbReturnMobileBtn.getAttribute('data-mobile-home') || '/timeline/?mobile=1';
+        window.location.href = target;
+      }
+    });
+
+    sidebarEl.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const condTrigger = target?.closest('[data-cond-trigger]');
+      if (condTrigger) {
+        e.stopPropagation();
+        const key = condTrigger.getAttribute('data-cond-trigger');
+        const wasOpen = condTrigger.getAttribute('aria-expanded') === 'true';
+        sidebarEl.querySelectorAll('[data-cond-trigger]').forEach((b) =>
+          b.setAttribute('aria-expanded', 'false')
+        );
+        sidebarEl.querySelectorAll('[data-cond-drawer]').forEach((d) =>
+          d.classList.remove('is-open')
+        );
+        if (!wasOpen && key) {
+          condTrigger.setAttribute('aria-expanded', 'true');
+          sidebarEl.querySelector(`[data-cond-drawer="${key}"]`)?.classList.add('is-open');
+        }
+        return;
+      }
+      const toggleBtn = target?.closest('[data-tree-toggle]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        const gid = toggleBtn.getAttribute('data-tree-toggle');
+        const groupEl = sidebarEl.querySelector(`[data-tree-group="${gid}"]`);
+        if (groupEl) {
+          const next = groupEl.getAttribute('data-expanded') !== 'true';
+          groupEl.setAttribute('data-expanded', String(next));
+          groupEl.querySelectorAll(`[data-tree-toggle="${gid}"]`).forEach((b) =>
+            b.setAttribute('aria-expanded', String(next))
+          );
+        }
+        return;
+      }
+      if (
+        drawerMq.matches &&
+        target?.closest('.sb-item, .sb-child-item, .sb-nav-item, .sb-theme-link, .sb-sub-chip, .sb-info-main, .sb-terms-link')
+      ) {
+        setSidebarOpen(false, false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const isTyping =
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          (active instanceof HTMLElement && active.isContentEditable));
+      if (!isTyping && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setSidebarOpen(!isSidebarOpen(), true);
+        return;
+      }
+      if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {
+        const hasBlockingOverlay = Boolean(
+          document.querySelector(
+            '#updates-popover:not(.hidden), #council-popover:not(.hidden), #period-popover:not(.hidden), .cmd-backdrop[data-open="true"], .sheet-backdrop[data-open="true"]'
+          )
+        );
+        if (!hasBlockingOverlay) {
+          e.stopPropagation();
+          setSidebarOpen(false, false);
+        }
+      }
+    });
+  }
+
+  // Updates Bell Popover
+  const updatesBtn = document.getElementById('updates-trigger-btn');
+  const updatesPop = document.getElementById('updates-popover');
+  const updatesStatusText = document.getElementById('updates-pop-status-text');
+  if (updatesBtn && updatesPop) {
+    let seenKey = '';
+    try {
+      seenKey = localStorage.getItem(UPDATES_SEEN_KEY) || '';
+      if (!seenKey) {
+        const legacySeen = localStorage.getItem(LEGACY_UPDATES_SEEN_KEY) || '';
+        if (legacySeen) {
+          seenKey = legacySeen;
+          localStorage.setItem(UPDATES_SEEN_KEY, legacySeen);
+          localStorage.removeItem(LEGACY_UPDATES_SEEN_KEY);
+        }
+      }
+    } catch {}
+    const sbUpdatesLink = document.getElementById('sb-updates-link');
+    const hasUnseen = Boolean(latestUpdateKey && seenKey !== latestUpdateKey);
+    if (hasUnseen) {
+      updatesBtn.setAttribute('data-unread', 'true');
+      sbUpdatesLink?.setAttribute('data-unread', 'true');
+    } else if (updatesStatusText && seenKey) {
+      updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
+    }
+
+    function setUpdatesOpen(open: boolean): void {
+      if (open) {
+        window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'updates' } }));
+      }
+      updatesPop!.classList.toggle('hidden', !open);
+      updatesBtn!.setAttribute('aria-expanded', String(open));
+      if (open && latestUpdateKey) {
+        const wasUnread = updatesBtn!.getAttribute('data-unread') === 'true';
+        updatesBtn!.setAttribute('data-unread', 'false');
+        sbUpdatesLink?.setAttribute('data-unread', 'false');
+        if (updatesStatusText && !wasUnread && !(updatesStatusText.textContent || '').startsWith('確認済')) {
+          updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
+        }
+        try {
+          localStorage.setItem(UPDATES_SEEN_KEY, latestUpdateKey);
+        } catch {}
+      } else if (!open && updatesStatusText && !(updatesStatusText.textContent || '').startsWith('確認済')) {
+        updatesStatusText.textContent = `確認済 · ${updatesStatusText.textContent}`;
+      }
+    }
+
+    window.addEventListener('aramashi-close-popovers', (e) => {
+      const detail = (e as CustomEvent<{ except?: string }>).detail;
+      if (detail?.except !== 'updates' && !updatesPop.classList.contains('hidden')) {
+        setUpdatesOpen(false);
+      }
+    });
+
+    updatesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !updatesPop.classList.contains('hidden');
+      setUpdatesOpen(!isOpen);
+    });
+
+    updatesPop.querySelectorAll('[data-updates-close]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        setUpdatesOpen(false);
+        if (!(el instanceof HTMLAnchorElement)) return;
+        const url = new URL(el.href, window.location.origin);
+        if (
+          url.pathname === window.location.pathname &&
+          url.hash &&
+          url.hash.startsWith('#vg-plate-') &&
+          document.getElementById('workspace-root')
+        ) {
+          e.preventDefault();
+          window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+          window.dispatchEvent(new CustomEvent('open-visuals-plate', { detail: { hash: url.hash } }));
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (updatesPop.classList.contains('hidden')) return;
+      const target = e.target;
+      if (target instanceof Node && !updatesPop.contains(target) && !updatesBtn.contains(target)) {
+        setUpdatesOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !updatesPop.classList.contains('hidden')) {
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        setUpdatesOpen(false);
+        updatesBtn.focus();
+      }
+    });
+  }
+
+  // Global Cross-Site Search Modal (Non-Workspace Pages)
+  const gCmdBackdrop = document.getElementById('global-cmd-backdrop');
+  const gCmdInput = document.getElementById('global-cmd-input') as HTMLInputElement | null;
+  const gCmdList = document.getElementById('global-cmd-list');
+  const gDockSearchBtn = document.getElementById('global-dock-search-btn');
+  const gHud = document.getElementById('global-hud');
+  let gHudTimer: number | null = null;
+  if (gHud) {
+    window.addEventListener('aramashi-hud', (e) => {
+      const msg = (e as CustomEvent<string>).detail;
+      if (!msg) return;
+      gHud.textContent = msg;
+      gHud.setAttribute('data-visible', 'true');
+      if (gHudTimer) window.clearTimeout(gHudTimer);
+      gHudTimer = window.setTimeout(() => gHud.setAttribute('data-visible', 'false'), 1700);
+    });
+  }
+
+  if (gCmdBackdrop && gCmdInput && gCmdList) {
+    const joinPath = (p: string) => `${basePrefix.replace(/\/$/, '')}${p.startsWith('/') ? p : `/${p}`}`;
+    const norm = (s: string) => (s || '').toLowerCase().normalize('NFKC');
+    const escHtml = (s: unknown) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const staticPages = [
+      { group: '移動', label: '年表（線表・フィード・一覧表）', sub: '/timeline/', href: joinPath('/timeline/') },
+      { group: '移動', label: 'テーマ一覧', sub: '/themes/', href: joinPath('/themes/') },
+      { group: '移動', label: '図解ギャラリー', sub: '26年の推移を6図で一望', href: joinPath('/timeline/?view=visuals') },
+      { group: '移動', label: 'お知らせ', sub: '/updates/', href: joinPath('/updates/') },
+      { group: '移動', label: 'あらましについて', sub: '使い方・AI接続・出典', href: joinPath('/about/') },
+      { group: '移動', label: '利用規約・プライバシー', sub: '/terms/', href: joinPath('/terms/') },
+    ];
+
+    let gThemes: any[] = [];
+    let gCouncils: any[] = [];
+    let gMeetings: any[] = [];
+    let gMetaLoaded = false;
+    let gMeetingsLoaded = false;
+    let gMeetingsLoading = false;
+    let gEntries: { group: string; label: string; sub: string; href: string }[] = [];
+    let gActiveIdx = 0;
+    let gLastTrigger: HTMLElement | null = null;
+
+    async function ensureSearchData(): Promise<void> {
+      if (!gMetaLoaded) {
+        gMetaLoaded = true;
+        try {
+          const [tRes, cRes] = await Promise.all([
+            fetch(joinPath('/api/v1/themes.json')),
+            fetch(joinPath('/api/v1/councils.json')),
+          ]);
+          if (tRes.ok) {
+            const tj = await tRes.json();
+            gThemes = Array.isArray(tj.themes) ? tj.themes : [];
+          }
+          if (cRes.ok) {
+            const cj = await cRes.json();
+            gCouncils = Array.isArray(cj.councils) ? cj.councils : [];
+          }
+          renderGlobalCmd(gCmdInput!.value);
+        } catch {}
+      }
+      if (!gMeetingsLoaded && !gMeetingsLoading) {
+        gMeetingsLoading = true;
+        try {
+          const mRes = await fetch(joinPath('/api/v1/meetings.json'));
+          if (mRes.ok) {
+            const mj = await mRes.json();
+            gMeetings = Array.isArray(mj.meetings) ? mj.meetings : [];
+          }
+          gMeetingsLoaded = true;
+          if (gCmdBackdrop!.getAttribute('data-open') === 'true') {
+            renderGlobalCmd(gCmdInput!.value);
+          }
+        } catch {
+          gMeetingsLoading = false;
+        }
+      }
+    }
+
+    function renderGlobalCmd(rawQ: string): void {
+      const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
+      const matches = (hay: string) => {
+        if (!tokens.length) return true;
+        const nh = norm(hay);
+        return tokens.every((tk) => nh.includes(tk));
+      };
+      const list: { group: string; label: string; sub: string; href: string }[] = [];
+
+      if (!tokens.length) {
+        staticPages.forEach((p) => list.push(p));
+        gThemes.forEach((t) =>
+          list.push({
+            group: 'テーマ',
+            label: t.title,
+            sub: t.meetingCount ? `${t.meetingCount}回` : '',
+            href: joinPath(`/themes/${t.slug}/`),
+          })
+        );
+      } else {
+        gThemes.forEach((t) => {
+          if (matches(`${t.title} ${t.shortTitle || ''} ${t.description || ''}`)) {
+            list.push({
+              group: 'テーマ',
+              label: t.title,
+              sub: t.meetingCount ? `${t.meetingCount}回` : '',
+              href: joinPath(`/themes/${t.slug}/`),
+            });
+          }
+        });
+        gCouncils.forEach((c) => {
+          if (matches(`${c.name} ${c.fullName || ''} ${c.category || ''}`)) {
+            list.push({
+              group: '会議体',
+              label: c.name,
+              sub: c.meetingCount ? `${c.meetingCount}回` : '',
+              href: joinPath(`/timeline/?council=${c.id}`),
+            });
+          }
+        });
+        let hitCount = 0;
+        for (let i = 0; i < gMeetings.length && hitCount < 24; i++) {
+          const m = gMeetings[i];
+          const hay = `${m.councilName || ''} ${m.headline || ''} ${(m.agenda || []).join(' ')} ${(m.summary || []).join(' ')}`;
+          if (matches(hay)) {
+            hitCount += 1;
+            list.push({
+              group: '会議',
+              label: m.headline || m.councilName,
+              sub: `${m.date || ''} · ${m.councilName || ''}`,
+              href: joinPath(`/meetings/${m.id}/`),
+            });
+          }
+        }
+        staticPages.forEach((p) => {
+          if (matches(`${p.label} ${p.sub}`)) list.push(p);
+        });
+      }
+
+      gEntries = list;
+      gActiveIdx = 0;
+
+      if (!list.length) {
+        gCmdList!.innerHTML = `<div class="cmd-empty">${
+          tokens.length && !gMeetingsLoaded ? '会議データを読み込み中…' : '一致する項目がありません'
+        }</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastGroup = '';
+      list.forEach((item, i) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          html += `<div class="cmd-group-label">${escHtml(item.group)}</div>`;
+        }
+        html += `<button type="button" class="cmd-item" data-gcmd-idx="${i}" aria-selected="${i === 0 ? 'true' : 'false'}">
+          <span class="cmd-item-label">${escHtml(item.label)}</span>
+          <span class="cmd-item-sub tabular">${escHtml(item.sub)}</span>
+        </button>`;
+      });
+      if (tokens.length && !gMeetingsLoaded) {
+        html += `<div class="cmd-empty">会議データを読み込み中…</div>`;
+      }
+      gCmdList!.innerHTML = html;
+    }
+
+    function openGlobalCmd(): void {
+      gLastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'cmd' } }));
+      gCmdBackdrop!.setAttribute('data-open', 'true');
+      gCmdBackdrop!.setAttribute('aria-hidden', 'false');
+      gCmdInput!.value = '';
+      renderGlobalCmd('');
+      ensureSearchData();
+      window.setTimeout(() => gCmdInput!.focus(), 20);
+    }
+
+    function closeGlobalCmd(): void {
+      gCmdBackdrop!.setAttribute('data-open', 'false');
+      gCmdBackdrop!.setAttribute('aria-hidden', 'true');
+      const toFocus = gLastTrigger;
+      gLastTrigger = null;
+      if (toFocus && document.contains(toFocus)) toFocus.focus();
+    }
+
+    gDockSearchBtn?.addEventListener('click', openGlobalCmd);
+    gCmdInput.addEventListener('input', () => renderGlobalCmd(gCmdInput.value));
+    gCmdBackdrop.addEventListener('click', (e) => {
+      if (e.target === gCmdBackdrop) {
+        closeGlobalCmd();
+        return;
+      }
+      const btn = e.target instanceof Element ? e.target.closest('[data-gcmd-idx]') : null;
+      if (btn) {
+        const idx = Number(btn.getAttribute('data-gcmd-idx') || '-1');
+        const item = gEntries[idx];
+        if (item?.href) {
+          closeGlobalCmd();
+          window.location.href = item.href;
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isOpen = gCmdBackdrop.getAttribute('data-open') === 'true';
+      if (isOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeGlobalCmd();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!gEntries.length) return;
+          gActiveIdx = (gActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + gEntries.length) % gEntries.length;
+          gCmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
+            const active = i === gActiveIdx;
+            el.setAttribute('aria-selected', String(active));
+            if (active) el.scrollIntoView({ block: 'nearest' });
+          });
+        } else if (e.key === 'Enter') {
+          const item = gEntries[gActiveIdx];
+          if (item?.href) {
+            e.preventDefault();
+            closeGlobalCmd();
+            window.location.href = item.href;
+          }
+        }
+        return;
+      }
+
+      const active = document.activeElement;
+      const isTyping =
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          (active instanceof HTMLElement && active.isContentEditable));
+      if (isTyping) return;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalCmd();
+      } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        openGlobalCmd();
+      } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
+      }
+    });
+  }
+
+  // Shared Clipboard Helper
+  async function copyTextToClipboard(text: string, anchorEl?: Element | null): Promise<boolean> {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const host = anchorEl?.closest?.('dialog, [role="dialog"]') || document.body;
+    const prevActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    host.appendChild(ta);
+    let ok = false;
+    try {
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    } finally {
+      ta.remove();
+      if (prevActive && prevActive.isConnected) {
+        try {
+          prevActive.focus({ preventScroll: true });
+        } catch {}
+      }
+    }
+    return ok;
+  }
+  (window as AramashiWindow).__aramashiCopyText = copyTextToClipboard;
+
+  // Shared 1-Click Clean Markdown Copy
+  const mdCache = new Map<string, string>();
+  document.addEventListener('click', async (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const btn = target?.closest('[data-copy-md]');
+    if (!btn) return;
+    const mdUrl = btn.getAttribute('data-copy-md');
+    if (!mdUrl) return;
+    const labelEl = btn.querySelector('[data-copy-md-label]');
+    const origLabel = labelEl?.getAttribute('data-orig-label') || labelEl?.textContent || 'AI用Markdownをコピー';
+    if (labelEl && !labelEl.hasAttribute('data-orig-label')) {
+      labelEl.setAttribute('data-orig-label', origLabel);
+    }
+    try {
+      let copied = false;
+      if (
+        !mdCache.has(mdUrl) &&
+        typeof ClipboardItem !== 'undefined' &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.write === 'function'
+      ) {
+        try {
+          const textPromise = fetch(mdUrl).then(async (res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const body = await res.text();
+            mdCache.set(mdUrl, body);
+            return new Blob([body], { type: 'text/plain' });
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textPromise })]);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+      if (!copied) {
+        let text = mdCache.get(mdUrl);
+        if (!text) {
+          const res = await fetch(mdUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          text = await res.text();
+          mdCache.set(mdUrl, text);
+        }
+        copied = await copyTextToClipboard(text, btn);
+      }
+      if (!copied) throw new Error('Clipboard write failed');
+      btn.setAttribute('data-copied', 'true');
+      if (labelEl) labelEl.textContent = 'コピーしました';
+      window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: 'AI用Markdownをコピーしました' }));
+      window.setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        if (labelEl) labelEl.textContent = origLabel;
+      }, 1800);
+    } catch {
+      window.dispatchEvent(
+        new CustomEvent('aramashi-hud', {
+          detail: 'コピーできませんでした（右の .md から開けます）',
+        })
+      );
+    }
+  });
+
+  // Lightweight Hover Prefetch for Same-Origin Internal Pages (instant perceived navigation)
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!conn?.saveData && conn?.effectiveType !== '2g') {
+    const prefetched = new Set<string>([window.location.pathname + window.location.search]);
+    const maybePrefetch = (el: EventTarget | null) => {
+      if (!(el instanceof Element)) return;
+      const a = el.closest<HTMLAnchorElement>('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      let url: URL;
+      try {
+        url = new URL(a.href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      const p = url.pathname;
+      if (p.startsWith('/api/') || p.startsWith('/md/') || p.endsWith('.xml') || p.endsWith('.txt') || p.endsWith('.json')) return;
+      const key = p + url.search;
+      if (prefetched.has(key) || prefetched.size > 16) return;
+      prefetched.add(key);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url.href;
+      document.head.appendChild(link);
+    };
+    document.addEventListener('pointerenter', (e) => maybePrefetch(e.target), { capture: true, passive: true });
+  }
+}

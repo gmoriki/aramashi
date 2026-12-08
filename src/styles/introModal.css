@@ -1,0 +1,393 @@
+.intro-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 24, 19, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease), visibility 180ms var(--ease);
+  }
+
+  html[data-theme='dark'] .intro-backdrop {
+    background: rgba(5, 13, 10, 0.72);
+  }
+
+  .intro-backdrop[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .intro-dialog {
+    position: relative;
+    width: min(680px, 100%);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    background: var(--bg);
+    color: var(--ink-1);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    box-shadow: 0 24px 64px rgba(15, 24, 19, 0.18);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(8px) scale(0.99);
+    transition: transform 200ms var(--ease);
+  }
+
+  html[data-theme='dark'] .intro-dialog {
+    background: #0b1611;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56);
+  }
+
+  .intro-backdrop[data-open='true'] .intro-dialog {
+    transform: translateY(0) scale(1);
+  }
+
+  .intro-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px 12px;
+  }
+
+  .intro-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-1);
+  }
+
+  .intro-title-brand {
+    font-family: var(--font-brand);
+    font-weight: 400;
+    font-synthesis-weight: none;
+    letter-spacing: 0.06em;
+  }
+
+  .intro-close-x {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .intro-close-x:hover {
+    background: var(--surface);
+    color: var(--ink-1);
+    border-color: var(--line-strong);
+  }
+
+  .intro-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  .intro-lead {
+    margin: -2px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .intro-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 560 / 264;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .intro-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(22, 89, 64, 0.11) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  html[data-theme='dark'] .intro-stage {
+    background: #091510;
+    border-color: rgba(231, 238, 234, 0.14);
+  }
+
+  html[data-theme='dark'] .intro-stage::before {
+    background-image: radial-gradient(rgba(231, 238, 234, 0.075) 1px, transparent 1px);
+  }
+
+  .intro-canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .intro-pause-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--signal);
+    background: var(--bg);
+    border: 1px solid var(--signal-border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--ease);
+  }
+
+  .intro-dialog[data-playing='false'] .intro-pause-pill {
+    opacity: 1;
+  }
+
+  .intro-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 46px;
+  }
+
+  .intro-cap-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .intro-cap-step {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: 0.04em;
+  }
+
+  .intro-cap-title {
+    margin: 0;
+    font-size: 0.96875rem;
+    font-weight: 700;
+    color: var(--ink-1);
+    line-height: 1.4;
+  }
+
+  .intro-cap-sub {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .intro-chapters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .intro-chap-btn {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+
+  .intro-chap-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink-1);
+  }
+
+  .intro-chap-btn[aria-current='true'] {
+    border-color: var(--brand-border);
+    background: var(--brand-soft);
+    color: var(--ink-1);
+  }
+
+  .intro-chap-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .intro-chap-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .intro-chap-bar {
+    height: 3px;
+    width: 100%;
+    background: color-mix(in srgb, var(--line-strong) 45%, transparent);
+    border-radius: 1.5px;
+    overflow: hidden;
+  }
+
+  .intro-chap-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--brand);
+    transition: width 60ms linear;
+  }
+
+  .intro-chap-btn[data-done='true'] .intro-chap-fill {
+    width: 100%;
+    opacity: 0.45;
+  }
+
+  .intro-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .intro-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .intro-check-label:hover {
+    color: var(--ink-1);
+  }
+
+  .intro-checkbox {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .intro-foot-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .intro-about-link {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 120ms var(--ease);
+  }
+
+  .intro-about-link:hover {
+    color: var(--brand);
+  }
+
+  .intro-primary-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--brand);
+    border-radius: 6px;
+    background: var(--brand);
+    color: var(--now-fg);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 140ms var(--ease);
+  }
+
+  .intro-primary-btn:hover {
+    opacity: 0.9;
+  }
+
+  @media (max-width: 767px) {
+    .intro-head {
+      padding: 16px 16px 12px;
+    }
+
+    .intro-body {
+      padding: 0 16px;
+    }
+
+    .intro-foot {
+      padding: 14px 16px 16px;
+    }
+
+    .intro-cap-step {
+      font-size: 0.8125rem;
+    }
+
+    .intro-cap-title {
+      font-size: 1.125rem;
+    }
+
+    .intro-cap-sub {
+      font-size: 0.96875rem;
+    }
+
+    .intro-chap-btn {
+      padding: 9px 10px;
+    }
+
+    .intro-chap-meta {
+      font-size: 0.84375rem;
+    }
+
+    .intro-chap-num {
+      font-size: 0.78125rem;
+    }
+
+    .intro-check-label,
+    .intro-about-link {
+      font-size: 0.90625rem;
+    }
+
+    .intro-primary-btn {
+      height: 44px;
+      padding: 0 18px;
+      font-size: 0.96875rem;
+    }
+  }

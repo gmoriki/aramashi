@@ -8,6 +8,7 @@
  *   04. 所管を越えた近接関係（異なる所管間のコサイン類似度上位ペア ＆ 常設5会議体 vs 特命・内閣の推移）
  */
 
+import '../styles/visuals.css';
 import { mountArchiveMap, type ArchiveMapController, type ArchiveMapPayload } from './archiveMapCanvas';
 import { mountBlueprintThumbs, type BlueprintThumbController, type BlueprintThumbKind } from './visualsBlueprintThumb';
 

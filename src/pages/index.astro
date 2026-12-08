@@ -11,12 +11,6 @@ const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
 const initialGalaxySvg = renderInitialGalaxySvg('poster-artwork poster-artwork-ssr');
 
-const GEN_INTERFACE_VERSION = '0.8.1';
-const lpGenFontStylesheets = ['400', '600'].map(
-  (w) => `https://cdn.jsdelivr.net/npm/gen-interface-jp@${GEN_INTERFACE_VERSION}/cdn/${w}.css`,
-);
-const lpMonoFontStylesheet = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=swap';
-
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -66,7 +60,6 @@ const siteJsonLd = {
     <link rel="alternate" type="application/atom+xml" title={`${dataset.site.title} 更新フィード`} href={withBase('/feed.xml')} />
     <link rel="alternate" type="text/markdown" title={`${dataset.site.title} AI向け案内（llms.txt）`} href={withBase('/llms.txt')} />
     <link rel="alternate" type="application/json" title={`${dataset.site.title} 公開API`} href={withBase('/api/v1/index.json')} />
-    <link rel="prefetch" href={timelineUrl} />
     <script type="application/ld+json" set:html={safeJsonForScript(siteJsonLd)} />
 
     <script is:inline define:vars={{ timelineUrl }}>
@@ -89,27 +82,8 @@ const siteJsonLd = {
       } catch {}
     </script>
 
-    <!-- Preload 4-glyph brand dot font (2.8KB WOFF2, zero FOUT) -->
+    <!-- Preload 4-glyph brand dot font (2.8KB WOFF2, zero FOUT, zero external font requests on LP) -->
     <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/jf-dot-ayu20-aramashi.woff2')} crossorigin />
-    <!-- Non-render-blocking web fonts (zero first-paint delay) -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {lpGenFontStylesheets.map((href) => (
-      <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />
-    ))}
-    <link
-      rel="stylesheet"
-      href={lpMonoFontStylesheet}
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      {lpGenFontStylesheets.map((href) => (
-        <link rel="stylesheet" href={href} />
-      ))}
-      <link rel="stylesheet" href={lpMonoFontStylesheet} />
-    </noscript>
 
     <!-- Self-contained critical LP styles (eliminates 172KB blocking global.css waterfall) -->
     <style is:inline>
@@ -121,9 +95,9 @@ const siteJsonLd = {
         font-display: swap;
       }
       :root {
-        --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-        --font-sans: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-        --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+        --font-brand: 'JF-Dot-Ayu20-Aramashi', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+        --font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+        --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
         --r-xs: 4px;
         --r-sm: 6px;
         --r-md: 8px;
@@ -591,7 +565,35 @@ const siteJsonLd = {
       let isHovered = false;
       let isFocused = false;
 
-      const galaxy = canvas ? initLpGalaxy(canvas, isPinned) : null;
+      let galaxy: ReturnType<typeof initLpGalaxy> | null = null;
+      if (canvas) {
+        requestAnimationFrame(() => {
+          galaxy = initLpGalaxy(canvas, isPinned || isTapped || isHovered || isFocused);
+        });
+      }
+
+      // Defer /timeline/ prefetch until user intent (hover/focus) or idle so LP first paint has zero competition
+      let prefetchedTimeline = false;
+      function prefetchTimeline(): void {
+        if (prefetchedTimeline) return;
+        const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        if (conn?.saveData) return;
+        prefetchedTimeline = true;
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = timelineUrl;
+        document.head.appendChild(link);
+      }
+      document.getElementById('lp-enter-btn')?.addEventListener('pointerenter', prefetchTimeline, { once: true, passive: true });
+      document.getElementById('lp-enter-btn')?.addEventListener('focus', prefetchTimeline, { once: true });
+      if ('requestIdleCallback' in window) {
+        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+          prefetchTimeline,
+          { timeout: 3500 },
+        );
+      } else {
+        window.setTimeout(prefetchTimeline, 2200);
+      }
 
       function syncVisualState(): void {
         const assembled = isPinned || isTapped;

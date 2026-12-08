@@ -1253,13 +1253,16 @@ const aiEndpoints = [
       let isHovered = false;
       let isFocused = false;
 
-      const galaxy = initLpGalaxy(canvas, false);
+      let galaxy: ReturnType<typeof initLpGalaxy> | null = null;
+      requestAnimationFrame(() => {
+        galaxy = initLpGalaxy(canvas, isTapped || isHovered || isFocused);
+      });
 
       function syncState(): void {
         const assembled = isTapped;
         const hovering = isHovered || isFocused;
         artworkTrigger?.setAttribute('aria-pressed', String(assembled));
-        galaxy.setAssembled(assembled || hovering);
+        galaxy?.setAssembled(assembled || hovering);
       }
 
       function toggleTap(): void {

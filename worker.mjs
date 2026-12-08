@@ -875,7 +875,7 @@ function applyPublicHeaders(pathname, headers, status = 200) {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  if (pathname.startsWith('/_astro/')) {
+  if (pathname.startsWith('/_astro/') || pathname.startsWith('/fonts/')) {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   } else if (isCorsDataEndpoint(pathname)) {
     headers.set('Access-Control-Allow-Origin', '*');
@@ -887,7 +887,8 @@ function applyPublicHeaders(pathname, headers, status = 200) {
     pathname === '/favicon.svg' ||
     pathname === '/og.png' ||
     pathname === '/apple-touch-icon.png' ||
-    pathname === '/manifest.webmanifest'
+    pathname === '/manifest.webmanifest' ||
+    pathname.endsWith('.svg')
   ) {
     headers.set('Cache-Control', 'public, max-age=604800');
   }
@@ -895,6 +896,9 @@ function applyPublicHeaders(pathname, headers, status = 200) {
   if (ct.includes('text/html')) {
     headers.set('Vary', 'Accept');
     headers.set('Link', '</llms.txt>; rel="describedby"; type="text/markdown", </mcp>; rel="service"; title="Aramashi MCP"');
+    if (status === 200 && !headers.has('Cache-Control')) {
+      headers.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=3600');
+    }
   }
 }
 

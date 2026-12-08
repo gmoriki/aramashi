@@ -35,7 +35,11 @@ const SQUIRCLE_P = 3.8; // subtle architectural angularity in orbital geometry
 const CONVERGE_DURATION = 1.05; // seconds (0 -> 1)
 const DISPERSE_DURATION = 0.88; // seconds (1 -> 0)
 
-// Precomputed LUT for squircleRadius over [0, PI/2) — eliminates ~3,000 Math.pow calls per frame
+// Idle galaxy rotation is ultra-slow (~74s/rev); 30fps looks visually identical while halving CPU/GPU work.
+// Morph transitions (0 < masterT < 1) run uncapped at native 60fps+.
+const IDLE_FRAME_INTERVAL_MS = 1000 / 30;
+
+// Precomputed LUT for squircleRadius over [0, PI/2)
 const SQUIRCLE_LUT_BITS = 9;
 const SQUIRCLE_LUT_SIZE = 1 << SQUIRCLE_LUT_BITS; // 512
 const SQUIRCLE_LUT_MASK = SQUIRCLE_LUT_SIZE - 1;
@@ -112,19 +116,20 @@ interface DustBlock extends OrbitParams {
   fadeSpan: number;
 }
 
-interface OrbitEval {
-  x: number;
-  y: number;
-  tx: number;
-  ty: number;
-  persp: number;
-  alpha: number;
-}
-
 interface GalaxyModel {
   archItems: ArchItem[];
   dustBlocks: DustBlock[];
 }
+
+// Reusable zero-allocation output slot for evalOrbit
+const orbOut = {
+  x: 0,
+  y: 0,
+  tx: 0,
+  ty: 0,
+  persp: 1,
+  alpha: 0,
+};
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -154,12 +159,12 @@ function easeOutCubic(t: number): number {
 function easeInOutCubic(t: number): number {
   if (t < 0.5) return 4 * t * t * t;
   const k = -2 * t + 2;
-  return 1 - (k * k * k) * 0.5;
+  return 1 - k * k * k * 0.5;
 }
 
-function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval {
+function evalOrbitInto(p: OrbitParams & { baseAlpha: number }, t: number, omPt: number, sqShift: number): void {
   const phi = p.phi0 + p.omega * t;
-  const armA = OMEGA_P * t - p.armBaseR;
+  const armA = omPt - p.armBaseR;
   const delta = phi - armA;
 
   const d1 = delta - p.jam1 * Math.sin(2 * delta);
@@ -167,7 +172,7 @@ function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval
   const theta = armA + d2 + p.angleJitter;
 
   const armPresence = Math.max(0, Math.cos(2 * d2));
-  const sqScale = 1 + (squircleRadiusFast(theta - OMEGA_P * t * 0.35) - 1) * p.sqEnv;
+  const sqScale = 1 + (squircleRadiusFast(theta - sqShift) - 1) * p.sqEnv;
   const rEff = p.r * sqScale * (1 + p.radBreath * Math.cos(2 * delta));
 
   const cosTh = Math.cos(theta);
@@ -183,28 +188,21 @@ function evalOrbit(p: OrbitParams & { baseAlpha: number }, t: number): OrbitEval
   const y2 = X * SIN_ROLL + y1 * COS_ROLL;
 
   const persp = PERSP_D / (PERSP_D - z1);
-  const sx = CX + x2 * persp;
-  const sy = CY + y2 * persp;
+  orbOut.x = CX + x2 * persp;
+  orbOut.y = CY + y2 * persp;
 
   const txL = -sinTh;
   const ty1 = cosTh * COS_TILT;
-  const tx2 = txL * COS_ROLL - ty1 * SIN_ROLL;
-  const ty2 = txL * SIN_ROLL + ty1 * COS_ROLL;
+  orbOut.tx = txL * COS_ROLL - ty1 * SIN_ROLL;
+  orbOut.ty = txL * SIN_ROLL + ty1 * COS_ROLL;
+  orbOut.persp = persp;
 
-  // Fast x^1.25 approximation replaces Math.pow(armPresence, 1.3)
   const armPow = armPresence > 0 ? armPresence * Math.sqrt(Math.sqrt(armPresence)) : 0;
   const armBoost = p.inArms ? 0.42 + 0.84 * armPow : 1.0;
   const depthAlpha = clamp(0.74 + (z1 / 215) * 0.3, 0.48, 1.12);
   const twinkle = 0.86 + 0.14 * Math.sin(t * p.twSpeed + p.twPhase);
 
-  return {
-    x: sx,
-    y: sy,
-    tx: tx2,
-    ty: ty2,
-    persp,
-    alpha: clamp(p.baseAlpha * armBoost * depthAlpha * twinkle, 0.03, 1.0),
-  };
+  orbOut.alpha = clamp(p.baseAlpha * armBoost * depthAlpha * twinkle, 0.03, 1.0);
 }
 
 let cachedModel: GalaxyModel | null = null;
@@ -348,7 +346,7 @@ function getGalaxyModel(): GalaxyModel {
     uniformPhi[order[rank]] = ((rank + 0.5) / order.length) * Math.PI * 2;
   }
 
-  const SIZE_SCALE = 1.14;
+  const SIZE_SCALE = 1.18;
 
   const archItems: ArchItem[] = parsed.map((p, idx) => {
     let r: number;
@@ -422,10 +420,11 @@ function getGalaxyModel(): GalaxyModel {
     };
   });
 
+  // Curated high-impact voxel distribution (~400 dust + 264 arch = 664 particles; crisp spiral arms with 44% less work)
   const dustBlocks: DustBlock[] = [];
   const GOLDEN = 2.399963229728653;
 
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 88; i++) {
     const r = Math.pow(rand(), 1.7) * 40 + 1.4;
     const phi0 = (i * GOLDEN + rand() * 0.25) % (Math.PI * 2);
     const u = rand();
@@ -445,18 +444,18 @@ function getGalaxyModel(): GalaxyModel {
               : 1;
     const orb = makeOrbitParams(r, phi0, colIdx, 'bulge');
     const lum = rand();
-    const size = (lum < 0.54 ? 1.8 : lum < 0.86 ? 2.6 : 3.4) * SIZE_SCALE;
+    const size = (lum < 0.54 ? 1.9 : lum < 0.86 ? 2.7 : 3.5) * SIZE_SCALE;
     dustBlocks.push({
       ...orb,
       size,
-      bStyle: size >= 3.4 ? 3 : 0,
-      baseAlpha: (0.3 + rand() * 0.5) * (1 - 0.28 * (r / 46)),
+      bStyle: size >= 3.5 ? 3 : 0,
+      baseAlpha: (0.34 + rand() * 0.5) * (1 - 0.26 * (r / 46)),
       fadeStart: rand() * 0.14,
       fadeSpan: 0.4 + rand() * 0.18,
     });
   }
 
-  for (let i = 0; i < 360; i++) {
+  for (let i = 0; i < 210; i++) {
     const r = 16 + Math.pow(rand(), 0.88) * 162;
     const phi0 = (i * GOLDEN + rand() * 0.22) % (Math.PI * 2);
     const u = rand();
@@ -464,50 +463,50 @@ function getGalaxyModel(): GalaxyModel {
     const orb = makeOrbitParams(r, phi0, colIdx, 'arm-core');
     const lum = rand();
     const size =
-      (lum < 0.44 ? 1.7 : lum < 0.78 ? 2.6 : lum < 0.94 ? 3.5 : 4.4) * SIZE_SCALE;
+      (lum < 0.44 ? 1.8 : lum < 0.78 ? 2.7 : lum < 0.94 ? 3.5 : 4.4) * SIZE_SCALE;
     let bStyle: BlockStyle = 0;
     if (size >= 4.4) bStyle = rand() < 0.46 ? 2 : 1;
     else if (size >= 3.4) bStyle = rand() < 0.48 ? 3 : 1;
-    else if (size >= 2.6) bStyle = rand() < 0.38 ? 3 : 0;
-    const radialFade = 1 - 0.42 * smoothstep(122, 184, r);
+    else if (size >= 2.7) bStyle = rand() < 0.38 ? 3 : 0;
+    const radialFade = 1 - 0.4 * smoothstep(122, 184, r);
     dustBlocks.push({
       ...orb,
       size,
       bStyle,
-      baseAlpha: (0.28 + rand() * 0.58) * radialFade,
+      baseAlpha: (0.32 + rand() * 0.58) * radialFade,
       fadeStart: rand() * 0.16,
       fadeSpan: 0.38 + rand() * 0.2,
     });
   }
 
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 72; i++) {
     const r = 22 + Math.pow(rand(), 0.94) * 160;
     const phi0 = (i * GOLDEN + 1.1 + rand() * 0.28) % (Math.PI * 2);
     const u = rand();
     const colIdx: 0 | 1 | 2 | 3 = u < 0.68 ? 0 : u < 0.95 ? 1 : 3;
     const orb = makeOrbitParams(r, phi0, colIdx, 'arm-soft');
-    const size = (rand() < 0.6 ? 1.6 : 2.3) * SIZE_SCALE;
-    const radialFade = 1 - 0.5 * smoothstep(120, 184, r);
+    const size = (rand() < 0.6 ? 1.7 : 2.4) * SIZE_SCALE;
+    const radialFade = 1 - 0.48 * smoothstep(120, 184, r);
     dustBlocks.push({
       ...orb,
       size,
       bStyle: 0,
-      baseAlpha: (0.16 + rand() * 0.34) * radialFade,
+      baseAlpha: (0.2 + rand() * 0.34) * radialFade,
       fadeStart: rand() * 0.14,
       fadeSpan: 0.36 + rand() * 0.18,
     });
   }
 
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 30; i++) {
     const r = 60 + rand() * 126;
     const phi0 = (i * GOLDEN + 2.2) % (Math.PI * 2);
     const colIdx: 0 | 1 | 2 | 3 = rand() < 0.76 ? 0 : 1;
     const orb = makeOrbitParams(r, phi0, colIdx, 'halo');
     dustBlocks.push({
       ...orb,
-      size: (rand() < 0.65 ? 1.5 : 2.2) * SIZE_SCALE,
+      size: (rand() < 0.65 ? 1.6 : 2.3) * SIZE_SCALE,
       bStyle: 0,
-      baseAlpha: 0.14 + rand() * 0.24,
+      baseAlpha: 0.18 + rand() * 0.24,
       fadeStart: rand() * 0.12,
       fadeSpan: 0.34 + rand() * 0.18,
     });
@@ -519,17 +518,16 @@ function getGalaxyModel(): GalaxyModel {
 
 /**
  * Generates an instant 0ms first-paint SVG snapshot at INITIAL_SIM_TIME,
- * batched into 12 compact <path> elements so the galaxy is immediately visible
- * in the initial HTML packet before any JS downloads or executes.
+ * batched into compact <path> elements with integer coordinates (~11KB).
  */
 export function renderInitialGalaxySvg(className = 'poster-artwork poster-artwork-ssr'): string {
   const { archItems, dustBlocks } = getGalaxyModel();
-  // 4 colors x 3 opacity tiers (0.28, 0.58, 0.90) + wireframe stroke path
   const TIER_ALPHAS = [0.28, 0.58, 0.9] as const;
   const buckets: string[][] = Array.from({ length: 12 }, () => []);
   const wireBuckets: string[][] = Array.from({ length: 4 }, () => []);
 
-  const f1 = (n: number) => Math.round(n * 10) / 10;
+  const omPt = OMEGA_P * INITIAL_SIM_TIME;
+  const sqShift = omPt * 0.35;
 
   const pushBlock = (
     x: number,
@@ -539,12 +537,10 @@ export function renderInitialGalaxySvg(className = 'poster-artwork poster-artwor
     alpha: number,
     bStyle: BlockStyle,
   ) => {
-    if (alpha <= 0.05 || x < -8 || x > LOGICAL_W + 8 || y < -8 || y > LOGICAL_H + 8) return;
-    const px = Math.round(x * 2) * 0.5;
-    const py = Math.round(y * 2) * 0.5;
-    const s = Math.max(1.2, f1(size));
-    const x0 = f1(px - s * 0.5);
-    const y0 = f1(py - s * 0.5);
+    if (alpha <= 0.08 || x < -8 || x > LOGICAL_W + 8 || y < -8 || y > LOGICAL_H + 8) return;
+    const s = Math.max(1, Math.round(size));
+    const x0 = Math.round(x - s * 0.5);
+    const y0 = Math.round(y - s * 0.5);
 
     if (bStyle === 2) {
       wireBuckets[colIdx].push(`M${x0} ${y0}h${s}v${s}h-${s}z`);
@@ -554,24 +550,24 @@ export function renderInitialGalaxySvg(className = 'poster-artwork poster-artwor
     const tier = alpha < 0.42 ? 0 : alpha < 0.74 ? 1 : 2;
     buckets[colIdx * 3 + tier].push(`M${x0} ${y0}h${s}v${s}h-${s}z`);
 
-    if (bStyle === 1 && alpha >= 0.5) {
-      const aura = f1(s + 3.4);
-      const ax0 = f1(px - aura * 0.5);
-      const ay0 = f1(py - aura * 0.5);
+    if (bStyle === 1 && alpha >= 0.52) {
+      const aura = s + 3;
+      const ax0 = Math.round(x - aura * 0.5);
+      const ay0 = Math.round(y - aura * 0.5);
       buckets[colIdx * 3 + 0].push(`M${ax0} ${ay0}h${aura}v${aura}h-${aura}z`);
     }
   };
 
   for (let i = 0; i < dustBlocks.length; i++) {
     const s = dustBlocks[i];
-    const o = evalOrbit(s, INITIAL_SIM_TIME);
-    pushBlock(o.x, o.y, s.size * o.persp, s.colIdx, o.alpha, s.bStyle);
+    evalOrbitInto(s, INITIAL_SIM_TIME, omPt, sqShift);
+    pushBlock(orbOut.x, orbOut.y, s.size * orbOut.persp, s.colIdx, orbOut.alpha, s.bStyle);
   }
 
   for (let i = 0; i < archItems.length; i++) {
     const it = archItems[i];
-    const o = evalOrbit(it, INITIAL_SIM_TIME);
-    pushBlock(o.x, o.y, it.size * o.persp, it.colIdx, o.alpha, it.bStyle);
+    evalOrbitInto(it, INITIAL_SIM_TIME, omPt, sqShift);
+    pushBlock(orbOut.x, orbOut.y, it.size * orbOut.persp, it.colIdx, orbOut.alpha, it.bStyle);
   }
 
   const paths: string[] = [];
@@ -593,25 +589,62 @@ export function renderInitialGalaxySvg(className = 'poster-artwork poster-artwor
   return `<svg class="${className}" viewBox="0 0 ${LOGICAL_W} ${LOGICAL_H}" width="${LOGICAL_W}" height="${LOGICAL_H}" aria-hidden="true" focusable="false">${paths.join('')}</svg>`;
 }
 
+// Flat typed-array batch buffer for ultra-fast Canvas 2D rendering (zero per-frame GC, ~24 draw calls instead of ~2,500)
+const ALPHA_TIERS = [0.16, 0.36, 0.62, 0.92] as const;
+const TIER_COUNT = 4;
+const COLOR_COUNT = 4;
+const MAIN_BUCKETS = COLOR_COUNT * TIER_COUNT; // 16 buckets: colIdx * 4 + tier
+const BATCH_CAP = 512;
+
+interface RectBatch {
+  data: Float32Array; // [x, y, w, h] * count
+  len: number;
+}
+
+function makeBatch(cap = BATCH_CAP): RectBatch {
+  return { data: new Float32Array(cap * 4), len: 0 };
+}
+
+function pushRect(b: RectBatch, x: number, y: number, w: number, h: number): void {
+  const idx = b.len;
+  if (idx + 4 > b.data.length) return;
+  b.data[idx] = x;
+  b.data[idx + 1] = y;
+  b.data[idx + 2] = w;
+  b.data[idx + 3] = h;
+  b.len = idx + 4;
+}
+
+function alphaTier(a: number): number {
+  return a < 0.26 ? 0 : a < 0.48 ? 1 : a < 0.76 ? 2 : 3;
+}
+
 export function initLpGalaxy(
   canvas: HTMLCanvasElement,
   initialAssembled: boolean,
 ): LpGalaxyController {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }) || canvas.getContext('2d');
   if (!ctx) {
     return { setAssembled: () => {}, destroy: () => {} };
   }
 
   const { archItems, dustBlocks } = getGalaxyModel();
+  const archCount = archItems.length;
 
-  const evalBuf = new Array<{ x: number; y: number; u: number }>(archItems.length);
-  for (let i = 0; i < archItems.length; i++) {
-    evalBuf[i] = { x: 0, y: 0, u: 0 };
-  }
+  // Flat TypedArrays for evaluated arch positions (zero object allocation per frame)
+  const evalX = new Float32Array(archCount);
+  const evalY = new Float32Array(archCount);
+  const evalU = new Float32Array(archCount);
+
+  // Pre-allocated rect batches: eliminates ~2,500 fillStyle/globalAlpha changes per frame
+  const fillBatches: RectBatch[] = Array.from({ length: MAIN_BUCKETS }, () => makeBatch(BATCH_CAP));
+  const shadeBatches: RectBatch[] = Array.from({ length: COLOR_COUNT }, () => makeBatch(256));
+  const wireBatches: RectBatch[] = Array.from({ length: COLOR_COUNT }, () => makeBatch(128));
+  const hiBatch = makeBatch(256);
 
   let curDpr = 0;
   function syncBackingStore(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (dpr === curDpr) return;
     curDpr = dpr;
     canvas.width = Math.round(LOGICAL_W * dpr);
@@ -619,7 +652,7 @@ export function initLpGalaxy(
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function drawVoxelBlock(
+  function queueVoxelBlock(
     x: number,
     y: number,
     size: number,
@@ -627,72 +660,113 @@ export function initLpGalaxy(
     alpha: number,
     bStyle: BlockStyle,
   ): void {
-    if (alpha <= 0.015) return;
-    const g = ctx!;
-    const col = COLORS[colIdx];
-    const shade = SHADE_COLORS[colIdx];
+    if (alpha <= 0.025 || x < -10 || x > LOGICAL_W + 10 || y < -10 || y > LOGICAL_H + 10) return;
 
     const px = Math.round(x * 2) * 0.5;
     const py = Math.round(y * 2) * 0.5;
     const half = size * 0.5;
+    const x0 = px - half;
+    const y0 = py - half;
 
     if (bStyle === 2) {
-      g.globalAlpha = alpha * 0.9;
-      g.strokeStyle = col;
-      g.lineWidth = 1.0;
-      g.strokeRect(px - half, py - half, size, size);
+      pushRect(wireBatches[colIdx], x0, y0, size, size);
       const core = Math.max(1.2, size * 0.28);
-      g.globalAlpha = alpha * 0.54;
-      g.fillStyle = col;
-      g.fillRect(px - core * 0.5, py - core * 0.5, core, core);
+      pushRect(fillBatches[colIdx * TIER_COUNT + alphaTier(alpha * 0.54)], px - core * 0.5, py - core * 0.5, core, core);
       return;
     }
 
     if (bStyle === 1) {
       const aura = size + 3.6;
-      g.globalAlpha = alpha * 0.16;
-      g.fillStyle = col;
-      g.fillRect(px - aura * 0.5, py - aura * 0.5, aura, aura);
+      pushRect(fillBatches[colIdx * TIER_COUNT + 0], px - aura * 0.5, py - aura * 0.5, aura, aura);
 
       if (size >= 3.2) {
         const tick = Math.max(1.2, size * 0.34);
         const gap = half + 1.0;
-        g.globalAlpha = alpha * 0.44;
-        g.fillRect(px - tick * 0.5, py - gap - tick, tick, tick);
-        g.fillRect(px - tick * 0.5, py + gap, tick, tick);
-        g.fillRect(px - gap - tick, py - tick * 0.5, tick, tick);
-        g.fillRect(px + gap, py - tick * 0.5, tick, tick);
+        const tickBatch = fillBatches[colIdx * TIER_COUNT + alphaTier(alpha * 0.44)];
+        pushRect(tickBatch, px - tick * 0.5, py - gap - tick, tick, tick);
+        pushRect(tickBatch, px - tick * 0.5, py + gap, tick, tick);
+        pushRect(tickBatch, px - gap - tick, py - tick * 0.5, tick, tick);
+        pushRect(tickBatch, px + gap, py - tick * 0.5, tick, tick);
       }
 
-      g.globalAlpha = alpha * 0.92;
-      g.fillStyle = shade;
-      g.fillRect(px - half, py - half, size, size);
-      g.globalAlpha = alpha;
-      g.fillStyle = col;
-      g.fillRect(px - half, py - half, size, size * 0.72);
+      pushRect(shadeBatches[colIdx], x0, y0, size, size);
+      pushRect(fillBatches[colIdx * TIER_COUNT + alphaTier(alpha)], x0, y0, size, size * 0.72);
       const hi = Math.max(1.1, size * 0.36);
-      g.globalAlpha = alpha * 0.68;
-      g.fillStyle = '#ffffff';
-      g.fillRect(px - half, py - half, hi, hi);
+      pushRect(hiBatch, x0, y0, hi, hi);
       return;
     }
 
     if (bStyle === 3) {
-      g.globalAlpha = alpha * 0.84;
-      g.fillStyle = shade;
-      g.fillRect(px - half, py - half, size, size);
-      g.globalAlpha = alpha * 0.96;
-      g.fillStyle = col;
-      g.fillRect(px - half, py - half, size, size * 0.62);
-      g.globalAlpha = alpha * 0.36;
-      g.fillStyle = '#ffffff';
-      g.fillRect(px - half, py - half, size * 0.48, Math.max(0.9, size * 0.3));
+      pushRect(shadeBatches[colIdx], x0, y0, size, size);
+      pushRect(fillBatches[colIdx * TIER_COUNT + alphaTier(alpha * 0.96)], x0, y0, size, size * 0.62);
+      pushRect(hiBatch, x0, y0, size * 0.48, Math.max(0.9, size * 0.3));
       return;
     }
 
-    g.globalAlpha = alpha;
-    g.fillStyle = col;
-    g.fillRect(px - half, py - half, size, size);
+    pushRect(fillBatches[colIdx * TIER_COUNT + alphaTier(alpha)], x0, y0, size, size);
+  }
+
+  function flushVoxelBatches(g: CanvasRenderingContext2D): void {
+    // 1. Shade bases (at most 4 state changes)
+    g.globalAlpha = 0.84;
+    for (let c = 0; c < COLOR_COUNT; c++) {
+      const b = shadeBatches[c];
+      if (b.len === 0) continue;
+      g.fillStyle = SHADE_COLORS[c];
+      const d = b.data;
+      g.beginPath();
+      for (let i = 0; i < b.len; i += 4) {
+        g.rect(d[i], d[i + 1], d[i + 2], d[i + 3]);
+      }
+      g.fill();
+      b.len = 0;
+    }
+
+    // 2. Primary colored fills grouped by color x opacity tier (at most 16 calls)
+    for (let c = 0; c < COLOR_COUNT; c++) {
+      g.fillStyle = COLORS[c];
+      for (let tier = 0; tier < TIER_COUNT; tier++) {
+        const b = fillBatches[c * TIER_COUNT + tier];
+        if (b.len === 0) continue;
+        g.globalAlpha = ALPHA_TIERS[tier];
+        const d = b.data;
+        g.beginPath();
+        for (let i = 0; i < b.len; i += 4) {
+          g.rect(d[i], d[i + 1], d[i + 2], d[i + 3]);
+        }
+        g.fill();
+        b.len = 0;
+      }
+    }
+
+    // 3. Wireframe hollow voxels (at most 4 calls)
+    g.globalAlpha = 0.78;
+    g.lineWidth = 1.0;
+    for (let c = 0; c < COLOR_COUNT; c++) {
+      const b = wireBatches[c];
+      if (b.len === 0) continue;
+      g.strokeStyle = COLORS[c];
+      const d = b.data;
+      g.beginPath();
+      for (let i = 0; i < b.len; i += 4) {
+        g.rect(d[i], d[i + 1], d[i + 2], d[i + 3]);
+      }
+      g.stroke();
+      b.len = 0;
+    }
+
+    // 4. Specular highlights (1 call)
+    if (hiBatch.len > 0) {
+      g.fillStyle = '#ffffff';
+      g.globalAlpha = 0.5;
+      const d = hiBatch.data;
+      g.beginPath();
+      for (let i = 0; i < hiBatch.len; i += 4) {
+        g.rect(d[i], d[i + 1], d[i + 2], d[i + 3]);
+      }
+      g.fill();
+      hiBatch.len = 0;
+    }
   }
 
   function renderFrame(t: number, masterT: number): void {
@@ -700,26 +774,26 @@ export function initLpGalaxy(
     const g = ctx!;
     g.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
+    const omPt = OMEGA_P * t;
+    const sqShift = omPt * 0.35;
+
     if (masterT < 0.78) {
-      g.save();
       for (let i = 0; i < dustBlocks.length; i++) {
         const s = dustBlocks[i];
         const fadeU = clamp((masterT - s.fadeStart) / s.fadeSpan, 0, 1);
         const vis = 1 - easeOutCubic(fadeU);
-        if (vis <= 0.01) continue;
+        if (vis <= 0.015) continue;
 
-        const o = evalOrbit(s, t);
+        evalOrbitInto(s, t, omPt, sqShift);
         const pull = easeInOutCubic(fadeU) * 0.22;
-        const x = o.x + (CX - o.x) * pull;
-        const y = o.y + (CY - o.y) * pull;
-        const sz = s.size * o.persp * (0.76 + 0.24 * vis);
-        drawVoxelBlock(x, y, sz, s.colIdx, o.alpha * vis, s.bStyle);
+        const x = orbOut.x + (CX - orbOut.x) * pull;
+        const y = orbOut.y + (CY - orbOut.y) * pull;
+        const sz = s.size * orbOut.persp * (0.76 + 0.24 * vis);
+        queueVoxelBlock(x, y, sz, s.colIdx, orbOut.alpha * vis, s.bStyle);
       }
-      g.restore();
     }
 
-    g.save();
-    for (let i = 0; i < archItems.length; i++) {
+    for (let i = 0; i < archCount; i++) {
       const it = archItems[i];
       const raw = clamp((masterT - it.startT) / it.spanT, 0, 1);
       const u = easeInOutCubic(raw);
@@ -727,44 +801,40 @@ export function initLpGalaxy(
       let y = it.ty;
 
       if (u < 0.999) {
-        const o = evalOrbit(it, t);
+        evalOrbitInto(it, t, omPt, sqShift);
         const inv = 1 - u;
-        const ctrlX = (o.x + it.tx) * 0.5 + o.tx * it.swirlAmp * inv;
-        const ctrlY = (o.y + it.ty) * 0.5 + o.ty * it.swirlAmp * inv;
-        x = inv * inv * o.x + 2 * inv * u * ctrlX + u * u * it.tx;
-        y = inv * inv * o.y + 2 * inv * u * ctrlY + u * u * it.ty;
+        const ctrlX = (orbOut.x + it.tx) * 0.5 + orbOut.tx * it.swirlAmp * inv;
+        const ctrlY = (orbOut.y + it.ty) * 0.5 + orbOut.ty * it.swirlAmp * inv;
+        x = inv * inv * orbOut.x + 2 * inv * u * ctrlX + u * u * it.tx;
+        y = inv * inv * orbOut.y + 2 * inv * u * ctrlY + u * u * it.ty;
         const blockFade = 1 - smoothstep(0.28, 0.74, u);
-        const blockAlpha = o.alpha * blockFade;
-        if (blockAlpha > 0.015) {
-          drawVoxelBlock(x, y, it.size * o.persp, it.colIdx, blockAlpha, it.bStyle);
+        const blockAlpha = orbOut.alpha * blockFade;
+        if (blockAlpha > 0.02) {
+          queueVoxelBlock(x, y, it.size * orbOut.persp, it.colIdx, blockAlpha, it.bStyle);
         }
       }
-      evalBuf[i].x = x;
-      evalBuf[i].y = y;
-      evalBuf[i].u = u;
+      evalX[i] = x;
+      evalY[i] = y;
+      evalU[i] = u;
     }
-    g.restore();
 
+    flushVoxelBatches(g);
+
+    // Architectural wireframe convergence (zero shadowBlur: uses cheap additive amber halo instead)
     if (masterT > 0.04) {
-      g.save();
       g.lineCap = 'square';
       g.lineJoin = 'miter';
-      for (let i = 0; i < archItems.length; i++) {
+      let curDashed = -1;
+      for (let i = 0; i < archCount; i++) {
         const it = archItems[i];
-        const { x, y, u } = evalBuf[i];
+        const u = evalU[i];
         const formT = smoothstep(0.22, 0.96, u);
         if (formT <= 0.005) continue;
 
+        const x = evalX[i];
+        const y = evalY[i];
         const col = COLORS[it.archColIdx];
-        g.globalAlpha = it.opacity * formT;
-
-        if (it.beacon && formT > 0.55) {
-          const glowT = smoothstep(0.55, 1.0, formT);
-          g.shadowColor = 'rgba(245, 158, 11, 0.72)';
-          g.shadowBlur = 7 * glowT;
-        } else {
-          g.shadowBlur = 0;
-        }
+        const alpha = it.opacity * formT;
 
         if (it.kind === 0) {
           const curHalfLen = it.len * 0.5 * (0.1 + 0.9 * easeOutCubic(formT));
@@ -772,42 +842,69 @@ export function initLpGalaxy(
           const dx = Math.cos(curAngle) * curHalfLen;
           const dy = Math.sin(curAngle) * curHalfLen;
 
+          if (it.dashed !== curDashed) {
+            g.setLineDash(it.dashed ? [2, 4] : []);
+            curDashed = it.dashed;
+          }
           g.strokeStyle = col;
           g.lineWidth = it.sw;
-          g.setLineDash(it.dashed ? [2, 4] : []);
+          g.globalAlpha = alpha;
           g.beginPath();
           g.moveTo(x - dx, y - dy);
           g.lineTo(x + dx, y + dy);
           g.stroke();
+
+          if (it.beacon && formT > 0.55) {
+            const glowT = smoothstep(0.55, 1.0, formT);
+            g.globalAlpha = 0.24 * glowT;
+            g.lineWidth = it.sw + 4;
+            g.beginPath();
+            g.moveTo(x - dx, y - dy);
+            g.lineTo(x + dx, y + dy);
+            g.stroke();
+          }
         } else if (it.kind === 1) {
           const sc = 0.25 + 0.75 * easeOutCubic(formT);
           const w = it.rw * sc;
           const h = it.rh * sc;
+          if (curDashed !== 0) {
+            g.setLineDash([]);
+            curDashed = 0;
+          }
           g.strokeStyle = col;
           g.lineWidth = it.sw;
-          g.setLineDash([]);
+          g.globalAlpha = alpha;
           g.strokeRect(x - w / 2, y - h / 2, w, h);
         } else {
           const sc = 0.45 + 0.55 * easeOutCubic(formT);
           const w = it.rw * sc;
           const h = it.rh * sc;
+          if (it.beacon && formT > 0.55) {
+            const glowT = smoothstep(0.55, 1.0, formT);
+            g.fillStyle = col;
+            g.globalAlpha = 0.22 * glowT;
+            g.fillRect(x - w / 2 - 2.5, y - h / 2 - 2.5, w + 5, h + 5);
+          }
           g.fillStyle = col;
+          g.globalAlpha = alpha;
           g.fillRect(x - w / 2, y - h / 2, w, h);
         }
       }
-      g.restore();
+      if (curDashed === 1) g.setLineDash([]);
     }
+    g.globalAlpha = 1;
   }
 
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = reducedMq.matches;
   let targetMorph = reducedMotion || initialAssembled ? 1 : 0;
   let masterT = targetMorph;
-  // Start seamlessly from the exact same orbital phase rendered in the SSR SVG
   let simTime = INITIAL_SIM_TIME;
   let rafId = 0;
   let lastTs = 0;
+  let lastDrawTs = 0;
   let destroyed = false;
+  let isInViewport = true;
 
   function stopLoop(): void {
     if (rafId) {
@@ -815,10 +912,11 @@ export function initLpGalaxy(
       rafId = 0;
     }
     lastTs = 0;
+    lastDrawTs = 0;
   }
 
   function needsLoop(): boolean {
-    if (destroyed || document.hidden || reducedMotion) return false;
+    if (destroyed || document.hidden || reducedMotion || !isInViewport) return false;
     return targetMorph === 0 || Math.abs(masterT - targetMorph) > 0.0005;
   }
 
@@ -826,8 +924,15 @@ export function initLpGalaxy(
     rafId = 0;
     if (!needsLoop()) return;
 
+    const isMorphing = Math.abs(masterT - targetMorph) > 0.0005;
+    if (!isMorphing && lastDrawTs && ts - lastDrawTs < IDLE_FRAME_INTERVAL_MS - 1) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
     const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 1 / 60;
     lastTs = ts;
+    lastDrawTs = ts;
 
     if (masterT < 0.999) {
       simTime += dt;
@@ -856,11 +961,12 @@ export function initLpGalaxy(
     }
     if (!needsLoop()) {
       stopLoop();
-      renderFrame(simTime, masterT);
+      if (isInViewport) renderFrame(simTime, masterT);
       return;
     }
     if (!rafId) {
       lastTs = 0;
+      lastDrawTs = 0;
       rafId = requestAnimationFrame(tick);
     }
   }
@@ -873,9 +979,14 @@ export function initLpGalaxy(
     }
   };
 
+  let resizeRaf = 0;
   const onResize = (): void => {
-    curDpr = 0;
-    renderFrame(simTime, masterT);
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      curDpr = 0;
+      renderFrame(simTime, masterT);
+    });
   };
 
   const onReducedChange = (e: MediaQueryListEvent): void => {
@@ -895,6 +1006,22 @@ export function initLpGalaxy(
     ensureRunning();
   };
 
+  let io: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver(
+      (entries) => {
+        const nextVis = entries.some((e) => e.isIntersecting);
+        if (nextVis !== isInViewport) {
+          isInViewport = nextVis;
+          if (isInViewport) ensureRunning();
+          else stopLoop();
+        }
+      },
+      { rootMargin: '80px' },
+    );
+    io.observe(canvas);
+  }
+
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('beforeprint', onBeforePrint);
@@ -904,6 +1031,8 @@ export function initLpGalaxy(
   renderFrame(simTime, masterT);
   canvas.dataset.ready = 'true';
   canvas.parentElement?.setAttribute('data-canvas-ready', 'true');
+  // Release SSR SVG from DOM once canvas has drawn frame 0
+  canvas.parentElement?.querySelector('.poster-artwork-ssr')?.remove();
   ensureRunning();
 
   return {
@@ -914,6 +1043,8 @@ export function initLpGalaxy(
     destroy(): void {
       destroyed = true;
       stopLoop();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('beforeprint', onBeforePrint);

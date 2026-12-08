@@ -111,7 +111,7 @@
   /* 11. Typography */
   --font-brand: 'JF-Dot-Ayu20-Aramashi', 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
   --font-sans: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-  --font-display: 'Gen Interface JP Display', 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+  --font-display: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 
   --text-page: 1.625rem;      /* 26px */

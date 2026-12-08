@@ -367,7 +367,7 @@ const themeJsonLd = [
         </div>
       </div>
 
-      <div id="theme-archive-list" class="archive-list">
+      <div id="theme-archive-list" class="archive-list" data-total-count={meetings.length}>
         {Array.from(byYear.entries()).map(([year, items]) => (
           <section class="arch-year-section" data-year-section={year}>
             <div class="arch-year-head">
@@ -439,14 +439,15 @@ const themeJsonLd = [
     </section>
   </main>
 
-  <script define:vars={{ totalCount: meetings.length }}>
-    const councilSelect = document.getElementById('theme-council-filter');
-    const statusSelect = document.getElementById('theme-status-filter');
-    const yearSelect = document.getElementById('theme-year-filter');
+  <script>
+    const councilSelect = document.getElementById('theme-council-filter') as HTMLSelectElement | null;
+    const statusSelect = document.getElementById('theme-status-filter') as HTMLSelectElement | null;
+    const yearSelect = document.getElementById('theme-year-filter') as HTMLSelectElement | null;
     const countEl = document.getElementById('theme-match-count');
     const resetBtn = document.getElementById('theme-filter-reset');
     const listRoot = document.getElementById('theme-archive-list');
     const emptyEl = document.getElementById('theme-archive-empty');
+    const totalCount = Number(listRoot?.getAttribute('data-total-count') || '0');
 
     function applyFilter() {
       const council = councilSelect?.value || '';
