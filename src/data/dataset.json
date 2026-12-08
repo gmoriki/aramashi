@@ -2,20 +2,20 @@
   "site": {
     "title": "あらまし",
     "subtitle": "大学関係者のための高等教育政策ログ",
-    "disclaimer": "文部科学省・内閣府・内閣官房・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
+    "disclaimer": "文部科学省・内閣府・内閣官房・デジタル庁・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-08T04:19:19+09:00",
+  "generatedAt": "2026-12-08T09:24:01+09:00",
   "collectedAt": "2026-12-08T04:10:32+09:00",
   "recentUpdates": {
     "collectedAt": "2026-12-08T04:10:32+09:00",
-    "latestEnrichedAt": "2026-12-08T04:19:17+09:00",
+    "latestEnrichedAt": "2026-12-08T09:25:00+09:00",
     "latestEnrichedDate": "2026-12-08",
-    "latestMeetingDate": "2026-12-04",
+    "latestMeetingDate": "2026-12-07",
     "coverage": {
       "year": "2026",
-      "total": 158,
-      "detailed": 52,
-      "pct": 32.9
+      "total": 160,
+      "detailed": 54,
+      "pct": 33.8
     },
     "daily14": [
       {
@@ -92,8 +92,8 @@
       },
       {
         "date": "2026-12-07",
-        "meetingCount": 0,
-        "detailedCount": 0,
+        "meetingCount": 1,
+        "detailedCount": 1,
         "basicCount": 0
       },
       {
@@ -106,8 +106,26 @@
     "days": [
       {
         "date": "2026-12-08",
-        "count": 10,
+        "count": 12,
         "items": [
+          {
+            "id": "ai-digital-kaikaku-2",
+            "kind": "summary",
+            "councilName": "デジタル庁 AI・デジタル改革推進会議",
+            "heading": "AI・デジタル改革推進会議 第2回（2026-12-07）",
+            "date": "2026-12-07",
+            "headline": "AX社会実装加速化プラン決定、大学の実践的AI教育5割目標を明記",
+            "enrichedAt": "2026-12-08T09:25:00+09:00"
+          },
+          {
+            "id": "ai-digital-kaikaku-1",
+            "kind": "summary",
+            "councilName": "デジタル庁 AI・デジタル改革推進会議",
+            "heading": "AI・デジタル改革推進会議 第1回（2026-10-22）",
+            "date": "2026-10-22",
+            "headline": "旧デジタル行財会議を改組し発足、AX論点と人材・制度整備を議論",
+            "enrichedAt": "2026-12-08T09:25:00+09:00"
+          },
           {
             "id": "kyoin-yosei-162",
             "kind": "summary",
@@ -398,6 +416,14 @@
     ],
     "recentMeetings": [
       {
+        "id": "ai-digital-kaikaku-2",
+        "councilName": "デジタル庁 AI・デジタル改革推進会議",
+        "heading": "AI・デジタル改革推進会議 第2回（2026-12-07）",
+        "date": "2026-12-07",
+        "headline": "AX社会実装加速化プラン決定、大学の実践的AI教育5割目標を明記",
+        "hasDetailedSummary": true
+      },
+      {
         "id": "diet-shu-56561",
         "councilName": "国会 文科・文教委員会",
         "heading": "衆議院 文部科学委員会（2026年12月4日・一般質疑）",
@@ -452,28 +478,20 @@
         "date": "2026-11-24",
         "headline": "大学病院の機能構造・法人形態・基幹教員数と医師処遇速報を審議",
         "hasDetailedSummary": true
-      },
-      {
-        "id": "chukyo-kihonkeikaku-2",
-        "councilName": "教育振興基本計画部会",
-        "heading": "第2回【開催日時:令和8年11月24日(火曜日)13時00分~15時30分】",
-        "date": "2026-11-24",
-        "headline": "2040年以降の社会像を聴取、AI共生と18歳中心主義の転換へ",
-        "hasDetailedSummary": true
       }
     ]
   },
   "stats": {
-    "meetingCount": 2376,
-    "detailedCount": 55,
-    "pendingMinutesCount": 21,
+    "meetingCount": 2378,
+    "detailedCount": 57,
+    "pendingMinutesCount": 22,
     "materialsOnlyCount": 39,
-    "publishedMinutesCount": 2314,
+    "publishedMinutesCount": 2315,
     "scheduledCount": 2,
-    "councilCount": 49,
-    "documentCount": 12836,
+    "councilCount": 50,
+    "documentCount": 12864,
     "minDate": "2001-02-01",
-    "maxDate": "2026-12-04",
+    "maxDate": "2026-12-07",
     "years": [
       "2026",
       "2025",
@@ -577,13 +595,14 @@
     },
     {
       "id": "cabinet",
-      "parent": "内閣府・内閣官房・財務省",
+      "parent": "内閣府・内閣官房・デジタル庁・財務省",
       "name": "他府省・内閣",
-      "description": "文部科学省の外側で大学の予算・研究ファンド・教育DXを動かす上位会議（内閣府CSTI本会議、内閣官房 教育未来創造会議・デジタル行財政改革会議、財務省 財政制度等審議会 財政制度分科会）。",
+      "description": "文部科学省の外側で大学の予算・研究ファンド・教育DX・AX人材育成を動かす上位会議（内閣府CSTI本会議、内閣官房 教育未来創造会議・旧デジタル行財政改革会議、デジタル庁 AI・デジタル改革推進会議、財務省 財政制度等審議会 財政制度分科会）。",
       "officialUrl": "https://www8.cao.go.jp/cstp/giji.html",
       "councilIds": [
         "csti-plenary",
         "kyouiku-mirai",
+        "ai-digital-kaikaku",
         "digital-gyozai",
         "zaisei-shingi"
       ]
@@ -1400,6 +1419,23 @@
       "latestSession": 6
     },
     {
+      "id": "ai-digital-kaikaku",
+      "groupId": "cabinet",
+      "role": "デジタル庁",
+      "shortLabel": "AIデジタル改革",
+      "name": "デジタル庁 AI・デジタル改革推進会議",
+      "fullName": "デジタル庁 AI・デジタル改革推進会議",
+      "indexUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "gijiListUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "category": "デジタル庁・AX／教育DX",
+      "summary": "旧デジタル行財政改革会議の廃止に伴い2026年10月に設置された政府横断会議。AX社会実装・規制見直しの一環として、大学等での実践的AI教育やAX実装人材育成・リスキリング方針を策定",
+      "meetingCount": 2,
+      "pendingCount": 1,
+      "latestDate": "2026-12-07",
+      "earliestDate": "2026-10-22",
+      "latestSession": 2
+    },
+    {
       "id": "digital-gyozai",
       "groupId": "cabinet",
       "role": "内閣官房",
@@ -1409,7 +1445,7 @@
       "indexUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
       "gijiListUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
       "category": "内閣官房・教育DX",
-      "summary": "教育DX・AI利活用・データ連携・学校／大学行政のデジタル改革を横断推進",
+      "summary": "教育DX・AI利活用・データ連携・学校／大学行政のデジタル改革を横断推進（2026年10月廃止、検討事項はデジタル庁 AI・デジタル改革推進会議へ引き継ぎ）",
       "meetingCount": 13,
       "pendingCount": 0,
       "latestDate": "2026-07-07",
@@ -1783,6 +1819,7 @@
         "label": "第5期中期目標期間 開始（令和10年度）"
       },
       "meetingIds": [
+        "ai-digital-kaikaku-2",
         "shigaku-kyosai-11",
         "daigaku-byoin-2",
         "zaisei-shingi-20261120",
@@ -2143,8 +2180,8 @@
         "kokuritsu-bunkakai-1",
         "gakujutsu-bunkakai-11"
       ],
-      "meetingCount": 359,
-      "latestDate": "2026-12-03",
+      "meetingCount": 360,
+      "latestDate": "2026-12-07",
       "earliestDate": "2003-10-02"
     },
     {
@@ -2602,10 +2639,12 @@
         "label": "生成AIガイドライン改定・次期学習指導要領へ接続"
       },
       "meetingIds": [
+        "ai-digital-kaikaku-2",
         "gakujutsu-bunkakai-99",
         "chukyo-kihonkeikaku-2",
         "diet-san-9291",
         "kyoin-yosei-164",
+        "ai-digital-kaikaku-1",
         "chukyo-soukai-145",
         "chukyo-kihonkeikaku-1",
         "digital-kiban-11",
@@ -2676,8 +2715,8 @@
         "digital-jinzai-2",
         "digital-jinzai-1"
       ],
-      "meetingCount": 73,
-      "latestDate": "2026-11-30",
+      "meetingCount": 75,
+      "latestDate": "2026-12-07",
       "earliestDate": "2022-09-29"
     },
     {
@@ -3554,7 +3593,7 @@
     }
   ],
   "coverage": {
-    "policySummary": "文部科学省の高等教育・大学研究・法人経営に関わる公式親一覧（10系統）を日次照合して大学横断の現役会議を収録し、加えて内閣府CSTI・内閣官房・財務省財政審の主要4会議、国会会議録検索システムAPI（2001年〜）、および国立国会図書館WARP過去アーカイブを統合しています。特定専門職・非公開審査・初等中等／大型物理施設案件は理由付き除外リストで明示管理し、未分類の新設会議が出た場合は自動警告します。",
+    "policySummary": "文部科学省の高等教育・大学研究・法人経営に関わる公式親一覧（10系統）を日次照合して大学横断の現役会議を収録し、加えて内閣府CSTI・内閣官房・デジタル庁・財務省財政審の主要5会議、国会会議録検索システムAPI（2001年〜）、および国立国会図書館WARP過去アーカイブを統合しています。特定専門職・非公開審査・初等中等／大型物理施設案件は理由付き除外リストで明示管理し、未分類の新設会議が出た場合は自動警告します。",
     "parentIndexes": [
       {
         "id": "chukyo0",
@@ -3669,6 +3708,186 @@
     ]
   },
   "meetings": [
+    {
+      "id": "ai-digital-kaikaku-2",
+      "councilId": "ai-digital-kaikaku",
+      "councilName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilFullName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilCategory": "デジタル庁・AX／教育DX",
+      "sessionNumber": 2,
+      "termLabel": null,
+      "date": "2026-12-07",
+      "heading": "AI・デジタル改革推進会議 第2回（2026-12-07）",
+      "headline": "AX社会実装加速化プラン決定、大学の実践的AI教育5割目標を明記",
+      "hasDetailedSummary": true,
+      "enrichedAt": "2026-12-08T09:25:00+09:00",
+      "summaryStale": false,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "「AI・デジタル改革中間整理」「AI・デジタル改革原則」「『人』のみを前提とした規制・制度に係るAI時代の基本的な考え方」「AX社会実装加速化プラン」の4文書が決定された。",
+        "高等教育段階では、外部講座の受講の単位化などを通じた実践的AI教育の推進、数理・データサイエンス・AI教育プログラム認定大学等のうち実践的AI教育を行う大学の割合を2033年に50%とする目標、2030年度までのAX実装人材育成モデル構築が掲げられた。",
+        "あわせて、成長分野転換基金の継続公募（大学全体の理工農・デジタル・保健系定員5割目標）、大学・専門学校等での産学官連携リ・スキリング人口の拡大（10万人→60万人、2030年まで）、初等中等教育の生成AIガイドラインR8年度内改定も工程表に位置づけられた。",
+        "制度面では、「人」のみを前提とした規制業務を類型分解してAI補助・代替可否を整理する取組方針を2027年3月までに策定し、AIエージェントの責任分界に関する民法等課題を2027年6月までに整理するスケジュールが示された。"
+      ],
+      "phase": "中間まとめ・素案",
+      "departments": [
+        "教務",
+        "情報・AI",
+        "FD・SD",
+        "法人・経営"
+      ],
+      "themes": [
+        "ax-generative-ai",
+        "university-finance"
+      ],
+      "agenda": [
+        "AI・デジタル改革中間整理(案)について"
+      ],
+      "minutesStatus": "pending",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.digital.go.jp/councils/ai_digital/030f4a66-ed3d-44f6-88db-4108b394e5cd",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "sourceArchive": null,
+      "diffFromPrevious": {
+        "hasDiff": true,
+        "previousRef": "第1回（2026-10-22）",
+        "points": [
+          "前回の5論点提示から前進し、中間整理・改革原則・「人」前提規制の基本的な考え方・AX社会実装加速化プランの4文書が正式決定された。",
+          "教育・人材育成分野で大学に直結する数値目標と工程表が具体化された（実践的AI教育実施大学50%［2033年］、AX実装人材育成モデル［〜2030年度］、大学等リ・スキリング60万人［2030年］、理工農・デジタル・保健系定員5割）。",
+          "規制・法制度見直しの期限が明記され、業務主体・手法規制の取組方針を2027年3月まで、AIエージェントの責任課題整理を2027年6月まで、AI法見直しの方向性とりまとめを2027年1月頃までに行う予定が示された。"
+        ]
+      },
+      "actionItems": [
+        {
+          "dept": "教務",
+          "action": "外部講座の単位化や数理・DS・AI認定プログラムの実践的AI教育化（2033年50%目標）に向け、学内のカリキュラム・単位認定設計を確認する",
+          "deadline": "2027年度〜"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "成長分野転換基金の継続公募や大学等リ・スキリング60万人目標を踏まえ、学部改組・リカレント教育事業の計画と照合する",
+          "deadline": "次期計画検討時"
+        },
+        {
+          "dept": "情報・AI",
+          "action": "「AI・デジタル改革原則」およびAI法見直し（2027年1月頃とりまとめ予定）の動向を踏まえ、学内のAIガバナンスと責任分界を点検する",
+          "deadline": "2027年春"
+        }
+      ],
+      "documents": [
+        {
+          "title": "【決定事項】AI・デジタル改革中間整理",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/1ad561b4/20261207_meeting_ai-digital_decision-doc_01.pdf",
+          "size": "1,456KB",
+          "note": "2030年AX具体像、規制・AI法見直しの期限、大学・高専・リ・スキリングを含む全体方針の総括。"
+        },
+        {
+          "title": "【決定事項】AI・デジタル改革原則",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/facaca37/20261207_meeting_ai-digital_decision-doc_02.pdf",
+          "size": "663KB",
+          "note": "AI時代の規制・制度見直しの共通原則。"
+        },
+        {
+          "title": "【決定事項】「人」のみを前提とした規制・制度に係るAI時代の基本的な考え方",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/a54ba97a/20261207_meeting_ai-digital_decision-doc_03.pdf",
+          "size": "336KB",
+          "note": "規制業務を文書作成・判断評価・証明監査・助言指導等に分解し、AI補助・代替の許容範囲を整理する枠組み。"
+        },
+        {
+          "title": "【決定事項】AX社会実装加速化プラン",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/74fe14fd/20261207_meeting_ai-digital_decision-doc_04.pdf",
+          "size": "4,419KB",
+          "note": "教育・人材育成分野の大学KPI（実践的AI教育50%、AX実装人材育成モデル、リ・スキリング60万人、成長分野転換基金）と工程表を収録。"
+        },
+        {
+          "title": "議事次第",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/2ef80e22/20261207_meeting_ai-digital_minutes.pdf",
+          "size": "184KB",
+          "note": ""
+        },
+        {
+          "title": "資料1 古川大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/5dc0afb4/20261207_meeting_ai-digital_docs_01.pdf",
+          "size": "1,904KB",
+          "note": ""
+        },
+        {
+          "title": "資料2 内閣府特命担当大臣(規制改革)提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/90abb002/20261207_meeting_ai-digital_docs_02.pdf",
+          "size": "913KB",
+          "note": ""
+        },
+        {
+          "title": "資料3 AX社会実装担当大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/18848f81/20261207_meeting_ai-digital_docs_03.pdf",
+          "size": "2,777KB",
+          "note": ""
+        },
+        {
+          "title": "資料4 北野構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/617cf5db/20261207_meeting_ai-digital_docs_04.pdf",
+          "size": "2,483KB",
+          "note": ""
+        },
+        {
+          "title": "資料5 宍戸構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/5d3149c6/20261207_meeting_ai-digital_docs_05.pdf",
+          "size": "362KB",
+          "note": ""
+        },
+        {
+          "title": "資料6 丸山構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/74413b73/20261207_meeting_ai-digital_docs_06.pdf",
+          "size": "556KB",
+          "note": ""
+        },
+        {
+          "title": "資料7 村岡構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/0aec1b7e/20261207_meeting_ai-digital_docs_07.pdf",
+          "size": "301KB",
+          "note": ""
+        },
+        {
+          "title": "資料8 山口構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/13c46c39/20261207_meeting_ai-digital_docs_08.pdf",
+          "size": "429KB",
+          "note": ""
+        },
+        {
+          "title": "資料9 吉永構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/11312930/20261207_meeting_ai-digital_docs_09.pdf",
+          "size": "460KB",
+          "note": ""
+        },
+        {
+          "title": "資料10 AI・デジタル改革原則(案)及び「人」のみを前提とした規制・制度に係るAI時代の基本的な考え方(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/8d06d662/20261207_meeting_ai-digital_docs_10.pdf",
+          "size": "746KB",
+          "note": ""
+        },
+        {
+          "title": "資料11 AX社会実装加速化プラン(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/7b467b9e/20261207_meeting_ai-digital_docs_11.pdf",
+          "size": "4,484KB",
+          "note": ""
+        },
+        {
+          "title": "資料12 AI・デジタル改革中間整理(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/8ac34d2b/20261207_meeting_ai-digital_docs_12.pdf",
+          "size": "1,453KB",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
     {
       "id": "diet-shu-56561",
       "councilId": "diet-mext",
@@ -5734,6 +5953,144 @@
       ],
       "referenceLinks": [],
       "minutesHighlights": []
+    },
+    {
+      "id": "ai-digital-kaikaku-1",
+      "councilId": "ai-digital-kaikaku",
+      "councilName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilFullName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilCategory": "デジタル庁・AX／教育DX",
+      "sessionNumber": 1,
+      "termLabel": null,
+      "date": "2026-10-22",
+      "heading": "AI・デジタル改革推進会議 第1回（2026-10-22）",
+      "headline": "旧デジタル行財会議を改組し発足、AX論点と人材・制度整備を議論",
+      "hasDetailedSummary": true,
+      "enrichedAt": "2026-12-08T09:25:00+09:00",
+      "summaryStale": false,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "2026年10月20日閣議決定により「デジタル行財政改革会議」が廃止・発展改組され、その検討事項を引き継ぐ政府横断会議として「AI・デジタル改革推進会議」が発足した（文部科学大臣や大学有識者も参画）。",
+        "古川大臣より5つの論点（AXの具体像、AI・デジタル改革原則に基づく規制・制度整備、AX社会実装の加速、AIガバナンス強化、データ・自治体のAI-Ready化およびAI・デジタル人材の確保・育成）が提示され、年内の中間整理・アクションプラン策定方針が示された。",
+        "大学・高等教育の観点では、「人」による行為を前提とした資格・規制の横断整理やAIエージェントの安全管理（認証・権限管理・評価・監査ログ等）、AI・デジタル人材育成の方向性が政府の上流論点として位置づけられた。"
+      ],
+      "phase": "論点整理・検討",
+      "departments": [
+        "情報・AI",
+        "教務",
+        "研究支援",
+        "法人・経営"
+      ],
+      "themes": [
+        "ax-generative-ai"
+      ],
+      "agenda": [
+        "AI・デジタル改革推進会議の運営について",
+        "AI・デジタル改革推進会議における論点(案)について"
+      ],
+      "minutesStatus": "published",
+      "minutesDetectedAt": null,
+      "minutesType": "議事録",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.digital.go.jp/councils/ai_digital/1f3aa34a-786d-4b56-99a4-469f8f933f1c",
+      "minutesUrl": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/a66e99d7/20261022_meeting_ai-digital_minutes.pdf",
+      "sourceIndexUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "sourceArchive": null,
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [
+        {
+          "dept": "情報・AI",
+          "action": "論点4で示されたAIエージェント安全管理（認証・権限管理・ガードレール・監査ログ等）の観点を、学内AI活用ルール点検の参照軸にする",
+          "deadline": "随時"
+        },
+        {
+          "dept": "法人・経営",
+          "action": "旧デジタル行財政改革会議の検討事項が本会議へ引き継がれたことを踏まえ、年内に示される中間整理とアクションプランを注視する",
+          "deadline": "2026年内"
+        }
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/e2ff8c6e/20261022_meeting_ai-digital_agenda.pdf",
+          "size": "117KB",
+          "note": ""
+        },
+        {
+          "title": "資料1 AI・デジタル改革推進会議の開催について",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4aa6bf18/20261022_meeting_ai-digital_docs_01.pdf",
+          "size": "280KB",
+          "note": "設置根拠（2026年10月20日閣議決定）。附則で旧デジタル行財政改革会議の廃止と検討事項の引き継ぎを明記。"
+        },
+        {
+          "title": "資料2 AI・デジタル改革推進会議構成員の指名について",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/2e9f2036/20261022_meeting_ai-digital_docs_02.pdf",
+          "size": "262KB",
+          "note": ""
+        },
+        {
+          "title": "資料3 AI・デジタル改革推進会議 運営要領",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/567c110a/20261022_meeting_ai-digital_docs_03.pdf",
+          "size": "255KB",
+          "note": ""
+        },
+        {
+          "title": "資料4 AI・デジタル改革推進会議における論点(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4296e96c/20261022_meeting_ai-digital_docs_04.pdf",
+          "size": "1,274KB",
+          "note": "AX具体像・規制原則・社会実装・AIガバナンス・人材育成の5論点と全体スケジュールを整理。"
+        },
+        {
+          "title": "資料5 AX社会実装担当大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/219e3cce/20261022_meeting_ai-digital_docs_05.pdf",
+          "size": "1,315KB",
+          "note": ""
+        },
+        {
+          "title": "資料6 内閣府特命担当大臣(規制改革)提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/cef866e4/20261022_meeting_ai-digital_docs_06.pdf",
+          "size": "805KB",
+          "note": ""
+        },
+        {
+          "title": "資料7 宍戸構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/5c637a28/20261022_meeting_ai-digital_docs_07.pdf",
+          "size": "335KB",
+          "note": ""
+        },
+        {
+          "title": "資料8 松尾構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/891c138e/20261022_meeting_ai-digital_docs_08.pdf",
+          "size": "301KB",
+          "note": "2030年に目指すAX社会の姿として、教育・行政等での個別対応や継続的な学習・リテラシー向上を提示。"
+        },
+        {
+          "title": "資料9 丸山構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/249dab72/20261022_meeting_ai-digital_docs_09.pdf",
+          "size": "665KB",
+          "note": "AIエージェントによる行為の帰属や責任分界など、人を想定してきた現行法制度の課題を整理。"
+        },
+        {
+          "title": "資料10 吉永構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/db9e98f4/20261022_meeting_ai-digital_docs_10.pdf",
+          "size": "410KB",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": [
+        "中室構成員は、国から地方自治体への通知・通達等の行政情報をAI-Readyかつ検索・照合容易な形で整備する重要性を指摘した。",
+        "松尾構成員は、2030年に目指す姿として教育・行政・医療等での一人一人に応じたサービス展開と継続的な学習・リテラシー向上の必要性を述べた。",
+        "丸山構成員は、AIエージェントによる行為の帰属や責任分界について、現行法の解釈論とシステム設計の両面から迅速に整理すべきと指摘した。"
+      ]
     },
     {
       "id": "shitsu-hosho-12",

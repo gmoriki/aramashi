@@ -1,0 +1,66 @@
+{
+  "headline": "旧デジタル行財会議を改組し発足、AX論点と人材・制度整備を議論",
+  "summary": [
+    "2026年10月20日閣議決定により「デジタル行財政改革会議」が廃止・発展改組され、その検討事項を引き継ぐ政府横断会議として「AI・デジタル改革推進会議」が発足した（文部科学大臣や大学有識者も参画）。",
+    "古川大臣より5つの論点（AXの具体像、AI・デジタル改革原則に基づく規制・制度整備、AX社会実装の加速、AIガバナンス強化、データ・自治体のAI-Ready化およびAI・デジタル人材の確保・育成）が提示され、年内の中間整理・アクションプラン策定方針が示された。",
+    "大学・高等教育の観点では、「人」による行為を前提とした資格・規制の横断整理やAIエージェントの安全管理（認証・権限管理・評価・監査ログ等）、AI・デジタル人材育成の方向性が政府の上流論点として位置づけられた。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "情報・AI",
+    "教務",
+    "研究支援",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "actionItems": [
+    {
+      "dept": "情報・AI",
+      "action": "論点4で示されたAIエージェント安全管理（認証・権限管理・ガードレール・監査ログ等）の観点を、学内AI活用ルール点検の参照軸にする",
+      "deadline": "随時"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "旧デジタル行財政改革会議の検討事項が本会議へ引き継がれたことを踏まえ、年内に示される中間整理とアクションプランを注視する",
+      "deadline": "2026年内"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "資料1 AI・デジタル改革推進会議の開催について",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4aa6bf18/20261022_meeting_ai-digital_docs_01.pdf",
+      "note": "設置根拠（2026年10月20日閣議決定）。附則で旧デジタル行財政改革会議の廃止と検討事項の引き継ぎを明記。"
+    },
+    {
+      "title": "資料4 AI・デジタル改革推進会議における論点(案)",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4296e96c/20261022_meeting_ai-digital_docs_04.pdf",
+      "note": "AX具体像・規制原則・社会実装・AIガバナンス・人材育成の5論点と全体スケジュールを整理。"
+    },
+    {
+      "title": "資料8 松尾構成員提出資料",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/891c138e/20261022_meeting_ai-digital_docs_08.pdf",
+      "note": "2030年に目指すAX社会の姿として、教育・行政等での個別対応や継続的な学習・リテラシー向上を提示。"
+    },
+    {
+      "title": "資料9 丸山構成員提出資料",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/249dab72/20261022_meeting_ai-digital_docs_09.pdf",
+      "note": "AIエージェントによる行為の帰属や責任分界など、人を想定してきた現行法制度の課題を整理。"
+    }
+  ],
+  "minutesHighlights": [
+    "中室構成員は、国から地方自治体への通知・通達等の行政情報をAI-Readyかつ検索・照合容易な形で整備する重要性を指摘した。",
+    "松尾構成員は、2030年に目指す姿として教育・行政・医療等での一人一人に応じたサービス展開と継続的な学習・リテラシー向上の必要性を述べた。",
+    "丸山構成員は、AIエージェントによる行為の帰属や責任分界について、現行法の解釈論とシステム設計の両面から迅速に整理すべきと指摘した。"
+  ],
+  "id": "ai-digital-kaikaku-1",
+  "enrichedAt": "2026-12-08T09:25:00+09:00",
+  "model": "primary-source-curated",
+  "backend": "manual"
+}

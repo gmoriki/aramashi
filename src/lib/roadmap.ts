@@ -108,6 +108,7 @@ const COUNCIL_SHORT_CUE: Record<string, string> = {
   'jinzai-ikusei': '人材育成',
   'csti-plenary': 'CSTI本会',
   'kyouiku-mirai': '教育未来',
+  'ai-digital-kaikaku': 'AIデジタル',
   'digital-gyozai': 'デジタル行財',
   'zaisei-shingi': '財政審',
   'diet-mext': '国会',

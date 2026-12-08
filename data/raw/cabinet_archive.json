@@ -1,9 +1,116 @@
 {
-  "collectedAt": "2026-12-08T04:10:42+09:00",
-  "source": "cabinet-cao-cas-mof",
-  "count": 83,
-  "span": "2019-04-18..2026-11-20",
+  "collectedAt": "2026-12-08T09:22:50+09:00",
+  "source": "cabinet-cao-cas-digital-mof",
+  "count": 85,
+  "span": "2019-04-18..2026-12-07",
   "meetings": [
+    {
+      "id": "ai-digital-kaikaku-2",
+      "councilId": "ai-digital-kaikaku",
+      "councilName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilFullName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilCategory": "デジタル庁・AX／教育DX",
+      "sessionNumber": 2,
+      "heading": "AI・デジタル改革推進会議 第2回（2026-12-07）",
+      "date": "2026-12-07",
+      "agenda": [
+        "AI・デジタル改革中間整理(案)について"
+      ],
+      "documents": [
+        {
+          "title": "【決定事項】AI・デジタル改革中間整理",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/1ad561b4/20261207_meeting_ai-digital_decision-doc_01.pdf",
+          "size": "1,456KB"
+        },
+        {
+          "title": "【決定事項】AI・デジタル改革原則",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/facaca37/20261207_meeting_ai-digital_decision-doc_02.pdf",
+          "size": "663KB"
+        },
+        {
+          "title": "【決定事項】「人」のみを前提とした規制・制度に係るAI時代の基本的な考え方",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/a54ba97a/20261207_meeting_ai-digital_decision-doc_03.pdf",
+          "size": "336KB"
+        },
+        {
+          "title": "【決定事項】AX社会実装加速化プラン",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/74fe14fd/20261207_meeting_ai-digital_decision-doc_04.pdf",
+          "size": "4,419KB"
+        },
+        {
+          "title": "議事次第",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/2ef80e22/20261207_meeting_ai-digital_minutes.pdf",
+          "size": "184KB"
+        },
+        {
+          "title": "資料1 古川大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/5dc0afb4/20261207_meeting_ai-digital_docs_01.pdf",
+          "size": "1,904KB"
+        },
+        {
+          "title": "資料2 内閣府特命担当大臣(規制改革)提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/90abb002/20261207_meeting_ai-digital_docs_02.pdf",
+          "size": "913KB"
+        },
+        {
+          "title": "資料3 AX社会実装担当大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/18848f81/20261207_meeting_ai-digital_docs_03.pdf",
+          "size": "2,777KB"
+        },
+        {
+          "title": "資料4 北野構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/617cf5db/20261207_meeting_ai-digital_docs_04.pdf",
+          "size": "2,483KB"
+        },
+        {
+          "title": "資料5 宍戸構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/5d3149c6/20261207_meeting_ai-digital_docs_05.pdf",
+          "size": "362KB"
+        },
+        {
+          "title": "資料6 丸山構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/74413b73/20261207_meeting_ai-digital_docs_06.pdf",
+          "size": "556KB"
+        },
+        {
+          "title": "資料7 村岡構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/0aec1b7e/20261207_meeting_ai-digital_docs_07.pdf",
+          "size": "301KB"
+        },
+        {
+          "title": "資料8 山口構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/13c46c39/20261207_meeting_ai-digital_docs_08.pdf",
+          "size": "429KB"
+        },
+        {
+          "title": "資料9 吉永構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/11312930/20261207_meeting_ai-digital_docs_09.pdf",
+          "size": "460KB"
+        },
+        {
+          "title": "資料10 AI・デジタル改革原則(案)及び「人」のみを前提とした規制・制度に係るAI時代の基本的な考え方(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/8d06d662/20261207_meeting_ai-digital_docs_10.pdf",
+          "size": "746KB"
+        },
+        {
+          "title": "資料11 AX社会実装加速化プラン(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/7b467b9e/20261207_meeting_ai-digital_docs_11.pdf",
+          "size": "4,484KB"
+        },
+        {
+          "title": "資料12 AI・デジタル改革中間整理(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/8ac34d2b/20261207_meeting_ai-digital_docs_12.pdf",
+          "size": "1,453KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.digital.go.jp/councils/ai_digital/030f4a66-ed3d-44f6-88db-4108b394e5cd",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
     {
       "id": "zaisei-shingi-20261120",
       "councilId": "zaisei-shingi",
@@ -64,6 +171,84 @@
       "minutesUrl": null,
       "minutesType": null,
       "minutesStatus": "pending"
+    },
+    {
+      "id": "ai-digital-kaikaku-1",
+      "councilId": "ai-digital-kaikaku",
+      "councilName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilFullName": "デジタル庁 AI・デジタル改革推進会議",
+      "councilCategory": "デジタル庁・AX／教育DX",
+      "sessionNumber": 1,
+      "heading": "AI・デジタル改革推進会議 第1回（2026-10-22）",
+      "date": "2026-10-22",
+      "agenda": [
+        "AI・デジタル改革推進会議の運営について",
+        "AI・デジタル改革推進会議における論点(案)について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/e2ff8c6e/20261022_meeting_ai-digital_agenda.pdf",
+          "size": "117KB"
+        },
+        {
+          "title": "資料1 AI・デジタル改革推進会議の開催について",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4aa6bf18/20261022_meeting_ai-digital_docs_01.pdf",
+          "size": "280KB"
+        },
+        {
+          "title": "資料2 AI・デジタル改革推進会議構成員の指名について",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/2e9f2036/20261022_meeting_ai-digital_docs_02.pdf",
+          "size": "262KB"
+        },
+        {
+          "title": "資料3 AI・デジタル改革推進会議 運営要領",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/567c110a/20261022_meeting_ai-digital_docs_03.pdf",
+          "size": "255KB"
+        },
+        {
+          "title": "資料4 AI・デジタル改革推進会議における論点(案)",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/4296e96c/20261022_meeting_ai-digital_docs_04.pdf",
+          "size": "1,274KB"
+        },
+        {
+          "title": "資料5 AX社会実装担当大臣提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/219e3cce/20261022_meeting_ai-digital_docs_05.pdf",
+          "size": "1,315KB"
+        },
+        {
+          "title": "資料6 内閣府特命担当大臣(規制改革)提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/cef866e4/20261022_meeting_ai-digital_docs_06.pdf",
+          "size": "805KB"
+        },
+        {
+          "title": "資料7 宍戸構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/5c637a28/20261022_meeting_ai-digital_docs_07.pdf",
+          "size": "335KB"
+        },
+        {
+          "title": "資料8 松尾構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/891c138e/20261022_meeting_ai-digital_docs_08.pdf",
+          "size": "301KB"
+        },
+        {
+          "title": "資料9 丸山構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/249dab72/20261022_meeting_ai-digital_docs_09.pdf",
+          "size": "665KB"
+        },
+        {
+          "title": "資料10 吉永構成員提出資料",
+          "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/db9e98f4/20261022_meeting_ai-digital_docs_10.pdf",
+          "size": "410KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.digital.go.jp/councils/ai_digital",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www.digital.go.jp/councils/ai_digital/1f3aa34a-786d-4b56-99a4-469f8f933f1c",
+      "minutesUrl": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/1f3aa34a-786d-4b56-99a4-469f8f933f1c/a66e99d7/20261022_meeting_ai-digital_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
     },
     {
       "id": "csti-plenary-86",

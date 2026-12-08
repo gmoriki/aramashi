@@ -4,14 +4,16 @@
 主要審議会・会議の公開HTMLから開催履歴・公式議題・配付資料PDFリンク・議事録リンクを収集し、
 data/raw/cabinet_archive.json に保存する。
 
-対象（4会議体）:
+対象（5会議体）:
   1. 内閣府 総合科学技術・イノベーション会議（CSTI 本会議）
      https://www8.cao.go.jp/cstp/giji.html（令和5〜8年度＋過去年度WARP）
   2. 内閣官房 教育未来創造会議
      https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html
-  3. 内閣官房 デジタル行財政改革会議
+  3. デジタル庁 AI・デジタル改革推進会議（旧デジタル行財政改革会議の2026年10月後継）
+     https://www.digital.go.jp/councils/ai_digital
+  4. 内閣官房 デジタル行財政改革会議（2026年10月廃止・既存アーカイブ保全）
      https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html
-  4. 財務省 財政制度等審議会 財政制度分科会（文教・科学技術・予算建議関連回）
+  5. 財務省 財政制度等審議会 財政制度分科会（文教・科学技術・予算建議関連回）
      https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html
 """
 
@@ -93,11 +95,17 @@ def normalize_warp_url(url: str) -> str:
 
 def parse_japanese_date(text: str) -> str | None:
     norm = unicodedata.normalize("NFKC", text)
-    m = re.search(r"令和\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
+    m = re.search(
+        r"令和\s*(\d+|元)\s*年(?:\s*[（\(]\s*\d{4}\s*年?\s*[）\)])?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",
+        norm,
+    )
     if m:
         year = 2019 if m.group(1) == "元" else 2018 + int(m.group(1))
         return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
-    m = re.search(r"平成\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
+    m = re.search(
+        r"平成\s*(\d+|元)\s*年(?:\s*[（\(]\s*\d{4}\s*年?\s*[）\)])?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",
+        norm,
+    )
     if m:
         year = 1989 if m.group(1) == "元" else 1988 + int(m.group(1))
         return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
@@ -252,6 +260,12 @@ def collect_csti(cached: dict[str, dict]) -> list[dict]:
     return meetings
 
 
+def preserve_cached_council(cid: str, cached: dict[str, dict]) -> list[dict]:
+    preserved = [m for m in cached.values() if m.get("councilId") == cid]
+    preserved.sort(key=lambda x: (x.get("date") or "", x.get("sessionNumber") or 0), reverse=True)
+    return preserved
+
+
 def collect_cas_table(
     cid: str,
     name: str,
@@ -260,7 +274,16 @@ def collect_cas_table(
     index_url: str,
     cached: dict[str, dict],
 ) -> list[dict]:
-    html = fetch_html(index_url)
+    try:
+        html = fetch_html(index_url)
+    except Exception as exc:
+        preserved = preserve_cached_council(cid, cached)
+        print(
+            f"[cabinet] {cid}: fetch failed ({exc}); preserved {len(preserved)} cached sessions",
+            file=sys.stderr,
+            flush=True,
+        )
+        return preserved
     tables = re.findall(r'<table[^>]*class="[^"]*tbl_giji[^"]*"[^>]*>(.*?)</table>', html, re.S | re.I)
     # 最初の tbl_giji テーブルのみを本会議の開催状況として扱う（ページ下部の別分科会・対話テーブル混入を防止）
     tables = tables[:1]
@@ -333,6 +356,197 @@ def collect_cas_table(
                     "minutesStatus": "published" if minutes_url else "pending",
                 }
             )
+    if not meetings:
+        preserved = preserve_cached_council(cid, cached)
+        if preserved:
+            print(
+                f"[cabinet] {cid}: 0 sessions parsed (page removed or changed); preserved {len(preserved)} cached sessions",
+                flush=True,
+            )
+            return preserved
+    print(f"[cabinet] {cid}: collected {len(meetings)} sessions", flush=True)
+    return meetings
+
+
+def parse_digital_agency_session(page_url: str, body: str) -> tuple[str | None, list[str], list[dict], str | None, str | None]:
+    """デジタル庁の各回会議ページHTMLから (date_iso, agenda, docs, minutes_url, minutes_type) を抽出する。"""
+    plain = normalize_text(re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", "\n", body, flags=re.S | re.I))
+    date_iso = parse_japanese_date(plain)
+
+    agenda: list[str] = []
+    ag_m = re.search(
+        r"<h[2-4][^>]*>\s*議事次第\s*</h[2-4]>(.*?)(?:<h[2-4]|</main>|$)",
+        body,
+        re.S | re.I,
+    )
+    if ag_m:
+        raw_lines = re.sub(r"</?(?:li|ul|ol|p|br|div)[^>]*>", "\n", ag_m.group(1), flags=re.I)
+        raw_lines = normalize_text(re.sub(r"<[^>]+>", "", raw_lines))
+        for ln in raw_lines.splitlines():
+            item = ln.strip()
+            item = re.sub(r"^(?:[（\(]\s*\d+\s*[）\)]|\d+)\s*[\.．、]?\s*", "", item).strip()
+            item = item.rstrip(":：").strip()
+            if not item or item in ("開会", "閉会", "議事", "意見交換"):
+                continue
+            if 2 < len(item) < 140 and item not in agenda:
+                agenda.append(item)
+
+    docs: list[dict] = []
+    seen_urls: set[str] = set()
+    minutes_url: str | None = None
+    minutes_type: str | None = None
+    for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', body, re.S | re.I):
+        full = urllib.parse.urljoin(page_url, href.strip())
+        if full in seen_urls:
+            continue
+        seen_urls.add(full)
+        lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+        size_m = re.search(r"[（\(]\s*(?:PDF(?:形式)?\s*[:：／/]\s*)?([0-9.,]+\s*[KMG]B)\s*[）\)]", lbl, re.I)
+        size = size_m.group(1) if size_m else "PDF"
+        title = re.sub(r"\s*[（\(]\s*PDF[^）\)]*[）\)]\s*", "", lbl, flags=re.I).strip()
+        if not title:
+            title = lbl or Path(urllib.parse.urlparse(full).path).name
+        # デジタル庁の議事次第PDFに `_minutes.pdf` のファイル名が付くことがあるため、URLではなくリンク文言で議事録を判定する
+        if ("議事録" in title or "議事要旨" in title) and "議事次第" not in title:
+            if not minutes_url:
+                minutes_url = full
+                minutes_type = "議事録" if "議事録" in title else "議事要旨"
+            continue
+        docs.append({"title": title, "url": full, "size": size})
+
+    return date_iso, agenda[:8], docs[:30], minutes_url, minutes_type
+
+
+def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
+    cid = "ai-digital-kaikaku"
+    index_url = "https://www.digital.go.jp/councils/ai_digital"
+    try:
+        html = fetch_html(index_url)
+    except Exception as exc:
+        preserved = preserve_cached_council(cid, cached)
+        print(
+            f"[cabinet] {cid}: fetch failed ({exc}); preserved {len(preserved)} cached sessions",
+            file=sys.stderr,
+            flush=True,
+        )
+        return preserved
+
+    # 親ページ「決定事項等」セクションの最終決定版PDFを回次ごとに取得
+    decisions_by_session: dict[int, list[dict]] = {}
+    dec_m = re.search(
+        r"<h[2-4][^>]*>\s*決定事項等\s*</h[2-4]>(.*?)(?:<h[2-4]|</main>|$)",
+        html,
+        re.S | re.I,
+    )
+    if dec_m:
+        for hdr_raw, sub_ul in re.findall(
+            r"<li[^>]*>(.*?)<ul[^>]*>(.*?)</ul>\s*</li>",
+            dec_m.group(1),
+            re.S | re.I,
+        ):
+            hdr_txt = normalize_text(re.sub(r"<[^>]+>", " ", hdr_raw))
+            s_m = re.search(r"第\s*(\d+)\s*回", hdr_txt)
+            if not s_m:
+                continue
+            s_num = int(s_m.group(1))
+            dec_docs: list[dict] = []
+            for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', sub_ul, re.S | re.I):
+                full = urllib.parse.urljoin(index_url, href.strip())
+                lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+                size_m = re.search(r"[（\(]\s*(?:PDF(?:形式)?\s*[:：／/]\s*)?([0-9.,]+\s*[KMG]B)\s*[）\)]", lbl, re.I)
+                size = size_m.group(1) if size_m else "PDF"
+                title = re.sub(r"\s*[（\(]\s*PDF[^）\)]*[）\)]\s*", "", lbl, flags=re.I).strip()
+                dec_docs.append({"title": f"【決定事項】{title}", "url": full, "size": size})
+            if dec_docs:
+                decisions_by_session[s_num] = dec_docs
+
+    # 「開催状況」セクションから各回ページリンクを抽出
+    status_m = re.search(
+        r"<h[2-4][^>]*>\s*開催状況\s*</h[2-4]>(.*?)(?:<h[2-4]|</main>|$)",
+        html,
+        re.S | re.I,
+    )
+    scan_html = status_m.group(1) if status_m else html
+
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+    for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', scan_html, re.S | re.I):
+        if "/councils/ai_digital/" not in href:
+            continue
+        lbl = normalize_text(re.sub(r"<[^>]+>", " ", lbl_raw))
+        m_num = re.search(r"第\s*(\d+)\s*回", lbl)
+        if not m_num:
+            continue
+        session_num = int(m_num.group(1))
+        mid = f"{cid}-{session_num}"
+        if mid in seen_ids:
+            continue
+        seen_ids.add(mid)
+
+        session_url = urllib.parse.urljoin(index_url, href.strip())
+        date_iso = parse_japanese_date(lbl)
+        agenda: list[str] = []
+        docs: list[dict] = []
+        minutes_url: str | None = None
+        minutes_type: str | None = None
+
+        try:
+            session_html = fetch_html(session_url, timeout=18)
+            p_date, agenda, docs, minutes_url, minutes_type = parse_digital_agency_session(session_url, session_html)
+            if not date_iso and p_date:
+                date_iso = p_date
+            time.sleep(0.1)
+        except Exception as exc:
+            prev = cached.get(mid)
+            if prev:
+                date_iso = date_iso or prev.get("date")
+                agenda = prev.get("agenda", [])
+                docs = prev.get("documents", [])
+                minutes_url = prev.get("minutesUrl")
+                minutes_type = prev.get("minutesType")
+            print(f"  [warn] {mid} fetch failed: {exc}", file=sys.stderr)
+
+        if not date_iso:
+            continue
+
+        # 決定事項PDFを先頭へ重複なく付与
+        dec_docs = decisions_by_session.get(session_num, [])
+        if dec_docs:
+            existing_urls = {d["url"] for d in docs}
+            prepend = [d for d in dec_docs if d["url"] not in existing_urls]
+            docs = prepend + docs
+
+        meetings.append(
+            {
+                "id": mid,
+                "councilId": cid,
+                "councilName": "デジタル庁 AI・デジタル改革推進会議",
+                "councilFullName": "デジタル庁 AI・デジタル改革推進会議",
+                "councilCategory": "デジタル庁・AX／教育DX",
+                "sessionNumber": session_num,
+                "heading": f"AI・デジタル改革推進会議 第{session_num}回（{date_iso}）",
+                "date": date_iso,
+                "agenda": agenda,
+                "documents": docs[:30],
+                "sourceIndexUrl": index_url,
+                "sourceArchive": None,
+                "noticeUrl": None,
+                "materialsUrl": session_url,
+                "minutesUrl": minutes_url,
+                "minutesType": minutes_type,
+                "minutesStatus": "published" if minutes_url else "pending",
+            }
+        )
+
+    if not meetings:
+        preserved = preserve_cached_council(cid, cached)
+        if preserved:
+            print(
+                f"[cabinet] {cid}: 0 sessions parsed; preserved {len(preserved)} cached sessions",
+                flush=True,
+            )
+            return preserved
+
     print(f"[cabinet] {cid}: collected {len(meetings)} sessions", flush=True)
     return meetings
 
@@ -469,6 +683,7 @@ def main() -> None:
             cached,
         )
     )
+    all_meetings.extend(collect_digital_ai_reform(cached))
     all_meetings.extend(
         collect_cas_table(
             "digital-gyozai",
@@ -485,7 +700,7 @@ def main() -> None:
     dates = sorted([m["date"] for m in all_meetings if m.get("date")])
     payload = {
         "collectedAt": datetime.now(JST).isoformat(timespec="seconds"),
-        "source": "cabinet-cao-cas-mof",
+        "source": "cabinet-cao-cas-digital-mof",
         "count": len(all_meetings),
         "span": f"{dates[0]}..{dates[-1]}" if dates else "",
         "meetings": all_meetings,

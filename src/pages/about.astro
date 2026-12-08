@@ -64,7 +64,7 @@ const aiQuickEntries = [
 ];
 
 const mcpTools = [
-  { name: 'get_overview', role: '全体統計・全6テーマの現在局面と次回節目・49会議体・直近会議を一括取得' },
+  { name: 'get_overview', role: `全体統計・全6テーマの現在局面と次回節目・${dataset.councils.length}会議体・直近会議を一括取得` },
   { name: 'search_meetings', role: 'キーワード・テーマ・会議体・部署・開催年範囲・出典アーカイブで全会議を横断検索' },
   { name: 'get_meeting_detail', role: '会議IDごとの公式議題・要点・前回変化・議事録指摘・配付資料PDF直リンクを取得' },
   { name: 'get_theme_timeline', role: '政策テーマ別の審議経緯と前回変化の連鎖を時系列で取得' },
@@ -75,7 +75,7 @@ const mcpTools = [
 
 const aiEndpoints = [
   { path: '/mcp', format: 'Streamable HTTP (JSON-RPC 2.0)', desc: 'リモート MCP サーバー本体（読み取り専用・認証不要・CORS許可）', href: '' },
-  { path: '/llms.txt', format: 'Markdown / Text', desc: 'llmstxt.org 準拠の案内インデックス（全エンドポイント・6テーマ・最新会議・49会議体）', href: '/llms.txt' },
+  { path: '/llms.txt', format: 'Markdown / Text', desc: `llmstxt.org 準拠の案内インデックス（全エンドポイント・6テーマ・最新会議・${dataset.councils.length}会議体）`, href: '/llms.txt' },
   { path: '/llms-full.txt', format: 'Markdown / Text', desc: '全6テーマと詳細整理付き主要会議を1本に凝縮した全文版', href: '/llms-full.txt' },
   { path: '/api/v1/index.json', format: 'JSON (UTF-8)', desc: 'API メタデータ・利用規約・配下エンドポイント一覧（meetings / themes / councils / actions / regulatory）', href: '/api/v1/index.json' },
   { path: '/md/meetings/{id}.md', format: 'Markdown', desc: '会議別・テーマ別（/md/themes/{slug}.md）のクリーン Markdown。通常URLへ Accept: text/markdown でも応答', href: '/md/regulatory.md' },
@@ -144,7 +144,7 @@ const aiEndpoints = [
           <div class="about-hero-copy" id="about-identity-tap">
             <h1 class="about-hero-title">{dataset.site.title}について</h1>
             <p class="about-hero-lead">
-              中央教育審議会・文部科学省の検討会・科学技術・学術審議会・国立大学法人評価委員会に加え、内閣府（CSTI）・内閣官房・財務省・国会の公開資料を{minYear}年から時系列に集約した高等教育政策ログです。人と AI の双方が審議の流れをつかみ、公式の一次資料へ迷わずたどり着けるように整理しています。
+              中央教育審議会・文部科学省の検討会・科学技術・学術審議会・国立大学法人評価委員会に加え、内閣府（CSTI）・内閣官房・デジタル庁・財務省・国会の公開資料を{minYear}年から時系列に集約した高等教育政策ログです。人と AI の双方が審議の流れをつかみ、公式の一次資料へ迷わずたどり着けるように整理しています。
             </p>
             <div class="about-hero-actions">
               <button type="button" id="about-open-intro-btn" class="about-intro-btn">

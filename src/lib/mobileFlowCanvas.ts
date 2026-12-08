@@ -594,7 +594,7 @@ export function initMobileFlowCanvas(
     // Anchored backbone labels (stay rock-steady across PC <-> AI switch)
     drawLabel(46, 16, '一次資料', 0, 0.88, 10, true, 700);
     drawLabel(180, 16, 'あ ら ま し', 1, 0.98, 10.5, true, 700);
-    drawLabel(46, 98, '49会議体', 3, 0.84, 8.8, true, 500);
+    drawLabel(46, 98, '50会議体', 3, 0.84, 8.8, true, 500);
 
     // Left -> Center arrow + continuous live packet
     drawArrowHead(119, 65, 'right', 1, 0.9);

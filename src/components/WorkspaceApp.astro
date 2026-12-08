@@ -931,6 +931,7 @@ const payload = {
     if (!c) return '公式ページ';
     if (c.groupId === 'diet' || c.id === 'diet-mext') return '国会会議録';
     if (c.id === 'csti-plenary') return '内閣府公式';
+    if (c.id === 'ai-digital-kaikaku') return 'デジタル庁公式';
     if (c.id === 'kyouiku-mirai' || c.id === 'digital-gyozai') return '内閣官房公式';
     if (c.id === 'zaisei-shingi') return '財務省公式';
     return '文科省公式';

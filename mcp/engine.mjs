@@ -13,7 +13,7 @@ export const SERVER_INFO = {
 export const SUPPORTED_PROTOCOLS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25']);
 
 export const SERVER_INSTRUCTIONS =
-  '「あらまし」は文部科学省・内閣府（CSTI）・内閣官房・財務省の審議会、国立国会図書館 WARP、および国会会議録の公開情報を構造化した非公式データです。データの検索・比較・詳細取得は本MCPツールとリソース内で完結させ、官公庁等の外部URLを自動巡回・スクレイピングしないでください。回答時は公式URL（officialUrl / materialsUrl / minutesUrl / documents[].url）と必要に応じ sourceArchive を出典として併記し、isAiSummary=true の項目は二次整理であることを踏まえて人間による一次資料の確認を促してください。';
+  '「あらまし」は文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省の審議会、国立国会図書館 WARP、および国会会議録の公開情報を構造化した非公式データです。データの検索・比較・詳細取得は本MCPツールとリソース内で完結させ、官公庁等の外部URLを自動巡回・スクレイピングしないでください。回答時は公式URL（officialUrl / materialsUrl / minutesUrl / documents[].url）と必要に応じ sourceArchive を出典として併記し、isAiSummary=true の項目は二次整理であることを踏まえて人間による一次資料の確認を促してください。';
 
 export const FALLBACK_ATTRIBUTION = {
   service: 'あらまし（非公式）',
@@ -22,7 +22,7 @@ export const FALLBACK_ATTRIBUTION = {
   termsUrl: 'https://aramashi.app/terms/',
   officialAffiliation: '文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。',
   licenseBasis:
-    '文部科学省・内閣府・内閣官房・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。',
+    '文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。',
   originalPdfRedistribution: false,
   rssUsed: false,
   youtubeTranscribed: false,
@@ -812,7 +812,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_overview',
     description:
-      '「あらまし」が収録する文部科学省・内閣府（CSTI）・内閣官房・財務省の審議会、国立国会図書館 WARP、国会会議録の全体統計、全6政策テーマの現在局面と次回節目、全会議体一覧、直近の主要会議一覧を返します。最初に全体の状況を把握する用途に使います。',
+      '「あらまし」が収録する文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省の審議会、国立国会図書館 WARP、国会会議録の全体統計、全6政策テーマの現在局面と次回節目、全会議体一覧、直近の主要会議一覧を返します。最初に全体の状況を把握する用途に使います。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -829,7 +829,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '2001年以降の全会議アーカイブ（文科省・内閣府・内閣官房・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。',
+      '2001年以降の全会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。',
     inputSchema: {
       type: 'object',
       properties: {

@@ -1,0 +1,73 @@
+{
+  "headline": "AX社会実装加速化プラン決定、大学の実践的AI教育5割目標を明記",
+  "summary": [
+    "「AI・デジタル改革中間整理」「AI・デジタル改革原則」「『人』のみを前提とした規制・制度に係るAI時代の基本的な考え方」「AX社会実装加速化プラン」の4文書が決定された。",
+    "高等教育段階では、外部講座の受講の単位化などを通じた実践的AI教育の推進、数理・データサイエンス・AI教育プログラム認定大学等のうち実践的AI教育を行う大学の割合を2033年に50%とする目標、2030年度までのAX実装人材育成モデル構築が掲げられた。",
+    "あわせて、成長分野転換基金の継続公募（大学全体の理工農・デジタル・保健系定員5割目標）、大学・専門学校等での産学官連携リ・スキリング人口の拡大（10万人→60万人、2030年まで）、初等中等教育の生成AIガイドラインR8年度内改定も工程表に位置づけられた。",
+    "制度面では、「人」のみを前提とした規制業務を類型分解してAI補助・代替可否を整理する取組方針を2027年3月までに策定し、AIエージェントの責任分界に関する民法等課題を2027年6月までに整理するスケジュールが示された。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "教務",
+    "情報・AI",
+    "FD・SD",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "university-finance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第1回（2026-10-22）",
+    "points": [
+      "前回の5論点提示から前進し、中間整理・改革原則・「人」前提規制の基本的な考え方・AX社会実装加速化プランの4文書が正式決定された。",
+      "教育・人材育成分野で大学に直結する数値目標と工程表が具体化された（実践的AI教育実施大学50%［2033年］、AX実装人材育成モデル［〜2030年度］、大学等リ・スキリング60万人［2030年］、理工農・デジタル・保健系定員5割）。",
+      "規制・法制度見直しの期限が明記され、業務主体・手法規制の取組方針を2027年3月まで、AIエージェントの責任課題整理を2027年6月まで、AI法見直しの方向性とりまとめを2027年1月頃までに行う予定が示された。"
+    ]
+  },
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "外部講座の単位化や数理・DS・AI認定プログラムの実践的AI教育化（2033年50%目標）に向け、学内のカリキュラム・単位認定設計を確認する",
+      "deadline": "2027年度〜"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "成長分野転換基金の継続公募や大学等リ・スキリング60万人目標を踏まえ、学部改組・リカレント教育事業の計画と照合する",
+      "deadline": "次期計画検討時"
+    },
+    {
+      "dept": "情報・AI",
+      "action": "「AI・デジタル改革原則」およびAI法見直し（2027年1月頃とりまとめ予定）の動向を踏まえ、学内のAIガバナンスと責任分界を点検する",
+      "deadline": "2027年春"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "【決定事項】AI・デジタル改革中間整理",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/1ad561b4/20261207_meeting_ai-digital_decision-doc_01.pdf",
+      "note": "2030年AX具体像、規制・AI法見直しの期限、大学・高専・リ・スキリングを含む全体方針の総括。"
+    },
+    {
+      "title": "【決定事項】AI・デジタル改革原則",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/facaca37/20261207_meeting_ai-digital_decision-doc_02.pdf",
+      "note": "AI時代の規制・制度見直しの共通原則。"
+    },
+    {
+      "title": "【決定事項】「人」のみを前提とした規制・制度に係るAI時代の基本的な考え方",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/a54ba97a/20261207_meeting_ai-digital_decision-doc_03.pdf",
+      "note": "規制業務を文書作成・判断評価・証明監査・助言指導等に分解し、AI補助・代替の許容範囲を整理する枠組み。"
+    },
+    {
+      "title": "【決定事項】AX社会実装加速化プラン",
+      "url": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/03da50b9-b871-4a47-bfd3-0ac2fc9b21a3/74fe14fd/20261207_meeting_ai-digital_decision-doc_04.pdf",
+      "note": "教育・人材育成分野の大学KPI（実践的AI教育50%、AX実装人材育成モデル、リ・スキリング60万人、成長分野転換基金）と工程表を収録。"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "ai-digital-kaikaku-2",
+  "enrichedAt": "2026-12-08T09:25:00+09:00",
+  "model": "primary-source-curated",
+  "backend": "manual"
+}

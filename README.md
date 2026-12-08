@@ -12,7 +12,7 @@
 <p><strong>大学関係者と AI のための、高等教育政策ログ</strong></p>
 
 <p>
-  文部科学省・内閣府・財務省・国会・国立国会図書館 WARP に散在する公開情報を時系列に整理し、<br />
+  文部科学省・内閣府・デジタル庁・財務省・国会・国立国会図書館 WARP に散在する公開情報を時系列に整理し、<br />
   「前回から何が変わったか」と公式一次資料 URL を、Web と MCP の両方から引けるようにしています。
 </p>
 
@@ -32,7 +32,7 @@
   <a href="https://github.com/gmoriki/aramashi/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/gmoriki/aramashi/deploy.yml?branch=main&style=flat-square&label=Deploy&color=165940&labelColor=091510" alt="Deploy" /></a>
   <a href="https://github.com/gmoriki/aramashi/actions/workflows/daily-update.yml"><img src="https://img.shields.io/github/actions/workflow/status/gmoriki/aramashi/daily-update.yml?branch=main&style=flat-square&label=Daily%20Update&color=165940&labelColor=091510" alt="Daily Update" /></a>
   <a href="https://aramashi.app/mcp"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-165940?style=flat-square&labelColor=091510" alt="Remote MCP" /></a>
-  <a href="https://aramashi.app/api/v1/index.json"><img src="https://img.shields.io/badge/Coverage-49%20Councils%20%C2%B7%202%2C376%20Meetings-165940?style=flat-square&labelColor=091510" alt="Coverage" /></a>
+  <a href="https://aramashi.app/api/v1/index.json"><img src="https://img.shields.io/badge/Coverage-50%20Councils%20%C2%B7%202%2C378%20Meetings-165940?style=flat-square&labelColor=091510" alt="Coverage" /></a>
 </p>
 
 </div>
@@ -52,7 +52,7 @@
 
 | 入口 | 対象 | できること |
 | :--- | :--- | :--- |
-| **Web アプリ**<br />[aramashi.app](https://aramashi.app/) | 大学職員・教員・研究者 | 49会議体と6つの政策テーマを年表・フィード・一覧で俯瞰し、議事録前の新着資料や前回差分、担当部署ごとの確認実務を一次資料リンク付きで追えます。 |
+| **Web アプリ**<br />[aramashi.app](https://aramashi.app/) | 大学職員・教員・研究者 | 50会議体と6つの政策テーマを年表・フィード・一覧で俯瞰し、議事録前の新着資料や前回差分、担当部署ごとの確認実務を一次資料リンク付きで追えます。 |
 | **リモート MCP**<br />`https://aramashi.app/mcp` | Claude / ChatGPT / Cursor 等 | 自大学の規程や計画書をあらまし側へアップロードせず、手元の AI から最新の政策動向・回次比較・公式 PDF URL を読み取り専用で直接引けます。 |
 | **Agent Skill & 静的 API**<br />`llms.txt` / JSON / Markdown | AI エージェント・自動化 | `npx skills add gmoriki/aramashi` で実務ワークフローを導入できるほか、認証不要の静的 JSON・クリーン Markdown をそのまま取得できます。 |
 
@@ -103,7 +103,7 @@ claude mcp add --transport http aramashi https://aramashi.app/mcp
 
 | ツール | 役割 |
 | :--- | :--- |
-| `get_overview` | 収録統計・全6テーマの現在局面と次回節目・49会議体一覧を取得 |
+| `get_overview` | 収録統計・全6テーマの現在局面と次回節目・50会議体一覧を取得 |
 | `search_meetings` | キーワード・テーマ・会議体・部署・年範囲・出典アーカイブ・議事録状態で横断検索 |
 | `get_meeting_detail` | 個別会議の公式議題・要点・前回からの変化・PDF 直リンク・前後回次を取得 |
 | `get_theme_timeline` | 特定テーマの審議経緯と前回変化の連鎖を時系列で取得 |
@@ -145,13 +145,13 @@ git clone https://github.com/gmoriki/aramashi.git
 
 | エンドポイント | 内容 |
 | :--- | :--- |
-| `https://aramashi.app/llms.txt` | AI 案内インデックス（全エンドポイント・6テーマ・最新会議・49会議体一覧） |
+| `https://aramashi.app/llms.txt` | AI 案内インデックス（全エンドポイント・6テーマ・最新会議・50会議体一覧） |
 | `https://aramashi.app/llms-full.txt` | 全6テーマと詳細整理付き主要会議を凝縮した単一 Markdown |
 | `https://aramashi.app/api/v1/index.json` | API メタデータ・出典条件・エンドポイント一覧 |
 | `https://aramashi.app/api/v1/meetings.json` | 全会議の構造化インデックス（`sourceArchive`・公式 URL 含む） |
 | `https://aramashi.app/api/v1/meetings/{id}.json` | 個別会議の完全詳細 JSON |
 | `https://aramashi.app/api/v1/themes.json` | 全6政策テーマの局面と今後の節目 |
-| `https://aramashi.app/api/v1/councils.json` | 5グループ・49会議体と公式一覧 URL |
+| `https://aramashi.app/api/v1/councils.json` | 5グループ・50会議体と公式一覧 URL |
 | `https://aramashi.app/api/v1/actions.json` | 大学部署別の確認実務・対応目安一覧 |
 | `https://aramashi.app/api/v1/regulatory.json` | e-Gov パブコメ日次蓄積・主要6法令改正履歴 |
 | `https://aramashi.app/md/themes/{slug}.md` | テーマ別クリーン Markdown |
@@ -167,9 +167,9 @@ git clone https://github.com/gmoriki/aramashi.git
 
 | 軸 | 規模・内容 |
 | :--- | :--- |
-| **所管グループ・会議体** | **5グループ・49会議体**（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会） |
-| **会議・公式資料** | **2,376会議・12,836公式配付資料リンク**（2001年〜現在、国立国会図書館 WARP 862件・国会会議録検索 API 925件を含む） |
-| **横断整理と前回差分** | **6つの政策テーマ × 7つの大学部署**へ横断整理。直近の主要会議（55回）には要点・前回からの変化（`diffFromPrevious`）・確認実務を添付 |
+| **所管グループ・会議体** | **5グループ・50会議体**（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会） |
+| **会議・公式資料** | **2,378会議・12,864公式配付資料リンク**（2001年〜現在、国立国会図書館 WARP 862件・国会会議録検索 API 925件を含む） |
+| **横断整理と前回差分** | **6つの政策テーマ × 7つの大学部署**へ横断整理。直近の主要会議（57回）には要点・前回からの変化（`diffFromPrevious`）・確認実務を添付 |
 | **制度化トラッカー** | e-Gov パブリック・コメントの日次蓄積と、大学設置基準・学校教育法施行規則など主要6法令の改正履歴（e-Gov 法令 API v2） |
 
 ---
@@ -182,7 +182,7 @@ git clone https://github.com/gmoriki/aramashi.git
 flowchart LR
   subgraph Sources["公開一次ソース"]
     S1["文科省 審議会・検討会"]
-    S2["内閣府・内閣官房・財務省"]
+    S2["内閣府・内閣官房・デジタル庁・財務省"]
     S3["国会会議録 / NDL WARP / e-Gov"]
   end
 

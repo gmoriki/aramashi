@@ -49,7 +49,7 @@ ATTRIBUTION = {
     "creatorUrl": "https://gmoriki.com/",
     "termsUrl": "https://aramashi.app/terms/",
     "officialAffiliation": "文部科学省・中央教育審議会・国会その他いかなる行政機関とも無関係です。",
-    "licenseBasis": "文部科学省・内閣府・内閣官房・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。",
+    "licenseBasis": "文部科学省・内閣府・内閣官房・デジタル庁・財務省の各公開ページ（政府標準利用規約第2.0版・CC BY 4.0互換）、国立国会図書館 WARP、国会会議録検索システムAPIの公開情報に基づき、公式URLを参照・構造化しています。",
     "originalPdfRedistribution": False,
     "rssUsed": False,
     "youtubeTranscribed": False,
@@ -321,7 +321,7 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
     lines: list[str] = [
         f"# {site['title']}",
         "",
-        f"> {site['subtitle']}。文部科学省・内閣府（CSTI）・内閣官房・財務省（財政審）の審議会・検討会、国立国会図書館 Webアーカイブ（WARP）、および国会審議の構造化オープンデータ（{group_count}グループ・{stats['councilCount']}会議体・{stats['meetingCount']}会議・公式配付資料{stats['documentCount']}件、{stats.get('minDate', '')}〜{stats.get('maxDate', '')}）です。",
+        f"> {site['subtitle']}。文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省（財政審）の審議会・検討会、国立国会図書館 Webアーカイブ（WARP）、および国会審議の構造化オープンデータ（{group_count}グループ・{stats['councilCount']}会議体・{stats['meetingCount']}会議・公式配付資料{stats['documentCount']}件、{stats.get('minDate', '')}〜{stats.get('maxDate', '')}）です。",
         "",
         "## 利用時の注意（一次情報と二次整理の境界）",
         f"- 制作・運営: {ATTRIBUTION['creator']}（{ATTRIBUTION['creatorUrl']}） / 利用規約・プライバシー: {ATTRIBUTION['termsUrl']}",

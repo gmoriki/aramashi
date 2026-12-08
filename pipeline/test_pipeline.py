@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 
 import build_ai_exports  # noqa: E402
 import collect  # noqa: E402
+import collect_cabinet  # noqa: E402
 import collect_regulatory  # noqa: E402
 import summarize  # noqa: E402
 
@@ -365,6 +366,73 @@ class PipelineRegressionTests(unittest.TestCase):
 
         # 初回から published の過去回次には現在時刻を捏造しない
         self.assertIsNone(collect.resolve_minutes_detected_at(None, True, now_iso))
+
+    def test_collect_cabinet_digital_agency_parser_and_cache_fallback(self) -> None:
+        """デジタル庁の日付・議事録判定（_minutes.pdf誤判定防止）と廃止会議のキャッシュ保全を検証"""
+        self.assertEqual(
+            collect_cabinet.parse_japanese_date("第1回AI・デジタル改革推進会議（令和8年（2026年）10月22日開催）"),
+            "2026-10-22",
+        )
+        self.assertEqual(
+            collect_cabinet.parse_japanese_date("令和8年12月7日（月）"),
+            "2026-12-07",
+        )
+
+        # URLに _minutes.pdf が含まれていてもラベルが「議事次第」なら議事録扱いしない
+        s2_html = """
+        <main>
+          <h2>開催要領</h2><p>令和8年12月7日（月）</p>
+          <h2>議事次第</h2>
+          <ul><li>1. 開会</li><li>2. 議事：<ul><li>（1）. AI・デジタル改革中間整理（案）について</li><li>（2）. 意見交換</li></ul></li><li>3. 閉会</li></ul>
+          <h2>資料</h2>
+          <ul>
+            <li><a href="/assets/20261207_meeting_ai-digital_minutes.pdf">議事次第（PDF／184KB）</a></li>
+            <li><a href="/assets/20261207_meeting_ai-digital_docs_01.pdf">資料1 古川大臣提出資料（PDF／1,904KB）</a></li>
+          </ul>
+        </main>
+        """
+        date_iso, agenda, docs, minutes_url, minutes_type = collect_cabinet.parse_digital_agency_session(
+            "https://www.digital.go.jp/councils/ai_digital/test", s2_html
+        )
+        self.assertEqual(date_iso, "2026-12-07")
+        self.assertEqual(agenda, ["AI・デジタル改革中間整理(案)について"])
+        self.assertIsNone(minutes_url)
+        self.assertIsNone(minutes_type)
+        self.assertEqual(len(docs), 2)
+        self.assertEqual(docs[0]["title"], "議事次第")
+
+        # ラベルが「議事録」のPDFは minutesUrl として抽出される
+        s1_html = s2_html.replace(
+            "</ul>\n        </main>",
+            '<li><a href="/assets/s1_minutes.pdf">議事録（PDF／314KB）</a></li></ul></main>',
+        )
+        _, _, docs1, m_url1, m_type1 = collect_cabinet.parse_digital_agency_session(
+            "https://www.digital.go.jp/councils/ai_digital/test1", s1_html
+        )
+        self.assertEqual(m_url1, "https://www.digital.go.jp/assets/s1_minutes.pdf")
+        self.assertEqual(m_type1, "議事録")
+        self.assertEqual(len(docs1), 2)
+
+        # ソフト404等でテーブルが0件になった場合でも既存キャッシュを保全する
+        cached = {
+            "digital-gyozai-14": {
+                "id": "digital-gyozai-14",
+                "councilId": "digital-gyozai",
+                "date": "2026-07-07",
+                "sessionNumber": 14,
+            }
+        }
+        with mock.patch.object(collect_cabinet, "fetch_html", return_value="<html><body>お探しのページが見つかりませんでした</body></html>"):
+            preserved = collect_cabinet.collect_cas_table(
+                "digital-gyozai",
+                "内閣官房 デジタル行財政改革会議",
+                "内閣官房 デジタル行財政改革会議",
+                "内閣官房・教育DX",
+                "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
+                cached,
+            )
+        self.assertEqual(len(preserved), 1)
+        self.assertEqual(preserved[0]["id"], "digital-gyozai-14")
 
 
 if __name__ == "__main__":
