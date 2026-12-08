@@ -712,11 +712,12 @@ html[data-theme='dark'] .vg-archive-section {
 }
 
 .vg-sec-head-tools {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .vg-plate-actions {
@@ -1762,6 +1763,12 @@ html[data-vg-fullscreen='true'] .cmd-dock-wrap {
   pointer-events: none;
 }
 
+html[data-vg-fullscreen='true'] .key-hud {
+  top: auto;
+  bottom: 20px;
+  right: 24px;
+}
+
 .vg-section.vg-is-fullscreen {
   position: fixed;
   inset: 0;
@@ -1885,24 +1892,40 @@ html[data-vg-fullscreen='true'] .cmd-dock-wrap {
   padding: 14px 18px 12px;
 }
 
-.vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll,
-.vg-section.vg-is-fullscreen > .vg-plate > .vg-net-stage {
+.vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll {
   flex: 1 1 0;
   min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
+.vg-section.vg-is-fullscreen > .vg-plate > .vg-net-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: block;
+  overflow: hidden;
+}
+
 .vg-section.vg-is-fullscreen > .vg-plate > .vg-net-stage .vg-net-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   touch-action: none;
 }
 
-.vg-section.vg-is-fullscreen > .vg-plate .vg-canvas {
+.vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll .vg-canvas {
   min-width: 0;
   max-width: 100%;
   max-height: 100%;
+  flex-shrink: 0;
 }
 
 .vg-section.vg-is-fullscreen .vg-scroll-hint {
@@ -1912,29 +1935,128 @@ html[data-vg-fullscreen='true'] .cmd-dock-wrap {
 .vg-section.vg-is-fullscreen .vg-readout {
   margin-top: 0;
   padding: 8px 0;
-  min-height: 40px;
+  min-height: 44px;
   flex-shrink: 0;
+}
+
+.vg-section.vg-is-fullscreen .vg-ro-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vg-section.vg-is-fullscreen .vg-rn-evidence {
   margin-top: 0;
   flex-shrink: 0;
-  max-height: 152px;
+  max-height: min(164px, 26vh);
   overflow-y: auto;
 }
 
-.vg-section.vg-is-fullscreen .vg-updates-host,
-.vg-section.vg-is-fullscreen .vg-split-grid {
+.vg-section.vg-is-fullscreen > .vg-updates-host,
+.vg-section.vg-is-fullscreen > .vg-split-grid {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
 }
 
-@media (max-width: 900px) {
+.vg-section.vg-is-fullscreen > .vg-updates-host {
+  padding-right: 2px;
+}
+
+.vg-section.vg-is-fullscreen > .vg-updates-host > * {
+  flex-shrink: 0;
+}
+
+.vg-section.vg-is-fullscreen > .vg-split-grid {
+  align-content: start;
+  grid-auto-rows: max-content;
+  padding-right: 2px;
+}
+
+.vg-section.vg-is-fullscreen > .vg-split-grid > .vg-subplate {
+  height: auto;
+  overflow: visible;
+}
+
+/* Compact or short viewports (mobile portrait 375x667, landscape 844x390, short laptops):
+   let the whole fullscreen sheet scroll smoothly below a sticky bar so canvases, zoom pills,
+   and Plate 07 charts are NEVER clipped or crushed into thin strips. */
+@media (max-width: 900px), (max-height: 540px) {
   .vg-section.vg-is-fullscreen {
-    padding: 10px 12px 12px;
+    padding: 0 12px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
+  .vg-section.vg-is-fullscreen .vg-fs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--bg);
+    margin: 0 -12px;
+    padding: 10px 12px;
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-plate {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-plate > .vg-net-stage {
+    flex: none;
+    height: clamp(270px, 58dvh, 460px);
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-plate > .vg-net-stage .vg-net-canvas {
+    touch-action: pan-y;
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll {
+    flex: none;
+    height: clamp(270px, 70dvh, 440px);
+  }
+
+  .vg-section.vg-is-fullscreen .vg-ro-text {
+    white-space: normal;
+  }
+
+  .vg-section.vg-is-fullscreen .vg-rn-evidence {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-updates-host,
+  .vg-section.vg-is-fullscreen > .vg-split-grid {
+    flex: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+/* Portrait phone fullscreen for wide 960px plates (03–06):
+   keep readable horizontal-scroll width instead of squeezing text to ~3px. */
+@media (max-width: 720px) {
+  .vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll {
+    height: auto;
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vg-section.vg-is-fullscreen > .vg-plate > .vg-scroll .vg-canvas {
+    margin: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  .vg-section.vg-is-fullscreen .vg-scroll-hint {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 900px) {
   .vg-section.vg-is-fullscreen .vg-fs-bar {
     grid-template-columns: minmax(0, 1fr) auto;
   }

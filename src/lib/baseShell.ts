@@ -73,26 +73,128 @@ export function initBaseShell(): void {
     );
   }
 
+  const MODAL_INERT_EXEMPT_IDS = new Set(['global-hud', 'key-hud']);
+
+  function getModalFocusables(containerEl: HTMLElement): HTMLElement[] {
+    const sel =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(containerEl.querySelectorAll<HTMLElement>(sel)).filter((el) => {
+      if (el.closest('[inert], [aria-hidden="true"], .hidden')) return false;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  }
+
+  function trapModalTab(e: KeyboardEvent, containerEl: HTMLElement): void {
+    const focusables = getModalFocusables(containerEl);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const cur = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let dest: HTMLElement | null = null;
+    if (!cur || !containerEl.contains(cur)) {
+      dest = e.shiftKey ? last : first;
+    } else if (e.shiftKey && cur === first) {
+      dest = last;
+    } else if (!e.shiftKey && cur === last) {
+      dest = first;
+    }
+    if (dest) {
+      e.preventDefault();
+      dest.focus({ preventScroll: true });
+      dest.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  function lockModalBackground(modalEl: HTMLElement, store: Set<HTMLElement>): void {
+    store.forEach((el) => {
+      el.inert = false;
+    });
+    store.clear();
+    let cur: HTMLElement | null = modalEl;
+    while (cur && cur !== document.body) {
+      const parent = cur.parentElement;
+      if (!parent) break;
+      for (const sib of Array.from(parent.children)) {
+        if (sib === cur || !(sib instanceof HTMLElement)) continue;
+        if (MODAL_INERT_EXEMPT_IDS.has(sib.id)) continue;
+        if (sib.inert) continue;
+        sib.inert = true;
+        store.add(sib);
+      }
+      cur = parent;
+    }
+  }
+
+  function unlockModalBackground(store: Set<HTMLElement>): void {
+    store.forEach((el) => {
+      el.inert = false;
+    });
+    store.clear();
+  }
+
+  function restoreFocusAfterModal(toFocus: HTMLElement | null): void {
+    let restored = false;
+    if (
+      toFocus &&
+      toFocus !== document.body &&
+      toFocus !== document.documentElement &&
+      document.contains(toFocus) &&
+      !toFocus.closest('[inert], [aria-hidden="true"]')
+    ) {
+      try {
+        toFocus.focus({ preventScroll: true });
+        restored = document.activeElement === toFocus;
+      } catch {}
+    }
+    if (!restored && document.documentElement.hasAttribute('data-vg-fullscreen')) {
+      document
+        .querySelector<HTMLElement>('.vg-section.vg-is-fullscreen [data-vg-fs-close]')
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  const settingsInertEls = new Set<HTMLElement>();
+  let closeGlobalCmdRef: (() => void) | null = null;
+
   function openSettings(): void {
     if (!settingsBackdrop) return;
+    if (document.getElementById('global-cmd-backdrop')?.getAttribute('data-open') === 'true') {
+      closeGlobalCmdRef?.();
+    }
     lastSettingsTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'settings' } }));
     syncSettingsUi();
+    settingsBackdrop.inert = false;
     settingsBackdrop.setAttribute('data-open', 'true');
     settingsBackdrop.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => settingsClose?.focus(), 20);
+    lockModalBackground(settingsBackdrop, settingsInertEls);
+    window.setTimeout(() => settingsClose?.focus({ preventScroll: true }), 20);
   }
 
   function closeSettings(): void {
     if (!settingsBackdrop) return;
+    if (document.activeElement instanceof HTMLElement && settingsBackdrop.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     settingsBackdrop.setAttribute('data-open', 'false');
     settingsBackdrop.setAttribute('aria-hidden', 'true');
+    settingsBackdrop.inert = true;
+    unlockModalBackground(settingsInertEls);
     const toFocus = lastSettingsTrigger;
     lastSettingsTrigger = null;
-    if (toFocus && document.contains(toFocus)) toFocus.focus();
+    restoreFocusAfterModal(toFocus);
   }
 
   if (settingsBackdrop) {
+    if (settingsBackdrop.getAttribute('data-open') !== 'true') {
+      settingsBackdrop.inert = true;
+    }
     syncSettingsUi();
     settingsBtn?.addEventListener('click', openSettings);
     settingsClose?.addEventListener('click', closeSettings);
@@ -144,10 +246,17 @@ export function initBaseShell(): void {
         else openSettings();
         return;
       }
-      if (e.key === 'Escape' && settingsBackdrop.getAttribute('data-open') === 'true') {
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        closeSettings();
+      if (settingsBackdrop.getAttribute('data-open') === 'true') {
+        if (e.key === 'Tab') {
+          trapModalTab(e, settingsBackdrop);
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          closeSettings();
+        }
       }
     });
   }
@@ -739,27 +848,54 @@ export function initBaseShell(): void {
       gCmdList!.innerHTML = html;
     }
 
+    if (gCmdBackdrop.getAttribute('data-open') !== 'true') {
+      gCmdBackdrop.inert = true;
+    }
+    const gCmdInertEls = new Set<HTMLElement>();
+
     function openGlobalCmd(): void {
+      if (settingsBackdrop?.getAttribute('data-open') === 'true') {
+        closeSettings();
+      }
       gLastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       window.dispatchEvent(new CustomEvent('aramashi-close-popovers', { detail: { except: 'cmd' } }));
+      gCmdBackdrop!.inert = false;
       gCmdBackdrop!.setAttribute('data-open', 'true');
       gCmdBackdrop!.setAttribute('aria-hidden', 'false');
+      lockModalBackground(gCmdBackdrop!, gCmdInertEls);
       gCmdInput!.value = '';
       renderGlobalCmd('');
       ensureSearchData();
-      window.setTimeout(() => gCmdInput!.focus(), 20);
+      window.setTimeout(() => gCmdInput!.focus({ preventScroll: true }), 20);
     }
 
     function closeGlobalCmd(): void {
+      if (document.activeElement instanceof HTMLElement && gCmdBackdrop!.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
       gCmdBackdrop!.setAttribute('data-open', 'false');
       gCmdBackdrop!.setAttribute('aria-hidden', 'true');
+      gCmdBackdrop!.inert = true;
+      unlockModalBackground(gCmdInertEls);
       const toFocus = gLastTrigger;
       gLastTrigger = null;
-      if (toFocus && document.contains(toFocus)) toFocus.focus();
+      restoreFocusAfterModal(toFocus);
     }
+    closeGlobalCmdRef = closeGlobalCmd;
 
     gDockSearchBtn?.addEventListener('click', openGlobalCmd);
     gCmdInput.addEventListener('input', () => renderGlobalCmd(gCmdInput.value));
+    gCmdList.addEventListener('focusin', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-gcmd-idx]') : null;
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-gcmd-idx') || '-1');
+      if (Number.isNaN(idx) || idx < 0 || idx >= gEntries.length) return;
+      gActiveIdx = idx;
+      gCmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
+        el.setAttribute('aria-selected', String(i === gActiveIdx));
+      });
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     gCmdBackdrop.addEventListener('click', (e) => {
       if (e.target === gCmdBackdrop) {
         closeGlobalCmd();
@@ -779,21 +915,35 @@ export function initBaseShell(): void {
     document.addEventListener('keydown', (e) => {
       const isOpen = gCmdBackdrop.getAttribute('data-open') === 'true';
       if (isOpen) {
+        if (e.key === 'Tab') {
+          trapModalTab(e, gCmdBackdrop);
+          return;
+        }
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
+          e.stopImmediatePropagation();
           closeGlobalCmd();
         } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
           if (!gEntries.length) return;
+          const focusInList = Boolean(document.activeElement && gCmdList.contains(document.activeElement));
           gActiveIdx = (gActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + gEntries.length) % gEntries.length;
-          gCmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
+          let activeBtn: HTMLElement | null = null;
+          gCmdList.querySelectorAll<HTMLElement>('.cmd-item').forEach((el, i) => {
             const active = i === gActiveIdx;
             el.setAttribute('aria-selected', String(active));
-            if (active) el.scrollIntoView({ block: 'nearest' });
+            if (active) activeBtn = el;
           });
+          if (activeBtn) {
+            if (focusInList) (activeBtn as HTMLElement).focus({ preventScroll: true });
+            (activeBtn as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
         } else if (e.key === 'Enter') {
-          const item = gEntries[gActiveIdx];
+          const focusedBtn =
+            document.activeElement instanceof Element ? document.activeElement.closest('[data-gcmd-idx]') : null;
+          const idx = focusedBtn ? Number(focusedBtn.getAttribute('data-gcmd-idx') || '-1') : gActiveIdx;
+          const item = gEntries[idx];
           if (item?.href) {
             e.preventDefault();
             closeGlobalCmd();
@@ -806,6 +956,7 @@ export function initBaseShell(): void {
       const active = document.activeElement;
       const isTyping =
         active &&
+        !active.closest('[inert], [aria-hidden="true"]') &&
         (active.tagName === 'INPUT' ||
           active.tagName === 'TEXTAREA' ||
           active.tagName === 'SELECT' ||

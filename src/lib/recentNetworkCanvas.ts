@@ -212,25 +212,34 @@ export function mountRecentNetwork(opts: RecentNetworkMountOptions): RecentNetwo
   }
 
   function measureViewport(): void {
+    if (canvas.closest('.vg-plate-hidden')) return;
     const fsSection = canvas.closest('.vg-section.vg-is-fullscreen');
     const scrollBox = canvas.parentElement;
     if (scrollBox && scrollBox.clientWidth < 10) return;
-    const availW = scrollBox ? Math.max(280, Math.floor(scrollBox.clientWidth)) : 920;
+    const availW = scrollBox ? Math.max(240, Math.floor(scrollBox.clientWidth)) : 920;
     const isNarrow = availW < 560;
 
     if (fsSection && scrollBox) {
-      viewW = Math.max(320, availW);
-      viewH = Math.max(300, Math.floor(scrollBox.clientHeight));
+      const availH = Math.floor(scrollBox.clientHeight);
+      if (availH < 60) return;
+      viewW = availW;
+      viewH = availH;
+      // In fullscreen, CSS `position: absolute; inset: 0; width: 100%; height: 100%`
+      // owns the canvas box so inline pixel dimensions never fight flex layout.
+      if (canvas.style.width) canvas.style.width = '';
+      if (canvas.style.height) canvas.style.height = '';
     } else if (isNarrow) {
       viewW = availW;
       viewH = Math.round(Math.max(430, Math.min(500, availW * 1.26)));
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
     } else {
       viewW = availW;
       viewH = Math.round(Math.max(460, Math.min(540, availW * 0.54)));
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
     }
 
-    canvas.style.width = `${viewW}px`;
-    canvas.style.height = `${viewH}px`;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.4);
     const targetW = Math.round(viewW * dpr);
     const targetH = Math.round(viewH * dpr);
@@ -1137,12 +1146,13 @@ export function mountRecentNetwork(opts: RecentNetworkMountOptions): RecentNetwo
     wakeLoop();
   };
 
-  // Touch-scroll friendly drag guard: only prevent browser vertical scroll when finger lands on a node orb or canvas is zoomed/fullscreen
+  // Touch-scroll friendly drag guard: only prevent browser vertical scroll when finger lands on a node orb or canvas is zoomed/non-scrolling fullscreen
   const onTouchStart = (e: TouchEvent) => {
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
     const inFullscreen = Boolean(canvas.closest('.vg-section.vg-is-fullscreen'));
-    if (inFullscreen || zoom > 1.04 || hitTest(t.clientX, t.clientY) !== null) {
+    const scrollableFs = inFullscreen && (window.innerWidth <= 900 || window.innerHeight <= 540);
+    if ((inFullscreen && !scrollableFs) || zoom > 1.04 || hitTest(t.clientX, t.clientY) !== null) {
       e.preventDefault();
     }
   };
@@ -1154,6 +1164,22 @@ export function mountRecentNetwork(opts: RecentNetworkMountOptions): RecentNetwo
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('pointerleave', onPointerLeave);
   canvas.addEventListener('wheel', onWheel, { passive: false });
+
+  // Observe stage container directly so fullscreen height/width changes NEVER distort the canvas
+  let stageResizeRaf = 0;
+  let stageObserver: ResizeObserver | null = null;
+  if ('ResizeObserver' in window && canvas.parentElement) {
+    stageObserver = new ResizeObserver(() => {
+      if (destroyed || stageResizeRaf) return;
+      stageResizeRaf = requestAnimationFrame(() => {
+        stageResizeRaf = 0;
+        if (destroyed) return;
+        measureViewport();
+        render();
+      });
+    });
+    stageObserver.observe(canvas.parentElement);
+  }
 
   // Initial mount
   measureViewport();
@@ -1211,6 +1237,8 @@ export function mountRecentNetwork(opts: RecentNetworkMountOptions): RecentNetwo
     destroy() {
       destroyed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (stageResizeRaf) cancelAnimationFrame(stageResizeRaf);
+      stageObserver?.disconnect();
       canvas.removeEventListener('touchstart', onTouchStart);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);

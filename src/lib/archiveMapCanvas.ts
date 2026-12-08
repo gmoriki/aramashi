@@ -555,22 +555,43 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
   }
 
   function setupDpr() {
+    if (canvas!.closest('.vg-plate-hidden')) return;
     const fsSection = canvas!.closest('.vg-section.vg-is-fullscreen');
     if (fsSection) {
       const scrollBox = canvas!.parentElement;
       if (scrollBox) {
-        const availW = Math.max(320, scrollBox.clientWidth - 4);
-        const availH = Math.max(240, scrollBox.clientHeight - 4);
-        const fitW = Math.min(availW, Math.floor((availH * W) / H));
-        canvas!.style.width = `${Math.max(320, Math.round(fitW))}px`;
+        const availW = Math.floor(scrollBox.clientWidth - 4);
+        const availH = Math.floor(scrollBox.clientHeight - 4);
+        if (availW < 40) return;
+        if (window.innerWidth <= 720) {
+          // Narrow portrait mobile fullscreen: preserve readable width & allow horizontal scroll
+          const targetH = Math.max(260, Math.min(440, Math.floor(window.innerHeight * 0.56)));
+          const readableScale = Math.max(720 / W, Math.min(1, targetH / H));
+          const fitW = Math.round(W * readableScale);
+          const fitH = Math.round(H * readableScale);
+          canvas!.style.width = `${fitW}px`;
+          canvas!.style.height = `${fitH}px`;
+        } else {
+          if (availH < 40) return;
+          const fitScale = Math.min(availW / W, availH / H);
+          const fitW = Math.max(120, Math.floor(W * fitScale));
+          const fitH = Math.max(60, Math.floor(H * fitScale));
+          canvas!.style.width = `${fitW}px`;
+          canvas!.style.height = `${fitH}px`;
+        }
       }
-    } else if (canvas!.style.width) {
-      canvas!.style.width = '';
+    } else {
+      if (canvas!.style.width) canvas!.style.width = '';
+      if (canvas!.style.height) canvas!.style.height = '';
     }
     const rectW = canvas!.getBoundingClientRect().width || W;
     const scale = Math.min(window.devicePixelRatio || 1, 2.5) * Math.max(1, rectW / W);
-    canvas!.width = Math.round(W * scale);
-    canvas!.height = Math.round(H * scale);
+    const targetW = Math.round(W * scale);
+    const targetH = Math.round(H * scale);
+    if (canvas!.width !== targetW || canvas!.height !== targetH) {
+      canvas!.width = targetW;
+      canvas!.height = targetH;
+    }
     ctx!.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
@@ -853,7 +874,28 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
   canvas.addEventListener('click', onClick);
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && (pinnedItem || pinnedBand !== null || activeLayerFilter !== null)) {
+    if (e.defaultPrevented || e.key !== 'Escape') return;
+    if (canvas!.closest('.vg-plate-hidden')) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      !active.closest('[inert], [aria-hidden="true"]') &&
+      (active.tagName === 'INPUT' ||
+        active.tagName === 'TEXTAREA' ||
+        active.tagName === 'SELECT' ||
+        (active instanceof HTMLElement && active.isContentEditable))
+    ) {
+      return;
+    }
+    if (
+      document.querySelector(
+        '#sheet-backdrop[data-open="true"], #cmd-backdrop[data-open="true"], #global-cmd-backdrop[data-open="true"], #settings-backdrop[data-open="true"]',
+      )
+    ) {
+      return;
+    }
+    if (document.documentElement.hasAttribute('data-vg-fullscreen')) return;
+    if (pinnedItem || pinnedBand !== null || activeLayerFilter !== null) {
       pinnedItem = null;
       pinnedBand = null;
       activeLayerFilter = null;
@@ -911,13 +953,19 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
     attributeFilter: ['data-theme'],
   });
 
+  let resizeRaf = 0;
   let resizeObserver: ResizeObserver | null = null;
   if ('ResizeObserver' in window) {
     resizeObserver = new ResizeObserver(() => {
-      setupDpr();
-      requestDraw();
+      if (destroyed || resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (destroyed) return;
+        setupDpr();
+        requestDraw();
+      });
     });
-    resizeObserver.observe(canvas);
+    resizeObserver.observe(canvas.parentElement || canvas);
   }
 
   setupDpr();
@@ -938,6 +986,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
       primaryLink?.removeEventListener('click', onPrimaryClick);
       secondaryLink?.removeEventListener('click', onSecondaryClick);
       themeObserver.disconnect();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeObserver?.disconnect();
     },
   };

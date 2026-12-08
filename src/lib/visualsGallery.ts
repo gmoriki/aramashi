@@ -364,24 +364,46 @@ function drawVoxelRect(
 }
 
 function setupCanvasDpr(canvas: HTMLCanvasElement, logicalW: number, logicalH: number): CanvasRenderingContext2D | null {
+  if (canvas.closest('.vg-plate-hidden')) return null;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const fsSection = canvas.closest('.vg-section.vg-is-fullscreen');
   if (fsSection && !canvas.classList.contains('vg-canvas-compact')) {
     const scrollBox = canvas.parentElement;
     if (scrollBox) {
-      const availW = Math.max(320, scrollBox.clientWidth - 4);
-      const availH = Math.max(240, scrollBox.clientHeight - 4);
-      const fitW = Math.min(availW, Math.floor((availH * logicalW) / logicalH));
-      canvas.style.width = `${Math.max(320, Math.round(fitW))}px`;
+      const availW = Math.floor(scrollBox.clientWidth - 4);
+      const availH = Math.floor(scrollBox.clientHeight - 4);
+      if (availW < 40) return null;
+      if (window.innerWidth <= 720) {
+        // Narrow portrait mobile fullscreen: preserve readable text scale (~730–960px wide)
+        // with horizontal scroll instead of crushing 960px plates into unreadable 300px strips.
+        const targetH = Math.max(260, Math.min(440, Math.floor(window.innerHeight * 0.56)));
+        const readableScale = Math.max(720 / logicalW, Math.min(1, targetH / logicalH));
+        const fitW = Math.round(logicalW * readableScale);
+        const fitH = Math.round(logicalH * readableScale);
+        canvas.style.width = `${fitW}px`;
+        canvas.style.height = `${fitH}px`;
+      } else {
+        if (availH < 40) return null;
+        const fitScale = Math.min(availW / logicalW, availH / logicalH);
+        const fitW = Math.max(120, Math.floor(logicalW * fitScale));
+        const fitH = Math.max(60, Math.floor(logicalH * fitScale));
+        canvas.style.width = `${fitW}px`;
+        canvas.style.height = `${fitH}px`;
+      }
     }
-  } else if (canvas.style.width) {
-    canvas.style.width = '';
+  } else {
+    if (canvas.style.width) canvas.style.width = '';
+    if (canvas.style.height) canvas.style.height = '';
   }
   const rectW = canvas.getBoundingClientRect().width || logicalW;
   const scale = Math.min(window.devicePixelRatio || 1, 2.5) * Math.max(1, rectW / logicalW);
-  canvas.width = Math.round(logicalW * scale);
-  canvas.height = Math.round(logicalH * scale);
+  const targetW = Math.round(logicalW * scale);
+  const targetH = Math.round(logicalH * scale);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   return ctx;
 }
@@ -994,26 +1016,44 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
   let showAllPlates = Boolean(initialShowAll);
   let fullscreenPlateId: string | null = null;
+  let fsReturnFocusEl: HTMLElement | null = null;
+  const fsInertEls = new Set<HTMLElement>();
+  const FS_INERT_EXEMPT_IDS = new Set([
+    'sheet-backdrop',
+    'global-cmd-backdrop',
+    'cmd-backdrop',
+    'settings-backdrop',
+    'global-hud',
+    'key-hud',
+  ]);
 
-  function resolveInitialPlateId(): string {
+  function resolvePlateIdFromLocation(useInitialFallback = false): string {
     const fromHash = findVisualPlate(window.location.hash, shelfItems);
     if (fromHash && validPlates.has(fromHash.plateId)) return fromHash.plateId;
     const sp = new URLSearchParams(window.location.search);
     const fromParam = findVisualPlate(sp.get('plate'), shelfItems);
     if (fromParam && validPlates.has(fromParam.plateId)) return fromParam.plateId;
-    if (initialSlug) {
-      const fromOpt = findVisualPlate(initialSlug, shelfItems);
-      if (fromOpt && validPlates.has(fromOpt.plateId)) return fromOpt.plateId;
-    }
     const pathMatch = window.location.pathname.match(/\/visuals\/([^/]+)\/?$/);
     if (pathMatch) {
       const fromPath = findVisualPlate(pathMatch[1], shelfItems);
       if (fromPath && validPlates.has(fromPath.plateId)) return fromPath.plateId;
     }
+    const histSlug =
+      window.history.state && typeof window.history.state === 'object' && 'plateSlug' in window.history.state
+        ? String((window.history.state as { plateSlug?: unknown }).plateSlug || '')
+        : '';
+    if (histSlug) {
+      const fromHist = findVisualPlate(histSlug, shelfItems);
+      if (fromHist && validPlates.has(fromHist.plateId)) return fromHist.plateId;
+    }
+    if (useInitialFallback && initialSlug) {
+      const fromOpt = findVisualPlate(initialSlug, shelfItems);
+      if (fromOpt && validPlates.has(fromOpt.plateId)) return fromOpt.plateId;
+    }
     return shelfItems[0]?.plateId || pActivity.plateId;
   }
 
-  let activePlateId = resolveInitialPlateId();
+  let activePlateId = resolvePlateIdFromLocation(true);
   if (new URLSearchParams(window.location.search).get('all') === '1') {
     showAllPlates = true;
   }
@@ -1048,9 +1088,14 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   }
 
   function syncPlateUrl(mode: 'push' | 'replace' | 'none' = 'replace') {
-    if (syncPathMode === 'none' || mode === 'none') return;
     const cur = getActivePlateDef();
     if (!cur) return;
+    if (syncPathMode === 'dedicated') {
+      document.title = showAllPlates
+        ? `図解ギャラリー（全${totalPlates}図） | あらまし`
+        : `${cur.num} ${cur.title} — 図解 | あらまし`;
+    }
+    if (syncPathMode === 'none' || mode === 'none') return;
     if (syncPathMode === 'dedicated') {
       const targetUrl = showAllPlates
         ? `${basePath.endsWith('/') ? basePath : `${basePath}/`}visuals/?all=1`
@@ -1060,9 +1105,6 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         if (mode === 'push') window.history.pushState({ plateSlug: cur.slug, showAll: showAllPlates }, '', targetUrl);
         else window.history.replaceState({ plateSlug: cur.slug, showAll: showAllPlates }, '', targetUrl);
       }
-      document.title = showAllPlates
-        ? `図解ギャラリー（全${totalPlates}図） | あらまし`
-        : `${cur.num} ${cur.title} — 図解 | あらまし`;
     } else if (syncPathMode === 'hash') {
       const targetHash = `#${cur.plateId}`;
       if (window.location.hash !== targetHash) {
@@ -1071,16 +1113,83 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     }
   }
 
+  function releaseFullscreenInert() {
+    fsInertEls.forEach((el) => {
+      el.inert = false;
+    });
+    fsInertEls.clear();
+  }
+
+  function syncFullscreenInert(activeFsEl: HTMLElement | null) {
+    releaseFullscreenInert();
+    if (!activeFsEl) return;
+    let cur: HTMLElement | null = activeFsEl;
+    while (cur && cur !== document.body) {
+      const parent = cur.parentElement;
+      if (!parent) break;
+      for (const sib of Array.from(parent.children)) {
+        if (sib === cur || !(sib instanceof HTMLElement)) continue;
+        if (FS_INERT_EXEMPT_IDS.has(sib.id)) continue;
+        if (sib.inert) continue;
+        sib.inert = true;
+        fsInertEls.add(sib);
+      }
+      cur = parent;
+    }
+  }
+
+  function getFocusableIn(containerEl: HTMLElement): HTMLElement[] {
+    const sel =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(containerEl.querySelectorAll<HTMLElement>(sel)).filter((el) => {
+      if (el.closest('[inert], [aria-hidden="true"], .hidden, .vg-plate-hidden')) return false;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  }
+
+  function focusFullscreenControl(preferred: 'close' | 'prev' | 'next' = 'close') {
+    if (!fullscreenPlateId) return;
+    const fsEl = document.getElementById(fullscreenPlateId);
+    if (!fsEl) return;
+    const targetSel =
+      preferred === 'prev'
+        ? '[data-vg-fs-prev]'
+        : preferred === 'next'
+          ? '[data-vg-fs-next]'
+          : '[data-vg-fs-close]';
+    const prefEl = fsEl.querySelector<HTMLElement>(targetSel);
+    const focusables = getFocusableIn(fsEl);
+    const dest = (prefEl && focusables.includes(prefEl) ? prefEl : focusables[0]) || null;
+    if (dest) {
+      try {
+        dest.focus({ preventScroll: true });
+      } catch {}
+    }
+  }
+
   function syncFullscreenState() {
     const isFs = Boolean(fullscreenPlateId);
     if (isFs) document.documentElement.setAttribute('data-vg-fullscreen', 'true');
     else document.documentElement.removeAttribute('data-vg-fullscreen');
+    let activeFsEl: HTMLElement | null = null;
     plateEls.forEach((el) => {
       const match = isFs && el.id === fullscreenPlateId;
       el.classList.toggle('vg-is-fullscreen', match);
+      if (match) {
+        activeFsEl = el;
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+      } else {
+        el.removeAttribute('role');
+        el.removeAttribute('aria-modal');
+      }
       const btn = el.querySelector<HTMLButtonElement>('[data-vg-fs-toggle]');
       if (btn) btn.setAttribute('aria-pressed', String(match));
     });
+    syncFullscreenInert(activeFsEl);
     const isNative = Boolean(document.fullscreenElement);
     root.querySelectorAll<HTMLButtonElement>('[data-vg-native-fs]').forEach((b) => {
       b.setAttribute('aria-pressed', String(isNative));
@@ -1092,14 +1201,16 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   function enterFullscreen(plateId?: string) {
     const targetId = plateId && validPlates.has(plateId) ? plateId : activePlateId;
     if (!validPlates.has(targetId)) return;
+    if (!fullscreenPlateId && document.activeElement instanceof HTMLElement) {
+      fsReturnFocusEl = document.activeElement;
+    }
     activePlateId = targetId;
     if (showAllPlates) {
       showAllPlates = false;
     }
     fullscreenPlateId = targetId;
     applyGalleryView(false, 'replace');
-    syncFullscreenState();
-    onNotify?.('全画面表示（Esc で終了）');
+    focusFullscreenControl('close');
     requestAnimationFrame(() => {
       redrawAll();
       window.setTimeout(() => redrawAll(), 60);
@@ -1108,12 +1219,38 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
   function exitFullscreen() {
     if (!fullscreenPlateId) return;
+    const prevPlateId = fullscreenPlateId;
     fullscreenPlateId = null;
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
+    // Clear any inline fullscreen sizing from all canvases (including hidden plates)
+    root.querySelectorAll<HTMLCanvasElement>('.vg-canvas').forEach((c) => {
+      if (c.style.width) c.style.width = '';
+      if (c.style.height) c.style.height = '';
+    });
     syncFullscreenState();
     onStateChange?.(getDockState());
+    const returnEl = fsReturnFocusEl;
+    fsReturnFocusEl = null;
+    let restored = false;
+    if (
+      returnEl &&
+      returnEl !== document.body &&
+      returnEl.isConnected &&
+      !returnEl.closest('[inert], [aria-hidden="true"], .vg-plate-hidden')
+    ) {
+      try {
+        returnEl.focus({ preventScroll: true });
+        restored = document.activeElement === returnEl;
+      } catch {}
+    }
+    if (!restored) {
+      document
+        .getElementById(prevPlateId)
+        ?.querySelector<HTMLElement>('[data-vg-fs-toggle]')
+        ?.focus({ preventScroll: true });
+    }
     requestAnimationFrame(() => {
       redrawAll();
       window.setTimeout(() => redrawAll(), 60);
@@ -1167,7 +1304,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const pid = btn.getAttribute('data-vg-plate');
       const isSelected = !showAllPlates && pid === activePlateId;
       btn.setAttribute('aria-selected', String(isSelected));
-      if (isSelected && centerActiveCard) {
+      if (isSelected && centerActiveCard && !fullscreenPlateId) {
         btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
     });
@@ -1240,6 +1377,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       activePlateId = shelfItems[nextIdx].plateId;
       fullscreenPlateId = activePlateId;
       applyGalleryView(true, 'push');
+      focusFullscreenControl('prev');
       return;
     }
 
@@ -1249,6 +1387,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       activePlateId = shelfItems[nextIdx].plateId;
       fullscreenPlateId = activePlateId;
       applyGalleryView(true, 'push');
+      focusFullscreenControl('next');
       return;
     }
 
@@ -1279,9 +1418,19 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
   const onPopState = () => {
     const sp = new URLSearchParams(window.location.search);
-    showAllPlates = sp.get('all') === '1';
-    activePlateId = resolveInitialPlateId();
+    const nextShowAll = sp.get('all') === '1';
+    activePlateId = resolvePlateIdFromLocation(false);
+    if (nextShowAll && fullscreenPlateId) {
+      exitFullscreen();
+    }
+    showAllPlates = nextShowAll;
+    if (fullscreenPlateId) {
+      fullscreenPlateId = activePlateId;
+    }
     applyGalleryView(true, 'none');
+    if (fullscreenPlateId) {
+      focusFullscreenControl('close');
+    }
   };
   window.addEventListener('popstate', onPopState);
 
@@ -1364,20 +1513,38 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
     const focusId = netPinnedId !== null ? netPinnedId : netHoverId;
     const focus = focusId !== null ? win.nodes[focusId] || null : null;
+    const pinnedFocus = netPinnedId !== null ? win.nodes[netPinnedId] || null : null;
 
     if (focus) {
       const themeLabel = data.recentNetwork?.themes?.[focus.themeIdx]?.label || '';
-      const nbrs = getNetNeighbors(win, focus.id);
       const tags: string[] = [];
       if (focus.isRising) tags.push(`対過去5年 急上昇 (z=${focus.logOddsZ > 0 ? '+' : ''}${focus.logOddsZ.toFixed(1)})`);
       if (focus.isBridge) tags.push(`${focus.groups}所管横断`);
       if (focus.minutesCount > 0) tags.push(`議事録公開済 ${focus.minutesCount}件`);
+      if (!pinnedFocus) tags.push('クリックで発言要旨を固定');
 
       netTagWrap.className = 'vg-ro-badge' + (focus.isRising ? ' is-amber' : '');
       netTag.textContent = focus.term;
       netText.innerHTML = `<strong>${focus.meetings}会議 · ${focus.councils}会議体</strong>で出現${themeLabel ? `<span class="vg-ro-sub">主領域：${escHtml(themeLabel)}${tags.length ? ` · ${escHtml(tags.join(' · '))}` : ''}</span>` : ''}`;
       netClearBtn?.classList.toggle('hidden', netPinnedId === null && netFilter === null);
+    } else {
+      const filterNames: Record<'rising' | 'bridge' | 'domain', string> = {
+        rising: '急上昇（対過去5年）',
+        bridge: '所管横断ハブ',
+        domain: '領域固有',
+      };
+      netTagWrap.className = 'vg-ro-badge' + (netFilter === 'rising' ? ' is-amber' : '');
+      netTag.textContent = netFilter ? `${win.label} · ${filterNames[netFilter]}` : `${win.label}の論点ネットワーク`;
+      netText.textContent = netFilter
+        ? `「${filterNames[netFilter]}」に該当する論点を強調しています。ノードを選ぶと関連会議の発言要旨と一次資料への導線を固定できます。`
+        : '気になる論点を選ぶと強く結びつく語と会議体を強調し、発言要旨と詳細リンクを表示します。';
+      netClearBtn?.classList.toggle('hidden', netFilter === null);
+    }
 
+    // Only expand the multi-row clickable evidence drawer when a node is PINNED (clicked/tapped).
+    // Transient hover updates the readout + canvas highlights without shifting stage height.
+    if (pinnedFocus) {
+      const nbrs = getNetNeighbors(win, pinnedFocus.id);
       const nbrChips = nbrs
         .slice(0, 6)
         .map((nb) => {
@@ -1387,14 +1554,14 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         })
         .join('');
 
-      const councilChips = focus.topCouncils
+      const councilChips = pinnedFocus.topCouncils
         .map(
           ([cid, cname, cnt]) =>
             `<button type="button" class="vg-rn-council" data-rn-council="${escHtml(cid)}" title="${escHtml(cname)}の年表を開く">${escHtml(cname)}<span class="tabular">${cnt}</span></button>`,
         )
         .join('');
 
-      const evRows = focus.evidence
+      const evRows = pinnedFocus.evidence
         .slice(0, 3)
         .map(([mid, dt, cname, isMin, snip]) => {
           const md = dt.slice(5).replace('-', '/');
@@ -1429,18 +1596,6 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         ${evRows ? `<div class="vg-rn-ev-list">${evRows}</div>` : ''}
       `;
     } else {
-      const filterNames: Record<'rising' | 'bridge' | 'domain', string> = {
-        rising: '急上昇（対過去5年）',
-        bridge: '所管横断ハブ',
-        domain: '領域固有',
-      };
-      netTagWrap.className = 'vg-ro-badge' + (netFilter === 'rising' ? ' is-amber' : '');
-      netTag.textContent = netFilter ? `${win.label} · ${filterNames[netFilter]}` : `${win.label}の論点ネットワーク`;
-      netText.textContent = netFilter
-        ? `「${filterNames[netFilter]}」に該当する論点を強調しています。ノードを選ぶと関連会議の発言要旨と一次資料への導線を固定できます。`
-        : '気になる論点を選ぶと強く結びつく語と会議体を強調し、発言要旨と詳細リンクを表示します。';
-      netClearBtn?.classList.toggle('hidden', netFilter === null);
-
       const featured = win.nodes
         .filter((nd) => nd.isRising || nd.isBridge)
         .slice(0, 7);
@@ -1450,10 +1605,14 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             `<button type="button" class="vg-rn-chip${nd.isRising ? ' is-rising' : ''}" data-rn-pick="${nd.id}">${escHtml(nd.term)}<span class="vg-rn-chip-co tabular">${nd.meetings}件</span></button>`,
         )
         .join('');
-      netEvidenceEl.innerHTML = quickChips
+      const idleHtml = quickChips
         ? `<div class="vg-rn-idle-bar"><span class="vg-rn-ev-k">注目の論点から見る</span><div class="vg-rn-ev-chips">${quickChips}</div></div>`
         : '';
+      if (netEvidenceEl.getAttribute('data-rn-mode') !== `idle:${netWinKey}`) {
+        netEvidenceEl.innerHTML = idleHtml;
+      }
     }
+    netEvidenceEl.setAttribute('data-rn-mode', pinnedFocus ? `pin:${netWinKey}:${pinnedFocus.id}` : `idle:${netWinKey}`);
   }
 
   if (netCanvas && data.recentNetwork) {
@@ -2505,10 +2664,18 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   const themeObserver = new MutationObserver(() => redrawAll());
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  let resizeRaf = 0;
   let resizeObserver: ResizeObserver | null = null;
   if ('ResizeObserver' in window) {
-    resizeObserver = new ResizeObserver(() => redrawAll());
+    resizeObserver = new ResizeObserver(() => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        redrawAll();
+      });
+    });
     resizeObserver.observe(root);
+    root.querySelectorAll('.vg-scroll').forEach((sb) => resizeObserver!.observe(sb));
   }
   const onWindowResize = () => {
     if (fullscreenPlateId) redrawAll();
@@ -2523,13 +2690,51 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     );
 
   const onKeyDown = (e: KeyboardEvent) => {
-    const tag = (document.activeElement?.tagName || '').toLowerCase();
-    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-    if (typing || hasOpenModalAbove()) return;
+    if (e.defaultPrevented) return;
+    if (hasOpenModalAbove()) return;
+
+    // Trap Tab / Shift+Tab inside the active fullscreen dialog
+    if (e.key === 'Tab' && fullscreenPlateId) {
+      const fsEl = document.getElementById(fullscreenPlateId);
+      if (fsEl) {
+        const focusables = getFocusableIn(fsEl);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const cur = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          let dest: HTMLElement | null = null;
+          if (!cur || !fsEl.contains(cur)) {
+            dest = e.shiftKey ? last : first;
+          } else if (e.shiftKey && cur === first) {
+            dest = last;
+          } else if (!e.shiftKey && cur === last) {
+            dest = first;
+          }
+          if (dest) {
+            e.preventDefault();
+            dest.focus({ preventScroll: true });
+            dest.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        }
+      }
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    const tag = (activeEl?.tagName || '').toLowerCase();
+    const typing =
+      !activeEl?.closest('[inert], [aria-hidden="true"]') &&
+      (tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        (activeEl instanceof HTMLElement && activeEl.isContentEditable));
+    if (typing) return;
 
     if (e.key === 'Escape') {
       if (fullscreenPlateId) {
         e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
         exitFullscreen();
         return;
       }
@@ -2560,6 +2765,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       activePlateId = shelfItems[nextIdx].plateId;
       fullscreenPlateId = activePlateId;
       applyGalleryView(true, 'push');
+      focusFullscreenControl('close');
     } else if (fullscreenPlateId && (e.key === 'ArrowRight' || e.key === ']')) {
       e.preventDefault();
       const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
@@ -2567,6 +2773,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       activePlateId = shelfItems[nextIdx].plateId;
       fullscreenPlateId = activePlateId;
       applyGalleryView(true, 'push');
+      focusFullscreenControl('close');
     }
   };
   document.addEventListener('keydown', onKeyDown);
@@ -2611,11 +2818,13 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     redraw: redrawAll,
     destroy() {
       exitFullscreen();
+      releaseFullscreenInert();
       shelfWrap?.dispatchEvent(new Event('vg-cleanup'));
       thumbCtrl?.destroy();
       recentNetCtrl?.destroy();
       archiveMapCtrl?.destroy();
       themeObserver.disconnect();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeObserver?.disconnect();
       window.removeEventListener('resize', onWindowResize);
       document.removeEventListener('fullscreenchange', onNativeFsChange);

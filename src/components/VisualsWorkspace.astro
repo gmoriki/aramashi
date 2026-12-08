@@ -41,7 +41,7 @@ const payload = {
 </main>
 
 <!-- Center Document Detail Sheet (Opens cleanly above fullscreen stage z-index 64) -->
-<div id="sheet-backdrop" class="sheet-backdrop" data-open="false" aria-hidden="true">
+<div id="sheet-backdrop" class="sheet-backdrop" data-open="false" aria-hidden="true" inert>
   <div class="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-header">
       <div class="sheet-path" id="sheet-path"></div>
@@ -178,6 +178,47 @@ const payload = {
 
     let activeSheetId: string | null = null;
     let lastSheetTrigger: HTMLElement | null = null;
+    const sheetInertEls = new Set<HTMLElement>();
+    const SHEET_INERT_EXEMPT_IDS = new Set(['global-cmd-backdrop', 'settings-backdrop', 'global-hud', 'key-hud']);
+
+    function getSheetFocusables(): HTMLElement[] {
+      const sel =
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      return Array.from(sheetBackdrop.querySelectorAll<HTMLElement>(sel)).filter((el) => {
+        if (el.closest('[inert], [aria-hidden="true"], .hidden')) return false;
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+    }
+
+    function lockSheetBackground() {
+      sheetInertEls.forEach((el) => {
+        el.inert = false;
+      });
+      sheetInertEls.clear();
+      let cur: HTMLElement | null = sheetBackdrop;
+      while (cur && cur !== document.body) {
+        const parent = cur.parentElement;
+        if (!parent) break;
+        for (const sib of Array.from(parent.children)) {
+          if (sib === cur || !(sib instanceof HTMLElement)) continue;
+          if (SHEET_INERT_EXEMPT_IDS.has(sib.id)) continue;
+          if (sib.inert) continue;
+          sib.inert = true;
+          sheetInertEls.add(sib);
+        }
+        cur = parent;
+      }
+    }
+
+    function unlockSheetBackground() {
+      sheetInertEls.forEach((el) => {
+        el.inert = false;
+      });
+      sheetInertEls.clear();
+    }
 
     async function openSheet(meetingId: string) {
       if (!meetingId) return;
@@ -197,9 +238,12 @@ const payload = {
       sheetFullLink.href = joinBase(`/meetings/${meetingId}/`);
       sheetReadToggle.textContent = readIds.has(meetingId) ? '未確認に戻す' : '確認済にする';
 
+      sheetBackdrop.inert = false;
       sheetBackdrop.setAttribute('data-open', 'true');
       sheetBackdrop.setAttribute('aria-hidden', 'false');
+      lockSheetBackground();
       sheetBody.scrollTop = 0;
+      window.setTimeout(() => sheetClose.focus({ preventScroll: true }), 20);
 
       const renderDetail = (full: DetailMeeting) => {
         const c = councilById.get(full.councilId) || null;
@@ -246,14 +290,32 @@ const payload = {
 
     function closeSheet() {
       activeSheetId = null;
+      if (document.activeElement instanceof HTMLElement && sheetBackdrop.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
       sheetBackdrop.setAttribute('data-open', 'false');
       sheetBackdrop.setAttribute('aria-hidden', 'true');
-      if (lastSheetTrigger && lastSheetTrigger.isConnected) {
+      sheetBackdrop.inert = true;
+      unlockSheetBackground();
+      const toFocus = lastSheetTrigger;
+      lastSheetTrigger = null;
+      let restored = false;
+      if (
+        toFocus &&
+        toFocus !== document.body &&
+        toFocus.isConnected &&
+        !toFocus.closest('[inert], [aria-hidden="true"]')
+      ) {
         try {
-          lastSheetTrigger.focus({ preventScroll: true });
+          toFocus.focus({ preventScroll: true });
+          restored = document.activeElement === toFocus;
         } catch {}
       }
-      lastSheetTrigger = null;
+      if (!restored && document.documentElement.hasAttribute('data-vg-fullscreen')) {
+        document
+          .querySelector<HTMLElement>('.vg-section.vg-is-fullscreen [data-vg-fs-close]')
+          ?.focus({ preventScroll: true });
+      }
     }
 
     sheetBody.addEventListener('click', (e) => {
@@ -398,16 +460,48 @@ const payload = {
       requestAnimationFrame(() => visualsApi?.redraw());
     });
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeSheetId) {
-        e.preventDefault();
-        e.stopPropagation();
-        closeSheet();
-        return;
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented) return;
+      const topOverlayOpen = Boolean(
+        document.querySelector('#global-cmd-backdrop[data-open="true"], #settings-backdrop[data-open="true"]'),
+      );
+      if (activeSheetId && !topOverlayOpen) {
+        if (e.key === 'Tab') {
+          const focusables = getSheetFocusables();
+          if (focusables.length > 0) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const cur = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            let dest: HTMLElement | null = null;
+            if (!cur || !sheetBackdrop.contains(cur)) {
+              dest = e.shiftKey ? last : first;
+            } else if (e.shiftKey && cur === first) {
+              dest = last;
+            } else if (!e.shiftKey && cur === last) {
+              dest = first;
+            }
+            if (dest) {
+              e.preventDefault();
+              dest.focus({ preventScroll: true });
+              dest.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          closeSheet();
+          return;
+        }
       }
-      const tag = (document.activeElement?.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeSheetId) return;
-      if (document.querySelector('#global-cmd-backdrop[data-open="true"], #settings-backdrop[data-open="true"]')) return;
+      const activeEl = document.activeElement;
+      const tag = (activeEl?.tagName || '').toLowerCase();
+      const typing =
+        (tag === 'input' || tag === 'textarea' || tag === 'select') &&
+        !activeEl?.closest('[inert], [aria-hidden="true"]');
+      if (typing || activeSheetId || topOverlayOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (document.documentElement.hasAttribute('data-vg-fullscreen')) return;
 
