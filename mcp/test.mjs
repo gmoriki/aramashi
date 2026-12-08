@@ -285,7 +285,13 @@ async function startStaticMockServer() {
 async function runWorkerRemoteMcpSuite() {
   const { default: worker } = await import('../worker.mjs');
 
+  const analyticsPoints = [];
   const env = {
+    MCP_ANALYTICS: {
+      writeDataPoint(dp) {
+        analyticsPoints.push(dp);
+      },
+    },
     ASSETS: {
       async fetch(req) {
         const u = new URL(req.url);
@@ -388,6 +394,51 @@ async function runWorkerRemoteMcpSuite() {
   });
   const mdReadBody = await mdReadRes.json();
   assert.ok(mdReadBody.result.contents[0].text.includes('学校教育法施行規則'));
+
+  // 3b. MCP Analytics Engine: records tool/resource stats without leaking search query text
+  const secretQuery = '極秘自大学規程テストXYZ';
+  const searchRes = await rpc({
+    jsonrpc: '2.0',
+    id: 5,
+    method: 'tools/call',
+    params: { name: 'search_meetings', arguments: { query: secretQuery, limit: 2 } },
+  });
+  assert.equal(searchRes.status, 200);
+
+  const initMetric = analyticsPoints.find((p) => p.blobs[0] === 'initialize');
+  assert.ok(initMetric, 'initialize must be recorded to MCP_ANALYTICS');
+  assert.equal(initMetric.blobs[2], 'ok');
+  assert.equal(initMetric.blobs[3], 'worker-test');
+
+  const searchMetric = analyticsPoints.find((p) => p.blobs[0] === 'tools/call' && p.blobs[1] === 'search_meetings');
+  assert.ok(searchMetric, 'tools/call search_meetings must be recorded to MCP_ANALYTICS');
+  assert.equal(searchMetric.indexes[0], 'search_meetings');
+  assert.equal(searchMetric.blobs[2], 'ok');
+  assert.equal(searchMetric.doubles[1], 200);
+  assert.ok(!JSON.stringify(analyticsPoints).includes(secretQuery), 'Search query text must never be written to analytics');
+
+  const resMetric = analyticsPoints.find((p) => p.blobs[0] === 'resources/read');
+  assert.ok(resMetric, 'resources/read must be recorded to MCP_ANALYTICS');
+  assert.equal(resMetric.blobs[1], 'resource:meetings');
+
+  // Analytics failure must never break MCP responses
+  const throwingEnv = {
+    ...env,
+    MCP_ANALYTICS: {
+      writeDataPoint() {
+        throw new Error('analytics down');
+      },
+    },
+  };
+  const safeRes = await worker.fetch(
+    new Request('https://aramashi.app/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'ping' }),
+    }),
+    throwingEnv,
+  );
+  assert.equal(safeRes.status, 200);
 
   // 4. Content Negotiation (Accept: text/markdown) & .md shortcut
   const negMeeting = await worker.fetch(

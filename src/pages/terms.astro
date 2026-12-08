@@ -20,7 +20,7 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
     <header class="terms-head">
       <div class="terms-head-top">
         <h1 class="detail-h1 terms-h1">利用規約・プライバシー</h1>
-        <span class="terms-date tabular">改定 2026.12.05</span>
+        <span class="terms-date tabular">改定 2026.12.08</span>
       </div>
       <p class="detail-lead">
         森木銀河（gmoriki）が個人制作・公開している非公式アーカイブです。前提と扱いを簡潔にまとめています。
@@ -43,7 +43,7 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
       </div>
       <div class="terms-sum-cell">
         <div class="terms-sum-k">プライバシー</div>
-        <div class="terms-sum-v">解析・広告・Cookie 不使用</div>
+        <div class="terms-sum-v">Cookie・広告不使用／軽量統計のみ</div>
       </div>
     </div>
 
@@ -98,10 +98,18 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
         <h2 class="terms-row-key">プライバシー</h2>
         <div class="terms-row-val">
           <p>
-            Google Analytics 等のアクセス解析、広告、行動追跡Cookie、外部テレメトリ送信は一切組み込んでいません。外観設定と確認済（既読）の記録はブラウザ内の <code>localStorage</code> のみに保存され、サーバーへ送信されません。
+            広告配信や行動追跡 Cookie（Google Analytics 等）は組み込んでいません。外観設定・確認済（既読）・ブックマーク等の記録はブラウザ内の <code>localStorage</code> のみに保存され、サーバーへ送信されません。
           </p>
           <p>
-            書体表示のために Google Fonts へ接続するほか、配信基盤（Cloudflare）がセキュリティ・配信維持のために標準的な通信ログを処理する場合があります。お問い合わせメールは返信と誤記修正のみに使用します。
+            サイトの利用状況と表示性能を把握して改善するため、Cookie を使用しない <strong>Cloudflare Web Analytics</strong>（送信先：Cloudflare, Inc.）を利用しています。閲覧ページの URL、参照元、利用環境（端末・ブラウザ・国等）、表示速度指標および通信に伴う IP アドレス等が送信されます。送信先における取扱いは
+            <a class="text-link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare プライバシーポリシー</a>
+            をご確認ください。
+          </p>
+          <p>
+            リモート MCP（<code>/mcp</code>）の利用状況を把握するため、Cloudflare Workers Analytics Engine により、呼び出されたツール名・リソース種別・成否・応答時間・クライアント種別・国コードのみを集計記録しています。検索語やツール引数の中身、IP アドレス、認証情報は記録しません。
+          </p>
+          <p>
+            書体表示のために Google Fonts および jsDelivr へ接続するほか、配信基盤（Cloudflare）がセキュリティ・配信維持のために標準的な通信ログを処理する場合があります。お問い合わせメールは返信と誤記修正のみに使用します。
           </p>
         </div>
       </section>

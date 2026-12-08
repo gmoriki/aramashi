@@ -458,6 +458,65 @@ async function readBodyTextWithLimit(request, maxBytes) {
   return { tooLarge: false, text: new TextDecoder('utf-8').decode(merged) };
 }
 
+function sanitizeMetricLabel(raw, maxLen = 64) {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\r\n\t\x00-\x1f\x7f]/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function classifyMcpResourceTarget(uri) {
+  if (typeof uri !== 'string' || !uri) return 'resource:unknown';
+  if (uri === 'aramashi://overview' || uri === 'aramashi://overview.json') return 'resource:overview';
+  if (uri === 'aramashi://actions' || uri === 'aramashi://actions.json') return 'resource:actions';
+  if (uri === 'aramashi://regulatory' || uri === 'aramashi://regulatory.json' || uri === 'aramashi://regulatory.md') {
+    return 'resource:regulatory';
+  }
+  if (uri.startsWith('aramashi://themes/')) return 'resource:themes';
+  if (uri.startsWith('aramashi://meetings/')) return 'resource:meetings';
+  return 'resource:other';
+}
+
+function extractMcpClientLabel(request, body) {
+  const clientInfoName = body?.method === 'initialize' ? body?.params?.clientInfo?.name : '';
+  if (typeof clientInfoName === 'string' && clientInfoName.trim()) {
+    return sanitizeMetricLabel(clientInfoName, 64);
+  }
+  const ua = request.headers.get('User-Agent') || '';
+  const firstToken = ua.trim().split(/[\s(;]+/)[0] || '';
+  return sanitizeMetricLabel(firstToken, 64);
+}
+
+/**
+ * リモート MCP（/mcp）の集計メトリクスを Cloudflare Workers Analytics Engine へ記録する。
+ * プライバシー保護のため、検索語やツール引数の中身・IPアドレス・認証情報は一切記録しない。
+ */
+function recordMcpAnalytics(env, request, info) {
+  const dataset = env?.MCP_ANALYTICS;
+  if (!dataset || typeof dataset.writeDataPoint !== 'function') return;
+  try {
+    const rpcMethod = sanitizeMetricLabel(info.rpcMethod || 'unknown', 64);
+    const target = sanitizeMetricLabel(info.target || '', 64);
+    const outcome = sanitizeMetricLabel(info.outcome || 'unknown', 32);
+    const clientName = sanitizeMetricLabel(info.clientName || '', 64);
+    const protocolVersion = sanitizeMetricLabel(info.protocolVersion || '', 32);
+    const country = sanitizeMetricLabel(typeof request?.cf?.country === 'string' ? request.cf.country : '', 8);
+    const indexKey = (target || rpcMethod || 'unknown').slice(0, 64);
+    const durationMs = Number.isFinite(info.durationMs) ? Math.max(0, Math.round(info.durationMs)) : 0;
+    const statusCode = Number.isFinite(info.statusCode) ? info.statusCode : 0;
+    const responseBytes = Number.isFinite(info.responseBytes) ? Math.max(0, info.responseBytes) : 0;
+
+    dataset.writeDataPoint({
+      indexes: [indexKey],
+      blobs: [rpcMethod, target, outcome, clientName, protocolVersion, country],
+      doubles: [durationMs, statusCode, responseBytes],
+    });
+  } catch {
+    // 計測失敗で MCP 応答を妨げない
+  }
+}
+
 function mcpJsonError(status, code, message, extraHeaders) {
   return new Response(
     JSON.stringify({
@@ -606,16 +665,69 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
     return mcpJsonError(400, -32600, 'Invalid Request: JSON-RPC batching is not supported', extraHeaders);
   }
 
+  const startedAt = Date.now();
   const engine = getAssetsEngine(env, url.origin);
   const result = await handleMcpJsonRpc(body, engine);
+  const durationMs = Date.now() - startedAt;
+
+  const rpcMethod = typeof body?.method === 'string' && body.method ? body.method : 'unknown';
+  let target = '';
+  if (rpcMethod === 'tools/call' && typeof body?.params?.name === 'string') {
+    target = body.params.name;
+  } else if (rpcMethod === 'resources/read') {
+    target = classifyMcpResourceTarget(body?.params?.uri);
+  }
+  const clientName = extractMcpClientLabel(request, body);
+  const protocolVersion =
+    protocolHeader?.trim() ||
+    (rpcMethod === 'initialize' && typeof body?.params?.protocolVersion === 'string'
+      ? body.params.protocolVersion
+      : '');
+
   if (result === null) {
+    recordMcpAnalytics(env, request, {
+      rpcMethod,
+      target,
+      outcome: 'notification',
+      clientName,
+      protocolVersion,
+      durationMs,
+      statusCode: 202,
+      responseBytes: 0,
+    });
     return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
   }
   const serialized = JSON.stringify(result);
-  if (new TextEncoder().encode(serialized).byteLength > MCP_MAX_RESPONSE_BYTES) {
+  const responseBytes = new TextEncoder().encode(serialized).byteLength;
+  if (responseBytes > MCP_MAX_RESPONSE_BYTES) {
+    recordMcpAnalytics(env, request, {
+      rpcMethod,
+      target,
+      outcome: 'response_too_large',
+      clientName,
+      protocolVersion,
+      durationMs,
+      statusCode: 500,
+      responseBytes,
+    });
     return mcpJsonError(500, -32603, 'Response size limit exceeded', extraHeaders);
   }
   const responseStatus = result.error && result.error.code === -32600 ? 400 : 200;
+  const outcome = result.error
+    ? 'rpc_error'
+    : result.result?.isError
+      ? 'tool_error'
+      : 'ok';
+  recordMcpAnalytics(env, request, {
+    rpcMethod,
+    target,
+    outcome,
+    clientName,
+    protocolVersion,
+    durationMs,
+    statusCode: responseStatus,
+    responseBytes,
+  });
   return new Response(serialized, {
     status: responseStatus,
     headers: {

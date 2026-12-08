@@ -19,5 +19,11 @@
       // 毎日 04:00 JST (19:00 UTC) に GitHub Actions の daily-update.yml を workflow_dispatch で起動
       "0 19 * * *"
     ]
-  }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "MCP_ANALYTICS",
+      "dataset": "aramashi_mcp_analytics"
+    }
+  ]
 }
