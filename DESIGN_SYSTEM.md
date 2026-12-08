@@ -50,7 +50,7 @@
 - **コンテンツ内寸と外周マージン（内寸＋流体余白の分離契約）**：
   - `--max-w-editorial: 1080px`（`/about/`・`/themes/`・`/themes/[slug]/`：1440px画面で片側 `180px`・占有率 75%）
   - `--max-w-reading: 860px`（`/meetings/[id]`・`/terms/`：1行 36〜42字に収める読み物幅。リード文上限 `42rem`）
-  - `--max-w-console: 1240px`（`/timeline/` の横長4列年表：1440px画面で片側 `100px`、1536pxで `148px`）
+  - `/timeline/` の空間キャンバス分離（Material 3 / Carbon / Fluent 2 準拠）：PC幅（`>= 768px`）の線表ビューはトップバー含め全幅・全高（`100dvh - 48px`）のフルブリード・キャンバスとして展開し、実測トラック幅に応じて衝突回避スケールを再計算する。一覧表は上限 `1680px`、フィード（`660px`）・図解（`1080px`）は読み物・閲覧上限を維持する
   - `--page-margin: clamp(20px, 5vw, 64px)`（PC・タブレットで最低片側 5%／上限 `64px` の流体余白、`--page-margin-mobile: 16px`）
   - ページ内垂直線一致：`body:has(.workspace-shell)` で `--shell-w` を `1240px` に切り替え、各ページでヘッダー・本文・フッターの左右端を1pxも狂わせず揃える
 - **縦余白・空間リズム（4px 基底 / 8px 主リズム）**：

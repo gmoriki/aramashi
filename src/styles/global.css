@@ -1157,8 +1157,13 @@ html[data-theme='dark'] .period-popover {
   transition: background-color 110ms var(--ease);
 }
 
-.rm-row:last-child {
+.rm-row:last-child,
+.rm-row:has(+ .rm-canvas-filler) {
   border-bottom: none;
+}
+
+.rm-canvas-filler {
+  display: none;
 }
 
 .rm-row[data-has-bottom='true'] {
@@ -1265,7 +1270,11 @@ html[data-theme='dark'] .period-popover {
 
 .rm-row:hover .rm-left,
 .rm-row:hover .rm-status {
-  background: color-mix(in srgb, var(--bg) 95%, var(--brand));
+  background: color-mix(in srgb, var(--bg) 94%, var(--brand));
+}
+
+.rm-row:hover .rm-right {
+  background: color-mix(in srgb, var(--future-bg) 92%, var(--brand));
 }
 
 .rm-frame[data-can-left='true'] .rm-status::after,
@@ -1537,7 +1546,7 @@ html[data-theme='dark'] .period-popover {
 .rm-row[data-has-bottom='false'] .rm-rail-base,
 .rm-row[data-has-bottom='false'] .rm-rail-ribbon,
 .rm-row[data-has-bottom='false'] .rm-node {
-  top: 67%;
+  top: calc(50% + 16px);
 }
 
 .rm-node:hover,
@@ -10948,6 +10957,224 @@ html[data-sidebar='open'] .app-topbar-divider {
   max-width: 1380px;
   margin-inline: auto;
   padding: var(--space-5) clamp(16px, 2.8vw, 32px) var(--dock-clearance);
+}
+
+/* ==========================================================================
+   Full-Bleed Viewport Workspace Optimization (Desktop >= 768px)
+   Separates interactive spatial canvases (Timeline / Archive) from bounded
+   reading columns (Feed / Visuals / Editorial) per Material 3, Carbon & Fluent 2.
+   ========================================================================== */
+@media (min-width: 768px) {
+  .app-topbar:has(#ws-topbar-context) .app-topbar-inner {
+    max-width: none;
+    padding: 0 clamp(16px, 2vw, 24px);
+  }
+
+  .app-content:has(.workspace-shell #panel-timeline:not(.hidden)) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) {
+    max-width: none;
+    width: 100%;
+    margin-inline: 0;
+    padding: 0;
+    min-height: calc(100dvh - var(--masthead-h));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) .ws-active-filters {
+    margin: 0;
+    padding: 8px clamp(16px, 2vw, 24px);
+    border-bottom: 1px solid var(--grid-hairline);
+    background: var(--surface);
+  }
+
+  .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) #panel-timeline,
+  .app-main .workspace-shell:has(#panel-timeline:not(.hidden)) #roadmap-root {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main .workspace-shell .rm-year-jumps {
+    margin: 0;
+    padding: 8px clamp(16px, 2vw, 24px);
+    border-bottom: 1px solid var(--grid-hairline);
+    background: var(--surface);
+  }
+
+  .app-main .workspace-shell .rm-frame {
+    --rm-left-w: clamp(204px, 13vw, 252px);
+    --rm-status-w: clamp(156px, 10vw, 184px);
+    --rm-right-w: clamp(216px, 15.5vw, 316px);
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .app-main .workspace-shell .rm-frame[data-axis='theme'] {
+    --rm-left-w: clamp(168px, 11.5vw, 224px);
+  }
+
+  .app-main .workspace-shell .rm-scroll {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main .workspace-shell .rm-grid {
+    flex: 1 0 auto;
+    min-height: 100%;
+  }
+
+  .app-main .workspace-shell .rm-header {
+    flex-shrink: 0;
+    height: clamp(40px, 3.2vh, 46px);
+  }
+
+  .app-main .workspace-shell .rm-row {
+    flex: 1000 0 auto;
+    max-height: 220px;
+  }
+
+  .app-main .workspace-shell .rm-row:has(+ .rm-canvas-filler) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  html[data-density='compact'] .app-main .workspace-shell .rm-row {
+    flex: 0 0 auto;
+    max-height: none;
+  }
+
+  .app-main .workspace-shell .rm-canvas-filler {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    pointer-events: none;
+    background: var(--bg);
+  }
+
+  .app-main .workspace-shell .rm-filler-left {
+    position: sticky;
+    left: 0;
+    z-index: 18;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+  }
+
+  .app-main .workspace-shell .rm-filler-status {
+    position: sticky;
+    left: var(--rm-left-w);
+    z-index: 17;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+  }
+
+  .app-main .workspace-shell .rm-filler-track {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-main .workspace-shell .rm-filler-right {
+    position: sticky;
+    right: 0;
+    z-index: 17;
+    background: var(--future-bg);
+    border-inline-start: 1.5px solid color-mix(in srgb, var(--brand) 48%, transparent);
+  }
+
+  .app-main .workspace-shell .rm-frame[data-sticky-right='false'] .rm-filler-right {
+    position: static;
+  }
+
+  .app-main .workspace-shell .rm-foot {
+    flex-shrink: 0;
+    padding: 12px clamp(16px, 2vw, 24px) 84px;
+    background: var(--bg);
+  }
+
+  .app-main .workspace-shell .rm-preview {
+    flex: 1 1 240px;
+    max-width: none;
+  }
+
+  /* Generous data-table canvas on wide monitors while capping row eye-travel on ultrawides */
+  .app-main .workspace-shell:has(#panel-archive:not(.hidden)) {
+    max-width: 1680px;
+    padding: var(--space-5) clamp(16px, 2.4vw, 32px) var(--dock-clearance);
+  }
+}
+
+/* Align bottom status rail cleanly around the centered floating mini-dock on wide desktops */
+@media (min-width: 1280px) {
+  .app-main .workspace-shell .rm-foot {
+    min-height: 76px;
+    padding: 0 clamp(18px, 2vw, 28px);
+    flex-wrap: nowrap;
+  }
+
+  .app-main .workspace-shell .rm-preview {
+    flex: 0 1 calc(50% - 216px);
+    max-width: calc(50% - 216px);
+    min-width: 140px;
+  }
+
+  .app-main .workspace-shell .rm-legend {
+    flex: 0 1 calc(50% - 216px);
+    max-width: calc(50% - 216px);
+    justify-content: flex-end;
+    gap: 6px 12px;
+  }
+}
+
+/* Large-Monitor Ergonomic Scale (>= 1680px: 24"-27"+ FHD/QHD/4K displays) */
+@media (min-width: 1680px) {
+  .app-main .workspace-shell .rm-legend {
+    gap: 8px 16px;
+  }
+  .app-main .workspace-shell .rm-frame {
+    --rm-row-h: 102px;
+  }
+
+  .app-main .workspace-shell .rm-month-name {
+    font-size: 13px;
+  }
+
+  .app-main .workspace-shell .rm-theme-tag {
+    font-size: 1rem;
+  }
+
+  .app-main .workspace-shell .rm-title {
+    font-size: 0.9375rem;
+  }
+
+  .app-main .workspace-shell .rm-date {
+    font-size: 13.5px;
+  }
+
+  .app-main .workspace-shell .rm-sub {
+    font-size: 11.5px;
+  }
+
+  .app-main .workspace-shell .rm-future-date {
+    font-size: 13.5px;
+  }
+
+  .app-main .workspace-shell .rm-future-label {
+    font-size: 13.5px;
+    line-height: 1.56;
+  }
+
+  .app-main .workspace-shell .rm-foot {
+    font-size: 13px;
+  }
 }
 
 .ws-active-filters {

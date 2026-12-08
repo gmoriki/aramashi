@@ -1510,6 +1510,27 @@ const payload = {
     }
 
     timelineEmpty.classList.add('hidden');
+    const hostW = Math.round(
+      roadmapRoot.clientWidth ||
+        panelTimeline.clientWidth ||
+        Math.max(0, window.innerWidth - (document.documentElement.getAttribute('data-sidebar') === 'open' && window.innerWidth > 960 ? 274 : 0))
+    );
+    lastTimelineHostWidth = hostW;
+    const vw = window.innerWidth;
+    const estLeftW =
+      effectiveAxis === 'theme'
+        ? Math.max(168, Math.min(224, Math.round(vw * 0.115)))
+        : Math.max(204, Math.min(252, Math.round(vw * 0.13)));
+    const estHasStatus =
+      effectiveAxis === 'council' &&
+      rows.some((row) => filterMeetingsByWindow(row.items, nw, DATA.todayIso).some((m) => Boolean(m.phase)));
+    const estStatusW = estHasStatus ? Math.max(156, Math.min(184, Math.round(vw * 0.1))) : 0;
+    const estHasRight =
+      effectiveAxis === 'theme' &&
+      (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4));
+    const estRightW = estHasRight ? Math.max(216, Math.min(316, Math.round(vw * 0.155))) : 0;
+    const availableTrackWidth = Math.max(0, hostW - estLeftW - estStatusW - estRightW);
+
     const renderOpts = {
       rows,
       phases: DATA.phases,
@@ -1525,6 +1546,7 @@ const payload = {
       readIds,
       newMeetingIds,
       latestMeeting: inPeriod[0] || scoped[0] || null,
+      availableTrackWidth,
     };
 
     if (mobileMq.matches) {
@@ -2981,6 +3003,24 @@ const payload = {
       showHud(next === 'dark' ? 'ダーク外観' : 'ライト外観');
     }
   });
+
+  let lastTimelineHostWidth = 0;
+  let timelineResizeTimer: number | null = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    const timelineRo = new ResizeObserver((entries) => {
+      if (state.view !== 'timeline' || mobileMq.matches) return;
+      const w = Math.round(entries[0]?.contentRect?.width || roadmapRoot.clientWidth || 0);
+      if (w < 320 || Math.abs(w - lastTimelineHostWidth) < 88) return;
+      if (timelineResizeTimer !== null) window.clearTimeout(timelineResizeTimer);
+      timelineResizeTimer = window.setTimeout(() => {
+        timelineResizeTimer = null;
+        if (state.view === 'timeline' && !mobileMq.matches) {
+          renderTimeline();
+        }
+      }, 150);
+    });
+    timelineRo.observe(roadmapRoot);
+  }
 
   readInitialUrlState();
   render();

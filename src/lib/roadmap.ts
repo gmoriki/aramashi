@@ -57,6 +57,7 @@ export interface RoadmapRenderOptions {
   pinnedIds?: Set<string>;
   newMeetingIds?: Set<string>;
   latestMeeting?: RoadmapMeetingItem | null;
+  availableTrackWidth?: number;
 }
 
 const DAY_MS = 86400000;
@@ -339,7 +340,8 @@ function buildTimelineScale(
   windowMode: RoadmapWindow,
   showRightCol: boolean,
   rows: RoadmapRowInput[],
-  compact = false
+  compact = false,
+  availableTrackWidth = 0
 ): TimelineScale & { multiYear: boolean } {
   const nw = normalizeWindowMode(windowMode);
   const allItems = rows.flatMap((r) => r.items);
@@ -353,17 +355,20 @@ function buildTimelineScale(
     (endDate.getUTCMonth() - startDate.getUTCMonth()) +
     1;
   const useYearBands = nw === 'all' && spanMonths > 26;
+  const viewportWidth =
+    !compact && availableTrackWidth > 0 ? Math.min(2200, Math.round(availableTrackWidth)) : 0;
+  const isWideViewport = viewportWidth >= 1200;
 
   const sameLaneGapPx = compact
     ? nw === 'all'
       ? 68
       : 60
-    : nw === 'all'
+    : (nw === 'all'
       ? 88
       : nw === 'recent3m'
         ? 80
-        : 78;
-  const minOverallGapPx = compact ? 26 : 36;
+        : 78) + (isWideViewport ? 8 : 0);
+  const minOverallGapPx = compact ? 26 : isWideViewport ? 42 : 36;
 
   // Piecewise adaptive year-bounded layout for multi-year 'all' mode:
   // Every year gets width proportional to its peak row density so zero labels collide
@@ -415,7 +420,7 @@ function buildTimelineScale(
       cursorX += widthPx;
     }
 
-    const designWidth = Math.max(compact ? 520 : showRightCol ? 780 : 960, cursorX);
+    const designWidth = Math.max(compact ? 520 : Math.max(showRightCol ? 780 : 960, viewportWidth), cursorX);
     if (designWidth > cursorX && yearSegments.length > 0) {
       const extraScale = designWidth / Math.max(1, cursorX);
       for (const seg of yearSegments) {
@@ -500,7 +505,7 @@ function buildTimelineScale(
       baseWidth = 760;
     }
   } else if (nw === 'recent3m') {
-    baseWidth = showRightCol ? 760 : 940;
+    baseWidth = showRightCol ? 720 : 900;
   } else if (nw === 'recent6m') {
     baseWidth = 1240;
   } else if (nw === 'all') {
@@ -512,7 +517,7 @@ function buildTimelineScale(
   } else {
     baseWidth = 1080;
   }
-  const designWidth = Math.max(baseWidth, densityMinWidth);
+  const designWidth = Math.max(baseWidth, densityMinWidth, viewportWidth);
 
   const padLeftPx = compact ? 34 : 44;
   const padRightPx = showToday ? (compact ? 60 : 68) : compact ? 34 : 44;
@@ -550,7 +555,7 @@ function buildTimelineScale(
     const isFirst = idx === 0;
     const isYearStart = ms.m === 1;
     const label = isFirst || isYearStart ? `${ms.y}年${ms.m}月` : `${ms.m}月`;
-    const tooCloseToToday = showToday && designWidth - xStart < (compact ? 96 : 100);
+    const tooCloseToToday = showToday && designWidth - xStart < (compact ? 96 : 132);
     const hideByStep = !isFirst && !isYearStart && stepMonths > 1 && idx % stepMonths !== 0;
 
     return {
@@ -774,6 +779,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
     pinnedIds,
     newMeetingIds,
     latestMeeting,
+    availableTrackWidth = 0,
   } = opts;
   if (!rows.length) return '';
 
@@ -785,7 +791,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
   const showRightCol =
     showMilestoneColumn && (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === todayIso.slice(0, 4));
   const stickyRight = showRightCol && nw === 'recent3m';
-  const scale = buildTimelineScale(todayIso, nw, showRightCol, rows);
+  const scale = buildTimelineScale(todayIso, nw, showRightCol, rows, false, availableTrackWidth);
 
   const scrubSegmentsAttr = scale.yearSegments?.length
     ? escHtml(
@@ -1060,6 +1066,18 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           `
           : '';
 
+      const fillerHtml = `
+        <div class="rm-canvas-filler" style="grid-template-columns:${gridCols};" aria-hidden="true">
+          <div class="rm-filler-left"></div>
+          ${showStatusCol ? '<div class="rm-filler-status"></div>' : ''}
+          <div class="rm-filler-track">
+            ${bandsRowHtml}
+            ${scale.showToday ? '<div class="rm-now-line"></div>' : ''}
+          </div>
+          ${showRightCol ? '<div class="rm-filler-right"></div>' : ''}
+        </div>
+      `;
+
       return `
     ${yearJumpHtml}
     <div class="rm-frame" data-axis="${axis}" data-can-left="false" data-can-right="false" data-has-status="${showStatusCol}" data-has-right="${showRightCol}" data-sticky-right="${stickyRight}">
@@ -1072,6 +1090,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
         <div class="rm-grid">
           ${headerHtml}
           ${rowsHtml}
+          ${fillerHtml}
         </div>
       </div>
     </div>
