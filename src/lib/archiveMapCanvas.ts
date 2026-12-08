@@ -555,6 +555,18 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
   }
 
   function setupDpr() {
+    const fsSection = canvas!.closest('.vg-section.vg-is-fullscreen');
+    if (fsSection) {
+      const scrollBox = canvas!.parentElement;
+      if (scrollBox) {
+        const availW = Math.max(320, scrollBox.clientWidth - 4);
+        const availH = Math.max(240, scrollBox.clientHeight - 4);
+        const fitW = Math.min(availW, Math.floor((availH * W) / H));
+        canvas!.style.width = `${Math.max(320, Math.round(fitW))}px`;
+      }
+    } else if (canvas!.style.width) {
+      canvas!.style.width = '';
+    }
     const rectW = canvas!.getBoundingClientRect().width || W;
     const scale = Math.min(window.devicePixelRatio || 1, 2.5) * Math.max(1, rectW / W);
     canvas!.width = Math.round(W * scale);

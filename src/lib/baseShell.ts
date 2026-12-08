@@ -9,6 +9,8 @@ const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
 const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
 const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
+import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
+
 export function initBaseShell(): void {
   const shellEl = document.getElementById('app-shell');
   const basePrefix = shellEl?.getAttribute('data-base-prefix') || '/';
@@ -590,11 +592,17 @@ export function initBaseShell(): void {
 
     const staticPages = [
       { group: '移動', label: '年表（線表・フィード・一覧表）', sub: '/timeline/', href: joinPath('/timeline/') },
+      { group: '移動', label: '図解ギャラリー', sub: `全${VISUAL_PLATES.length}図 · /visuals/`, href: joinPath('/visuals/') },
       { group: '移動', label: 'テーマ一覧', sub: '/themes/', href: joinPath('/themes/') },
-      { group: '移動', label: '図解ギャラリー', sub: '26年の推移を6図で一望', href: joinPath('/timeline/?view=visuals') },
       { group: '移動', label: 'お知らせ', sub: '/updates/', href: joinPath('/updates/') },
       { group: '移動', label: 'あらましについて', sub: '使い方・AI接続・出典', href: joinPath('/about/') },
       { group: '移動', label: '利用規約・プライバシー', sub: '/terms/', href: joinPath('/terms/') },
+      ...VISUAL_PLATES.map((p) => ({
+        group: '図解',
+        label: `${p.num} ${p.title}`,
+        sub: p.desc,
+        href: visualPlateUrl(p.slug, basePrefix),
+      })),
     ];
 
     let gThemes: any[] = [];

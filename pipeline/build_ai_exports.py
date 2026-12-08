@@ -842,14 +842,26 @@ def main() -> None:
     (PUBLIC_DIR / "feed.xml").write_text(atom_xml, encoding="utf-8")
 
     today_mod = (collected_at[:10] if collected_at else "") or "2026-12-05"
+    visual_slugs = (
+        "recent-activity",
+        "recent-network",
+        "archive-map",
+        "vocabulary-shift",
+        "discussion-map",
+        "discourse-register",
+        "cross-jurisdiction",
+    )
     url_entries: list[tuple[str, str, str]] = [
         (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
         (f"{site_origin}{join_base(base_path, 'timeline/')}", today_mod, "0.9"),
+        (f"{site_origin}{join_base(base_path, 'visuals/')}", today_mod, "0.85"),
         (f"{site_origin}{join_base(base_path, 'updates/')}", today_mod, "0.8"),
         (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
         (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
         (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),
     ]
+    for vslug in visual_slugs:
+        url_entries.append((f"{site_origin}{join_base(base_path, f'visuals/{vslug}/')}", today_mod, "0.75"))
     for t in dataset["themes"]:
         slug = t["slug"]
         url_entries.append((f"{site_origin}{join_base(base_path, f'themes/{slug}/')}", t.get("latestDate") or today_mod, "0.8"))

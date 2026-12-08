@@ -1,0 +1,419 @@
+---
+import { dataset, safeJsonForScript, withBase } from '../lib/data';
+import { DEFAULT_VISUAL_SLUG, VISUAL_PLATES } from '../lib/visualsCatalog';
+
+interface Props {
+  initialSlug?: string;
+}
+
+const { initialSlug = DEFAULT_VISUAL_SLUG } = Astro.props;
+
+const slimCouncils = dataset.councils.map((c) => ({
+  id: c.id,
+  groupId: c.groupId,
+  shortLabel: c.shortLabel || '',
+  name: c.name,
+  fullName: c.fullName,
+  indexUrl: c.indexUrl,
+  category: c.category,
+}));
+
+const payload = {
+  base: withBase('/'),
+  initialSlug,
+  visualsUrl: withBase('/api/v1/visuals.json'),
+  archiveMapUrl: withBase('/api/v1/archive-map.json'),
+  councils: slimCouncils,
+  phases: dataset.phases,
+  themes: dataset.themes.map((t) => ({
+    slug: t.slug,
+    title: t.title,
+    shortTitle: t.shortTitle,
+  })),
+  totalPlates: VISUAL_PLATES.length,
+};
+---
+
+<main class="visuals-page-shell" id="visuals-page-root">
+  <div id="visuals-root" class="vg-loading-host">
+    <div class="vg-loading-state">図解データを読み込んでいます…</div>
+  </div>
+</main>
+
+<!-- Center Document Detail Sheet (Opens cleanly above fullscreen stage z-index 64) -->
+<div id="sheet-backdrop" class="sheet-backdrop" data-open="false" aria-hidden="true">
+  <div class="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-header">
+      <div class="sheet-path" id="sheet-path"></div>
+      <div class="sheet-actions">
+        <div class="md-split no-print" role="group" aria-label="AI用Markdown操作">
+          <button
+            type="button"
+            id="sheet-md-copy"
+            class="md-split-main"
+            data-copy-md=""
+            aria-label="AI用Markdownをコピー"
+            title="AI用Markdownをコピー"
+          >
+            <svg class="md-ico-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.35" />
+              <path d="M10.5 5.5V3.8C10.5 3.1 9.9 2.5 9.2 2.5H3.8C3.1 2.5 2.5 3.1 2.5 3.8V9.2C2.5 9.9 3.1 10.5 3.8 10.5H5.5" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <svg class="md-ico-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <a
+            id="sheet-md-raw"
+            class="md-split-raw tabular"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="クリーンMarkdown（.md）を別タブで開く"
+          >
+            <span>.md</span>
+            <svg class="ext-ico" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 2.5h5v5" />
+              <path d="M9.5 2.5L4 8" />
+            </svg>
+          </a>
+        </div>
+        <a id="sheet-full-link" class="sheet-util-btn" href="#" title="ページで開く">
+          <span>ページで開く</span>
+        </a>
+        <button type="button" id="sheet-read-toggle" class="sheet-util-btn" title="確認済・未確認を切り替え">
+          未確認に戻す
+        </button>
+        <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.7 9.3a3.2 3.2 0 0 0 4.5.1l1.8-1.8a3.2 3.2 0 0 0-4.5-4.5L7.4 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M9.3 6.7a3.2 3.2 0 0 0-4.5-.1L3 8.4a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="sheet-head-sep" aria-hidden="true"></span>
+        <button type="button" id="sheet-close" class="sheet-close-btn" title="閉じる (Esc)" aria-label="閉じる">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="sheet-sessions" class="sheet-scrubber-slot hidden" aria-label="同じ会議体の回次"></div>
+    <div id="sheet-body" class="sheet-scroll"></div>
+  </div>
+</div>
+
+<script id="visuals-page-data" type="application/json" set:html={safeJsonForScript(payload)} />
+
+<style>
+  .visuals-page-shell {
+    width: 100%;
+    padding: var(--masthead-gap-desktop, 20px) var(--page-margin, clamp(20px, 5vw, 64px)) var(--dock-clearance, 96px);
+  }
+
+  @media (max-width: 767px) {
+    .visuals-page-shell {
+      padding: var(--masthead-gap-mobile, 12px) var(--page-margin-mobile, 16px) 96px;
+    }
+  }
+</style>
+
+<script>
+  import { mountVisualsGallery, type VisualsDockState, type VisualsGalleryApi, type VisualsPayload } from '../lib/visualsGallery';
+  import { renderMeetingBodyMarkup, type DetailMeeting } from '../lib/meetingDetail';
+
+  const rawEl = document.getElementById('visuals-page-data');
+  const visualsRoot = document.getElementById('visuals-root');
+  if (rawEl && visualsRoot) {
+    const DATA = JSON.parse(rawEl.textContent || '{}');
+    const READ_KEY = 'aramashi:reads:v1';
+    const councilById = new Map<string, any>((DATA.councils || []).map((c: any) => [c.id, c]));
+    const themeBySlug = new Map<string, any>((DATA.themes || []).map((t: any) => [t.slug, t]));
+    const fullMeetingCache = new Map<string, DetailMeeting>();
+
+    const joinBase = (path: string) => {
+      const b = String(DATA.base || '/').endsWith('/') ? String(DATA.base || '/') : `${DATA.base}/`;
+      return `${b}${path.replace(/^\//, '')}`;
+    };
+
+    const showHud = (msg: string) => {
+      window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: msg }));
+    };
+
+    const escHtml = (str: unknown) =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const sessionText = (m: any) => {
+      if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
+      if (m.councilId === 'zaisei-shingi') return '分科会';
+      if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
+      return `第${m.sessionNumber}回`;
+    };
+
+    let readIds = new Set<string>();
+    try {
+      const s = localStorage.getItem(READ_KEY);
+      if (s) readIds = new Set(JSON.parse(s));
+    } catch {}
+    const saveReadIds = () => {
+      try {
+        localStorage.setItem(READ_KEY, JSON.stringify(Array.from(readIds)));
+      } catch {}
+    };
+
+    // Sheet DOM wiring
+    const sheetBackdrop = document.getElementById('sheet-backdrop')!;
+    const sheetPath = document.getElementById('sheet-path')!;
+    const sheetBody = document.getElementById('sheet-body')!;
+    const sheetMdCopy = document.getElementById('sheet-md-copy');
+    const sheetMdRaw = document.getElementById('sheet-md-raw') as HTMLAnchorElement | null;
+    const sheetFullLink = document.getElementById('sheet-full-link') as HTMLAnchorElement;
+    const sheetReadToggle = document.getElementById('sheet-read-toggle') as HTMLButtonElement;
+    const sheetCopyBtn = document.getElementById('sheet-copy-btn') as HTMLButtonElement;
+    const sheetClose = document.getElementById('sheet-close') as HTMLButtonElement;
+
+    let activeSheetId: string | null = null;
+    let lastSheetTrigger: HTMLElement | null = null;
+
+    async function openSheet(meetingId: string) {
+      if (!meetingId) return;
+      if (!activeSheetId && document.activeElement instanceof HTMLElement) {
+        lastSheetTrigger = document.activeElement;
+      }
+      activeSheetId = meetingId;
+      readIds.add(meetingId);
+      saveReadIds();
+
+      const mdHref = joinBase(`/md/meetings/${meetingId}.md`);
+      if (sheetMdCopy) {
+        sheetMdCopy.setAttribute('data-copy-md', mdHref);
+        sheetMdCopy.removeAttribute('data-copied');
+      }
+      if (sheetMdRaw) sheetMdRaw.href = mdHref;
+      sheetFullLink.href = joinBase(`/meetings/${meetingId}/`);
+      sheetReadToggle.textContent = readIds.has(meetingId) ? '未確認に戻す' : '確認済にする';
+
+      sheetBackdrop.setAttribute('data-open', 'true');
+      sheetBackdrop.setAttribute('aria-hidden', 'false');
+      sheetBody.scrollTop = 0;
+
+      const renderDetail = (full: DetailMeeting) => {
+        const c = councilById.get(full.councilId) || null;
+        sheetPath.innerHTML = `
+          <span class="sheet-path-council">${escHtml(full.councilName)}</span>
+          <span class="sheet-path-sep" aria-hidden="true">/</span>
+          <strong class="tabular">${escHtml(sessionText(full))}</strong>
+        `;
+        sheetBody.innerHTML = renderMeetingBodyMarkup({
+          meeting: full,
+          council: c,
+          phases: DATA.phases || [],
+          themeBySlug,
+          joinBase,
+          headingTag: 'h2',
+        });
+      };
+
+      const cached = fullMeetingCache.get(meetingId);
+      if (cached) {
+        renderDetail(cached);
+        return;
+      }
+
+      sheetPath.innerHTML = `<span class="sheet-path-council">会議詳細</span>`;
+      sheetBody.innerHTML = `<div class="sheet-loading">公式配付資料・詳細を読み込み中…</div>`;
+
+      try {
+        const res = await fetch(joinBase(`/api/v1/meetings/${encodeURIComponent(meetingId)}.json`));
+        if (activeSheetId !== meetingId) return;
+        if (res.ok) {
+          const json = await res.json();
+          if (json.meeting) {
+            fullMeetingCache.set(meetingId, json.meeting);
+            renderDetail(json.meeting);
+            return;
+          }
+        }
+      } catch {}
+
+      if (activeSheetId !== meetingId) return;
+      window.location.href = joinBase(`/meetings/${meetingId}/`);
+    }
+
+    function closeSheet() {
+      activeSheetId = null;
+      sheetBackdrop.setAttribute('data-open', 'false');
+      sheetBackdrop.setAttribute('aria-hidden', 'true');
+      if (lastSheetTrigger && lastSheetTrigger.isConnected) {
+        try {
+          lastSheetTrigger.focus({ preventScroll: true });
+        } catch {}
+      }
+      lastSheetTrigger = null;
+    }
+
+    sheetBody.addEventListener('click', (e) => {
+      const btn = (e.target instanceof Element ? e.target : null)?.closest('[data-toggle-extra-docs]');
+      if (!btn) return;
+      const extra = btn.previousElementSibling;
+      if (!extra || !extra.hasAttribute('data-extra-docs')) return;
+      const opening = extra.classList.contains('hidden');
+      extra.classList.toggle('hidden', !opening);
+      btn.setAttribute('aria-expanded', String(opening));
+      const cnt = btn.getAttribute('data-extra-count') || '';
+      btn.innerHTML = opening
+        ? '<span>折りたたむ</span><span aria-hidden="true">▴</span>'
+        : `<span>＋ ほか${escHtml(cnt)}件の資料を表示</span><span aria-hidden="true">▾</span>`;
+    });
+
+    sheetCopyBtn.addEventListener('click', async () => {
+      if (!activeSheetId) return;
+      const url = new URL(joinBase(`/meetings/${activeSheetId}/`), window.location.origin).toString();
+      try {
+        const copyFn = (window as Window & { __aramashiCopyText?: (t: string, el?: Element | null) => Promise<boolean> })
+          .__aramashiCopyText;
+        const ok = copyFn
+          ? await copyFn(url, sheetCopyBtn)
+          : await navigator.clipboard.writeText(url).then(() => true);
+        showHud(ok ? 'URLをコピーしました' : url);
+      } catch {
+        showHud(url);
+      }
+    });
+
+    sheetReadToggle.addEventListener('click', () => {
+      if (!activeSheetId) return;
+      if (readIds.has(activeSheetId)) {
+        readIds.delete(activeSheetId);
+        sheetReadToggle.textContent = '確認済にする';
+        showHud('未確認に戻しました');
+      } else {
+        readIds.add(activeSheetId);
+        sheetReadToggle.textContent = '未確認に戻す';
+        showHud('確認済にしました');
+      }
+      saveReadIds();
+    });
+
+    sheetClose.addEventListener('click', closeSheet);
+    sheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+
+    // Dock controls
+    const vgDockPrev = document.getElementById('vg-dock-prev');
+    const vgDockNext = document.getElementById('vg-dock-next');
+    const vgDockPos = document.getElementById('vg-dock-pos');
+    const vgDockAll = document.getElementById('vg-dock-all');
+    const vgDockAllLabel = document.getElementById('vg-dock-all-label');
+    const vgDockFs = document.getElementById('vg-dock-fs');
+
+    let visualsApi: VisualsGalleryApi | null = null;
+
+    function syncVisualsDock(st: VisualsDockState) {
+      const tot = String(st.total).padStart(2, '0');
+      if (vgDockPos) {
+        vgDockPos.textContent = st.showAll ? `全${st.total}図` : `${st.num} / ${tot}`;
+        vgDockPos.setAttribute('title', st.showAll ? `全${st.total}図を表示中` : `${st.num}. ${st.title}`);
+      }
+      if (vgDockAll) {
+        vgDockAll.setAttribute('aria-pressed', String(st.showAll));
+      }
+      if (vgDockAllLabel) {
+        vgDockAllLabel.textContent = st.showAll ? '1枚ずつ' : '並べて表示';
+      }
+      if (vgDockFs) {
+        vgDockFs.setAttribute('aria-pressed', String(st.fullscreen));
+      }
+    }
+
+    vgDockPrev?.addEventListener('click', () => visualsApi?.stepPlate(-1));
+    vgDockNext?.addEventListener('click', () => visualsApi?.stepPlate(1));
+    vgDockAll?.addEventListener('click', () => visualsApi?.toggleAllPlates());
+    vgDockFs?.addEventListener('click', () => visualsApi?.toggleFullscreen());
+
+    // Initial scope from query (?group=... / ?council=...)
+    const sp = new URLSearchParams(window.location.search);
+    const initScope = {
+      group: sp.get('group') || 'all',
+      council: sp.get('council') || '',
+    };
+
+    Promise.all([
+      fetch(DATA.visualsUrl).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<VisualsPayload>;
+      }),
+      fetch(DATA.archiveMapUrl)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    ])
+      .then(([payload, archiveMapPayload]) => {
+        visualsApi = mountVisualsGallery({
+          container: visualsRoot,
+          data: payload,
+          archiveMapData: archiveMapPayload,
+          initialSlug: DATA.initialSlug,
+          initialShowAll: sp.get('all') === '1',
+          basePath: DATA.base,
+          syncPathMode: 'dedicated',
+          onOpenMeeting: (meetingId: string) => {
+            void openSheet(meetingId);
+          },
+          onJumpCouncil: (councilId: string) => {
+            window.location.href = joinBase(`/timeline/?council=${encodeURIComponent(councilId)}&axis=council&period=all`);
+          },
+          onJumpGroup: (groupId: string) => {
+            window.location.href = joinBase(`/timeline/?group=${encodeURIComponent(groupId)}&axis=council`);
+          },
+          onClearScope: () => {
+            const nextSp = new URLSearchParams(window.location.search);
+            nextSp.delete('group');
+            nextSp.delete('council');
+            const qs = nextSp.toString();
+            window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+            visualsApi?.setScope({ group: 'all', council: '' });
+          },
+          onSwitchTimeline: () => {
+            window.location.href = joinBase('/timeline/');
+          },
+          onStateChange: syncVisualsDock,
+          onNotify: showHud,
+        });
+        if (initScope.group !== 'all' || initScope.council) {
+          visualsApi.setScope(initScope);
+        }
+        syncVisualsDock(visualsApi.getDockState());
+      })
+      .catch(() => {
+        visualsRoot.innerHTML =
+          '<div class="vg-loading-state">図解データの読み込みに失敗しました。再読み込みしてください。</div>';
+      });
+
+    window.addEventListener('aramashi-sidebar-toggle', () => {
+      requestAnimationFrame(() => visualsApi?.redraw());
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeSheetId) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSheet();
+        return;
+      }
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeSheetId) return;
+      if (document.querySelector('#global-cmd-backdrop[data-open="true"], #settings-backdrop[data-open="true"]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.documentElement.hasAttribute('data-vg-fullscreen')) return;
+
+      if (e.key === '1') window.location.href = joinBase('/timeline/#feed');
+      else if (e.key === '2') window.location.href = joinBase('/timeline/');
+      else if (e.key === '3') window.location.href = joinBase('/timeline/#archive');
+    });
+  }
+</script>

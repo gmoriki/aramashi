@@ -784,6 +784,9 @@ function resolveMarkdownAssetPath(pathname, byAcceptHeader) {
     pathname === '/about/' ||
     pathname === '/timeline' ||
     pathname === '/timeline/' ||
+    pathname === '/visuals' ||
+    pathname === '/visuals/' ||
+    pathname.startsWith('/visuals/') ||
     pathname === '/updates' ||
     pathname === '/updates/' ||
     pathname === '/themes' ||

@@ -22,7 +22,7 @@ import json
 import math
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,7 +40,7 @@ DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
 OUT_PATH = ROOT / "src" / "data" / "visuals.json"
 JST = timezone(timedelta(hours=9))
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 
 # 1. 重要政策複合語の保護辞書（最長一致で分割崩れを防ぐ）
 COMPOUND_PROTECTIONS: list[tuple[str, str]] = [
@@ -371,6 +371,717 @@ CLUSTER_NAMING_RULES: list[tuple[set[str], str, bool]] = [
     ({"大学院教育", "大学院", "専修学校", "質保証", "職業実践専門課程"}, "大学院・大学改革・入試", False),
 ]
 
+# 図版02「直近の論点ネットワーク」用の追加複合語保護（2026年以降の主要政策語を分割崩れなく抽出）
+RECENT_EXTRA_COMPOUNDS: list[tuple[str, str]] = [
+    ("Univ-map", "Univ-map"),
+    ("実践的AI教育", "実践的AI教育"),
+    ("AX社会実装", "AX"),
+    ("AI共生", "AI"),
+    ("AI時代", "AI"),
+    ("生成AI時代", "生成AI"),
+    ("AI活用", "生成AI"),
+    ("AI人材育成", "AI人材育成"),
+    ("リテラシー", "リテラシー"),
+    ("第5期中期目標", "中期目標計画"),
+    ("第５期中期目標", "中期目標計画"),
+    ("評価指標", "評価指標"),
+    ("新たな評価", "新たな評価"),
+    ("内部質保証", "内部質保証"),
+    ("ディプロマ・ポリシー", "DP・学修目標"),
+    ("ディプロマポリシー", "DP・学修目標"),
+    ("DP学修目標", "DP・学修目標"),
+    ("アセスメントポリシー", "学修成果"),
+    ("フラッグシップ大学", "フラッグシップ大学"),
+    ("社会人入職", "社会人入職"),
+    ("教師不足", "教師・教員確保"),
+    ("教員確保", "教師・教員確保"),
+    ("教員採用", "教師・教員確保"),
+    ("処遇改善", "処遇・働き方"),
+    ("働き方改革", "処遇・働き方"),
+    ("医師処遇", "大学病院"),
+    ("基幹教員", "基幹教員"),
+    ("地域プラットフォーム", "地域プラットフォーム"),
+    ("審査区分表", "科研費"),
+    ("積立金運用", "私学共済"),
+    ("18歳中心主義", "18歳人口"),
+    ("量的規模適正化", "規模適正化"),
+    ("外部講座", "外部講座・単位化"),
+    ("単位化", "外部講座・単位化"),
+    ("単位認定", "外部講座・単位化"),
+    ("通信制", "遠隔・通信制"),
+    ("遠隔授業", "遠隔・通信制"),
+    ("オンライン授業", "遠隔・通信制"),
+    ("短期大学", "短期大学"),
+    ("短大", "短期大学"),
+    ("国立大学法人", "国立大学法人"),
+    ("国立大学", "国立大学法人"),
+    ("国立大", "国立大学法人"),
+    ("私大", "私立大学"),
+    ("公立大", "公立大学"),
+    ("大学院教育", "大学院"),
+    ("理工系転換", "理工系・高度人材"),
+    ("理系転換", "理工系・高度人材"),
+    ("成長分野転換", "理工系・高度人材"),
+    ("大学関連質疑", "__DROP__"),
+    ("検討会設置要綱", "__DROP__"),
+    ("検討会運営要領", "__DROP__"),
+    ("設置要綱", "__DROP__"),
+    ("運営要領", "__DROP__"),
+    ("公式議事録", "__DROP__"),
+    ("事務局資料", "__DROP__"),
+    ("一般質疑", "__DROP__"),
+    ("参議院文教科学委員会", "__DROP__"),
+    ("衆議院文部科学委員会", "__DROP__"),
+    ("参院文教委", "__DROP__"),
+    ("衆院文科委", "__DROP__"),
+]
+
+RECENT_COMPOUND_PROTECTIONS: list[tuple[str, str]] = sorted(
+    RECENT_EXTRA_COMPOUNDS + COMPOUND_PROTECTIONS,
+    key=lambda x: len(x[0]),
+    reverse=True,
+)
+
+# 表示用の正規化ラベル（読みやすい表記へ整える）
+TERM_DISPLAY_MAP: dict[str, str] = {
+    "AI_for_Science": "AI for Science",
+    "中期目標計画": "中期目標・計画",
+    "自己点検評価": "自己点検・評価",
+    "人文学社会科学": "人文・社会科学",
+    "ガバナンスコード": "ガバナンス・コード",
+    "数理データサイエンスAI": "数理・DS・AI",
+    "教育課程特例": "教育課程特例",
+    "組織業務見直し": "組織・業務見直し",
+}
+
+# 要約文・見出し・議事要旨に頻出する定型メタ語・機能語（直近ネットワーク専用ストップワード）
+RECENT_STOPWORDS: set[str] = (
+    META_NOISE
+    | PROCESS_AND_TONE_ONLY
+    | {
+        "__DROP__",
+        "提示", "前回", "確認", "議題", "具体化", "注目", "整理", "議論", "公表", "聴取",
+        "発表資料", "関係者", "関係団体", "会議録", "開催", "予定", "想定", "方向", "素案",
+        "骨子案", "まとめ", "まとめ案", "中間整理", "最終取りまとめ", "議論のまとめ",
+        "審議まとめ", "答申素", "答申素案", "改正案", "施行規則", "基本方針", "規程",
+        "改訂版", "現状等", "制度等", "運営要領", "設置要綱", "構成員", "質疑", "発言者",
+        "デジタル庁", "財務省", "内閣府", "文科省", "国会", "衆院", "参院", "政府", "行政",
+        "地域", "社会", "全国", "今後", "現在", "次期", "新た", "新規", "拡充", "確保",
+        "整備", "活用", "導入", "取組", "施策", "事業", "体制", "仕組み", "観点", "背景",
+        "影響", "役割", "意義", "位置付け", "位置づけ", "考え方", "枠組み", "構造", "基盤",
+        "環境", "水準", "範囲", "要件", "項目", "事例", "事例発表", "先行事例", "速報",
+        "速報値", "試行", "運用", "施行", "移行", "展開", "転換", "変化", "変容", "進捗",
+        "進捗状況", "実態", "把握", "評価結果", "審査結果", "指定", "申請", "公募", "採択",
+        "決定事項", "了承", "周知", "改定", "見込", "見込み", "達成", "数値目標", "工程表",
+        "案提示", "開始", "継続", "拡大", "減少", "増加", "維持", "見据", "複数", "学生",
+        "学部", "研究科", "専門", "部門", "部署", "学内", "有識者", "民間", "企業", "自治体",
+        "都道府県", "学校", "学習", "学び", "発展", "教育研究", "高等教育", "大学教育",
+        "制度改正", "設置基準改正", "評価", "見直し", "検討", "推進", "支援", "連携",
+        "改善", "強化", "改革", "機能強化", "重点化", "効率化", "適正化", "再構築",
+        "システム", "プラン", "ビジョン", "プロジェクト", "フレーム", "モデル", "グループ",
+        "センター", "プログラム", "カリキュラム", "アプローチ", "マネジメント", "中核",
+        "形成", "促進", "明確化", "一体", "一体的", "横断", "横断的", "総合的", "継続的",
+        "具体的", "段階", "段階的", "観点", "方針案", "要綱", "要領", "細則", "規則",
+        "法令", "法改正", "省令", "省令化", "条文", "根拠", "適用", "対象", "基準項目",
+        "公表案", "指定案", "認定案", "審議案", "報告案", "資料集", "参考", "補足",
+        "管理", "厚生年金保険給付積立金", "給付積立金", "積立金", "民間事業者", "事業者",
+        "大学院関連", "関連質疑", "一般", "特別", "主要", "重要", "緊急", "本格", "最終",
+        "次年度", "本年度", "今年", "来年", "昨年", "近年", "最近", "直近", "当初", "従来",
+        "既存", "独自", "各大学", "全国的", "社会的", "国際的", "実践的", "多面的", "柔軟",
+        "適切", "円滑", "迅速", "着実", "厳格", "透明", "客観的", "定量的", "定性的",
+        "高校", "高等学校", "中学", "中学校", "小学校", "義務教育", "初等中等", "初等中等教育",
+        # AI要約・前回差分・議事録案内文に出やすい記述メタ語を徹底除外
+        "未公開", "前進", "一方", "新設", "行方", "直結", "前提", "今回", "億円", "万円",
+        "年間", "構造化", "指摘", "共有", "確定", "事務局資料", "認定大学", "人材",
+        "発言", "意見書", "議論展開", "論点提示", "主要動向", "方向提示", "次回", "初回",
+        "冒頭", "後半", "前半", "全体像", "具体例", "具体策", "位置付", "位置づけ",
+        "明確", "必須", "不可欠", "重要視", "重視", "強調", "懸念", "課題視", "検討中",
+        "公表済", "公開済", "未公表", "未定", "未実施", "未受審", "予定案", "現行",
+        "新制度", "制度設計", "制度化", "義務化", "標準化", "可視化", "高度化", "多様化",
+        "活性化", "最適化", "効率化", "合理化", "簡素化", "負担軽減", "軽減", "緩和",
+        "見直", "検討結果", "審議結果", "中間報告", "最終報告", "取りまとめ", "とりまとめ",
+        "資料一式", "説明", "紹介", "聴取", "意見聴取", "書面", "書面開催", "ハイブリッド",
+        "対面", "出席", "欠席", "委員発言", "座長一任", "了承", "確認済", "反映", "修正",
+        "追加", "削除", "変更", "更新", "差し替え", "差替え", "掲載", "公開", "非公開",
+        "今後検討", "引き続き", "改めて", "併せて", "踏まえ", "基づき", "通じて", "巡り",
+        "関し", "対し", "向け", "伴い", "応じ", "沿い", "照らし", "見据え", "先立ち",
+        "前提条件", "基本構造", "基本理念", "基本方針", "基本原則", "原則", "指針", "大綱",
+        "要項", "要領", "細目", "通知", "通達", "事務連絡", "告示", "政令", "省令案",
+        "予算", "予算案", "決算", "財源", "経費", "資金", "費用", "金額", "規模", "割合",
+        "比率", "件数", "人数", "校数", "大学数", "数値", "目標値", "水準", "基準値",
+        "年度末", "年度内", "年度以降", "年度末まで", "以降", "以前", "前後", "期間", "時期",
+        "段階", "局面", "フェーズ", "プロセス", "サイクル", "ステップ", "スケジュール",
+        "関係省庁", "関係機関", "関係大学", "各機関", "各法人", "各校", "現場", "実務",
+        "担当", "窓口", "責任", "権限", "ガバナンス体制", "運用実態", "実施状況",
+        "推進会議", "有識者会議", "調査研究", "検討状況", "審議状況", "議論状況",
+        "専門的", "実践", "育成", "養成", "確保", "定着", "活躍", "参画", "協働", "共創",
+        "連携強化", "機能", "役割分担", "分担", "整理案", "骨子", "素案", "原案", "成案",
+        "公表項目", "評価項目", "基準項目", "対象項目", "主要事項", "重点事項", "留意点",
+        "観点", "視点", "軸", "柱", "要素", "側面", "背景", "要因", "根拠", "理由",
+        "成果", "効果", "課題", "問題", "懸念点", "論点", "争点", "焦点", "要点", "特徴",
+        "専門性", "質向上", "学修", "学び続ける", "2030", "2033", "2035",
+        "公式", "発足", "理事", "補欠選任", "設置案", "設計", "国立", "認定", "認証",
+        "サービス", "体制整備", "提案", "統合", "専門職", "教育改革",
+        "修正案", "利活用", "制度整備", "明示", "正式", "実務課題",
+        "必要性", "方向性", "可能性", "重要性", "有効性", "実効性", "具体化", "明確化", "指名",
+    }
+)
+
+# 6政策テーマの有機的コンステレーション配置（六角放射アンカー）
+THEME_ZONE_ORDER: list[tuple[str, str, float, float]] = [
+    ("chi-no-sowa", "大学制度改革", -0.68, -0.46),
+    ("ax-generative-ai", "生成AI・DX", 0.00, -0.68),
+    ("graduate-kosen", "大学院・科研費", 0.68, -0.46),
+    ("quality-assurance", "質保証・評価", -0.68, 0.46),
+    ("university-finance", "経営・交付金", 0.00, 0.68),
+    ("faculty-staff-sd", "教職員・教職", 0.68, 0.46),
+]
+
+DIET_SPEAKERS_PARENS_RE = re.compile(r"[（(][^）)]*質疑[：:][^）)]*[）)]")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[。！？])\s*")
+
+
+def tokenize_recent_text(text: str, council_names: list[str], speaker_names: set[str] | None = None) -> list[str]:
+    if not text:
+        return []
+    s = DIET_SPEAKERS_PARENS_RE.sub(" ", text)
+    if speaker_names:
+        for sp in speaker_names:
+            if len(sp) >= 2 and sp in s:
+                s = s.replace(sp, " ")
+    s = re.sub(r"\(PDF[:：][^)]*\)", " ", s)
+    s = re.sub(r"（PDF[:：][^）]*）", " ", s)
+    s = re.sub(r"https?://\S+", " ", s)
+    s = re.sub(
+        r"議事次第|配付資料|配布資料|参考資料集|参考資料|提出資料|説明資料|委員名簿|出席者名簿|部会運営規則|議事運営|関係基礎資料集",
+        " ",
+        s,
+    )
+    s = re.sub(r"(?:平成|令和|昭和)[0-9０-９一二三四五六七八九十元]+年[0-9０-９一二三四五六七八九十]+月[0-9０-９一二三四五六七八九十]+日", " ", s)
+    s = re.sub(r"(?:平成|令和|昭和)[0-9０-９一二三四五六七八九十元]+年(?:度)?", " ", s)
+    s = re.sub(r"(?:19|20)[0-2][0-9]年(?:[0-9]+月(?:[0-9]+日)?)?(?:度)?", " ", s)
+    s = re.sub(r"[0-9０-９]+月[0-9０-９]+日", " ", s)
+    s = re.sub(r"第[0-9０-９一二三四五六七八九十]+(?:回|期|次|号|章|条|部|節)", " ", s)
+    s = re.sub(r"(?:資料|参考資料|別紙|別添|議事|配付資料)\s*[0-9０-９\-ー−‐－_]+", " ", s)
+    s = re.sub(r"(?:及び|並びに|について|に関する|における|に対する|に係る|としての|に向けた|による|として)", " ", s)
+    for cname in council_names:
+        if len(cname) >= 4:
+            s = s.replace(cname, " ")
+
+    placeholders: dict[str, str] = {}
+    for idx, (src, dst) in enumerate(RECENT_COMPOUND_PROTECTIONS):
+        if src in s:
+            ph = f" __P{idx}__ "
+            placeholders[f"__P{idx}__"] = dst
+            s = s.replace(src, ph)
+
+    out: list[str] = []
+    for tok in TOKEN_RE.findall(s):
+        if tok in placeholders:
+            w = placeholders[tok]
+            if w == "__DROP__":
+                continue
+        else:
+            w = tok.strip("・-.")
+            if w in RECENT_STOPWORDS:
+                continue
+            if re.fullmatch(r"[一-龥々ヶ]{3,}", w):
+                for _ in range(2):
+                    changed = False
+                    for suf in ("等", "及", "案", "版", "的", "用", "別", "毎", "内", "外", "上", "下", "中", "第"):
+                        if len(w) >= 4 and w.endswith(suf):
+                            w = w[:-1]
+                            changed = True
+                            break
+                    if not changed:
+                        break
+            wu = w.upper()
+            if wu in ("AI", "AX", "DX", "FD", "SD", "IR", "ICT", "STEM", "STEAM", "OECD", "GIGA", "EBPM", "CSTI", "NIAD", "DP", "PDCA", "KPI"):
+                w = wu
+            if w == "DP":
+                w = "DP・学修目標"
+            if w in ("AI時代", "AI共生"):
+                w = "AI"
+            if w == "AX社会実装":
+                w = "AX"
+            if w in ("第5期中期目標", "中期目標計画"):
+                w = "中期目標計画"
+            if w in ("教員確保", "教師不足"):
+                w = "教師・教員確保"
+            if w in ("医師処遇", "大学病院"):
+                w = "大学病院"
+        if w in RECENT_STOPWORDS:
+            continue
+        if len(w) < 2 or w in RECENT_STOPWORDS:
+            continue
+        if any(w.endswith(suf) for suf in ("専門部会", "特別委員会", "協力者会議", "ワーキンググループ", "検討会議", "委員会", "分科会", "名簿", "要綱", "要領", "規則")):
+            continue
+        if w.isdigit() and w not in ("2030", "2040", "2050"):
+            continue
+        if re.fullmatch(r"[RrHhSs]\d{1,2}", w):
+            continue
+        out.append(w)
+    return out
+
+
+def pick_evidence_snippet(meeting: dict, raw_term: str, display_term: str) -> tuple[str, int]:
+    """発言要旨（minutesHighlights）を最優先に、該当語を含む最も具体的な1文を返す。(snippet, is_minutes_flag)"""
+    search_keys = [raw_term, display_term]
+    for part in re.split(r"[・_\s]+", display_term):
+        if len(part) >= 2 and part not in search_keys:
+            search_keys.append(part)
+
+    # 1. minutesHighlights（議事録由来の実質発言要旨を優先、ただし定型1行案内は後回し）
+    mh_list = [s.strip() for s in (meeting.get("minutesHighlights") or []) if isinstance(s, str) and s.strip()]
+    substantive_mh = [s for s in mh_list if not s.endswith("公開されています。")]
+    for s in substantive_mh:
+        if any(k in s for k in search_keys):
+            return s[:124] + ("…" if len(s) > 124 else ""), 1
+
+    # 2. summary / diffFromPrevious
+    prose_pool: list[str] = []
+    for s in (meeting.get("summary") or []):
+        if isinstance(s, str) and s.strip():
+            prose_pool.extend(p.strip() for p in SENTENCE_SPLIT_RE.split(s.strip()) if p.strip())
+    diff = meeting.get("diffFromPrevious") or {}
+    if diff.get("hasDiff"):
+        for s in (diff.get("points") or []):
+            if isinstance(s, str) and s.strip():
+                prose_pool.extend(p.strip() for p in SENTENCE_SPLIT_RE.split(s.strip()) if p.strip())
+
+    for s in prose_pool:
+        if any(k in s for k in search_keys):
+            is_min = 1 if meeting.get("minutesStatus") == "published" else 0
+            return s[:124] + ("…" if len(s) > 124 else ""), is_min
+
+    # 3. agenda / document titles containing the term
+    for a in (meeting.get("agenda") or []):
+        if isinstance(a, str) and a.strip() and any(k in a for k in search_keys):
+            is_min = 1 if meeting.get("minutesStatus") == "published" else 0
+            return f"議題：{a.strip()[:118]}", is_min
+    for d in (meeting.get("documents") or []):
+        title = d.get("title", "").strip() if isinstance(d, dict) else ""
+        if title and any(k in title for k in search_keys):
+            is_min = 1 if meeting.get("minutesStatus") == "published" else 0
+            return f"配付資料：{title[:116]}", is_min
+
+    # 4. fallback: headline (prefer concise meeting headline over unrelated highlight)
+    hl = (meeting.get("headline") or "").strip()
+    if hl:
+        is_min = 1 if meeting.get("minutesStatus") == "published" else 0
+        return hl[:124] + ("…" if len(hl) > 124 else ""), is_min
+    if substantive_mh:
+        s = substantive_mh[0]
+        return s[:124] + ("…" if len(s) > 124 else ""), 1
+    return "", 0
+
+
+def layout_recent_network(
+    nodes: list[dict],
+    edges: list[dict],
+    theme_weights: list[list[float]],
+    seed: int = 2026,
+) -> tuple[list[tuple[float, float]], list[dict]]:
+    """有機的コンステレーション配置（テーマ引力＋共起スプリング＋円形反発＋全面正規化）。"""
+    n = len(nodes)
+    if n == 0:
+        return [], []
+
+    rng = np.random.default_rng(seed)
+    anchors = np.array([[x, y] for _, _, x, y in THEME_ZONE_ORDER], dtype=np.float64)
+    targets = np.zeros((n, 2), dtype=np.float64)
+    pos = np.zeros((n, 2), dtype=np.float64)
+
+    for i in range(n):
+        w = np.array(theme_weights[i], dtype=np.float64)
+        if w.sum() > 0:
+            w = w / w.sum()
+            dom = int(np.argmax(w))
+            # 主テーマ寄りを保ちつつ、複数テーマ横断語は自然に中央寄りへ配置
+            t = 0.62 * anchors[dom] + 0.38 * (w @ anchors)
+        else:
+            t = np.array([0.0, 0.0], dtype=np.float64)
+        if nodes[i]["isBridge"]:
+            t = t * 0.82
+        targets[i] = t
+        ang = (i * 2.399963229728653) % (2.0 * math.pi)
+        rad = 0.14 + (i % 4) * 0.06
+        pos[i] = t + np.array([math.cos(ang) * rad, math.sin(ang) * rad]) + rng.normal(0, 0.02, size=2)
+
+    max_m = max(2, max(nd["meetings"] for nd in nodes))
+    # 円形ノード＋下部フローティングラベルを想定した有機的反発半径
+    rad_x = np.array([0.115 + 0.048 * math.sqrt(nd["meetings"] / max_m) + min(0.05, len(nd["term"]) * 0.0045) for nd in nodes], dtype=np.float64)
+    rad_y = np.array([0.115 + 0.045 * math.sqrt(nd["meetings"] / max_m) for nd in nodes], dtype=np.float64)
+
+    adj: list[list[tuple[int, float]]] = [[] for _ in range(n)]
+    for e in edges:
+        adj[e["s"]].append((e["t"], float(e["weight"])))
+        adj[e["t"]].append((e["s"], float(e["weight"])))
+
+    for it in range(280):
+        disp = np.zeros_like(pos)
+        cool = 1.0 - (it / 310.0) * 0.72
+
+        # 1. テーマ領域への穏やかな重力
+        disp += (targets - pos) * 0.055
+
+        # 2. 共起エッジに沿った柔軟なスプリング（強い共起ほど近くへ引き寄せる）
+        for i in range(n):
+            for j, wt in adj[i]:
+                d = pos[j] - pos[i]
+                dist = math.hypot(d[0], d[1]) + 1e-6
+                ideal = 0.34 - min(0.14, wt * 0.18)
+                force = (dist - ideal) * 0.12 * (0.5 + wt)
+                disp[i] += (d / dist) * force
+
+        # 3. クーロン反発＋重なり防止（全面へ自然に広がる呼吸感）
+        for i in range(n):
+            for j in range(i + 1, n):
+                dx = pos[i, 0] - pos[j, 0]
+                dy = pos[i, 1] - pos[j, 1]
+                dist2 = dx * dx + dy * dy + 1e-5
+                dist = math.sqrt(dist2)
+                # 大域的な柔らかい反発
+                rep = 0.011 / (dist2 + 0.045)
+                rx = (dx / dist) * rep
+                ry = (dy / dist) * rep
+                disp[i, 0] += rx
+                disp[i, 1] += ry
+                disp[j, 0] -= rx
+                disp[j, 1] -= ry
+
+                # 楕円近接ガード
+                req_x = rad_x[i] + rad_x[j]
+                req_y = rad_y[i] + rad_y[j]
+                nx = dx / max(req_x, 1e-4)
+                ny = dy / max(req_y, 1e-4)
+                ndist = math.hypot(nx, ny)
+                if ndist < 1.0:
+                    if ndist < 1e-4:
+                        nx = 1.0 if (i % 2 == 0) else -1.0
+                        ny = 0.6 if (j % 2 == 0) else -0.6
+                        ndist = math.hypot(nx, ny)
+                    push = (1.0 - ndist) * 0.14
+                    disp[i, 0] += (nx / ndist) * push
+                    disp[i, 1] += (ny / ndist) * push
+                    disp[j, 0] -= (nx / ndist) * push
+                    disp[j, 1] -= (ny / ndist) * push
+
+        step = np.clip(disp * cool, -0.08, 0.08)
+        pos += step
+        pos -= pos.mean(axis=0) * 0.25
+
+    # 全面バランス正規化（バウンディングボックス中心合わせで上下左右の死空間を解消）
+    min_xy = pos.min(axis=0)
+    max_xy = pos.max(axis=0)
+    pos -= (min_xy + max_xy) * 0.5
+    span_x = max(1e-4, float(np.max(np.abs(pos[:, 0]))))
+    span_y = max(1e-4, float(np.max(np.abs(pos[:, 1]))))
+    pos[:, 0] = (pos[:, 0] / span_x) * 0.86
+    pos[:, 1] = (pos[:, 1] / span_y) * 0.80
+
+    # 最終の微調整反発パス（正規化後の過密をほぐす）
+    for _ in range(45):
+        for i in range(n):
+            for j in range(i + 1, n):
+                dx = pos[i, 0] - pos[j, 0]
+                dy = pos[i, 1] - pos[j, 1]
+                req_x = (rad_x[i] + rad_x[j]) * 0.88
+                req_y = (rad_y[i] + rad_y[j]) * 0.88
+                nx = dx / max(req_x, 1e-4)
+                ny = dy / max(req_y, 1e-4)
+                ndist = math.hypot(nx, ny)
+                if 1e-4 < ndist < 1.0:
+                    push = (1.0 - ndist) * 0.055
+                    pos[i, 0] += (nx / ndist) * push
+                    pos[i, 1] += (ny / ndist) * push
+                    pos[j, 0] -= (nx / ndist) * push
+                    pos[j, 1] -= (ny / ndist) * push
+        pos[:, 0] = np.clip(pos[:, 0], -0.86, 0.86)
+        pos[:, 1] = np.clip(pos[:, 1], -0.80, 0.80)
+
+    zones = []
+    for t_idx, (slug, label, ax, ay) in enumerate(THEME_ZONE_ORDER):
+        members = [i for i, nd in enumerate(nodes) if nd["themeIdx"] == t_idx]
+        if not members:
+            continue
+        cx = float(np.mean([pos[i, 0] for i in members]))
+        cy = float(np.mean([pos[i, 1] for i in members]))
+        zones.append({
+            "themeIdx": t_idx,
+            "slug": slug,
+            "label": label,
+            "cx": round(cx, 3),
+            "cy": round(cy, 3),
+            "count": len(members),
+        })
+
+    coords = [(round(float(pos[i, 0]), 3), round(float(pos[i, 1]), 3)) for i in range(n)]
+    return coords, zones
+
+
+def build_recent_network(ds: dict, ref_dt, all_council_strings: list[str]) -> dict:
+    """図版02: 直近の論点ネットワーク（3ヶ月 / 半年、概念共起 × 会議体ブリッジ × 急上昇Log-Odds）。"""
+    councils = {c["id"]: c for c in ds["councils"]}
+    theme_slug_to_idx = {slug: i for i, (slug, _, _, _) in enumerate(THEME_ZONE_ORDER)}
+
+    # 国会発言者名の簡易辞書（人名が政策概念ノードへ混ざるのを防ぐ）
+    diet_speakers: set[str] = set()
+    diet_raw_path = ROOT / "data" / "raw" / "diet_archive.json"
+    if diet_raw_path.exists():
+        try:
+            diet_raw = json.loads(diet_raw_path.read_text(encoding="utf-8"))
+            for dm in diet_raw.get("meetings") or []:
+                for sp in dm.get("speakers") or []:
+                    if isinstance(sp, str) and len(sp.strip()) >= 2:
+                        diet_speakers.add(sp.strip())
+        except Exception:
+            pass
+
+    # 過去ベースライン（2021〜2025年、議題＋資料タイトルで公平比較）による Log-Odds（Fightin' Words）算出準備
+    hist_df: Counter = Counter()
+    rec_12m_agenda_df: Counter = Counter()
+    hist_docs = 0
+    rec_12m_docs = 0
+    cut_12m = (ref_dt - timedelta(days=365)).isoformat()
+    for m in ds["meetings"]:
+        dt = m.get("date") or ""
+        if not dt or m.get("councilId") == "diet-mext":
+            continue
+        ag = [a for a in (m.get("agenda") or []) if a and not PROCEDURAL_AGENDA_RE.match(a.strip())]
+        docs = [d.get("title", "") for d in (m.get("documents") or []) if isinstance(d, dict) and d.get("title")]
+        toks = set(tokenize_recent_text(" ".join(ag + docs), all_council_strings))
+        if not toks:
+            continue
+        if dt >= cut_12m:
+            rec_12m_docs += 1
+            rec_12m_agenda_df.update(toks)
+        elif "2021-01-01" <= dt < cut_12m:
+            hist_docs += 1
+            hist_df.update(toks)
+
+    n_rec_tot = max(1, sum(rec_12m_agenda_df.values()))
+    n_hist_tot = max(1, sum(hist_df.values()))
+    tot_all = n_rec_tot + n_hist_tot
+    alpha0 = 50.0
+
+    def compute_log_odds_z(term: str, win_df: int) -> tuple[float, bool]:
+        rc = rec_12m_agenda_df.get(term, 0)
+        hc = hist_df.get(term, 0)
+        if rc == 0 and hc == 0:
+            # 要約・議事要旨でのみ出現する新出概念（Univ-map, 要是正 等）は3件以上で急上昇扱い
+            z_est = round(min(3.6, 1.5 + 0.42 * win_df), 2)
+            return z_est, win_df >= 3
+        if rc == 0:
+            return 0.0, False
+        aw = max(0.08, alpha0 * ((rc + hc) / tot_all))
+        l1 = math.log((rc + aw) / max(1.0, n_rec_tot + alpha0 - rc - aw))
+        l2 = math.log((hc + aw) / max(1.0, n_hist_tot + alpha0 - hc - aw))
+        z = (l1 - l2) / math.sqrt(1.0 / (rc + aw) + 1.0 / (hc + aw))
+        is_rising = z >= 2.25 and rc >= 3
+        return round(float(z), 2), is_rising
+
+    windows_out: dict[str, dict] = {}
+    window_defs = [
+        ("3m", "直近3ヶ月", 92, 2, 28),
+        ("6m", "直近半年", 183, 3, 32),
+    ]
+
+    for win_key, win_label, days_back, min_df, max_nodes in window_defs:
+        start_iso = (ref_dt - timedelta(days=days_back)).isoformat()
+        end_iso = ref_dt.isoformat()
+
+        win_docs = []
+        for m in ds["meetings"]:
+            dt = m.get("date") or ""
+            if not dt or dt < start_iso or dt > end_iso:
+                continue
+            cid = m.get("councilId") or ""
+            c = councils.get(cid)
+            if not c:
+                continue
+            parts = []
+            if m.get("headline"):
+                parts.append(m["headline"])
+            parts.extend(m.get("summary") or [])
+            parts.extend(m.get("minutesHighlights") or [])
+            if (m.get("diffFromPrevious") or {}).get("hasDiff"):
+                parts.extend(m["diffFromPrevious"].get("points") or [])
+            ag = [a for a in (m.get("agenda") or []) if a and not PROCEDURAL_AGENDA_RE.match(a.strip())]
+            docs_t = [d.get("title", "") for d in (m.get("documents") or []) if isinstance(d, dict) and d.get("title")]
+            parts.extend(ag)
+            parts.extend(docs_t)
+
+            sp_filter = diet_speakers if cid == "diet-mext" else None
+            toks = set(tokenize_recent_text(" ".join(parts), all_council_strings, sp_filter))
+            if not toks:
+                continue
+            win_docs.append({
+                "m": m,
+                "id": m["id"],
+                "date": dt,
+                "cid": cid,
+                "cname": c.get("shortLabel") or c["name"],
+                "gid": c.get("groupId", ""),
+                "themes": [theme_slug_to_idx[s] for s in (m.get("themes") or []) if s in theme_slug_to_idx],
+                "hasMinutes": m.get("minutesStatus") == "published",
+                "hasDetail": bool(m.get("hasDetailedSummary")),
+                "toks": toks,
+            })
+
+        win_docs.sort(key=lambda d: d["date"], reverse=True)
+        df = Counter()
+        term_docs: dict[str, list[dict]] = defaultdict(list)
+        for d in win_docs:
+            for w in d["toks"]:
+                df[w] += 1
+                term_docs[w].append(d)
+
+        # 実質的な政策概念のみを選抜し、上位 max_nodes 語へ絞る（ヘアボール防止）
+        candidates = []
+        for w, cnt in df.items():
+            if cnt < min_df:
+                continue
+            docs_w = term_docs[w]
+            c_counts = Counter(d["cid"] for d in docs_w)
+            g_set = {d["gid"] for d in docs_w if d["gid"]}
+            z, is_rising = compute_log_odds_z(w, cnt)
+            is_bridge = len(g_set) >= 2 and len(c_counts) >= 2
+            salience = (
+                cnt * 1.0
+                + len(c_counts) * 0.75
+                + (1.4 if is_bridge else 0.0)
+                + (max(0.0, min(3.5, z)) * 0.55 if is_rising else 0.0)
+            )
+            candidates.append((salience, cnt, len(c_counts), w, z, is_rising, is_bridge))
+
+        candidates.sort(key=lambda x: (-x[0], -x[1], x[3]))
+        selected = candidates[:max_nodes]
+
+        nodes = []
+        theme_weights: list[list[float]] = []
+        raw_terms = [x[3] for x in selected]
+        term_to_idx = {w: idx for idx, w in enumerate(raw_terms)}
+
+        for idx, (_, cnt, _, w, z, is_rising, is_bridge) in enumerate(selected):
+            docs_w = term_docs[w]
+            c_counts = Counter(d["cid"] for d in docs_w)
+            g_set = {d["gid"] for d in docs_w if d["gid"]}
+            min_cnt = sum(1 for d in docs_w if d["hasMinutes"])
+
+            t_vec = [0.0] * len(THEME_ZONE_ORDER)
+            for d in docs_w:
+                if d["themes"]:
+                    wt = 1.0 / len(d["themes"])
+                    for ti in d["themes"]:
+                        t_vec[ti] += wt
+            dom_theme = int(np.argmax(t_vec)) if sum(t_vec) > 0 else 0
+            theme_weights.append(t_vec)
+
+            top_c = [
+                [cid, councils[cid].get("shortLabel") or councils[cid]["name"], ccnt]
+                for cid, ccnt in c_counts.most_common(5)
+            ]
+
+            display = TERM_DISPLAY_MAP.get(w, w)
+            # 発言要旨つき（議事録公開済）や直近会議を優先して根拠抜粋を最大4件保持
+            ranked_ev = sorted(
+                docs_w,
+                key=lambda d: (1 if d["hasMinutes"] and d["hasDetail"] else 0, 1 if d["hasDetail"] else 0, d["date"]),
+                reverse=True,
+            )
+            evidence = []
+            seen_ev_cids: Counter = Counter()
+            for d in ranked_ev:
+                if len(evidence) >= 4:
+                    break
+                if seen_ev_cids[d["cid"]] >= 2 and len(c_counts) >= 2:
+                    continue
+                seen_ev_cids[d["cid"]] += 1
+                snip, is_min_flag = pick_evidence_snippet(d["m"], w, display)
+                evidence.append([d["id"], d["date"], d["cname"], is_min_flag, snip])
+
+            nodes.append({
+                "id": idx,
+                "term": display,
+                "meetings": cnt,
+                "councils": len(c_counts),
+                "groups": len(g_set),
+                "minutesCount": min_cnt,
+                "logOddsZ": z,
+                "isRising": bool(is_rising),
+                "isBridge": bool(is_bridge),
+                "themeIdx": dom_theme,
+                "x": 0.0,
+                "y": 0.0,
+                "topCouncils": top_c,
+                "evidence": evidence,
+            })
+
+        # 共起エッジ算出（Ochiai / コサイン類似度で高頻度バイアス・希少語爆発を両回避）
+        raw_edges = []
+        for i in range(len(raw_terms)):
+            w1 = raw_terms[i]
+            ids1 = {d["id"]: d for d in term_docs[w1]}
+            for j in range(i + 1, len(raw_terms)):
+                w2 = raw_terms[j]
+                shared = [d for d in term_docs[w2] if d["id"] in ids1]
+                co = len(shared)
+                if co < 2:
+                    continue
+                ochiai = co / math.sqrt(df[w1] * df[w2])
+                if ochiai < 0.22:
+                    continue
+                shared_c = {d["cid"] for d in shared}
+                shared_g = {d["gid"] for d in shared if d["gid"]}
+                raw_edges.append({
+                    "s": i,
+                    "t": j,
+                    "co": co,
+                    "weight": round(ochiai, 3),
+                    "sharedCouncils": len(shared_c),
+                    "isCrossGroup": len(shared_g) >= 2,
+                    "sampleMeetings": [d["id"] for d in shared[:3]],
+                })
+
+        # 各ノード上位3本・全体最大48本へ剪定（Munznerの E < 4N 基準を大きく下回る見やすい密度へ）
+        raw_edges.sort(key=lambda e: (-e["weight"], -e["co"], e["s"], e["t"]))
+        deg: Counter = Counter()
+        pruned_edges = []
+        for e in raw_edges:
+            if deg[e["s"]] >= 3 and deg[e["t"]] >= 3:
+                continue
+            if deg[e["s"]] >= 4 or deg[e["t"]] >= 4:
+                continue
+            pruned_edges.append(e)
+            deg[e["s"]] += 1
+            deg[e["t"]] += 1
+            if len(pruned_edges) >= 48:
+                break
+
+        coords, zones = layout_recent_network(nodes, pruned_edges, theme_weights, seed=2026 + days_back)
+        for i, (cx, cy) in enumerate(coords):
+            nodes[i]["x"] = cx
+            nodes[i]["y"] = cy
+
+        windows_out[win_key] = {
+            "label": win_label,
+            "startDate": start_iso,
+            "endDate": end_iso,
+            "meetingCount": len(win_docs),
+            "councilCount": len({d["cid"] for d in win_docs}),
+            "minutesCount": sum(1 for d in win_docs if d["hasMinutes"]),
+            "detailedCount": sum(1 for d in win_docs if d["hasDetail"]),
+            "zones": zones,
+            "nodes": nodes,
+            "edges": pruned_edges,
+        }
+
+    return {
+        "themes": [{"slug": slug, "label": label} for slug, label, _, _ in THEME_ZONE_ORDER],
+        "windows": windows_out,
+    }
+
 
 def clean_and_tokenize(text: str, council_names: list[str]) -> list[str]:
     if not text:
@@ -434,6 +1145,8 @@ def clean_and_tokenize(text: str, council_names: list[str]) -> list[str]:
         if any(w.endswith(suf) for suf in ("専門部会", "特別委員会", "協力者会議", "ワーキンググループ", "検討会議", "委員会名簿", "委員名簿")):
             continue
         if w.isdigit() and w not in ("2030", "2040", "2050"):
+            continue
+        if re.fullmatch(r"[RrHhSs]\d{1,2}", w):
             continue
         out.append(w)
     return out
@@ -923,6 +1636,8 @@ def main() -> None:
         "days": ru.get("days", []),
     }
 
+    recent_network = build_recent_network(ds, ref_dt, all_council_strings)
+
     payload = {
         "schemaVersion": SCHEMA_VERSION,
         "generatedAt": datetime.now(JST).isoformat(timespec="seconds"),
@@ -955,6 +1670,7 @@ def main() -> None:
         "twins": twins,
         "eraComposition": era_composition,
         "updates": updates_viz,
+        "recentNetwork": recent_network,
     }
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)

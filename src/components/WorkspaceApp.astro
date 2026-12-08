@@ -369,6 +369,7 @@ const payload = {
     VisualsGalleryApi,
     VisualsPayload,
   } from '../lib/visualsGallery';
+  import { VISUAL_PLATES, findVisualPlate, visualPlateUrl } from '../lib/visualsCatalog';
 
   const rawEl = document.getElementById('workspace-data');
   if (!rawEl) throw new Error('workspace-data missing');
@@ -1214,7 +1215,27 @@ const payload = {
 
   let openSearchOnBoot = false;
 
+  function redirectLegacyVisualsIfRequested(): boolean {
+    const params = new URLSearchParams(window.location.search);
+    const vParam = params.get('view');
+    const hash = window.location.hash;
+    const isLegacyVisuals =
+      vParam === 'visuals' || hash === '#visuals' || hash.startsWith('#vg-plate-');
+    if (!isLegacyVisuals) return false;
+    const targetPlate = findVisualPlate(hash || params.get('plate'));
+    const destPath = targetPlate ? visualPlateUrl(targetPlate.slug, DATA.base) : joinBase('/visuals/');
+    const forward = new URLSearchParams();
+    for (const k of ['group', 'council', 'all']) {
+      const val = params.get(k);
+      if (val) forward.set(k, val);
+    }
+    const qs = forward.toString();
+    window.location.replace(`${destPath}${qs ? `?${qs}` : ''}`);
+    return true;
+  }
+
   function readInitialUrlState() {
+    if (redirectLegacyVisualsIfRequested()) return;
     const params = new URLSearchParams(window.location.search);
     const vParam = params.get('view');
     if (window.location.hash === '#visuals' || window.location.hash.startsWith('#vg-plate-') || vParam === 'visuals') {
@@ -2139,6 +2160,20 @@ const payload = {
     });
 
     if (qTokens.length) {
+      VISUAL_PLATES.forEach((p) => {
+        if (matchesTokens(normText(`図解 ${p.num} ${p.title} ${p.desc} ${p.slug}`), qTokens)) {
+          list.push({
+            group: '図解',
+            label: `${p.num} ${p.title}`,
+            sub: p.desc,
+            action: () => {
+              closeCmd();
+              window.location.href = visualPlateUrl(p.slug, DATA.base);
+            },
+          });
+        }
+      });
+
       (DATA.departments || []).forEach((d: string) => {
         if (matchesTokens(normText(`部署 関係部署 実務 ${d}`), qTokens)) {
           list.push({
@@ -3000,10 +3035,7 @@ const payload = {
       render();
       showHud('一覧表');
     } else if (e.key === '4') {
-      state.view = 'visuals';
-      syncUrlState();
-      render();
-      showHud('図解ギャラリー');
+      window.location.href = joinBase('/visuals/');
     } else if (e.key === '[' && state.view === 'timeline' && scrollApi) {
       scrollApi.panBy(-1);
     } else if (e.key === ']' && state.view === 'timeline' && scrollApi) {

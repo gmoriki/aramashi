@@ -244,6 +244,9 @@ def main() -> None:
         vis_n = api_visuals.get("meta", {}).get("vectorizedMeetings", 0)
         if vis_n < 500:
             errors.append(f"api/v1/visuals.json の解析対象会議数が下限未満です: {vis_n}")
+        rn_nodes = ((api_visuals.get("recentNetwork") or {}).get("windows") or {}).get("3m", {}).get("nodes") or []
+        if len(rn_nodes) < 10:
+            errors.append(f"api/v1/visuals.json の recentNetwork(3m) ノード数が下限未満です: {len(rn_nodes)}")
         detail_files = list((PUBLIC_DIR / "api" / "v1" / "meetings").glob("*.json"))
         md_meeting_files = list((PUBLIC_DIR / "md" / "meetings").glob("*.md"))
         md_theme_files = list((PUBLIC_DIR / "md" / "themes").glob("*.md"))
@@ -305,6 +308,8 @@ def main() -> None:
                 errors.append("public/sitemap.xml に除外済みの '/design-system/' が含まれています")
             if "/updates/" not in sitemap_text:
                 errors.append("public/sitemap.xml に '/updates/' が含まれていません")
+            if "/visuals/" not in sitemap_text or "/visuals/recent-network/" not in sitemap_text:
+                errors.append("public/sitemap.xml に '/visuals/' または '/visuals/recent-network/' が含まれていません")
 
         feed_path = PUBLIC_DIR / "feed.xml"
         if not feed_path.exists():
@@ -344,6 +349,10 @@ def main() -> None:
             errors.append("dist/design-system/ が生成されています（公開サイトから除外対象）")
         if not (DIST_DIR / "timeline" / "index.html").exists():
             errors.append("dist/timeline/index.html が生成されていません")
+        if not (DIST_DIR / "visuals" / "index.html").exists():
+            errors.append("dist/visuals/index.html が生成されていません")
+        if not (DIST_DIR / "visuals" / "recent-network" / "index.html").exists():
+            errors.append("dist/visuals/recent-network/index.html が生成されていません")
         if not (DIST_DIR / "api" / "v1" / "archive-map.json").exists():
             errors.append("dist/api/v1/archive-map.json が生成されていません")
 
@@ -353,12 +362,14 @@ def main() -> None:
         sample_htmls = [
             DIST_DIR / "index.html",
             DIST_DIR / "timeline" / "index.html",
+            DIST_DIR / "visuals" / "index.html",
             DIST_DIR / "updates" / "index.html",
             DIST_DIR / "about" / "index.html",
             DIST_DIR / "themes" / "index.html",
             DIST_DIR / "terms" / "index.html",
             DIST_DIR / "404.html",
         ]
+        sample_htmls.extend(sorted((DIST_DIR / "visuals").glob("*/index.html")))
         sample_htmls.extend(sorted((DIST_DIR / "themes").glob("*/index.html"))[:6])
         sample_htmls.extend(sorted((DIST_DIR / "meetings").glob("*/index.html"))[:5])
         broken_links: list[str] = []

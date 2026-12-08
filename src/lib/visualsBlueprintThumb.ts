@@ -6,7 +6,7 @@
  * 全カードを単一の rAF ループで駆動し、画面外・タブ非表示・省モーション設定を尊重する。
  */
 
-export type BlueprintThumbKind = 'updates' | 'archive' | 'matrix' | 'scatter' | 'register' | 'twins';
+export type BlueprintThumbKind = 'updates' | 'network' | 'archive' | 'matrix' | 'scatter' | 'register' | 'twins';
 
 interface ThumbSlot {
   canvas: HTMLCanvasElement;
@@ -131,7 +131,89 @@ function drawUpdates(ctx: CanvasRenderingContext2D, t: number, focus: number) {
   ctx.globalAlpha = 1;
 }
 
-// 02: Archive Map (26-year voxel skyline + vertical scanline)
+// 02: Recent Policy Network (Semantic concept nodes + bridge links + amber rising pulse)
+const NET_NODES = [
+  { x: 46, y: 28, kind: 'mid', s: 5.2 },
+  { x: 34, y: 58, kind: 'mid', s: 4.8 },
+  { x: 84, y: 24, kind: 'hi', s: 5.8 },
+  { x: 112, y: 44, kind: 'amber', s: 7.2 },
+  { x: 78, y: 64, kind: 'hi', s: 5.6 },
+  { x: 146, y: 26, kind: 'amber', s: 6.2 },
+  { x: 174, y: 46, kind: 'hi', s: 5.4 },
+  { x: 152, y: 66, kind: 'mid', s: 5.0 },
+];
+
+const NET_EDGES: [number, number, boolean][] = [
+  [0, 2, false],
+  [0, 1, false],
+  [1, 4, false],
+  [2, 3, true],
+  [4, 3, true],
+  [3, 5, true],
+  [3, 6, true],
+  [3, 7, false],
+  [5, 6, false],
+  [6, 7, false],
+];
+
+function drawNetwork(ctx: CanvasRenderingContext2D, t: number, focus: number) {
+  // Subtle semantic zone frames (3x2 blueprint grid)
+  ctx.save();
+  ctx.strokeStyle = PAL.hairline;
+  ctx.setLineDash([2, 3]);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(76, 14); ctx.lineTo(76, 74);
+  ctx.moveTo(144, 14); ctx.lineTo(144, 74);
+  ctx.moveTo(18, 44); ctx.lineTo(202, 44);
+  ctx.stroke();
+  ctx.restore();
+
+  // Co-occurrence edges
+  NET_EDGES.forEach(([a, b, isHot], idx) => {
+    const na = NET_NODES[a];
+    const nb = NET_NODES[b];
+    ctx.save();
+    ctx.strokeStyle = isHot ? 'rgba(92, 196, 152, 0.56)' : 'rgba(231, 238, 234, 0.22)';
+    ctx.lineWidth = isHot ? 1.3 : 0.9;
+    ctx.globalAlpha = 0.52 + 0.42 * focus;
+    ctx.beginPath();
+    ctx.moveTo(na.x, na.y);
+    ctx.lineTo(nb.x, nb.y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Traveling pulse on cross-zone bridge edges
+    if (isHot) {
+      const u = (t * 0.42 + idx * 0.27) % 1;
+      const px = na.x + (nb.x - na.x) * u;
+      const py = na.y + (nb.y - na.y) * u;
+      drawVoxel(ctx, px - 1.8, py - 1.8, 3.6, 3.6, PAL.amberBody, PAL.amberTop, 0.72 + 0.28 * focus);
+    }
+  });
+
+  // Concept voxel nodes + subtle breathing halo on central rising hub
+  const hub = NET_NODES[3];
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+  ctx.save();
+  ctx.strokeStyle = PAL.amberBody;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = (0.24 + 0.32 * pulse) * (0.6 + 0.4 * focus);
+  const hr = 6.5 + pulse * 2.2;
+  ctx.strokeRect(hub.x - hr, hub.y - hr, hr * 2, hr * 2);
+  ctx.restore();
+
+  NET_NODES.forEach((nd, i) => {
+    const dx = Math.sin(t * 1.1 + i * 1.3) * 0.7;
+    const dy = Math.cos(t * 1.0 + i * 1.7) * 0.6;
+    const body = nd.kind === 'amber' ? PAL.amberBody : nd.kind === 'hi' ? PAL.hiBody : PAL.midBody;
+    const top = nd.kind === 'amber' ? PAL.amberTop : nd.kind === 'hi' ? PAL.hiTop : PAL.midTop;
+    drawVoxel(ctx, nd.x + dx - nd.s / 2, nd.y + dy - nd.s / 2, nd.s, nd.s, body, top, 0.72 + 0.28 * focus);
+  });
+  ctx.globalAlpha = 1;
+}
+
+// 03: Archive Map (26-year voxel skyline + vertical scanline)
 function drawArchive(ctx: CanvasRenderingContext2D, t: number, focus: number) {
   const baseY = 72;
   const startX = 18;
@@ -464,7 +546,7 @@ export function mountBlueprintThumbs(railRoot: HTMLElement): BlueprintThumbContr
 
   function renderFrame(now: number) {
     if (destroyed) return;
-    const t = prefersReduced ? 1.8 : (now - start) / 1000;
+    const t = prefersReduced ? 1.8 : Math.max(0, (now - start) / 1000);
 
     for (const slot of slots) {
       const { ctx, kind, card } = slot;
@@ -475,6 +557,7 @@ export function mountBlueprintThumbs(railRoot: HTMLElement): BlueprintThumbContr
       drawBlueprintFrame(ctx, isSelected || slot.hover);
 
       if (kind === 'updates') drawUpdates(ctx, t, focus);
+      else if (kind === 'network') drawNetwork(ctx, t, focus);
       else if (kind === 'archive') drawArchive(ctx, t, focus);
       else if (kind === 'matrix') drawMatrix(ctx, t, focus);
       else if (kind === 'scatter') drawScatter(ctx, t, focus);

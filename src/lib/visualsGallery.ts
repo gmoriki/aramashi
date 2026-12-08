@@ -1,16 +1,31 @@
 /**
  * 「図解」ギャラリー描画エンジン（aramashi Clean Voxel 建築製図スタイル）
  *
- * 4つの図版を静かな図録（ギャラリー）として描画・制御する:
- *   01. 語彙の時代推移（12論点 × 26年 実測出現率ボクセル年表）
- *   02. 議論の配置図（45次元文書ベクトル → 2次元配置、年代単色階調＋琥珀、所管連動）
- *   03. 語り口の変化（理念・制度 / データ・実装 / AI・デジタル の実測％推移：全審議会 & 常設5会議体）
- *   04. 所管を越えた近接関係（異なる所管間のコサイン類似度上位ペア ＆ 常設5会議体 vs 特命・内閣の推移）
+ * 7つの図版を静かな図録（ギャラリー）として描画・制御する:
+ *   01. 最近の動きと更新履歴（直近4週の開催ペース・所管別ボリューム・解説ログ）
+ *   02. 直近の論点ネットワーク（直近3ヶ月／半年の概念共起 × 会議体ブリッジ × 急上昇Log-Odds）
+ *   03. 収録データの見取り図（2001年〜全収録会議の4視点分布）
+ *   04. 語彙の時代推移（12論点 × 26年 実測出現率ボクセル年表）
+ *   05. 議論の配置図（45次元文書ベクトル → 2次元配置、年代単色階調＋琥珀、所管連動）
+ *   06. 語り口の変化（理念・制度 / データ・実装 / AI・デジタル の実測％推移：全審議会 & 常設5会議体）
+ *   07. 所管横断の近接関係と会議構成（異なる所管間のコサイン類似度上位ペア ＆ 時代別構成比）
  */
 
 import '../styles/visuals.css';
 import { mountArchiveMap, type ArchiveMapController, type ArchiveMapPayload } from './archiveMapCanvas';
-import { mountBlueprintThumbs, type BlueprintThumbController, type BlueprintThumbKind } from './visualsBlueprintThumb';
+import {
+  mountRecentNetwork,
+  type NetworkRoleFilter,
+  type RecentNetworkController,
+} from './recentNetworkCanvas';
+import { mountBlueprintThumbs, type BlueprintThumbController } from './visualsBlueprintThumb';
+import {
+  DEFAULT_VISUAL_SLUG,
+  findVisualPlate,
+  getActiveVisualPlates,
+  visualPlateUrl,
+  type VisualPlateDef,
+} from './visualsCatalog';
 
 export interface VisualsMatrixRow {
   name: string;
@@ -129,6 +144,68 @@ export interface VisualsUpdates {
   days: VisualsUpdateDay[];
 }
 
+export interface VisualsNetworkTheme {
+  slug: string;
+  label: string;
+}
+
+// [meetingId, date, councilShort, isMinutesFlag(0|1), snippet]
+export type VisualsNetworkEvidence = [string, string, string, number, string];
+
+export interface VisualsNetworkNode {
+  id: number;
+  term: string;
+  meetings: number;
+  councils: number;
+  groups: number;
+  minutesCount: number;
+  logOddsZ: number;
+  isRising: boolean;
+  isBridge: boolean;
+  themeIdx: number;
+  x: number;
+  y: number;
+  topCouncils: [string, string, number][];
+  evidence: VisualsNetworkEvidence[];
+}
+
+export interface VisualsNetworkEdge {
+  s: number;
+  t: number;
+  co: number;
+  weight: number;
+  sharedCouncils: number;
+  isCrossGroup: boolean;
+  sampleMeetings: string[];
+}
+
+export interface VisualsNetworkZone {
+  themeIdx: number;
+  slug: string;
+  label: string;
+  cx: number;
+  cy: number;
+  count: number;
+}
+
+export interface VisualsNetworkWindow {
+  label: string;
+  startDate: string;
+  endDate: string;
+  meetingCount: number;
+  councilCount: number;
+  minutesCount: number;
+  detailedCount: number;
+  zones: VisualsNetworkZone[];
+  nodes: VisualsNetworkNode[];
+  edges: VisualsNetworkEdge[];
+}
+
+export interface VisualsRecentNetwork {
+  themes: VisualsNetworkTheme[];
+  windows: Record<string, VisualsNetworkWindow>;
+}
+
 export interface VisualsPayload {
   schemaVersion: string;
   generatedAt: string;
@@ -157,6 +234,7 @@ export interface VisualsPayload {
   twins: VisualsTwin[];
   eraComposition: VisualsEraComp[];
   updates?: VisualsUpdates;
+  recentNetwork?: VisualsRecentNetwork;
 }
 
 export interface VisualsGalleryScope {
@@ -168,26 +246,36 @@ export interface VisualsDockState {
   index: number;
   total: number;
   num: string;
+  slug: string;
   title: string;
   showAll: boolean;
+  fullscreen: boolean;
 }
 
 export interface VisualsGalleryOptions {
   container: HTMLElement;
   data: VisualsPayload;
   archiveMapData?: ArchiveMapPayload | null;
+  initialSlug?: string;
+  initialShowAll?: boolean;
+  basePath?: string;
+  syncPathMode?: 'dedicated' | 'hash' | 'none';
   onOpenMeeting: (meetingId: string) => void;
   onJumpCouncil: (councilId: string) => void;
   onJumpGroup?: (groupId: string) => void;
   onClearScope: () => void;
   onSwitchTimeline: () => void;
   onStateChange?: (st: VisualsDockState) => void;
+  onNotify?: (msg: string) => void;
 }
 
 export interface VisualsGalleryApi {
   setScope: (scope: VisualsGalleryScope) => void;
+  selectSlug: (slug: string, opts?: { pushHistory?: boolean }) => void;
   stepPlate: (delta: -1 | 1) => void;
   toggleAllPlates: () => void;
+  toggleFullscreen: (plateId?: string) => void;
+  exitFullscreen: () => void;
   getDockState: () => VisualsDockState;
   redraw: () => void;
   destroy: () => void;
@@ -278,8 +366,20 @@ function drawVoxelRect(
 function setupCanvasDpr(canvas: HTMLCanvasElement, logicalW: number, logicalH: number): CanvasRenderingContext2D | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  const fsSection = canvas.closest('.vg-section.vg-is-fullscreen');
+  if (fsSection && !canvas.classList.contains('vg-canvas-compact')) {
+    const scrollBox = canvas.parentElement;
+    if (scrollBox) {
+      const availW = Math.max(320, scrollBox.clientWidth - 4);
+      const availH = Math.max(240, scrollBox.clientHeight - 4);
+      const fitW = Math.min(availW, Math.floor((availH * logicalW) / logicalH));
+      canvas.style.width = `${Math.max(320, Math.round(fitW))}px`;
+    }
+  } else if (canvas.style.width) {
+    canvas.style.width = '';
+  }
   const rectW = canvas.getBoundingClientRect().width || logicalW;
-  const scale = Math.min(window.devicePixelRatio || 1, 2.2) * Math.max(1, rectW / logicalW);
+  const scale = Math.min(window.devicePixelRatio || 1, 2.5) * Math.max(1, rectW / logicalW);
   canvas.width = Math.round(logicalW * scale);
   canvas.height = Math.round(logicalH * scale);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -287,39 +387,127 @@ function setupCanvasDpr(canvas: HTMLCanvasElement, logicalW: number, logicalH: n
 }
 
 const ARROW_SVG = `<svg class="vg-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="2.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /><path d="M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" /></svg>`;
+const LINK_SVG = `<svg class="vg-act-ico vg-ico-link" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 9.3a3.1 3.1 0 0 0 4.4.1l1.8-1.8a3.1 3.1 0 0 0-4.4-4.4L7.4 4.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /><path d="M9.3 6.7a3.1 3.1 0 0 0-4.4-.1L3.1 8.4a3.1 3.1 0 0 0 4.4 4.4l1.1-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>`;
+const CHECK_SVG = `<svg class="vg-act-ico vg-ico-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+const EXPAND_SVG = `<svg class="vg-act-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" /></svg>`;
+const MONITOR_FS_SVG = `<svg class="vg-act-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1" stroke="currentColor" stroke-width="1.35" /><path d="M5.5 13.5H10.5M8 11V13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" /></svg>`;
+const CLOSE_SVG = `<svg class="vg-act-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" /></svg>`;
 
 export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGalleryApi {
   const {
     container,
     data,
     archiveMapData,
+    initialSlug,
+    initialShowAll = false,
+    basePath = '/',
+    syncPathMode = 'dedicated',
     onOpenMeeting,
     onJumpCouncil,
     onJumpGroup,
     onClearScope,
     onSwitchTimeline,
     onStateChange,
+    onNotify,
   } = opts;
   const M = data.meta;
   const groupById = new Map(data.groups.map((g, i) => [g.id, { ...g, idx: i }]));
   const councilIdToIdx = new Map(data.councils.map((c, i) => [c[0], i]));
   const hasArchiveMap = Boolean(archiveMapData);
+  const shelfItems: VisualPlateDef[] = getActiveVisualPlates(hasArchiveMap);
+  const plateBySlug = new Map(shelfItems.map((p) => [p.slug, p]));
+  const plateById = new Map(shelfItems.map((p) => [p.plateId, p]));
+  const totalPlates = shelfItems.length;
+  const totalStr = String(totalPlates).padStart(2, '0');
+  const nativeFsSupported = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
 
-  const shelfItems: { plateId: string; num: string; thumb: BlueprintThumbKind; title: string; desc: string }[] = [
-    { plateId: 'vg-plate-5', num: '01', thumb: 'updates', title: '最近の動きと更新履歴', desc: '直近4週の開催ペースとログ' },
-    ...(hasArchiveMap
-      ? [{ plateId: 'vg-plate-0', num: '02', thumb: 'archive' as BlueprintThumbKind, title: '収録データの見取り図', desc: '年別・所管別・テーマ別・出典' }]
-      : []),
-    { plateId: 'vg-plate-1', num: hasArchiveMap ? '03' : '02', thumb: 'matrix', title: '語彙の時代推移', desc: '26年間の12主要論点' },
-    { plateId: 'vg-plate-2', num: hasArchiveMap ? '04' : '03', thumb: 'scatter', title: '議論の配置図', desc: '全会議のトピック分布' },
-    { plateId: 'vg-plate-3', num: hasArchiveMap ? '05' : '04', thumb: 'register', title: '語り口の変化', desc: '審議語・実装語の推移' },
-    { plateId: 'vg-plate-4', num: hasArchiveMap ? '06' : '05', thumb: 'twins', title: '所管横断の近接関係', desc: '類似会議と構成比の推移' },
-  ];
+  const pActivity = plateBySlug.get('recent-activity')!;
+  const pNetwork = plateBySlug.get('recent-network')!;
+  const pArchive = plateBySlug.get('archive-map');
+  const pMatrix = plateBySlug.get('vocabulary-shift')!;
+  const pScatter = plateBySlug.get('discussion-map')!;
+  const pRegister = plateBySlug.get('discourse-register')!;
+  const pTwins = plateBySlug.get('cross-jurisdiction')!;
+
+  function renderPlateActions(plate: VisualPlateDef): string {
+    return `
+      <div class="vg-plate-actions">
+        <button
+          type="button"
+          class="vg-action-btn"
+          data-vg-copy-url="${escHtml(plate.slug)}"
+          title="図版${escHtml(plate.num)}のURLをコピー"
+          aria-label="図版${escHtml(plate.num)} ${escHtml(plate.title)}のURLをコピー"
+        >
+          ${LINK_SVG}${CHECK_SVG}
+          <span class="vg-act-label">URL</span>
+        </button>
+        <button
+          type="button"
+          class="vg-action-btn"
+          data-vg-fs-toggle="${escHtml(plate.plateId)}"
+          aria-pressed="false"
+          title="全画面で見る (F)"
+          aria-label="図版${escHtml(plate.num)} ${escHtml(plate.title)}を全画面で表示"
+        >
+          ${EXPAND_SVG}
+          <span class="vg-act-label">全画面</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderFsBar(plate: VisualPlateDef): string {
+    return `
+      <div class="vg-fs-bar" aria-label="全画面表示の操作">
+        <div class="vg-fs-left">
+          <span class="vg-sec-num tabular">${escHtml(plate.num)}</span>
+          <strong class="vg-fs-title">${escHtml(plate.title)}</strong>
+        </div>
+        <div class="vg-fs-nav" role="group" aria-label="図版の切り替え">
+          <button type="button" class="vg-fs-btn" data-vg-fs-prev aria-label="前の図版">← 前</button>
+          <span class="vg-fs-pos tabular">${escHtml(plate.num)} / ${totalStr}</span>
+          <button type="button" class="vg-fs-btn" data-vg-fs-next aria-label="次の図版">次 →</button>
+        </div>
+        <div class="vg-fs-right">
+          <button
+            type="button"
+            class="vg-fs-btn"
+            data-vg-copy-url="${escHtml(plate.slug)}"
+            title="この図解のURLをコピー"
+          >
+            ${LINK_SVG}${CHECK_SVG}
+            <span class="vg-act-label">URL</span>
+          </button>
+          ${
+            nativeFsSupported
+              ? `<button type="button" class="vg-fs-btn vg-fs-native-btn" data-vg-native-fs aria-pressed="false" title="OSフルスクリーン切替">
+                  ${MONITOR_FS_SVG}
+                  <span class="vg-fs-native-label">モニタ全画面</span>
+                </button>`
+              : ''
+          }
+          <button type="button" class="vg-fs-btn is-close" data-vg-fs-close aria-label="全画面を閉じる">
+            ${CLOSE_SVG}
+            <span>閉じる</span>
+            <kbd class="vg-fs-kbd">Esc</kbd>
+          </button>
+        </div>
+      </div>
+    `;
+  }
 
   const shelfCardsHtml = shelfItems
     .map(
       (item, idx) => `
-          <button type="button" class="vg-shelf-card" role="tab" data-vg-plate="${item.plateId}" aria-selected="${idx === 0 ? 'true' : 'false'}">
+          <a
+            href="${escHtml(visualPlateUrl(item.slug, basePath))}"
+            class="vg-shelf-card"
+            role="tab"
+            data-vg-plate="${escHtml(item.plateId)}"
+            data-vg-slug="${escHtml(item.slug)}"
+            aria-selected="${idx === 0 ? 'true' : 'false'}"
+          >
             <span class="vg-shelf-stage" aria-hidden="true">
               <span class="vg-shelf-num tabular">${item.num}</span>
               <canvas class="vg-shelf-canvas" data-vg-thumb="${item.thumb}" width="220" height="88"></canvas>
@@ -328,26 +516,32 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               <span class="vg-shelf-title">${escHtml(item.title)}</span>
               <span class="vg-shelf-desc">${escHtml(item.desc)}</span>
             </span>
-          </button>`,
+          </a>`,
     )
     .join('');
 
-  const archivePlateHtml = archiveMapData
-    ? `
-      <!-- Archive Map: Full Dataset Overview (4 perspectives) -->
-      <article class="vg-section vg-archive-section" id="vg-plate-0" aria-labelledby="vg-h-0">
+  const archivePlateHtml =
+    archiveMapData && pArchive
+      ? `
+      <!-- ${pArchive.num}: Full Dataset Overview (4 perspectives) -->
+      <article class="vg-section vg-archive-section" id="${escHtml(pArchive.plateId)}" data-vg-slug="${escHtml(pArchive.slug)}" data-vg-num="${escHtml(pArchive.num)}" aria-labelledby="vg-h-archive">
+        ${renderFsBar(pArchive)}
         <div class="vg-sec-head vg-sec-head-row">
-          <div>
+          <div class="vg-sec-head-copy">
             <div class="vg-sec-title-wrap">
-              <h3 class="vg-sec-title" id="vg-h-0">収録データの見取り図</h3>
+              <span class="vg-sec-num tabular">${escHtml(pArchive.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-archive">${escHtml(pArchive.title)}</h3>
             </div>
             <p class="vg-sec-sub">${archiveMapData.minYear}年から${archiveMapData.maxYear}年までの全${fmt(archiveMapData.stats.meetings)}回の収録会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せます。</p>
           </div>
-          <div class="am-seg" role="group" aria-label="見取り図の切替">
-            <button type="button" class="am-seg-btn" data-am-view="years" aria-pressed="true">年別推移</button>
-            <button type="button" class="am-seg-btn" data-am-view="groups" aria-pressed="false">所管別</button>
-            <button type="button" class="am-seg-btn" data-am-view="themes" aria-pressed="false">テーマ別</button>
-            <button type="button" class="am-seg-btn" data-am-view="layers" aria-pressed="false">出典と鮮度</button>
+          <div class="vg-sec-head-tools">
+            <div class="am-seg" role="group" aria-label="見取り図の切替">
+              <button type="button" class="am-seg-btn" data-am-view="years" aria-pressed="true">年別推移</button>
+              <button type="button" class="am-seg-btn" data-am-view="groups" aria-pressed="false">所管別</button>
+              <button type="button" class="am-seg-btn" data-am-view="themes" aria-pressed="false">テーマ別</button>
+              <button type="button" class="am-seg-btn" data-am-view="layers" aria-pressed="false">出典と鮮度</button>
+            </div>
+            ${renderPlateActions(pArchive)}
           </div>
         </div>
         <div class="vg-plate">
@@ -409,7 +603,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           </div>
         </div>
       </article>`
-    : '';
+      : '';
 
   // Render static gallery shell (plates + quiet header + methodology disclosure)
   container.innerHTML = `
@@ -418,11 +612,11 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         <div class="vg-header-main">
           <div class="vg-title-row">
             <span class="vg-title-cube" aria-hidden="true"></span>
-            <h2 class="vg-title">図解ギャラリー</h2>
+            <h1 class="vg-title">図解ギャラリー</h1>
             <button type="button" id="vg-layout-toggle" class="vg-layout-toggle" aria-pressed="false">すべて並べて表示</button>
           </div>
           <p class="vg-lead">
-            直近の更新履歴から${M.minYear}〜${M.maxYear}年の収録データ見取り図・議論の推移・配置まで、${hasArchiveMap ? 6 : 5}つの図版を切り替えて見渡せます。
+            直近の開催ペースや論点のつながりから${M.minYear}〜${M.maxYear}年の長期推移まで、${totalPlates}つの図版を切り替えて見渡せます。各図版は固有URLで共有でき、全画面表示にも対応しています。
           </p>
         </div>
         <div class="vg-shelf-wrap" id="vg-shelf-wrap" data-can-prev="false" data-can-next="true">
@@ -444,24 +638,111 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
       <div id="vg-scope-banner" class="vg-scope-banner hidden" role="status" aria-live="polite"></div>
 
-      <!-- Recent Policy Activity & Update Log -->
-      <article class="vg-section" id="vg-plate-5" aria-labelledby="vg-h-5">
-        <div class="vg-sec-head">
-          <div class="vg-sec-title-wrap">
-            <h3 class="vg-sec-title" id="vg-h-5">最近の動きと更新履歴</h3>
+      <!-- ${pActivity.num}: Recent Policy Activity & Update Log -->
+      <article class="vg-section" id="${escHtml(pActivity.plateId)}" data-vg-slug="${escHtml(pActivity.slug)}" data-vg-num="${escHtml(pActivity.num)}" aria-labelledby="vg-h-activity">
+        ${renderFsBar(pActivity)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pActivity.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-activity">${escHtml(pActivity.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">直近4週間の会議開催ペースと所管別の開催ボリュームを確認できます。サイト側の更新ログは下部に分けて掲載しています。</p>
           </div>
-          <p class="vg-sec-sub">直近4週間の会議開催ペースと所管別の開催ボリュームを確認できます。サイト側の更新ログは下部に分けて掲載しています。</p>
+          <div class="vg-sec-head-tools">
+            ${renderPlateActions(pActivity)}
+          </div>
         </div>
         <div id="vgUpdatesRoot" class="vg-updates-host"></div>
+      </article>
+
+      <!-- ${pNetwork.num}: Recent Concept Co-occurrence & Cross-Council Network -->
+      <article class="vg-section" id="${escHtml(pNetwork.plateId)}" data-vg-slug="${escHtml(pNetwork.slug)}" data-vg-num="${escHtml(pNetwork.num)}" aria-labelledby="vg-h-network">
+        ${renderFsBar(pNetwork)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pNetwork.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-network">${escHtml(pNetwork.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">直近の会議・議事録要旨で共に現れる政策語を結び、円の大きさで出現会議数、線の太さと濃淡で共起の強さを示しています。ノードは掴んで動かしたり、選択して発言要旨を確認できます。</p>
+          </div>
+          <div class="vg-sec-head-tools">
+            <div class="am-seg" role="group" aria-label="集計期間の切替">
+              <button type="button" class="am-seg-btn" data-rn-win="3m" aria-pressed="true">直近3ヶ月</button>
+              <button type="button" class="am-seg-btn" data-rn-win="6m" aria-pressed="false">直近半年</button>
+            </div>
+            ${renderPlateActions(pNetwork)}
+          </div>
+        </div>
+        <div class="vg-plate vg-plate-network">
+          <div class="vg-legend vg-net-legend">
+            <div class="vg-legend-items" role="group" aria-label="論点タイプで強調">
+              <button type="button" class="vg-leg-btn" data-rn-filter="rising" aria-pressed="false"><span class="vg-orb is-rising" aria-hidden="true"></span>急上昇（対過去5年）</button>
+              <button type="button" class="vg-leg-btn" data-rn-filter="bridge" aria-pressed="false"><span class="vg-orb is-bridge" aria-hidden="true"></span>所管横断ハブ</button>
+              <button type="button" class="vg-leg-btn" data-rn-filter="domain" aria-pressed="false"><span class="vg-orb is-domain" aria-hidden="true"></span>領域固有</button>
+            </div>
+            <div class="vg-unit tabular" id="vgNetUnit"></div>
+          </div>
+          <div class="vg-net-grammar" aria-hidden="true">
+            <span class="vg-net-key">
+              <svg class="vg-net-glyph" width="32" height="12" viewBox="0 0 32 12" fill="none">
+                <circle cx="4" cy="6" r="2.2" fill="currentColor" opacity="0.45" />
+                <circle cx="13" cy="6" r="3.4" fill="currentColor" opacity="0.72" />
+                <circle cx="25" cy="6" r="4.8" fill="currentColor" />
+              </svg>
+              <span>円の大きさ＝出現会議数</span>
+            </span>
+            <span class="vg-net-key">
+              <svg class="vg-net-glyph" width="36" height="12" viewBox="0 0 36 12" fill="none">
+                <line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1" opacity="0.28" stroke-linecap="round" />
+                <line x1="14" y1="6" x2="23" y2="6" stroke="currentColor" stroke-width="2" opacity="0.58" stroke-linecap="round" />
+                <line x1="26" y1="6" x2="35" y2="6" stroke="currentColor" stroke-width="3.2" opacity="0.95" stroke-linecap="round" />
+              </svg>
+              <span>線の太さ・濃淡＝共起の強さ</span>
+            </span>
+            <span class="vg-net-key vg-net-key-cloud">
+              <span class="vg-net-cloud-dot"></span>
+              <span>淡い領域＝6政策テーマ</span>
+            </span>
+          </div>
+          <div class="vg-net-stage" id="vgNetStage">
+            <canvas class="vg-canvas vg-net-canvas" id="vgNetCanvas" width="920" height="500" role="img" aria-label="直近の高等教育政策会議および議事録要旨から抽出した主要論点の共起ネットワーク図"></canvas>
+            <div class="vg-net-hint" aria-hidden="true">
+              <span class="vg-net-hint-pc">ドラッグで移動 · クリックで要旨を固定</span>
+              <span class="vg-net-hint-sp">タップで詳細 · ドラッグで移動</span>
+            </div>
+            <div class="vg-net-controls" role="group" aria-label="ネットワークの表示倍率">
+              <button type="button" class="vg-net-ctrl-btn" data-rn-zoom="out" title="縮小" aria-label="縮小">−</button>
+              <button type="button" class="vg-net-ctrl-btn" data-rn-zoom="in" title="拡大" aria-label="拡大">+</button>
+              <button type="button" class="vg-net-ctrl-btn is-reset" data-rn-zoom="reset" title="表示を初期位置へ戻す">全体</button>
+            </div>
+          </div>
+        </div>
+        <div class="vg-readout" aria-live="polite">
+          <div class="vg-ro-badge" id="vgNetTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgNetTag">${escHtml(pNetwork.title)}</span></div>
+          <div class="vg-ro-text" id="vgNetText">気になる論点を選ぶと強く結びつく語と会議体を強調し、発言要旨と詳細リンクを表示します。</div>
+          <div class="vg-ro-actions">
+            <button type="button" class="vg-ro-clear hidden" id="vgNetClearBtn">解除</button>
+          </div>
+        </div>
+        <div id="vgNetEvidence" class="vg-rn-evidence" aria-live="polite"></div>
       </article>${archivePlateHtml}
 
-      <!-- Chronological Voxel Matrix -->
-      <article class="vg-section" id="vg-plate-1" aria-labelledby="vg-h-1">
-        <div class="vg-sec-head">
-          <div class="vg-sec-title-wrap">
-            <h3 class="vg-sec-title" id="vg-h-1">語彙の時代推移</h3>
+      <!-- ${pMatrix.num}: Chronological Voxel Matrix -->
+      <article class="vg-section" id="${escHtml(pMatrix.plateId)}" data-vg-slug="${escHtml(pMatrix.slug)}" data-vg-num="${escHtml(pMatrix.num)}" aria-labelledby="vg-h-matrix">
+        ${renderFsBar(pMatrix)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pMatrix.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-matrix">${escHtml(pMatrix.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">12の主要論点を平均出現年が古い順に並べています。左上から右下への移動で、26年間の入れ替わりを確認できます。</p>
           </div>
-          <p class="vg-sec-sub">12の主要論点を平均出現年が古い順に並べています。左上から右下への移動で、26年間の入れ替わりを確認できます。</p>
+          <div class="vg-sec-head-tools">
+            ${renderPlateActions(pMatrix)}
+          </div>
         </div>
         <div class="vg-plate">
           <div class="vg-legend">
@@ -479,7 +760,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         </div>
         <div class="vg-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
         <div class="vg-readout" aria-live="polite">
-          <div class="vg-ro-badge" id="vgMTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgMTag">語彙の時代推移</span></div>
+          <div class="vg-ro-badge" id="vgMTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgMTag">${escHtml(pMatrix.title)}</span></div>
           <div class="vg-ro-text" id="vgMText">各マスにカーソルを合わせると該当会議数と具体例を表示し、クリックで代表会議の詳細を開けます。</div>
           <div class="vg-ro-actions" id="vgMActions">
             <button type="button" class="vg-ro-btn hidden" id="vgMOpenBtn"><span>会議詳細を見る</span>${ARROW_SVG}</button>
@@ -488,13 +769,20 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         </div>
       </article>
 
-      <!-- Plate 02: Quiet Architectural Vector Map -->
-      <article class="vg-section" id="vg-plate-2" aria-labelledby="vg-h-2">
-        <div class="vg-sec-head">
-          <div class="vg-sec-title-wrap">
-            <h3 class="vg-sec-title" id="vg-h-2">議論の配置図</h3>
+      <!-- ${pScatter.num}: Quiet Architectural Vector Map -->
+      <article class="vg-section" id="${escHtml(pScatter.plateId)}" data-vg-slug="${escHtml(pScatter.slug)}" data-vg-num="${escHtml(pScatter.num)}" aria-labelledby="vg-h-scatter">
+        ${renderFsBar(pScatter)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pScatter.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-scatter">${escHtml(pScatter.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">会議体名と年号を除き、議題と資料タイトルの近さだけで全${fmt(M.vectorizedMeetings)}回を2次元へ配置しています。古い記録ほど淡く、2021年以降を深緑と琥珀で示しています。</p>
           </div>
-          <p class="vg-sec-sub">会議体名と年号を除き、議題と資料タイトルの近さだけで全${fmt(M.vectorizedMeetings)}回を2次元へ配置しています。古い記録ほど淡く、2021年以降を深緑と琥珀で示しています。</p>
+          <div class="vg-sec-head-tools">
+            ${renderPlateActions(pScatter)}
+          </div>
         </div>
         <div class="vg-plate">
           <div class="vg-legend">
@@ -508,12 +796,12 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             <div class="vg-unit tabular">1点＝1会議 · 全${fmt(M.vectorizedMeetings)}回（内容が近いほど隣接）</div>
           </div>
           <div class="vg-scroll">
-            <canvas class="vg-canvas" id="vgMapCanvas" width="960" height="440" role="img" aria-label="議題と資料タイトルの類似度に基づく全1373会議の2次元配置図"></canvas>
+            <canvas class="vg-canvas" id="vgMapCanvas" width="960" height="440" role="img" aria-label="議題と資料タイトルの類似度に基づく全${fmt(M.vectorizedMeetings)}会議の2次元配置図"></canvas>
           </div>
         </div>
         <div class="vg-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
         <div class="vg-readout" aria-live="polite">
-          <div class="vg-ro-badge" id="vgPTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgPTag">議論の配置図</span></div>
+          <div class="vg-ro-badge" id="vgPTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgPTag">${escHtml(pScatter.title)}</span></div>
           <div class="vg-ro-text" id="vgPText">各ブロックをクリックすると同じ会議体の全回次を強調表示し、会議詳細や年表へそのまま移動できます。</div>
           <div class="vg-ro-actions">
             <button type="button" class="vg-ro-btn hidden" id="vgPOpenBtn"><span>会議詳細を見る</span>${ARROW_SVG}</button>
@@ -523,13 +811,20 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         </div>
       </article>
 
-      <!-- Plate 03: Honest Register % Timeline -->
-      <article class="vg-section" id="vg-plate-3" aria-labelledby="vg-h-3">
-        <div class="vg-sec-head">
-          <div class="vg-sec-title-wrap">
-            <h3 class="vg-sec-title" id="vg-h-3">語り口の変化</h3>
+      <!-- ${pRegister.num}: Honest Register % Timeline -->
+      <article class="vg-section" id="${escHtml(pRegister.plateId)}" data-vg-slug="${escHtml(pRegister.slug)}" data-vg-num="${escHtml(pRegister.num)}" aria-labelledby="vg-h-register">
+        ${renderFsBar(pRegister)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pRegister.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-register">${escHtml(pRegister.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">「理念・制度」語彙から「データ・実装」および「AI・デジタル」語彙への移行を年ごとの実測出現率（%）で追っています。新設検討会の増加による見かけの変化と切り分けるため、常設5会議体のみへ切り替えられます。</p>
           </div>
-          <p class="vg-sec-sub">「理念・制度」語彙から「データ・実装」および「AI・デジタル」語彙への移行を年ごとの実測出現率（%）で追っています。新設検討会の増加による見かけの変化と切り分けるため、常設5会議体のみへ切り替えられます。</p>
+          <div class="vg-sec-head-tools">
+            ${renderPlateActions(pRegister)}
+          </div>
         </div>
         <div class="vg-plate">
           <div class="vg-legend">
@@ -555,13 +850,20 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         </div>
       </article>
 
-      <!-- Plate 04: Cross-Jurisdiction Twins & Standing vs Panel/Cabinet Composition -->
-      <article class="vg-section" id="vg-plate-4" aria-labelledby="vg-h-4">
-        <div class="vg-sec-head">
-          <div class="vg-sec-title-wrap">
-            <h3 class="vg-sec-title" id="vg-h-4">所管を越えた近接関係と会議構成</h3>
+      <!-- ${pTwins.num}: Cross-Jurisdiction Twins & Standing vs Panel/Cabinet Composition -->
+      <article class="vg-section" id="${escHtml(pTwins.plateId)}" data-vg-slug="${escHtml(pTwins.slug)}" data-vg-num="${escHtml(pTwins.num)}" aria-labelledby="vg-h-twins">
+        ${renderFsBar(pTwins)}
+        <div class="vg-sec-head vg-sec-head-row">
+          <div class="vg-sec-head-copy">
+            <div class="vg-sec-title-wrap">
+              <span class="vg-sec-num tabular">${escHtml(pTwins.num)}</span>
+              <h3 class="vg-sec-title" id="vg-h-twins">${escHtml(pTwins.title)}</h3>
+            </div>
+            <p class="vg-sec-sub">所管グループが異なるにもかかわらず議論内容（文書ベクトル）が近い会議体の組み合わせと、常設5会議体・特命検討会・内閣等の時代別構成比を並べています。</p>
           </div>
-          <p class="vg-sec-sub">所管グループが異なるにもかかわらず議論内容（文書ベクトル）が近い会議体の組み合わせと、常設5会議体・特命検討会・内閣等の時代別構成比を並べています。</p>
+          <div class="vg-sec-head-tools">
+            ${renderPlateActions(pTwins)}
+          </div>
         </div>
         <div class="vg-split-grid">
           <div class="vg-plate vg-subplate">
@@ -598,9 +900,10 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         <summary class="vg-method-summary">集計対象と分析手法の詳細（対象 ${fmt(M.vectorizedMeetings)}回 / 全 ${fmt(M.totalMeetings)}回）</summary>
         <div class="vg-method-body">
           <ul>
-            <li><strong>対象範囲の均質化：</strong>全${fmt(M.totalMeetings)}会議のうち、配付資料タイトルを持たない国会会議録（${fmt(M.dietSeparated)}回）と議題・資料が空の会議（${fmt(M.emptySeparated)}回）、および直近回次のみに付与されるAI要約文は、形式の違いが時代の違いに見えてしまうのを防ぐため解析対象から外しています。</li>
-            <li><strong>文書ベクトル化と配置：</strong>${fmt(M.vectorizedMeetings)}会議の議題と公式配付資料タイトルから会議体名・開催年号・定型語（資料番号、議事次第等）を除き、${fmt(M.vocabSize)}語のTF-IDF行列を作成したうえで${M.lsaDims}次元へ圧縮（LSA）し、コサイン距離に基づく2次元写像（Exact t-SNE・15近傍保存率 ${M.tsneTrustworthiness.toFixed(3)}）と教師なしトピック分解（NMF・8群）を行っています。</li>
-            <li><strong>実測検証：</strong>図版01・03のパーセントは、元の議題・配付資料テキスト中に各語彙群が含まれる会議の割合を年ごとにそのまま集計した実測値です。常設5会議体は、2001年から継続している大学分科会・中教審総会・教員養成部会・大学院部会・学術分科会を指します。</li>
+            <li><strong>直近の論点ネットワーク（図版${escHtml(pNetwork.num)}）：</strong>直近3ヶ月／半年の収録会議（審議会・検討会・内閣・国会を含む）の議題・配付資料タイトル・整理要点・議事録ハイライトから定型メタ語と人名を除外し、上位28〜32の政策語を6政策テーマの近傍へ配置しています。円の大きさは出現会議数、線の太さと濃淡は同一会議での共起強度（Ochiai係数、上位エッジに剪定）、外周リングは複数所管を跨ぐハブ論点、琥珀色は2021〜2025年の議題・資料タイトルをベースラインとしたDirichlet事前分布付き対数オッズ比（Fightin' Words）による急上昇語を示します。</li>
+            <li><strong>長期推移の対象均質化（図版${escHtml(pMatrix.num)}〜${escHtml(pTwins.num)}）：</strong>全${fmt(M.totalMeetings)}会議のうち、配付資料タイトルを持たない国会会議録（${fmt(M.dietSeparated)}回）と議題・資料が空の会議（${fmt(M.emptySeparated)}回）、および直近回次のみに付与されるAI要約文は、形式の違いが時代の違いに見えてしまうのを防ぐため長期解析対象から外しています。</li>
+            <li><strong>文書ベクトル化と配置（図版${escHtml(pScatter.num)}）：</strong>${fmt(M.vectorizedMeetings)}会議の議題と公式配付資料タイトルから会議体名・開催年号・定型語を除き、${fmt(M.vocabSize)}語のTF-IDF行列を作成したうえで${M.lsaDims}次元へ圧縮（LSA）し、コサイン距離に基づく2次元写像（Exact t-SNE・15近傍保存率 ${M.tsneTrustworthiness.toFixed(3)}）と教師なしトピック分解（NMF・8群）を行っています。</li>
+            <li><strong>実測検証（図版${escHtml(pMatrix.num)}・${escHtml(pRegister.num)}）：</strong>パーセントは元の議題・配付資料テキスト中に各語彙群が含まれる会議の割合を年ごとにそのまま集計した実測値です。常設5会議体は、2001年から継続している大学分科会・中教審総会・教員養成部会・大学院部会・学術分科会を指します。</li>
           </ul>
         </div>
       </details>
@@ -614,7 +917,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   const shelfTrack = document.getElementById('vg-gallery-shelf');
   const shelfPrevBtn = document.getElementById('vg-shelf-prev');
   const shelfNextBtn = document.getElementById('vg-shelf-next');
-  const shelfCards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vg-plate]'));
+  const shelfCards = Array.from(root.querySelectorAll<HTMLElement>('[data-vg-plate]'));
   const plateEls = Array.from(root.querySelectorAll<HTMLElement>('.vg-section'));
   const validPlates = new Set(plateEls.map((el) => el.id));
 
@@ -689,11 +992,34 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     shelfTrack.scrollBy({ left: Math.max(240, shelfTrack.clientWidth * 0.65), behavior: 'smooth' });
   });
 
-  let showAllPlates = false;
-  let activePlateId = 'vg-plate-5';
-  const initHash = window.location.hash.slice(1);
-  if (initHash && validPlates.has(initHash)) {
-    activePlateId = initHash;
+  let showAllPlates = Boolean(initialShowAll);
+  let fullscreenPlateId: string | null = null;
+
+  function resolveInitialPlateId(): string {
+    const fromHash = findVisualPlate(window.location.hash, shelfItems);
+    if (fromHash && validPlates.has(fromHash.plateId)) return fromHash.plateId;
+    const sp = new URLSearchParams(window.location.search);
+    const fromParam = findVisualPlate(sp.get('plate'), shelfItems);
+    if (fromParam && validPlates.has(fromParam.plateId)) return fromParam.plateId;
+    if (initialSlug) {
+      const fromOpt = findVisualPlate(initialSlug, shelfItems);
+      if (fromOpt && validPlates.has(fromOpt.plateId)) return fromOpt.plateId;
+    }
+    const pathMatch = window.location.pathname.match(/\/visuals\/([^/]+)\/?$/);
+    if (pathMatch) {
+      const fromPath = findVisualPlate(pathMatch[1], shelfItems);
+      if (fromPath && validPlates.has(fromPath.plateId)) return fromPath.plateId;
+    }
+    return shelfItems[0]?.plateId || pActivity.plateId;
+  }
+
+  let activePlateId = resolveInitialPlateId();
+  if (new URLSearchParams(window.location.search).get('all') === '1') {
+    showAllPlates = true;
+  }
+
+  function getActivePlateDef(): VisualPlateDef {
+    return plateById.get(activePlateId) || shelfItems[0];
   }
 
   function getDockState(): VisualsDockState {
@@ -703,12 +1029,135 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       index: idx,
       total: shelfItems.length,
       num: cur?.num || '01',
+      slug: cur?.slug || DEFAULT_VISUAL_SLUG,
       title: cur?.title || '',
       showAll: showAllPlates,
+      fullscreen: Boolean(fullscreenPlateId),
     };
   }
 
-  function applyGalleryView(centerActiveCard = false) {
+  function buildCanonicalPlateUrl(slug: string, includeAll = false): string {
+    const base = visualPlateUrl(slug, basePath);
+    const sp = new URLSearchParams(window.location.search);
+    sp.delete('plate');
+    sp.delete('view');
+    if (includeAll) sp.set('all', '1');
+    else sp.delete('all');
+    const qs = sp.toString();
+    return `${base}${qs ? `?${qs}` : ''}`;
+  }
+
+  function syncPlateUrl(mode: 'push' | 'replace' | 'none' = 'replace') {
+    if (syncPathMode === 'none' || mode === 'none') return;
+    const cur = getActivePlateDef();
+    if (!cur) return;
+    if (syncPathMode === 'dedicated') {
+      const targetUrl = showAllPlates
+        ? `${basePath.endsWith('/') ? basePath : `${basePath}/`}visuals/?all=1`
+        : buildCanonicalPlateUrl(cur.slug, false);
+      const currentFull = `${window.location.pathname}${window.location.search}`;
+      if (currentFull !== targetUrl) {
+        if (mode === 'push') window.history.pushState({ plateSlug: cur.slug, showAll: showAllPlates }, '', targetUrl);
+        else window.history.replaceState({ plateSlug: cur.slug, showAll: showAllPlates }, '', targetUrl);
+      }
+      document.title = showAllPlates
+        ? `図解ギャラリー（全${totalPlates}図） | あらまし`
+        : `${cur.num} ${cur.title} — 図解 | あらまし`;
+    } else if (syncPathMode === 'hash') {
+      const targetHash = `#${cur.plateId}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+      }
+    }
+  }
+
+  function syncFullscreenState() {
+    const isFs = Boolean(fullscreenPlateId);
+    if (isFs) document.documentElement.setAttribute('data-vg-fullscreen', 'true');
+    else document.documentElement.removeAttribute('data-vg-fullscreen');
+    plateEls.forEach((el) => {
+      const match = isFs && el.id === fullscreenPlateId;
+      el.classList.toggle('vg-is-fullscreen', match);
+      const btn = el.querySelector<HTMLButtonElement>('[data-vg-fs-toggle]');
+      if (btn) btn.setAttribute('aria-pressed', String(match));
+    });
+    const isNative = Boolean(document.fullscreenElement);
+    root.querySelectorAll<HTMLButtonElement>('[data-vg-native-fs]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(isNative));
+      const lbl = b.querySelector('.vg-fs-native-label');
+      if (lbl) lbl.textContent = isNative ? 'モニタ全画面を終了' : 'モニタ全画面';
+    });
+  }
+
+  function enterFullscreen(plateId?: string) {
+    const targetId = plateId && validPlates.has(plateId) ? plateId : activePlateId;
+    if (!validPlates.has(targetId)) return;
+    activePlateId = targetId;
+    if (showAllPlates) {
+      showAllPlates = false;
+    }
+    fullscreenPlateId = targetId;
+    applyGalleryView(false, 'replace');
+    syncFullscreenState();
+    onNotify?.('全画面表示（Esc で終了）');
+    requestAnimationFrame(() => {
+      redrawAll();
+      window.setTimeout(() => redrawAll(), 60);
+    });
+  }
+
+  function exitFullscreen() {
+    if (!fullscreenPlateId) return;
+    fullscreenPlateId = null;
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    syncFullscreenState();
+    onStateChange?.(getDockState());
+    requestAnimationFrame(() => {
+      redrawAll();
+      window.setTimeout(() => redrawAll(), 60);
+    });
+  }
+
+  function toggleFullscreen(plateId?: string) {
+    if (fullscreenPlateId && (!plateId || fullscreenPlateId === plateId)) {
+      exitFullscreen();
+    } else {
+      enterFullscreen(plateId);
+    }
+  }
+
+  async function copyPlateUrl(slug: string, triggerBtn: HTMLElement | null) {
+    const plate = findVisualPlate(slug, shelfItems) || getActivePlateDef();
+    const absUrl = new URL(visualPlateUrl(plate.slug, basePath), window.location.origin).toString();
+    let ok = false;
+    try {
+      const copyFn = (window as Window & { __aramashiCopyText?: (t: string, el?: Element | null) => Promise<boolean> })
+        .__aramashiCopyText;
+      if (copyFn) {
+        ok = await copyFn(absUrl, triggerBtn);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(absUrl);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (triggerBtn && ok) {
+      triggerBtn.setAttribute('data-copied', 'true');
+      const lbl = triggerBtn.querySelector('.vg-act-label');
+      const prevTxt = lbl?.textContent || '';
+      if (lbl) lbl.textContent = 'コピー済';
+      window.setTimeout(() => {
+        triggerBtn.removeAttribute('data-copied');
+        if (lbl && prevTxt) lbl.textContent = prevTxt;
+      }, 1500);
+    }
+    onNotify?.(ok ? `図版${plate.num}のURLをコピーしました` : absUrl);
+  }
+
+  function applyGalleryView(centerActiveCard = false, historyMode: 'push' | 'replace' | 'none' = 'none') {
     root.setAttribute('data-gallery-mode', showAllPlates ? 'all' : 'single');
     layoutToggleBtn?.setAttribute('aria-pressed', String(showAllPlates));
     if (layoutToggleBtn) {
@@ -726,6 +1175,11 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const visible = showAllPlates || el.id === activePlateId;
       el.classList.toggle('vg-plate-hidden', !visible);
     });
+    if (fullscreenPlateId && fullscreenPlateId !== activePlateId) {
+      fullscreenPlateId = activePlateId;
+    }
+    syncFullscreenState();
+    syncPlateUrl(historyMode);
     onStateChange?.(getDockState());
     requestAnimationFrame(() => {
       updateShelfEdges();
@@ -733,33 +1187,103 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     });
   }
 
-  shelfCards.forEach((btn) => {
-    btn.addEventListener('click', () => {
+  shelfCards.forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e as MouseEvent).button !== 0) return;
+      e.preventDefault();
       if (suppressCardClick) return;
-      const pid = btn.getAttribute('data-vg-plate');
+      const pid = card.getAttribute('data-vg-plate');
       if (!pid || !validPlates.has(pid)) return;
       activePlateId = pid;
       if (showAllPlates) {
+        syncPlateUrl('replace');
         document.getElementById(pid)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        applyGalleryView(true);
+        applyGalleryView(true, 'push');
       }
     });
   });
 
   layoutToggleBtn?.addEventListener('click', () => {
+    if (fullscreenPlateId) exitFullscreen();
     showAllPlates = !showAllPlates;
-    applyGalleryView();
+    applyGalleryView(false, 'push');
   });
 
+  // Plate header & fullscreen bar delegated clicks
+  root.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+
+    const copyBtn = t.closest<HTMLElement>('[data-vg-copy-url]');
+    if (copyBtn) {
+      const slug = copyBtn.getAttribute('data-vg-copy-url') || '';
+      if (slug) void copyPlateUrl(slug, copyBtn);
+      return;
+    }
+
+    const fsBtn = t.closest<HTMLElement>('[data-vg-fs-toggle]');
+    if (fsBtn) {
+      const pid = fsBtn.getAttribute('data-vg-fs-toggle') || undefined;
+      toggleFullscreen(pid);
+      return;
+    }
+
+    if (t.closest('[data-vg-fs-close]')) {
+      exitFullscreen();
+      return;
+    }
+
+    if (t.closest('[data-vg-fs-prev]')) {
+      const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+      const nextIdx = (curIdx - 1 + shelfItems.length) % shelfItems.length;
+      activePlateId = shelfItems[nextIdx].plateId;
+      fullscreenPlateId = activePlateId;
+      applyGalleryView(true, 'push');
+      return;
+    }
+
+    if (t.closest('[data-vg-fs-next]')) {
+      const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+      const nextIdx = (curIdx + 1) % shelfItems.length;
+      activePlateId = shelfItems[nextIdx].plateId;
+      fullscreenPlateId = activePlateId;
+      applyGalleryView(true, 'push');
+      return;
+    }
+
+    if (t.closest('[data-vg-native-fs]')) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      } else {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      }
+    }
+  });
+
+  const onNativeFsChange = () => {
+    syncFullscreenState();
+    requestAnimationFrame(() => redrawAll());
+  };
+  document.addEventListener('fullscreenchange', onNativeFsChange);
+
   const onHashSelect = () => {
-    const h = window.location.hash.slice(1);
-    if (h && validPlates.has(h)) {
-      activePlateId = h;
-      applyGalleryView();
+    const found = findVisualPlate(window.location.hash, shelfItems);
+    if (found && validPlates.has(found.plateId)) {
+      activePlateId = found.plateId;
+      showAllPlates = false;
+      applyGalleryView(true, 'none');
     }
   };
   window.addEventListener('hashchange', onHashSelect);
+
+  const onPopState = () => {
+    const sp = new URLSearchParams(window.location.search);
+    showAllPlates = sp.get('all') === '1';
+    activePlateId = resolveInitialPlateId();
+    applyGalleryView(true, 'none');
+  };
+  window.addEventListener('popstate', onPopState);
 
   let currentScope: VisualsGalleryScope = { group: 'all', council: '' };
 
@@ -769,14 +1293,14 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const label = cIdx !== undefined ? data.councils[cIdx][1] : currentScope.council;
       scopeBanner.classList.remove('hidden', 'is-warn');
       scopeBanner.innerHTML = `
-        <span><strong>${escHtml(label)}</strong> を「議論の配置図」で強調表示しています。</span>
+        <span><strong>${escHtml(label)}</strong> を「${escHtml(pScatter.num)} ${escHtml(pScatter.title)}」で強調表示しています。</span>
         <button type="button" class="vg-banner-btn" id="vgBannerClear">すべての所管に戻す</button>
       `;
     } else if (currentScope.group === 'diet') {
       scopeBanner.classList.remove('hidden');
       scopeBanner.classList.add('is-warn');
       scopeBanner.innerHTML = `
-        <span><strong>国会会議録（${fmt(M.dietSeparated)}回）</strong>は配付資料タイトルを持たないため、テキスト解析図版の対象外です。</span>
+        <span><strong>国会会議録（${fmt(M.dietSeparated)}回）</strong>は配付資料タイトルを持たないため、長期テキスト解析図版（${escHtml(pMatrix.num)}〜${escHtml(pTwins.num)}）の対象外です（${escHtml(pActivity.num)}〜${escHtml(pArchive ? pArchive.num : pNetwork.num)}には収録）。</span>
         <span class="vg-banner-actions">
           <button type="button" class="vg-banner-btn" id="vgBannerTimeline">時系列で見る</button>
           <button type="button" class="vg-banner-btn" id="vgBannerClear">すべての所管に戻す</button>
@@ -786,7 +1310,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       const g = groupById.get(currentScope.group);
       scopeBanner.classList.remove('hidden', 'is-warn');
       scopeBanner.innerHTML = `
-        <span>所管「<strong>${escHtml(g?.name || currentScope.group)}</strong>」を「02 議論の配置図」で強調表示しています。</span>
+        <span>所管「<strong>${escHtml(g?.name || currentScope.group)}</strong>」を「${escHtml(pScatter.num)} ${escHtml(pScatter.title)}」で強調表示しています。</span>
         <button type="button" class="vg-banner-btn" id="vgBannerClear">すべての所管に戻す</button>
       `;
     } else {
@@ -796,6 +1320,216 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     document.getElementById('vgBannerClear')?.addEventListener('click', () => onClearScope());
     document.getElementById('vgBannerTimeline')?.addEventListener('click', () => onSwitchTimeline());
   }
+
+  // =========================================================================
+  // PLATE 02: RECENT CONCEPT CO-OCCURRENCE & CROSS-COUNCIL NETWORK
+  // =========================================================================
+  const netCanvas = document.getElementById('vgNetCanvas') as HTMLCanvasElement | null;
+  const netUnitEl = document.getElementById('vgNetUnit');
+  const netTagWrap = document.getElementById('vgNetTagWrap');
+  const netTag = document.getElementById('vgNetTag');
+  const netText = document.getElementById('vgNetText');
+  const netClearBtn = document.getElementById('vgNetClearBtn') as HTMLButtonElement | null;
+  const netEvidenceEl = document.getElementById('vgNetEvidence');
+
+  let netWinKey: '3m' | '6m' = '3m';
+  let netFilter: NetworkRoleFilter = null;
+  let netHoverId: number | null = null;
+  let netPinnedId: number | null = null;
+  let recentNetCtrl: RecentNetworkController | null = null;
+
+  function getNetWin(): VisualsNetworkWindow | null {
+    const rn = data.recentNetwork;
+    if (!rn) return null;
+    return rn.windows[netWinKey] || rn.windows['3m'] || rn.windows['6m'] || null;
+  }
+
+  function getNetNeighbors(win: VisualsNetworkWindow, nodeId: number): { id: number; co: number; weight: number; isCrossGroup: boolean }[] {
+    const list: { id: number; co: number; weight: number; isCrossGroup: boolean }[] = [];
+    for (const e of win.edges) {
+      if (e.s === nodeId) list.push({ id: e.t, co: e.co, weight: e.weight, isCrossGroup: e.isCrossGroup });
+      else if (e.t === nodeId) list.push({ id: e.s, co: e.co, weight: e.weight, isCrossGroup: e.isCrossGroup });
+    }
+    list.sort((a, b) => b.weight - a.weight || b.co - a.co);
+    return list;
+  }
+
+  function updateNetReadout() {
+    const win = getNetWin();
+    if (!win || !netTagWrap || !netTag || !netText || !netEvidenceEl) return;
+
+    if (netUnitEl) {
+      netUnitEl.innerHTML = `${escHtml(win.startDate.replace(/-/g, '.'))}〜${escHtml(win.endDate.replace(/-/g, '.'))} · ${win.meetingCount}会議 / ${win.councilCount}会議体 <span class="nowrap">（議事録済 ${win.minutesCount}）</span>`;
+    }
+
+    const focusId = netPinnedId !== null ? netPinnedId : netHoverId;
+    const focus = focusId !== null ? win.nodes[focusId] || null : null;
+
+    if (focus) {
+      const themeLabel = data.recentNetwork?.themes?.[focus.themeIdx]?.label || '';
+      const nbrs = getNetNeighbors(win, focus.id);
+      const tags: string[] = [];
+      if (focus.isRising) tags.push(`対過去5年 急上昇 (z=${focus.logOddsZ > 0 ? '+' : ''}${focus.logOddsZ.toFixed(1)})`);
+      if (focus.isBridge) tags.push(`${focus.groups}所管横断`);
+      if (focus.minutesCount > 0) tags.push(`議事録公開済 ${focus.minutesCount}件`);
+
+      netTagWrap.className = 'vg-ro-badge' + (focus.isRising ? ' is-amber' : '');
+      netTag.textContent = focus.term;
+      netText.innerHTML = `<strong>${focus.meetings}会議 · ${focus.councils}会議体</strong>で出現${themeLabel ? `<span class="vg-ro-sub">主領域：${escHtml(themeLabel)}${tags.length ? ` · ${escHtml(tags.join(' · '))}` : ''}</span>` : ''}`;
+      netClearBtn?.classList.toggle('hidden', netPinnedId === null && netFilter === null);
+
+      const nbrChips = nbrs
+        .slice(0, 6)
+        .map((nb) => {
+          const nNode = win.nodes[nb.id];
+          if (!nNode) return '';
+          return `<button type="button" class="vg-rn-chip${nNode.isRising ? ' is-rising' : ''}" data-rn-pick="${nb.id}">${escHtml(nNode.term)}<span class="vg-rn-chip-co tabular">${nb.co}件</span></button>`;
+        })
+        .join('');
+
+      const councilChips = focus.topCouncils
+        .map(
+          ([cid, cname, cnt]) =>
+            `<button type="button" class="vg-rn-council" data-rn-council="${escHtml(cid)}" title="${escHtml(cname)}の年表を開く">${escHtml(cname)}<span class="tabular">${cnt}</span></button>`,
+        )
+        .join('');
+
+      const evRows = focus.evidence
+        .slice(0, 3)
+        .map(([mid, dt, cname, isMin, snip]) => {
+          const md = dt.slice(5).replace('-', '/');
+          const badgeCls = isMin ? 'is-min' : 'is-sum';
+          const badgeTxt = isMin ? '議事録' : '要点';
+          return `
+            <button type="button" class="vg-rn-ev-row" data-rn-open-meeting="${escHtml(mid)}">
+              <span class="vg-rn-ev-meta tabular">
+                <span class="vg-rn-ev-kind ${badgeCls}">${badgeTxt}</span>
+                <span class="vg-rn-ev-date">${escHtml(md)}</span>
+                <strong class="vg-rn-ev-council">${escHtml(cname)}</strong>
+              </span>
+              <span class="vg-rn-ev-snip">${escHtml(snip)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      netEvidenceEl.innerHTML = `
+        <div class="vg-rn-ev-top">
+          ${
+            nbrChips
+              ? `<div class="vg-rn-ev-group"><span class="vg-rn-ev-k">強く結びつく語</span><div class="vg-rn-ev-chips">${nbrChips}</div></div>`
+              : ''
+          }
+          ${
+            councilChips
+              ? `<div class="vg-rn-ev-group"><span class="vg-rn-ev-k">主な会議体</span><div class="vg-rn-ev-chips">${councilChips}</div></div>`
+              : ''
+          }
+        </div>
+        ${evRows ? `<div class="vg-rn-ev-list">${evRows}</div>` : ''}
+      `;
+    } else {
+      const filterNames: Record<'rising' | 'bridge' | 'domain', string> = {
+        rising: '急上昇（対過去5年）',
+        bridge: '所管横断ハブ',
+        domain: '領域固有',
+      };
+      netTagWrap.className = 'vg-ro-badge' + (netFilter === 'rising' ? ' is-amber' : '');
+      netTag.textContent = netFilter ? `${win.label} · ${filterNames[netFilter]}` : `${win.label}の論点ネットワーク`;
+      netText.textContent = netFilter
+        ? `「${filterNames[netFilter]}」に該当する論点を強調しています。ノードを選ぶと関連会議の発言要旨と一次資料への導線を固定できます。`
+        : '気になる論点を選ぶと強く結びつく語と会議体を強調し、発言要旨と詳細リンクを表示します。';
+      netClearBtn?.classList.toggle('hidden', netFilter === null);
+
+      const featured = win.nodes
+        .filter((nd) => nd.isRising || nd.isBridge)
+        .slice(0, 7);
+      const quickChips = featured
+        .map(
+          (nd) =>
+            `<button type="button" class="vg-rn-chip${nd.isRising ? ' is-rising' : ''}" data-rn-pick="${nd.id}">${escHtml(nd.term)}<span class="vg-rn-chip-co tabular">${nd.meetings}件</span></button>`,
+        )
+        .join('');
+      netEvidenceEl.innerHTML = quickChips
+        ? `<div class="vg-rn-idle-bar"><span class="vg-rn-ev-k">注目の論点から見る</span><div class="vg-rn-ev-chips">${quickChips}</div></div>`
+        : '';
+    }
+  }
+
+  if (netCanvas && data.recentNetwork) {
+    recentNetCtrl = mountRecentNetwork({
+      root,
+      canvas: netCanvas,
+      network: data.recentNetwork,
+      onSelectChange(st) {
+        netWinKey = st.winKey;
+        netFilter = st.filter;
+        netHoverId = st.hoverId;
+        netPinnedId = st.pinnedId;
+        root.querySelectorAll('[data-rn-filter]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-rn-filter') === netFilter)),
+        );
+        updateNetReadout();
+      },
+    });
+  }
+
+  root.querySelectorAll('[data-rn-win]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wk = btn.getAttribute('data-rn-win');
+      if (wk !== '3m' && wk !== '6m') return;
+      netWinKey = wk;
+      root.querySelectorAll('[data-rn-win]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-rn-win') === netWinKey)),
+      );
+      recentNetCtrl?.setWindow(wk);
+    });
+  });
+
+  root.querySelectorAll('[data-rn-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fk = btn.getAttribute('data-rn-filter') as NetworkRoleFilter;
+      const next = netFilter === fk ? null : fk;
+      recentNetCtrl?.setFilter(next);
+    });
+  });
+
+  root.querySelectorAll('[data-rn-zoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.getAttribute('data-rn-zoom');
+      if (act === 'in') recentNetCtrl?.zoomBy(1.24);
+      else if (act === 'out') recentNetCtrl?.zoomBy(0.8);
+      else if (act === 'reset') recentNetCtrl?.resetView();
+    });
+  });
+
+  netClearBtn?.addEventListener('click', () => {
+    recentNetCtrl?.clearSelection();
+  });
+
+  netEvidenceEl?.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    const pick = t.closest('[data-rn-pick]');
+    if (pick) {
+      const nid = Number(pick.getAttribute('data-rn-pick'));
+      if (!Number.isNaN(nid)) {
+        recentNetCtrl?.pinNode(nid);
+      }
+      return;
+    }
+    const councilBtn = t.closest('[data-rn-council]');
+    if (councilBtn) {
+      const cid = councilBtn.getAttribute('data-rn-council');
+      if (cid) onJumpCouncil(cid);
+      return;
+    }
+    const meetBtn = t.closest('[data-rn-open-meeting]');
+    if (meetBtn) {
+      const mid = meetBtn.getAttribute('data-rn-open-meeting');
+      if (mid) onOpenMeeting(mid);
+    }
+  });
 
   // =========================================================================
   // PLATE 01: CHRONOLOGICAL VOXEL MATRIX (960 x 410)
@@ -1744,7 +2478,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   }
 
   let archiveMapCtrl: ArchiveMapController | null = null;
-  const archivePlateEl = document.getElementById('vg-plate-0');
+  const archivePlateEl = pArchive ? document.getElementById(pArchive.plateId) : null;
   if (archiveMapData && archivePlateEl) {
     archiveMapCtrl = mountArchiveMap({
       root: archivePlateEl,
@@ -1759,6 +2493,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   function redrawAll() {
     updateShelfEdges();
     thumbCtrl?.refresh();
+    recentNetCtrl?.redraw();
     archiveMapCtrl?.redraw();
     drawMatrix();
     drawMap();
@@ -1775,26 +2510,74 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     resizeObserver = new ResizeObserver(() => redrawAll());
     resizeObserver.observe(root);
   }
+  const onWindowResize = () => {
+    if (fullscreenPlateId) redrawAll();
+  };
+  window.addEventListener('resize', onWindowResize);
+
+  const hasOpenModalAbove = () =>
+    Boolean(
+      document.querySelector(
+        '#sheet-backdrop[data-open="true"], #cmd-backdrop[data-open="true"], #global-cmd-backdrop[data-open="true"], #settings-backdrop[data-open="true"]',
+      ),
+    );
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && (mapPinned || mPinned || activeEraFilter !== null)) {
-      mapPinned = null;
-      mPinned = null;
-      activeEraFilter = null;
-      root.querySelectorAll('[data-vg-era]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      updateMatrixReadout();
-      updateMapReadout();
-      redrawAll();
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (typing || hasOpenModalAbove()) return;
+
+    if (e.key === 'Escape') {
+      if (fullscreenPlateId) {
+        e.preventDefault();
+        exitFullscreen();
+        return;
+      }
+      if (mapPinned || mPinned || netPinnedId !== null || activeEraFilter !== null || netFilter !== null) {
+        mapPinned = null;
+        mPinned = null;
+        activeEraFilter = null;
+        root.querySelectorAll('[data-vg-era]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        if (netPinnedId !== null || netFilter !== null) {
+          recentNetCtrl?.clearSelection();
+        }
+        updateMatrixReadout();
+        updateMapReadout();
+        redrawAll();
+      }
+      return;
+    }
+
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen(activePlateId);
+    } else if (fullscreenPlateId && (e.key === 'ArrowLeft' || e.key === '[')) {
+      e.preventDefault();
+      const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+      const nextIdx = (curIdx - 1 + shelfItems.length) % shelfItems.length;
+      activePlateId = shelfItems[nextIdx].plateId;
+      fullscreenPlateId = activePlateId;
+      applyGalleryView(true, 'push');
+    } else if (fullscreenPlateId && (e.key === 'ArrowRight' || e.key === ']')) {
+      e.preventDefault();
+      const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
+      const nextIdx = (curIdx + 1) % shelfItems.length;
+      activePlateId = shelfItems[nextIdx].plateId;
+      fullscreenPlateId = activePlateId;
+      applyGalleryView(true, 'push');
     }
   };
   document.addEventListener('keydown', onKeyDown);
 
   updateScopeBanner();
+  updateNetReadout();
   updateMatrixReadout();
   updateMapReadout();
   updateToneReadout();
   renderUpdatesPlate();
-  applyGalleryView();
+  applyGalleryView(true, 'none');
 
   return {
     setScope(scope: VisualsGalleryScope) {
@@ -1802,28 +2585,43 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       updateScopeBanner();
       drawMap();
     },
+    selectSlug(slug: string, selectOpts?: { pushHistory?: boolean }) {
+      const found = findVisualPlate(slug, shelfItems);
+      if (!found || !validPlates.has(found.plateId)) return;
+      activePlateId = found.plateId;
+      showAllPlates = false;
+      applyGalleryView(true, selectOpts?.pushHistory ? 'push' : 'replace');
+    },
     stepPlate(delta: -1 | 1) {
       const curIdx = Math.max(0, shelfItems.findIndex((item) => item.plateId === activePlateId));
       const nextIdx = (curIdx + delta + shelfItems.length) % shelfItems.length;
       activePlateId = shelfItems[nextIdx].plateId;
       showAllPlates = false;
-      applyGalleryView(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      applyGalleryView(true, 'push');
+      if (!fullscreenPlateId) window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     toggleAllPlates() {
+      if (fullscreenPlateId) exitFullscreen();
       showAllPlates = !showAllPlates;
-      applyGalleryView(true);
+      applyGalleryView(true, 'push');
     },
+    toggleFullscreen,
+    exitFullscreen,
     getDockState,
     redraw: redrawAll,
     destroy() {
+      exitFullscreen();
       shelfWrap?.dispatchEvent(new Event('vg-cleanup'));
       thumbCtrl?.destroy();
+      recentNetCtrl?.destroy();
       archiveMapCtrl?.destroy();
       themeObserver.disconnect();
       resizeObserver?.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      document.removeEventListener('fullscreenchange', onNativeFsChange);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('hashchange', onHashSelect);
+      window.removeEventListener('popstate', onPopState);
       container.innerHTML = '';
     },
   };
