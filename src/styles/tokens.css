@@ -85,8 +85,8 @@
   --page-margin: clamp(20px, 5vw, 64px);
   --page-margin-mobile: var(--space-4);     /* 16px mobile horizontal margin */
   --masthead-h: 48px;
-  --sidebar-w: 264px;
-  --sidebar-bg: #f4f7f4;
+  --sidebar-w: 274px;
+  --sidebar-bg: #f4f7f3;
   --masthead-gap-desktop: var(--space-5);   /* 20px breathing room below top bar (/console) */
   --masthead-gap-mobile: var(--space-3);    /* 12px breathing room below mobile rail */
   --detail-top-desktop: var(--space-12);    /* 48px top breathing room on editorial pages */

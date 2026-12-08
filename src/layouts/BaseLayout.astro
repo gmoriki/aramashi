@@ -218,7 +218,7 @@ const siteJsonLd = {
               </button>
             </div>
 
-            <!-- Scrollable Upper Area: 4 Flat Primary Rooms + Institution Filter Zone -->
+            <!-- Scrollable Upper Area: Primary Rooms, Theme Guide, Council & Condition Filters -->
             <div class="sb-scroll">
               <!-- Tier 1: Primary Views (Fixed 3 Rooms: 年表 → 図解 → お知らせ) -->
               <nav class="sb-section sb-primary-nav" aria-label="メインナビゲーション">
@@ -230,12 +230,12 @@ const siteJsonLd = {
                     data-group="all"
                     aria-selected="true"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.45" />
-                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.65" />
-                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.65" />
-                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.45" />
-                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.65" />
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.5" />
+                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.7" />
+                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.7" />
+                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.5" />
+                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.7" />
                     </svg>
                     <span class="sb-item-text">年表</span>
                   </button>
@@ -245,12 +245,12 @@ const siteJsonLd = {
                     class="sb-nav-item sb-room-item"
                     aria-current={currentPath.startsWith('/timeline') ? 'page' : undefined}
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.45" />
-                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.65" />
-                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.65" />
-                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.45" />
-                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.65" />
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" stroke-width="1.5" />
+                      <line x1="5" y1="2.5" x2="5" y2="5" stroke="currentColor" stroke-width="1.7" />
+                      <line x1="10.5" y1="5" x2="10.5" y2="7.5" stroke="currentColor" stroke-width="1.7" />
+                      <line x1="2" y1="11.5" x2="14" y2="11.5" stroke="currentColor" stroke-width="1.5" />
+                      <line x1="8" y1="9" x2="8" y2="11.5" stroke="currentColor" stroke-width="1.7" />
                     </svg>
                     <span class="sb-item-text">年表</span>
                   </a>
@@ -265,18 +265,18 @@ const siteJsonLd = {
                     aria-selected="false"
                     title="図解ギャラリー (4)"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.5" />
-                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.76" />
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.48" />
+                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.74" />
                       <rect x="11" y="2.2" width="2.8" height="11.6" rx="0.6" fill="currentColor" />
                     </svg>
                     <span class="sb-item-text">図解</span>
                   </button>
                 ) : (
                   <a href={withBase('/timeline/?view=visuals')} class="sb-nav-item sb-room-item" title="図解ギャラリー">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.5" />
-                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.76" />
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="2.2" y="9" width="2.8" height="4.8" rx="0.6" fill="currentColor" opacity="0.48" />
+                      <rect x="6.6" y="5.6" width="2.8" height="8.2" rx="0.6" fill="currentColor" opacity="0.74" />
                       <rect x="11" y="2.2" width="2.8" height="11.6" rx="0.6" fill="currentColor" />
                     </svg>
                     <span class="sb-item-text">図解</span>
@@ -289,104 +289,87 @@ const siteJsonLd = {
                   class="sb-nav-item sb-room-item"
                   aria-current={currentPath.startsWith('/updates') ? 'page' : undefined}
                 >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path
                       d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.02-.58 3.22-1.22 4.02a.65.65 0 0 0 .5 1.06h8.94a.65.65 0 0 0 .5-1.06c-.64-.8-1.22-2-1.22-4.02A3.75 3.75 0 0 0 8 2Z"
                       stroke="currentColor"
-                      stroke-width="1.4"
+                      stroke-width="1.45"
                       stroke-linejoin="round"
                     />
-                    <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    <path d="M6.4 12.6a1.7 1.7 0 0 0 3.2 0" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
                   </svg>
                   <span class="sb-item-text">お知らせ</span>
                   <span class="sb-unread-dot" aria-hidden="true"></span>
                 </a>
               </nav>
 
-              <!-- Tier 2: Two Equal Facets for Exploring the Timeline (テーマで読む × 所管機関で絞る) -->
-              <div class="sb-section sb-section-divider sb-filter-zone">
-                <div class="sb-theme-block">
-                  <div class="sb-section-head sb-filter-head">
-                    <span class="sb-section-label sb-filter-label">
-                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.4" />
-                        <line x1="5" y1="6.2" x2="11" y2="6.2" stroke="currentColor" stroke-width="1.3" />
-                        <line x1="5" y1="9.4" x2="9.5" y2="9.4" stroke="currentColor" stroke-width="1.3" />
+              <!-- Tier 2A: Theme Directory (Plain transparent entry, never competes with Active Page) -->
+              <nav class="sb-section sb-section-divider sb-theme-nav" aria-label="テーマ一覧">
+                <div
+                  class="sb-tree-group"
+                  data-tree-group="themes"
+                  data-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
+                >
+                  <div class="sb-theme-row-wrap">
+                    <a
+                      href={withBase('/themes/')}
+                      class="sb-theme-link"
+                      aria-current={currentPath === '/themes/' ? 'page' : undefined}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+                        <line x1="5" y1="6.3" x2="11" y2="6.3" stroke="currentColor" stroke-width="1.35" />
+                        <line x1="5" y1="9.6" x2="9.4" y2="9.6" stroke="currentColor" stroke-width="1.35" />
                       </svg>
-                      <span>テーマで読む</span>
-                    </span>
+                      <span class="sb-item-text">テーマ一覧</span>
+                    </a>
+                    <button
+                      type="button"
+                      class="sb-theme-count-btn tabular"
+                      data-tree-toggle="themes"
+                      aria-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
+                      aria-label={`${dataset.themes.length}テーマを展開`}
+                    >
+                      <span>{dataset.themes.length}テーマ</span>
+                    </button>
                   </div>
 
-                  <nav class="sb-tree sb-filter-tree" aria-label="テーマ一覧">
-                    <div
-                      class="sb-tree-group"
-                      data-tree-group="themes"
-                      data-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
-                    >
-                      <div class="sb-tree-row">
-                        <button
-                          type="button"
-                          class="sb-caret-btn"
-                          data-tree-toggle="themes"
-                          aria-expanded={currentPath.startsWith('/themes/') && currentPath !== '/themes/' ? 'true' : 'false'}
-                          aria-label="6テーマを展開"
-                        >
-                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                            <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                          </svg>
-                        </button>
-                        <a
-                          href={withBase('/themes/')}
-                          class="sb-item sb-filter-item"
-                          aria-current={currentPath === '/themes/' ? 'page' : undefined}
-                        >
-                          <span class="sb-item-text">テーマ一覧</span>
-                          <span class="sb-filter-ind" aria-hidden="true"></span>
-                        </a>
-                      </div>
-
-                      <div class="sb-tree-children" data-tree-children="themes">
-                        {dataset.themes.map((t) => (
-                          <a
-                            href={withBase(`/themes/${t.slug}/`)}
-                            class="sb-child-item sb-filter-child"
-                            aria-current={currentPath === `/themes/${t.slug}/` ? 'page' : undefined}
-                            title={t.title}
-                          >
-                            <span class="sb-item-text">{t.shortTitle}</span>
-                            <span class="sb-filter-ind" aria-hidden="true"></span>
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  </nav>
+                  <div class="sb-tree-children" data-tree-children="themes">
+                    {dataset.themes.map((t) => (
+                      <a
+                        href={withBase(`/themes/${t.slug}/`)}
+                        class="sb-child-item sb-filter-child"
+                        aria-current={currentPath === `/themes/${t.slug}/` ? 'page' : undefined}
+                        title={t.title}
+                      >
+                        <span class="sb-item-text">{t.shortTitle}</span>
+                        <span class="sb-filter-ind" aria-hidden="true"></span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
+              </nav>
 
+              <!-- Tier 2B: Council Filter Tree -->
+              <div class="sb-section sb-section-divider sb-filter-zone">
                 <div class="sb-section-head sb-filter-head">
-                  <span class="sb-section-label sb-filter-label">
-                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path
-                        d="M2.25 3.25h11.5L9.5 8.4v4.1l-3 1.25V8.4L2.25 3.25Z"
-                        stroke="currentColor"
-                        stroke-width="1.4"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <span>絞り込む</span>
-                  </span>
-                  {workspaceChrome && (
-                    <div class="sb-head-actions">
-                      <button type="button" id="sb-clear-scope-btn" class="sb-mini-action hidden">
-                        機関解除
-                      </button>
-                      <button type="button" id="dock-reset-filters" class="sb-mini-action hidden">
-                        解除
-                      </button>
-                    </div>
-                  )}
+                  <span class="sb-section-label sb-filter-label">会議体で絞る</span>
+                  <div class="sb-head-actions">
+                    {workspaceChrome && (
+                      <>
+                        <button type="button" id="sb-clear-scope-btn" class="sb-mini-action hidden">
+                          機関解除
+                        </button>
+                        <button type="button" id="dock-reset-filters" class="sb-mini-action hidden">
+                          解除
+                        </button>
+                      </>
+                    )}
+                    <span class="sb-section-count tabular">{dataset.councils.length}機関</span>
+                  </div>
                 </div>
 
-                <nav id="cat-rail" class="sb-tree sb-filter-tree" aria-label="所管機関と条件で絞り込み">
+                <nav id="cat-rail" class="sb-tree sb-filter-tree" aria-label="所管機関で絞り込み">
                   {councilGroupsWithItems.map((g) => {
                     const councils = g.councils;
                     const hasMultiple = councils.length > 1;
@@ -401,8 +384,8 @@ const siteJsonLd = {
                               aria-expanded="false"
                               aria-label={`${g.name}の会議体を展開`}
                             >
-                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                               </svg>
                             </button>
                           ) : (
@@ -417,11 +400,12 @@ const siteJsonLd = {
                               aria-selected="false"
                             >
                               <span class="sb-item-text">{g.name}</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
+                              <span class="sb-row-count tabular">{councils.length}</span>
                             </button>
                           ) : (
                             <a href={withBase(`/timeline/?group=${g.id}`)} class="sb-item sb-filter-item sb-group-btn">
                               <span class="sb-item-text">{g.name}</span>
+                              <span class="sb-row-count tabular">{councils.length}</span>
                             </a>
                           )}
                         </div>
@@ -456,195 +440,149 @@ const siteJsonLd = {
                       </div>
                     );
                   })}
-
-                  {workspaceChrome && (
-                    <div id="sb-filters-section" class="sb-tree-extra">
-                      <div class="sb-tree-divider" aria-hidden="true"></div>
-
-                      <div id="sb-filter-chips-host" class="sb-tree">
-                        <div class="sb-tree-group" data-tree-group="filter-dept" data-expanded="false">
-                          <div class="sb-tree-row">
-                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-dept" aria-expanded="false" aria-label="関係部署を展開">
-                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                              </svg>
-                            </button>
-                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-dept" data-filter-group-head="dept" aria-selected="false">
-                              <span class="sb-item-text">関係部署</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                          <div class="sb-tree-children" data-tree-children="filter-dept" id="dock-dept-chips">
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-dept="" aria-selected="true" aria-pressed="true">
-                              <span class="sb-item-text">すべて</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            {dataset.departments.map((d) => (
-                              <button type="button" class="sb-child-item sb-filter-child" data-f-dept={d} aria-selected="false" aria-pressed="false">
-                                <span class="sb-item-text">{d}</span>
-                                <span class="sb-filter-ind" aria-hidden="true"></span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div class="sb-tree-group" data-tree-group="filter-status" data-expanded="false">
-                          <div class="sb-tree-row">
-                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-status" aria-expanded="false" aria-label="公開状況を展開">
-                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                              </svg>
-                            </button>
-                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-status" data-filter-group-head="status" aria-selected="false">
-                              <span class="sb-item-text">公開状況</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                          <div class="sb-tree-children" data-tree-children="filter-status" id="dock-status-chips">
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="" aria-selected="true" aria-pressed="true">
-                              <span class="sb-item-text">すべて</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="detailed" aria-selected="false" aria-pressed="false">
-                              <span class="sb-item-text">要点あり</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="pending" aria-selected="false" aria-pressed="false">
-                              <span class="sb-item-text">資料公開</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="materials_only" aria-selected="false" aria-pressed="false">
-                              <span class="sb-item-text">資料のみ</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-status="published" aria-selected="false" aria-pressed="false">
-                              <span class="sb-item-text">議事録済</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                        </div>
-
-                        <div class="sb-tree-group" data-tree-group="filter-phase" data-expanded="false">
-                          <div class="sb-tree-row">
-                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-phase" aria-expanded="false" aria-label="局面を展開">
-                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                              </svg>
-                            </button>
-                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-phase" data-filter-group-head="phase" aria-selected="false">
-                              <span class="sb-item-text">局面</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                          <div class="sb-tree-children" data-tree-children="filter-phase" id="dock-phase-chips">
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-phase="" aria-selected="true" aria-pressed="true">
-                              <span class="sb-item-text">すべて</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            {dataset.phases.map((p) => (
-                              <button type="button" class="sb-child-item sb-filter-child" data-f-phase={p} aria-selected="false" aria-pressed="false">
-                                <span class="sb-item-text">{p}</span>
-                                <span class="sb-filter-ind" aria-hidden="true"></span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div class="sb-tree-group" data-tree-group="filter-theme" data-expanded="false">
-                          <div class="sb-tree-row">
-                            <button type="button" class="sb-caret-btn" data-tree-toggle="filter-theme" aria-expanded="false" aria-label="テーマを展開">
-                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                              </svg>
-                            </button>
-                            <button type="button" class="sb-item sb-filter-item" data-tree-toggle="filter-theme" data-filter-group-head="theme" aria-selected="false">
-                              <span class="sb-item-text">テーマ</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                          <div class="sb-tree-children" data-tree-children="filter-theme" id="dock-theme-chips">
-                            <button type="button" class="sb-child-item sb-filter-child" data-f-theme="" aria-selected="true" aria-pressed="true">
-                              <span class="sb-item-text">すべて</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                            {dataset.themes.map((t) => (
-                              <button type="button" class="sb-child-item sb-filter-child" data-f-theme={t.slug} aria-selected="false" aria-pressed="false">
-                                <span class="sb-item-text">{t.shortTitle}</span>
-                                <span class="sb-filter-ind" aria-hidden="true"></span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div class="sb-tree-group">
-                          <div class="sb-tree-row">
-                            <span class="sb-caret-spacer" aria-hidden="true"></span>
-                            <button type="button" id="dock-unread-only" class="sb-item sb-filter-item" aria-selected="false" aria-pressed="false">
-                              <span class="sb-item-text">未確認のみ</span>
-                              <span class="sb-filter-ind" aria-hidden="true"></span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </nav>
               </div>
+
+              <!-- Tier 2C: Condition Quick Filter Pills + Inline Drawer (Workspace only) -->
+              {workspaceChrome && (
+                <div id="sb-filters-section" class="sb-section sb-section-divider sb-cond-zone">
+                  <div class="sb-section-head sb-filter-head">
+                    <span class="sb-section-label sb-filter-label">条件で絞る</span>
+                  </div>
+
+                  <div id="sb-filter-chips-host" class="sb-cond-host">
+                    <div class="sb-cond-grid" role="group" aria-label="条件フィルタ切替">
+                      <button
+                        type="button"
+                        class="sb-cond-pill"
+                        data-cond-trigger="dept"
+                        data-filter-group-head="dept"
+                        aria-expanded="false"
+                        aria-selected="false"
+                      >
+                        関係部署 ▾
+                      </button>
+                      <button
+                        type="button"
+                        class="sb-cond-pill"
+                        data-cond-trigger="status"
+                        data-filter-group-head="status"
+                        aria-expanded="false"
+                        aria-selected="false"
+                      >
+                        公開状況 ▾
+                      </button>
+                      <button
+                        type="button"
+                        class="sb-cond-pill"
+                        data-cond-trigger="phase"
+                        data-filter-group-head="phase"
+                        aria-expanded="false"
+                        aria-selected="false"
+                      >
+                        局面 ▾
+                      </button>
+                    </div>
+
+                    <div class="sb-cond-drawer" data-cond-drawer="dept" id="dock-dept-chips">
+                      <button type="button" class="sb-sub-chip" data-f-dept="" aria-selected="true" aria-pressed="true">すべて</button>
+                      {dataset.departments.map((d) => (
+                        <button type="button" class="sb-sub-chip" data-f-dept={d} aria-selected="false" aria-pressed="false">{d}</button>
+                      ))}
+                    </div>
+
+                    <div class="sb-cond-drawer" data-cond-drawer="status" id="dock-status-chips">
+                      <button type="button" class="sb-sub-chip" data-f-status="" aria-selected="true" aria-pressed="true">すべて</button>
+                      <button type="button" class="sb-sub-chip" data-f-status="detailed" aria-selected="false" aria-pressed="false">要点あり</button>
+                      <button type="button" class="sb-sub-chip" data-f-status="pending" aria-selected="false" aria-pressed="false">資料公開</button>
+                      <button type="button" class="sb-sub-chip" data-f-status="materials_only" aria-selected="false" aria-pressed="false">資料のみ</button>
+                      <button type="button" class="sb-sub-chip" data-f-status="published" aria-selected="false" aria-pressed="false">議事録済</button>
+                    </div>
+
+                    <div class="sb-cond-drawer" data-cond-drawer="phase" id="dock-phase-chips">
+                      <button type="button" class="sb-sub-chip" data-f-phase="" aria-selected="true" aria-pressed="true">すべて</button>
+                      {dataset.phases.map((p) => (
+                        <button type="button" class="sb-sub-chip" data-f-phase={p} aria-selected="false" aria-pressed="false">{p}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <!-- Tier 3: Quiet AI Connection Card + Lower Utility Navigation -->
+            <!-- Tier 3: Unified Bottom Info Tray (Distinct Non-Active Surface) + Display Settings -->
             <div class="sb-bottom-nav">
-              <div class="sb-ai-card" aria-label="AIとつなぐ">
-                <a href={withBase('/about/#ai')} class="sb-ai-card-head">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="3" y="4.5" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
-                    <path d="M8 2v2.5M6 8.3h.01M10 8.3h.01M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <button
+                type="button"
+                id="sb-return-mobile-btn"
+                class="sb-return-mobile-item"
+                data-mobile-home={withBase('/timeline/?mobile=1')}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.45" />
+                  <line x1="6.75" y1="11.75" x2="9.25" y2="11.75" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                </svg>
+                <span class="sb-item-text">スマホ版に戻す</span>
+              </button>
+
+              <div class="sb-info-tray" aria-label="案内と連携">
+                <a
+                  href={withBase('/about/')}
+                  class="sb-info-main"
+                  aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+                >
+                  <span class="sb-info-icon-dot" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" />
+                      <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      <circle cx="8" cy="4.8" r="0.95" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span class="sb-info-copy">
+                    <span class="sb-info-title">あらましについて</span>
+                    <span class="sb-info-sub">収録範囲・使い方・運営</span>
+                  </span>
+                  <svg class="sb-info-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                  <span class="sb-ai-card-title">AIとつなぐ</span>
                 </a>
-                <div class="sb-ai-card-links mono">
-                  <a href="https://github.com/gmoriki/aramashi" target="_blank" rel="noopener noreferrer" title="GitHubリポジトリ（ソース・MCP・Skill）">GitHub</a>
+                <div class="sb-info-tray-sep" aria-hidden="true"></div>
+                <div class="sb-info-ai-row" aria-label="AIとつなぐ">
+                  <a href={withBase('/about/#ai')} class="sb-info-ai-head">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="3" y="4.5" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.45" />
+                      <path d="M8 2v2.5M6 8.3h.01M10 8.3h.01M6 10.5h4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                    </svg>
+                    <span>AIとつなぐ</span>
+                  </a>
+                  <a
+                    href="https://github.com/gmoriki/aramashi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="sb-info-ai-gh"
+                    title="GitHubリポジトリ（ソース・MCP・Skill）"
+                  >
+                    <span>GitHub</span>
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4.5 2.5h5v5" />
+                      <path d="M9.5 2.5L4 8" />
+                    </svg>
+                  </a>
                 </div>
               </div>
 
               <button
                 type="button"
-                id="sb-return-mobile-btn"
-                class="sb-nav-item sb-return-mobile-item"
-                data-mobile-home={withBase('/timeline/?mobile=1')}
-              >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.35" />
-                  <line x1="6.75" y1="11.75" x2="9.25" y2="11.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                </svg>
-                <span class="sb-item-text">スマホ版に戻す</span>
-              </button>
-
-              <a
-                href={withBase('/about/')}
-                class="sb-nav-item"
-                aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
-              >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
-                  <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                  <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
-                </svg>
-                <span class="sb-item-text">あらましについて</span>
-              </a>
-
-              <button
-                type="button"
                 id="dock-settings-btn"
-                class="sb-nav-item"
+                class="sb-nav-item sb-settings-btn"
                 title="表示設定 (⌘,)"
               >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" />
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.45" />
                   <path
                     d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3"
                     stroke="currentColor"
-                    stroke-width="1.3"
+                    stroke-width="1.35"
                     stroke-linecap="square"
                   />
                 </svg>
@@ -1327,6 +1265,23 @@ const siteJsonLd = {
 
         sidebarEl.addEventListener('click', (e) => {
           const target = e.target instanceof Element ? e.target : null;
+          const condTrigger = target?.closest('[data-cond-trigger]');
+          if (condTrigger) {
+            e.stopPropagation();
+            const key = condTrigger.getAttribute('data-cond-trigger');
+            const wasOpen = condTrigger.getAttribute('aria-expanded') === 'true';
+            sidebarEl.querySelectorAll('[data-cond-trigger]').forEach((b) =>
+              b.setAttribute('aria-expanded', 'false')
+            );
+            sidebarEl.querySelectorAll('[data-cond-drawer]').forEach((d) =>
+              d.classList.remove('is-open')
+            );
+            if (!wasOpen && key) {
+              condTrigger.setAttribute('aria-expanded', 'true');
+              sidebarEl.querySelector(`[data-cond-drawer="${key}"]`)?.classList.add('is-open');
+            }
+            return;
+          }
           const toggleBtn = target?.closest('[data-tree-toggle]');
           if (toggleBtn) {
             e.stopPropagation();
@@ -1341,7 +1296,10 @@ const siteJsonLd = {
             }
             return;
           }
-          if (drawerMq.matches && target?.closest('.sb-item, .sb-child-item, .sb-nav-item')) {
+          if (
+            drawerMq.matches &&
+            target?.closest('.sb-item, .sb-child-item, .sb-nav-item, .sb-theme-link, .sb-sub-chip, .sb-info-main')
+          ) {
             setSidebarOpen(false, false);
           }
         });
