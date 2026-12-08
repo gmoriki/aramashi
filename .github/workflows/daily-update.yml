@@ -156,7 +156,16 @@ jobs:
               state: 'open',
               per_page: 50,
             });
-            const existing = issues.find((i) => i.title === title && !i.pull_request);
+            const isHumanOrForm = (issue) =>
+              (issue.labels || []).some((l) => {
+                const name = typeof l === 'string' ? l : l?.name;
+                return name === 'origin:human' || name === 'origin:user-form';
+              });
+            const isBotAuthored = (issue) =>
+              issue.user?.type === 'Bot' || issue.user?.login === 'github-actions[bot]';
+            const existing = issues.find(
+              (i) => i.title === title && !i.pull_request && !isHumanOrForm(i) && isBotAuthored(i),
+            );
             if (existing) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
@@ -209,7 +218,16 @@ jobs:
               state: 'open',
               per_page: 50,
             });
-            const existing = issues.find((i) => i.title === title && !i.pull_request);
+            const isHumanOrForm = (issue) =>
+              (issue.labels || []).some((l) => {
+                const name = typeof l === 'string' ? l : l?.name;
+                return name === 'origin:human' || name === 'origin:user-form';
+              });
+            const isBotAuthored = (issue) =>
+              issue.user?.type === 'Bot' || issue.user?.login === 'github-actions[bot]';
+            const existing = issues.find(
+              (i) => i.title === title && !i.pull_request && !isHumanOrForm(i) && isBotAuthored(i),
+            );
             if (existing) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,

@@ -1,0 +1,37 @@
+name: 機能要望・改善アイデア
+description: あらましに追加してほしい機能や使い勝手の改善アイデアを提案する
+labels:
+  - origin:human
+  - status:needs-triage
+  - status:no-auto-ai
+body:
+  - type: markdown
+    attributes:
+      value: |
+        機能要望や改善アイデアありがとうございます。
+        方針検討を伴う要望は `origin:human` および `status:no-auto-ai` で管理し、メンテナーが確認・判断します。
+  - type: textarea
+    id: context
+    attributes:
+      label: どんな場面で困っていますか？（背景・ユースケース）
+      placeholder: 例：学内会議の準備で、複数会議体の資料を横断して比較したい。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: こうなると嬉しい（提案内容）
+      placeholder: 具体的なアイデアや他サービスの参考例があればお書きください。
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: お立場（任意）
+      options:
+        - 未回答
+        - 大学職員（事務・IR・企画・教務など）
+        - 大学教員・研究者
+        - 高等教育関係者・報道・その他
+    validations:
+      required: false

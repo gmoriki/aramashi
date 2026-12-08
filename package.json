@@ -15,8 +15,10 @@
     "visuals": "python3 pipeline/build_visuals.py",
     "exports": "python3 pipeline/build_ai_exports.py",
     "health": "python3 pipeline/health_check.py",
+    "audit:quality": "python3 pipeline/audit_quality.py --backend none",
+    "research:strategy": "python3 pipeline/research_strategy.py --backend none --allow-template-fallback",
     "test:mcp": "node mcp/test.mjs",
-    "test:pipeline": "python3 -m unittest pipeline/test_pipeline.py",
+    "test:pipeline": "python3 -m unittest pipeline/test_pipeline.py pipeline/test_self_improve.py",
     "pipeline": "python3 pipeline/collect.py && python3 pipeline/summarize.py && python3 pipeline/build_dataset.py && python3 pipeline/build_visuals.py && python3 pipeline/build_ai_exports.py && python3 pipeline/health_check.py"
   },
   "dependencies": {

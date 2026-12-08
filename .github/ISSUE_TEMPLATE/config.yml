@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: あらまし 公開サイト（公式一次資料の確認）
+    url: https://aramashi.app/
+    about: 最新の会議一覧・政策テーマ年表・公式一次資料リンクはこちらで確認できます。
+  - name: MCP・静的API ドキュメント
+    url: https://aramashi.app/about/#ai
+    about: リモートMCPや静的JSON/Markdownエンドポイントの仕様・既知の限界はこちらを参照してください。
