@@ -1,0 +1,118 @@
+name: Monthly Strategy Research (Lane B)
+
+on:
+  schedule:
+    # 毎月1日 09:00 JST (毎月1日 00:00 UTC)
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '起票せず検証のみ行う（dry-run）'
+        type: boolean
+        required: false
+        default: false
+      month:
+        description: '対象月 YYYY-MM（空欄なら当月 JST）'
+        type: string
+        required: false
+        default: ''
+      topic:
+        description: '今月の論点を明示指定（空欄ならローテーション）'
+        type: string
+        required: false
+        default: ''
+      allow_template_fallback:
+        description: 'LLM 未設定時でもテンプレート構成案を出力する'
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: monthly-strategy-research-aramashi
+  cancel-in-progress: false
+
+jobs:
+  research:
+    name: Read-Only Strategy Research
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Read-Only strategy research and generate Safe Outputs manifest
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-neon' }}
+          TARGET_MONTH: ${{ inputs.month || '' }}
+          TARGET_TOPIC: ${{ inputs.topic || '' }}
+          ALLOW_FALLBACK: ${{ inputs.allow_template_fallback || false }}
+        run: |
+          args=(--backend gemini-api --output "${RUNNER_TEMP}/strategy-manifest.json")
+          if [ -n "$TARGET_MONTH" ]; then
+            args+=(--month "$TARGET_MONTH")
+          fi
+          if [ -n "$TARGET_TOPIC" ]; then
+            args+=(--topic "$TARGET_TOPIC")
+          fi
+          if [ "$ALLOW_FALLBACK" = "true" ]; then
+            args+=(--allow-template-fallback)
+          fi
+          python3 pipeline/research_strategy.py "${args[@]}"
+
+      - name: Upload Safe Outputs manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-strategy-manifest
+          path: ${{ runner.temp }}/strategy-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: Safe Output Gatekeeper (Issues Only)
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Safe Outputs manifest artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: monthly-strategy-manifest
+          path: ${{ runner.temp }}/manifest
+
+      - name: Validate and publish Lane B strategy issue via Gatekeeper
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 pipeline/publish_self_improve_issues.py \
+              --manifest "${RUNNER_TEMP}/manifest/strategy-manifest.json"
+          else
+            python3 pipeline/publish_self_improve_issues.py \
+              --sync-labels \
+              --manifest "${RUNNER_TEMP}/manifest/strategy-manifest.json" \
+              --apply
+          fi

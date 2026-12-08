@@ -1,0 +1,45 @@
+name: Sync Repository Labels
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '変更予定の確認のみ（dry-run）'
+        type: boolean
+        required: false
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: sync-labels-aramashi
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync Labels from .github/labels.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync GitHub labels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 pipeline/publish_self_improve_issues.py --sync-labels
+          else
+            python3 pipeline/publish_self_improve_issues.py --sync-labels --apply
+          fi

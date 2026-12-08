@@ -1,0 +1,114 @@
+name: Weekly Quality Audit (Lane A)
+
+on:
+  schedule:
+    # 毎週月曜 05:00 JST (日曜 20:00 UTC)
+    - cron: '0 20 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '起票せず検証のみ行う（dry-run）'
+        type: boolean
+        required: false
+        default: false
+      backend:
+        description: 'LLM 定性監査バックエンド（gemini-api / none）'
+        type: choice
+        required: false
+        default: gemini-api
+        options:
+          - gemini-api
+          - none
+      max_issues:
+        description: '1回あたりの起票上限（1〜3）'
+        type: string
+        required: false
+        default: '3'
+
+permissions: {}
+
+concurrency:
+  group: weekly-quality-audit-aramashi
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Read-Only Quality Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate static AI exports for audit (llms.txt / api / md)
+        run: python3 pipeline/build_ai_exports.py
+
+      - name: Run Read-Only quality audit and generate Safe Outputs manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-neon' }}
+          AUDIT_BACKEND: ${{ inputs.backend || 'gemini-api' }}
+          AUDIT_MAX_ISSUES: ${{ inputs.max_issues || '3' }}
+        run: |
+          python3 pipeline/audit_quality.py \
+            --backend "$AUDIT_BACKEND" \
+            --max-issues "$AUDIT_MAX_ISSUES" \
+            --repo "$GITHUB_REPOSITORY" \
+            --output "${RUNNER_TEMP}/audit-manifest.json"
+
+      - name: Upload Safe Outputs manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-audit-manifest
+          path: ${{ runner.temp }}/audit-manifest.json
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    name: Safe Output Gatekeeper (Issues Only)
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Safe Outputs manifest artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: weekly-audit-manifest
+          path: ${{ runner.temp }}/manifest
+
+      - name: Validate and publish Lane A issues via Gatekeeper
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 pipeline/publish_self_improve_issues.py \
+              --manifest "${RUNNER_TEMP}/manifest/audit-manifest.json"
+          else
+            python3 pipeline/publish_self_improve_issues.py \
+              --sync-labels \
+              --manifest "${RUNNER_TEMP}/manifest/audit-manifest.json" \
+              --apply
+          fi

@@ -1,0 +1,43 @@
+name: 不具合報告（画面表示・MCP・API）
+description: サイトの表示崩れ、検索の不調、MCPや静的APIの不具合を報告する
+labels:
+  - origin:human
+  - status:needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        画面表示・MCP・静的APIの不具合報告用フォームです。
+        このフォームから起票された内容は `origin:human` として管理され、AI による自動監査イシューとは分離されます。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 発生箇所
+      options:
+        - Web UI（PC / スマートフォン表示・検索・年表など）
+        - リモート MCP / ローカル MCP
+        - 静的 API / llms.txt / Markdown エンドポイント
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: page_url
+    attributes:
+      label: 発生した URL またはツール名（任意）
+      placeholder: https://aramashi.app/timeline/ または get_meeting_detail
+    validations:
+      required: false
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 起きている現象と再現手順
+      placeholder: 1. ... を開く\n2. ... をクリックする\n3. ... となる（期待する動作：...）
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 利用環境（任意）
+      placeholder: 例：iOS Safari / macOS Chrome / Claude Desktop
+    validations:
+      required: false

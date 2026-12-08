@@ -1,0 +1,67 @@
+[
+  {
+    "name": "origin:human",
+    "color": "165940",
+    "description": "利用者・メンテナーが手動で起票したIssue（AI自動干渉の対象外）"
+  },
+  {
+    "name": "origin:user-form",
+    "color": "B45309",
+    "description": "外部フォーム経由の意見・誤り報告（外部入力のため自動実装禁止）"
+  },
+  {
+    "name": "origin:ai-audit",
+    "color": "0E7490",
+    "description": "レーンA：週次品質監査AIによる自動起票（データ品質・保守・UI）"
+  },
+  {
+    "name": "origin:ai-strategy",
+    "color": "6D28D9",
+    "description": "レーンB：月次展望リサーチAIによる企画提案（自動実装禁止・人間検討用）"
+  },
+  {
+    "name": "status:needs-triage",
+    "color": "6B7280",
+    "description": "確認・仕分け待ち（起票直後の既定状態）"
+  },
+  {
+    "name": "status:ai-ready",
+    "color": "1D4ED8",
+    "description": "メンテナーがAIによるDraft PR着手を明示許可したIssue"
+  },
+  {
+    "name": "status:ai-in-progress",
+    "color": "0284C7",
+    "description": "実装AIがDraft PRを作成中"
+  },
+  {
+    "name": "status:needs-human",
+    "color": "C2410C",
+    "description": "AIが自力解決できず停止・人間判断待ち"
+  },
+  {
+    "name": "status:no-auto-ai",
+    "color": "B91C1C",
+    "description": "実装AIによる自動着手を明示禁止（展望提案・方針決定・外部要望等）"
+  },
+  {
+    "name": "area:data-quality",
+    "color": "0F766E",
+    "description": "データ品質（収集漏れ・一次資料との整合・要約精度・リンク切れ）"
+  },
+  {
+    "name": "area:pipeline",
+    "color": "374151",
+    "description": "収集パイプライン・テスト・CI・コード保守性"
+  },
+  {
+    "name": "area:ui",
+    "color": "4F46E5",
+    "description": "Web UI・導線・レスポンシブ・アクセシビリティ"
+  },
+  {
+    "name": "area:strategy",
+    "color": "7C3AED",
+    "description": "展望・メタ機能拡充・サービス方針の検討"
+  }
+]

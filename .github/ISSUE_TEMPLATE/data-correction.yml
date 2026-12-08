@@ -1,0 +1,46 @@
+name: 情報の誤り・リンク切れ・会議体追加リクエスト
+description: 収録データの誤記、公式資料リンク切れ、追加してほしい審議会・検討会を報告する
+labels:
+  - origin:human
+  - area:data-quality
+  - status:needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        あらましの収録データや要約に関するご連絡ありがとうございます。
+        このフォームから起票された内容は `origin:human` として管理され、AI による自動監査イシューとは明確に分離されます。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 報告の種類
+      options:
+        - 要約・前回差分の誤りや表現の違和感
+        - 公式URL・PDFリンク切れ
+        - 会議・資料の取りこぼし
+        - 新しく収録してほしい会議体・法令
+        - その他データ品質
+    validations:
+      required: true
+  - type: input
+    id: aramashi_url
+    attributes:
+      label: 対象のあらましページ URL（任意）
+      placeholder: https://aramashi.app/meetings/...
+    validations:
+      required: false
+  - type: input
+    id: official_url
+    attributes:
+      label: 公式一次資料の URL（わかれば）
+      placeholder: https://www.mext.go.jp/...
+    validations:
+      required: false
+  - type: textarea
+    id: detail
+    attributes:
+      label: 内容の詳細
+      description: どの部分が事実と異なるか、またはどの会議体を追加したいかをお書きください。
+      placeholder: 例：第◯回の要約にある施行時期が一次資料の記載と異なっています。
+    validations:
+      required: true
