@@ -155,12 +155,34 @@ export function initBaseShell(): void {
     writePrefs({ theme: cur === 'dark' ? 'light' : 'dark' });
   });
 
-  // Sidebar Open / Collapse & Mobile Drawer Controller
+  // Sidebar Open / Collapse, Drag-to-Resize & Mobile Drawer Controller
   const sidebarEl = document.getElementById('app-sidebar') as HTMLElement | null;
+  const sbResizeHandle = document.getElementById('sb-resize-handle') as HTMLElement | null;
   const sbCollapseBtn = document.getElementById('sb-collapse-btn');
   const sbExpandBtn = document.getElementById('sb-expand-btn');
   const sbBackdrop = document.getElementById('sb-backdrop');
   const drawerMq = window.matchMedia('(max-width: 960px)');
+
+  const SB_DEFAULT_W = 274;
+  const SB_MIN_W = 200;
+  const SB_MAX_W = 360;
+  const SB_COLLAPSE_THRESHOLD = 140;
+
+  function clampSidebarWidth(w: number): number {
+    return Math.round(Math.max(SB_MIN_W, Math.min(SB_MAX_W, w)));
+  }
+
+  function getCurrentSidebarWidth(): number {
+    const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'));
+    return Number.isFinite(raw) && raw > 0 ? clampSidebarWidth(raw) : SB_DEFAULT_W;
+  }
+
+  function applySidebarWidth(w: number): number {
+    const clamped = clampSidebarWidth(w);
+    document.documentElement.style.setProperty('--sidebar-w', `${clamped}px`);
+    sbResizeHandle?.setAttribute('aria-valuenow', String(clamped));
+    return clamped;
+  }
 
   function emitSidebarResize(): void {
     window.dispatchEvent(new CustomEvent('aramashi-sidebar-toggle'));
@@ -197,12 +219,162 @@ export function initBaseShell(): void {
   }
 
   if (sidebarEl) {
+    const storedSbW = readPrefs().sidebarWidth;
+    if (typeof storedSbW === 'number' && Number.isFinite(storedSbW)) {
+      applySidebarWidth(storedSbW);
+    } else {
+      sbResizeHandle?.setAttribute('aria-valuenow', String(getCurrentSidebarWidth()));
+    }
     syncSidebarInert();
     drawerMq.addEventListener('change', syncSidebarInert);
 
     sbCollapseBtn?.addEventListener('click', () => setSidebarOpen(false, true));
     sbExpandBtn?.addEventListener('click', () => setSidebarOpen(true, true));
     sbBackdrop?.addEventListener('click', () => setSidebarOpen(false, false));
+
+    if (sbResizeHandle) {
+      let resizing = false;
+      let activePointerId: number | null = null;
+      let startW = SB_DEFAULT_W;
+      let lastValidW = SB_DEFAULT_W;
+      let willCollapse = false;
+      let didDrag = false;
+
+      const finishResize = (commit: boolean) => {
+        if (!resizing) return;
+        const hadDrag = didDrag;
+        const shouldCollapse = commit && willCollapse;
+        resizing = false;
+        willCollapse = false;
+        didDrag = false;
+        if (activePointerId !== null && sbResizeHandle.hasPointerCapture(activePointerId)) {
+          try {
+            sbResizeHandle.releasePointerCapture(activePointerId);
+          } catch {}
+        }
+        activePointerId = null;
+        document.documentElement.removeAttribute('data-sb-resizing');
+        document.documentElement.removeAttribute('data-sb-will-collapse');
+
+        if (shouldCollapse) {
+          applySidebarWidth(startW);
+          writePrefs({ sidebarWidth: startW });
+          setSidebarOpen(false, true);
+          return;
+        }
+        if (commit && hadDrag) {
+          writePrefs({ sidebarWidth: lastValidW });
+          emitSidebarResize();
+        } else if (!commit) {
+          applySidebarWidth(startW);
+          if (hadDrag) {
+            emitSidebarResize();
+          }
+        }
+      };
+
+      sbResizeHandle.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || drawerMq.matches || !isSidebarOpen()) return;
+        e.preventDefault();
+        resizing = true;
+        activePointerId = e.pointerId;
+        startW = getCurrentSidebarWidth();
+        lastValidW = startW;
+        willCollapse = false;
+        didDrag = false;
+        try {
+          sbResizeHandle.setPointerCapture(e.pointerId);
+        } catch {}
+        document.documentElement.setAttribute('data-sb-resizing', 'true');
+      });
+
+      sbResizeHandle.addEventListener('pointermove', (e) => {
+        if (!resizing || e.pointerId !== activePointerId) return;
+        const rect = sidebarEl.getBoundingClientRect();
+        const rawW = e.clientX - rect.left;
+        if (Math.abs(rawW - startW) > 2) didDrag = true;
+
+        if (rawW < SB_COLLAPSE_THRESHOLD) {
+          willCollapse = true;
+          document.documentElement.setAttribute('data-sb-will-collapse', 'true');
+          applySidebarWidth(SB_MIN_W);
+        } else {
+          willCollapse = false;
+          document.documentElement.removeAttribute('data-sb-will-collapse');
+          lastValidW = applySidebarWidth(rawW);
+        }
+      });
+
+      sbResizeHandle.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== activePointerId) return;
+        finishResize(true);
+      });
+
+      sbResizeHandle.addEventListener('pointercancel', (e) => {
+        if (e.pointerId !== activePointerId) return;
+        finishResize(false);
+      });
+
+      sbResizeHandle.addEventListener('lostpointercapture', () => {
+        finishResize(false);
+      });
+
+      window.addEventListener('blur', () => {
+        finishResize(false);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) finishResize(false);
+      });
+
+      drawerMq.addEventListener('change', () => {
+        if (drawerMq.matches) finishResize(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && resizing) {
+          e.preventDefault();
+          finishResize(false);
+        }
+      });
+
+      sbResizeHandle.addEventListener('dblclick', (e) => {
+        if (drawerMq.matches || !isSidebarOpen()) return;
+        e.preventDefault();
+        const nextW = applySidebarWidth(SB_DEFAULT_W);
+        writePrefs({ sidebarWidth: nextW });
+        emitSidebarResize();
+        window.dispatchEvent(new CustomEvent('aramashi-hud', { detail: 'サイドバー幅を初期値に戻しました' }));
+      });
+
+      sbResizeHandle.addEventListener('keydown', (e) => {
+        if (drawerMq.matches || !isSidebarOpen()) return;
+        const cur = getCurrentSidebarWidth();
+        let next: number | null = null;
+        if (e.key === 'ArrowLeft') {
+          if (cur <= SB_MIN_W) {
+            e.preventDefault();
+            setSidebarOpen(false, true);
+            return;
+          }
+          next = cur - 16;
+        } else if (e.key === 'ArrowRight') {
+          next = cur + 16;
+        } else if (e.key === 'Home') {
+          next = SB_MIN_W;
+        } else if (e.key === 'End') {
+          next = SB_MAX_W;
+        } else if (e.key === '0' || e.key === 'Enter') {
+          next = SB_DEFAULT_W;
+        }
+        if (next !== null) {
+          e.preventDefault();
+          const applied = applySidebarWidth(next);
+          writePrefs({ sidebarWidth: applied });
+          emitSidebarResize();
+        }
+      });
+    }
 
     const sbReturnMobileBtn = document.getElementById('sb-return-mobile-btn');
     sbReturnMobileBtn?.addEventListener('click', () => {

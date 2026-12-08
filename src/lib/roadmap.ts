@@ -193,6 +193,13 @@ export function fmtYearMonthDayShort(iso: string): string {
   return `'${y.slice(2)}.${Number(m)}/${Number(d)}`;
 }
 
+function shiftIsoDays(iso: string, deltaDays: number): string {
+  const dt = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return iso;
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
 export function statusGlyphSvg(stageIdx: number): string {
   if (stageIdx >= 3) {
     return `<svg class="rm-status-glyph is-stage-3" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" /><circle cx="8" cy="8" r="3.2" fill="currentColor" /></svg>`;
@@ -876,8 +883,9 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
   `;
 
   let maxNodeRatio = 0;
+  const freshCutoffIso = shiftIsoDays(todayIso, -7);
 
-  const renderDesktopRow = (row: RoadmapRowInput) => {
+  const renderDesktopRow = (row: RoadmapRowInput, rowIdx: number) => {
       const visibleItems = filterMeetingsByWindow(row.items, nw, todayIso);
       const pastItems = visibleItems.filter((m) => m.minutesStatus !== 'scheduled');
       const positioned = layoutRowNodes(pastItems, scale);
@@ -899,6 +907,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           const isRead = readIds ? readIds.has(m.id) : false;
           const isPinned = pinnedIds ? pinnedIds.has(m.id) : false;
           const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
+          const isFresh = Boolean(scale.showToday && m.date && m.date >= freshCutoffIso && m.date <= todayIso);
           const leftPct = (x / scale.designWidth) * 100;
           const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
           const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
@@ -915,6 +924,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               data-read="${isRead}"
               data-pinned="${isPinned}"
               data-new="${isNew}"
+              data-fresh="${isFresh}"
               data-lane="${lane}"
               style="left:${leftPct.toFixed(3)}%;"
               aria-label="${escHtml(`${isNew ? '新着 ' : ''}${fmtDateDot(m.date)} ${m.councilName} ${sessionText(m)} ${m.headline}`)}"
@@ -953,9 +963,11 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
         <div
           class="rm-row"
           data-row-councils="${escHtml(rowCouncils)}"
+          data-row-alt="${rowIdx % 2 === 1}"
           data-has-bottom="${hasBottom}"
           data-priority="${Boolean(row.isPriority)}"
           data-has-pending="${rowHasPending}"
+          data-has-new="${rowHasNew}"
           style="grid-template-columns:${gridCols};"
         >
           <div class="rm-left">
@@ -966,7 +978,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
               ${row.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
             >
               ${row.isPriority ? '<span class="rm-priority-sq" title="おすすめ設定で上段に配置しているテーマ" aria-hidden="true"></span>' : ''}
-              ${axis === 'theme' ? `<span class="rm-theme-dot${rowHasPending ? ' is-pending' : ''}" aria-hidden="true"></span>` : ''}
+              ${axis === 'theme' ? `<span class="rm-theme-dot${rowHasNew ? ' is-new' : ''}" aria-hidden="true"></span>` : ''}
               <span>${escHtml(displayTitle)}</span>
             </a>
           </div>
@@ -1030,7 +1042,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
       };
   };
 
-  const renderedRows = rows.map(renderDesktopRow);
+  const renderedRows = rows.map((row, idx) => renderDesktopRow(row, idx));
   const activeRendered = renderedRows.filter((r) => !r.isEmpty);
   const inactiveRendered = renderedRows.filter((r) => r.isEmpty);
   const rowsHtml =
@@ -1042,20 +1054,20 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
         </details>`
       : renderedRows.map((r) => r.html).join('');
 
+  const defaultPreviewText = latestMeeting
+    ? `最新：${fmtDateDot(latestMeeting.date)}　${latestMeeting.councilName} ${sessionText(latestMeeting)}　${latestMeeting.headline}`
+    : '各日付をクリックすると要点・前回からの変化・公式資料が開きます。';
+
   const footerHtml = showFooter
     ? `
       <div class="rm-foot">
-        <div id="roadmap-preview" class="rm-preview tabular">
-          ${
-            latestMeeting
-              ? `最新：${escHtml(fmtDateDot(latestMeeting.date))}　${escHtml(latestMeeting.councilName)} ${escHtml(sessionText(latestMeeting))}　${escHtml(latestMeeting.headline)}`
-              : '各日付をクリックすると要点・前回からの変化・公式資料が開きます。'
-          }
+        <div id="roadmap-preview" class="rm-preview tabular" data-default-text="${escHtml(defaultPreviewText)}">
+          ${escHtml(defaultPreviewText)}
         </div>
         <div class="rm-legend" aria-label="線表の凡例">
-          <span class="rm-legend-item"><span class="rm-legend-swatch is-pending" aria-hidden="true"></span>議事録前の新着資料</span>
-          <span class="rm-legend-item"><span class="rm-legend-swatch is-published" aria-hidden="true"></span>議事録・要旨済</span>
-          <span class="rm-legend-item"><span class="rm-legend-dot" aria-hidden="true"></span>直近の更新</span>
+          <span class="rm-legend-item"><span class="rm-legend-tick is-published" aria-hidden="true"></span>議事録済</span>
+          <span class="rm-legend-item"><span class="rm-legend-tick is-pending" aria-hidden="true"></span>資料公開</span>
+          <span class="rm-legend-item"><span class="rm-legend-pill" aria-hidden="true"></span>直近7日の新着</span>
         </div>
       </div>
     `
@@ -1821,6 +1833,171 @@ export interface RoadmapInteractionCallbacks {
   isPinned?: (id: string) => boolean;
 }
 
+function cssAttrEscape(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(value);
+  }
+  return value.replace(/["\\]/g, '\\$&');
+}
+
+export function bindRoadmapSpotlight(
+  container: HTMLElement | null,
+  meetingMap: Map<string, RoadmapMeetingItem>,
+  options: {
+    shouldKeepOnLeave?: (nextTarget?: EventTarget | null, kind?: 'mouse' | 'focus') => boolean;
+    shouldDeferHover?: (target: Element) => boolean;
+  } = {}
+) {
+  if (!container) {
+    return {
+      clear: () => {},
+      cancelPending: () => {},
+      flushPending: () => {},
+    };
+  }
+
+  let pendingHoverTarget: Element | null = null;
+
+  function clearSpotlight() {
+    pendingHoverTarget = null;
+    const frame = container!.querySelector('.rm-frame');
+    if (frame) {
+      frame.classList.remove('has-row-hover', 'has-node-hover');
+    }
+    container!.querySelectorAll('.is-row-active, .is-row-related').forEach((el) => {
+      el.classList.remove('is-row-active', 'is-row-related');
+    });
+    container!.querySelectorAll('.is-node-active, .is-same-meeting, .is-same-council').forEach((el) => {
+      el.classList.remove('is-node-active', 'is-same-meeting', 'is-same-council');
+    });
+    container!.querySelectorAll('[data-council-match="true"]').forEach((el) => {
+      el.removeAttribute('data-council-match');
+    });
+    const preview = container!.querySelector('#roadmap-preview');
+    if (preview) {
+      const def = preview.getAttribute('data-default-text');
+      if (def !== null) preview.textContent = def;
+    }
+  }
+
+  function applyTarget(target: EventTarget | null) {
+    if (!(target instanceof Element)) return;
+    pendingHoverTarget = null;
+    const frame = container!.querySelector('.rm-frame');
+    if (!frame) return;
+
+    const row = target.closest('.rm-row');
+    if (!row) {
+      clearSpotlight();
+      return;
+    }
+
+    const rowCount = frame.querySelectorAll('.rm-row').length;
+    const node = target.closest('[data-roadmap-dot]');
+
+    frame.classList.remove('has-row-hover', 'has-node-hover');
+    frame.querySelectorAll('.is-row-active, .is-row-related').forEach((el) => {
+      el.classList.remove('is-row-active', 'is-row-related');
+    });
+    frame.querySelectorAll('.is-node-active, .is-same-meeting, .is-same-council').forEach((el) => {
+      el.classList.remove('is-node-active', 'is-same-meeting', 'is-same-council');
+    });
+    frame.querySelectorAll('[data-council-match="true"]').forEach((el) => {
+      el.removeAttribute('data-council-match');
+    });
+
+    if (node) {
+      const mid = node.getAttribute('data-meeting-id') || '';
+      const cid = node.getAttribute('data-council-id') || '';
+      frame.classList.add('has-node-hover');
+      node.classList.add('is-node-active');
+      row.classList.add('is-row-related');
+
+      let crossCount = 0;
+      if (mid) {
+        frame.querySelectorAll(`[data-roadmap-dot][data-meeting-id="${cssAttrEscape(mid)}"]`).forEach((el) => {
+          crossCount += 1;
+          const rEl = el.closest('.rm-row');
+          if (rEl) rEl.classList.add('is-row-related');
+          if (el !== node) el.classList.add('is-same-meeting');
+        });
+      }
+      if (cid) {
+        frame.querySelectorAll(`[data-roadmap-dot][data-council-id="${cssAttrEscape(cid)}"]`).forEach((el) => {
+          if (el !== node && !el.classList.contains('is-same-meeting')) {
+            el.classList.add('is-same-council');
+            el.setAttribute('data-council-match', 'true');
+            const rEl = el.closest('.rm-row');
+            if (rEl) rEl.classList.add('is-row-related');
+          }
+        });
+      }
+
+      const preview = container!.querySelector('#roadmap-preview');
+      const m = mid ? meetingMap.get(mid) : undefined;
+      if (preview && m) {
+        const crossTag = crossCount > 1 ? `[${crossCount}テーマ横断] ` : '';
+        preview.textContent = `${crossTag}${fmtDateDot(m.date)}　${m.councilName} ${sessionText(m)}　${m.headline}`;
+      }
+      return;
+    }
+
+    if (rowCount > 1) {
+      frame.classList.add('has-row-hover');
+      row.classList.add('is-row-active');
+    }
+    const preview = container!.querySelector('#roadmap-preview');
+    if (preview) {
+      const def = preview.getAttribute('data-default-text');
+      if (def !== null) preview.textContent = def;
+    }
+  }
+
+  container.addEventListener('mouseover', (e) => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (options.shouldDeferHover?.(t)) {
+      pendingHoverTarget = t;
+      return;
+    }
+    applyTarget(t);
+  });
+  container.addEventListener('focusin', (e) => applyTarget(e.target));
+  container.addEventListener('mouseleave', (e) => {
+    if (options.shouldKeepOnLeave?.(e.relatedTarget, 'mouse')) return;
+    const active = document.activeElement;
+    if (active instanceof Element && container.contains(active) && active.closest('.rm-row')) {
+      applyTarget(active);
+      return;
+    }
+    clearSpotlight();
+  });
+  container.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (options.shouldKeepOnLeave?.(next, 'focus')) return;
+    if (!(next instanceof Node) || !container.contains(next)) {
+      clearSpotlight();
+    }
+  });
+
+  return {
+    clear: clearSpotlight,
+    cancelPending: () => {
+      pendingHoverTarget = null;
+    },
+    flushPending: () => {
+      if (!pendingHoverTarget) return;
+      const target = pendingHoverTarget;
+      pendingHoverTarget = null;
+      if (target.isConnected && container.contains(target)) {
+        applyTarget(target);
+      } else {
+        clearSpotlight();
+      }
+    },
+  };
+}
+
 export function bindRoadmapTooltips(
   container: HTMLElement | null,
   tooltipEl: HTMLElement | null,
@@ -1838,20 +2015,25 @@ export function bindRoadmapTooltips(
   let hideTimer: number | null = null;
   let showTimer: number | null = null;
   let hoveredMeeting: RoadmapMeetingItem | null = null;
+  let tooltipHovered = false;
+  let tooltipFocused = false;
+  let pointerInContainer = false;
 
-  function clearCouncilHighlight() {
-    container!.querySelectorAll('[data-council-match="true"]').forEach((el) => {
-      el.removeAttribute('data-council-match');
-    });
+  function hasFocusInside(): boolean {
+    const active = document.activeElement;
+    return active instanceof Node && (container!.contains(active) || tooltipEl!.contains(active));
   }
 
-  function applyCouncilHighlight(councilId: string, activeNode: Element) {
-    clearCouncilHighlight();
-    if (!councilId) return;
-    container!.querySelectorAll(`[data-council-id="${councilId}"]`).forEach((el) => {
-      if (el !== activeNode) el.setAttribute('data-council-match', 'true');
-    });
-  }
+  const spotlight = bindRoadmapSpotlight(container, meetingMap, {
+    shouldKeepOnLeave: (nextTarget, kind) =>
+      tooltipHovered ||
+      tooltipFocused ||
+      (nextTarget instanceof Node && tooltipEl!.contains(nextTarget)) ||
+      (kind === 'mouse' && tooltipEl!.getAttribute('data-visible') === 'true'),
+    shouldDeferHover: (target) =>
+      tooltipEl!.getAttribute('data-visible') === 'true' &&
+      !target.closest('[data-roadmap-dot], .rm-left, .rm-status'),
+  });
 
   function clearTimers() {
     if (hideTimer !== null) {
@@ -1874,16 +2056,24 @@ export function bindRoadmapTooltips(
       tooltipEl!.setAttribute('data-visible', 'false');
       tooltipEl!.setAttribute('aria-hidden', 'true');
       hoveredMeeting = null;
-      clearCouncilHighlight();
+      if (pointerInContainer) {
+        spotlight.flushPending();
+      } else if (!tooltipHovered && !hasFocusInside()) {
+        spotlight.clear();
+      } else {
+        spotlight.cancelPending();
+      }
     }, 150);
   }
 
   function hideNow() {
     clearTimers();
+    tooltipHovered = false;
+    tooltipFocused = false;
     tooltipEl!.setAttribute('data-visible', 'false');
     tooltipEl!.setAttribute('aria-hidden', 'true');
     hoveredMeeting = null;
-    clearCouncilHighlight();
+    spotlight.clear();
   }
 
   function showAt(el: Element, html: string, placement: 'top' | 'right' = 'top') {
@@ -1937,12 +2127,32 @@ export function bindRoadmapTooltips(
   }
 
   tooltipEl.addEventListener('mouseenter', () => {
+    tooltipHovered = true;
+    spotlight.cancelPending();
     if (hideTimer !== null) {
       window.clearTimeout(hideTimer);
       hideTimer = null;
     }
   });
-  tooltipEl.addEventListener('mouseleave', () => scheduleHide());
+  tooltipEl.addEventListener('mouseleave', () => {
+    tooltipHovered = false;
+    scheduleHide();
+  });
+  tooltipEl.addEventListener('focusin', () => {
+    tooltipFocused = true;
+    spotlight.cancelPending();
+    if (hideTimer !== null) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+  });
+  tooltipEl.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (!(next instanceof Node) || !tooltipEl!.contains(next)) {
+      tooltipFocused = false;
+      scheduleHide();
+    }
+  });
   tooltipEl.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     const pinBtn = t?.closest('[data-pin-meeting]');
@@ -1965,17 +2175,14 @@ export function bindRoadmapTooltips(
       const m = meetingMap.get(node.getAttribute('data-meeting-id') || '');
       if (!m) return;
       hoveredMeeting = m;
-      applyCouncilHighlight(m.councilId, node);
 
-      const preview = container!.querySelector('#roadmap-preview');
-      if (preview) {
-        preview.textContent = `${fmtDateDot(m.date)}　${m.councilName} ${sessionText(m)}　${m.headline}`;
-      }
       if (callbacks.onInspectMeeting) {
         callbacks.onInspectMeeting(m);
       }
       if (mode !== 'popup') {
-        hideNow();
+        clearTimers();
+        tooltipEl!.setAttribute('data-visible', 'false');
+        tooltipEl!.setAttribute('aria-hidden', 'true');
         return;
       }
 
@@ -2154,7 +2361,12 @@ export function bindRoadmapTooltips(
     }
   });
 
+  container.addEventListener('mouseenter', () => {
+    pointerInContainer = true;
+  });
+
   container.addEventListener('mouseleave', () => {
+    pointerInContainer = false;
     container.querySelectorAll('[data-scrub-line]').forEach((el) => {
       (el as HTMLElement).style.opacity = '0';
     });

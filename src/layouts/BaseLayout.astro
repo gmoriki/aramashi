@@ -158,6 +158,10 @@ const siteJsonLd = {
           if (typeof p.sidebarCollapsed === 'boolean') {
             document.documentElement.setAttribute('data-sidebar', p.sidebarCollapsed ? 'collapsed' : 'open');
           }
+          if (typeof p.sidebarWidth === 'number' && Number.isFinite(p.sidebarWidth)) {
+            const sw = Math.max(200, Math.min(360, Math.round(p.sidebarWidth)));
+            document.documentElement.style.setProperty('--sidebar-w', `${sw}px`);
+          }
         }
       } catch {}
       try {
@@ -624,6 +628,18 @@ const siteJsonLd = {
               </a>
             </div>
           </div>
+          <div
+            class="sb-resize-handle"
+            id="sb-resize-handle"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="サイドバーの幅を変更（ドラッグで調整、左へ引き切ると閉じる、ダブルクリックで初期幅に戻す）"
+            aria-valuemin="200"
+            aria-valuemax="360"
+            aria-valuenow="274"
+            tabindex="0"
+            title="ドラッグで幅を調整（狭く引き切ると閉じる／ダブルクリックで初期幅）"
+          ></div>
         </aside>
 
         <!-- Main Right Column: Single-Row Topbar + Content (+ Footer on Editorial Pages Only) -->

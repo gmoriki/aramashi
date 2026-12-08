@@ -134,6 +134,7 @@ const clientPayload = {
 <script id="theme-roadmap-data" type="application/json" set:html={safeJsonForScript(clientPayload)} />
 
 <script>
+  import { loadReadIds } from '../lib/onboarding';
   import {
     bindRoadmapTooltips,
     filterMeetingsByWindow,
@@ -238,6 +239,19 @@ const clientPayload = {
       });
     }
 
+    let readIds = loadReadIds();
+
+    function syncReadStatesInDom() {
+      readIds = loadReadIds();
+      container!.querySelectorAll('[data-meeting-id]').forEach((el) => {
+        const mid = el.getAttribute('data-meeting-id') || '';
+        el.setAttribute('data-read', String(Boolean(mid && readIds.has(mid))));
+      });
+    }
+
+    syncReadStatesInDom();
+    window.addEventListener('pageshow', syncReadStatesInDom);
+
     bindRoadmapTooltips(container, tooltip, meetingMap, phases);
 
     const mobileMq = window.matchMedia('(max-width: 767px)');
@@ -285,6 +299,7 @@ const clientPayload = {
       const periodMeetings = filterMeetingsByWindow(meetings, currentWindow, todayIso);
       const isMob = mobileMq.matches;
 
+      readIds = loadReadIds();
       if (!filteredRows.length) {
         container!.innerHTML = '<div class="empty-state">この期間の開催記録はありません。</div>';
       } else if (isMob) {
@@ -297,6 +312,7 @@ const clientPayload = {
           windowMode: currentWindow,
           showFooter: false,
           showMilestoneColumn: false,
+          readIds,
           latestMeeting: periodMeetings[0] || meetings[0] || null,
           selectedMeetingId: mobSelectedId,
         });
@@ -313,6 +329,7 @@ const clientPayload = {
           windowMode: currentWindow,
           showFooter: true,
           showMilestoneColumn: false,
+          readIds,
           latestMeeting: periodMeetings[0] || meetings[0] || null,
         });
       }

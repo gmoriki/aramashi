@@ -346,6 +346,7 @@ const payload = {
     type UserPrefs,
   } from '../lib/onboarding';
   import {
+    bindRoadmapSpotlight,
     filterMeetingsByWindow,
     initRoadmapViewport,
     normalizeWindowMode,
@@ -878,7 +879,8 @@ const payload = {
     const msg = (e as CustomEvent<string>)?.detail;
     if (msg) showHud(msg);
   });
-  const tooltipApi = { hide: () => {} };
+  const spotlightApi = bindRoadmapSpotlight(roadmapRoot, meetingById);
+  const tooltipApi = { hide: () => spotlightApi.clear() };
 
   let scrollApi: RoadmapScrollApi | null = null;
   let mobileScrollApi: RoadmapScrollApi | null = null;
@@ -1512,10 +1514,15 @@ const payload = {
     }
 
     timelineEmpty.classList.add('hidden');
+    const sidebarOpenDesktop =
+      document.documentElement.getAttribute('data-sidebar') !== 'collapsed' && window.innerWidth > 960;
+    const sidebarW = sidebarOpenDesktop
+      ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w')) || 274
+      : 0;
     const hostW = Math.round(
       roadmapRoot.clientWidth ||
         panelTimeline.clientWidth ||
-        Math.max(0, window.innerWidth - (document.documentElement.getAttribute('data-sidebar') === 'open' && window.innerWidth > 960 ? 274 : 0))
+        Math.max(0, window.innerWidth - sidebarW)
     );
     lastTimelineHostWidth = hostW;
     const vw = window.innerWidth;
@@ -2883,16 +2890,21 @@ const payload = {
 
   sheetReadToggle.addEventListener('click', () => {
     if (!state.activeSheetId) return;
-    if (readIds.has(state.activeSheetId)) {
-      readIds.delete(state.activeSheetId);
+    const mid = state.activeSheetId;
+    if (readIds.has(mid)) {
+      readIds.delete(mid);
       sheetReadToggle.textContent = '確認済にする';
       showHud('未確認に戻しました');
     } else {
-      readIds.add(state.activeSheetId);
+      readIds.add(mid);
       sheetReadToggle.textContent = '未確認に戻す';
       showHud('確認済にしました');
     }
     saveJson(READ_KEY, Array.from(readIds));
+    const isRead = String(readIds.has(mid));
+    document
+      .querySelectorAll(`[data-meeting-id="${CSS.escape(mid)}"], [data-open-meeting="${CSS.escape(mid)}"]`)
+      .forEach((el) => el.setAttribute('data-read', isRead));
   });
 
   sheetClose.addEventListener('click', closeSheet);
@@ -3011,6 +3023,7 @@ const payload = {
   if (typeof ResizeObserver !== 'undefined') {
     const timelineRo = new ResizeObserver((entries) => {
       if (state.view !== 'timeline' || mobileMq.matches) return;
+      if (document.documentElement.getAttribute('data-sb-resizing') === 'true') return;
       const w = Math.round(entries[0]?.contentRect?.width || roadmapRoot.clientWidth || 0);
       if (w < 320 || Math.abs(w - lastTimelineHostWidth) < 88) return;
       if (timelineResizeTimer !== null) window.clearTimeout(timelineResizeTimer);

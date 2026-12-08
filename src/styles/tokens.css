@@ -100,7 +100,7 @@
   --rm-status-w: 156px;
   --rm-right-w: 212px;
   --rm-row-h: 92px;
-  --rm-tick-h: 12px;
+  --rm-tick-h: 7px;
 
   /* 10. Concentric Architectural Radii (No full-pill radii) */
   --r-xs: 4px;
@@ -178,7 +178,7 @@ html[data-theme='dark'] {
 
 html[data-density='compact'] {
   --rm-row-h: 78px;
-  --rm-tick-h: 8px;
+  --rm-tick-h: 6px;
 }
 
 /* Mobile Native Scale Baseline (<= 767px): aligned to iOS / X app readability (17px body, 58px topbar) */
