@@ -176,7 +176,7 @@ git clone https://github.com/gmoriki/aramashi.git
 
 ## 仕組み
 
-毎朝 04:00 JST に GitHub Actions が各府省・国会・e-Gov の公開情報を収集し、Astro で静的ビルドした成果物を Cloudflare Workers Static Assets へ配信します。
+毎日 02:17 JST に GitHub Actions が各府省・国会・e-Gov の公開情報を収集し、Astro で静的ビルドした成果物を Cloudflare Workers Static Assets へ配信します。
 
 ```mermaid
 flowchart LR
@@ -186,7 +186,7 @@ flowchart LR
     S3["国会会議録 / NDL WARP / e-Gov"]
   end
 
-  subgraph Pipeline["GitHub Actions (毎朝 04:00 JST)"]
+  subgraph Pipeline["GitHub Actions (毎日 02:17 JST)"]
     P1["収集・母集団監視"]
     P2["差分要約 (Gemini API)"]
     P3["静的ビルド・MCP/健全性検証"]
@@ -229,7 +229,7 @@ python3 pipeline/health_check.py --check-dist
 
 1. **プッシュ時デプロイ（`.github/workflows/deploy.yml`）**  
    `main` ブランチへのプッシュ時に静的ビルド・MCP テスト・健全性チェックを実行し、通過した場合のみ Cloudflare Workers へ自動デプロイします。
-2. **毎朝 04:00 JST の日次自動更新（`.github/workflows/daily-update.yml`）**  
+2. **毎日 02:17 JST の日次自動更新（`.github/workflows/daily-update.yml`）**  
    文科省・内閣/他府省・国会・e-Gov の収集、親一覧の母集団監視、新規会議の Gemini API 要約（既定 `gemini-4-neon`）、データセット＆AI 配信層の再生成、ビルド・MCP テスト・健全性チェックを実行します。
    - データ更新があれば `main` へ自動コミットしたうえで Cloudflare Workers へデプロイします。
    - 正常時は無音で終了し、エラーまたは健全性警告があった日だけ GitHub Issue（`[あらまし自動保守] 日次パイプライン要確認`）へ自動起票・追記します。

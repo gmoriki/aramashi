@@ -16,8 +16,8 @@
   ],
   "triggers": {
     "crons": [
-      // 毎日 04:00 JST (19:00 UTC) に GitHub Actions の daily-update.yml を workflow_dispatch で起動
-      "0 19 * * *"
+      // 毎日 02:17 JST (17:17 UTC) に GitHub Actions の daily-update.yml を workflow_dispatch で起動
+      "17 17 * * *"
     ]
   },
   "analytics_engine_datasets": [

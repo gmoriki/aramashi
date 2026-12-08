@@ -400,7 +400,7 @@ export function initAboutFlowDiagram(consoleHref: string, githubHref: string): v
     drawLabel(pal, 121, 24, '国の公開資料', 0, 0.92 * aIn, 'center', 12.5, true, 700);
     drawLabel(pal, 419, 24, 'あ ら ま し', 1, 0.98 * aIn, 'center', 13, true, 700);
     drawLabel(pal, 121, 184, '文科省・内閣・国会・WARP', 3, 0.88 * aIn, 'center', 10.5, true, 500);
-    drawLabel(pal, 254, 106, '毎朝巡回', 3, 0.84 * aIn, 'center', 10.5, true, 500);
+    drawLabel(pal, 254, 106, '日次巡回', 3, 0.84 * aIn, 'center', 10.5, true, 500);
     drawArrowHead(pal, 292, 122, 'right', 1, 0.92 * aIn);
 
     const tIn = (simTime * 0.5) % 1;
@@ -466,7 +466,7 @@ export function initAboutFlowDiagram(consoleHref: string, githubHref: string): v
     const aIn = smoothstep(0.0, 0.22, actT);
     drawLabel(pal, 146, 48, '国の公開資料', 0, 0.94 * aIn, 'left', 13, true, 700);
     drawLabel(pal, 146, 68, '文科省・内閣・国会・WARP', 3, 0.88 * aIn, 'left', 10.5, true, 500);
-    drawLabel(pal, 210, 120, '毎朝巡回', 3, 0.85 * aIn, 'left', 10.5, true, 500);
+    drawLabel(pal, 210, 120, '日次巡回', 3, 0.85 * aIn, 'left', 10.5, true, 500);
     drawLabel(pal, 144, 152, 'あ ら ま し', 1, 0.98 * aIn, 'left', 12.5, true, 700);
     drawArrowHead(pal, 198, 136, 'down', 1, 0.92 * aIn);
 

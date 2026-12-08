@@ -1631,7 +1631,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         <div class="vg-u-kpi">
           <div class="vg-u-kpi-label">最終自動巡回</div>
           <div class="vg-u-kpi-val"><span class="updates-status-dot" aria-hidden="true"></span>${escHtml(collectedShort)}</div>
-          <div class="vg-u-kpi-sub">毎朝 04:00 頃に自動確認</div>
+          <div class="vg-u-kpi-sub">毎日 02:17 頃に自動確認</div>
         </div>
         <div class="vg-u-kpi">
           <div class="vg-u-kpi-label">直近4週の開催会議</div>
