@@ -1,0 +1,55 @@
+{
+  "headline": "EPOCH事業と研究開発基盤の最新動向を議論予定（第7回）",
+  "summary": [
+    "2026年12月14日に第7回委員会が開催予定で、研究開発基盤に係る最近の動向と先端研究基盤刷新事業（EPOCH）が主な議題となっています。",
+    "前回に引き続きEPOCH事業が議論されるため、研究大学等における機器共用、統括部局整備、技術職員の育成・キャリア支援等の実務動向が注目されます。",
+    "現時点で配付資料と議事録は未公開のため詳細は確認できませんが、開催後の公開資料でEPOCH事業の推進体制や最近の政策動向を確認する必要があります。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "研究支援",
+    "法人・経営",
+    "IR・評価"
+  ],
+  "themes": [
+    "graduate-kosen",
+    "university-finance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "第7回開催後に公開される配付資料でEPOCH事業や研究基盤の最新動向を確認する",
+      "deadline": "2026.12開催後"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "前回整理された研究基盤経営や統括部局等の論点と自大学の研究設備運用体制を照合する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "研究設備の共用状況や利用データ把握の現状を確認し、今後の資料公開に備える",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "sentan-kiban-iinkai-7",
+  "contentHash": "bd91238f87f8",
+  "enrichedAt": "2026-12-10T03:02:25+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

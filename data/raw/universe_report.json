@@ -1,17 +1,41 @@
 {
-  "checkedAt": "2026-12-09T02:39:20+09:00",
-  "parentCount": 10,
+  "checkedAt": "2026-12-10T03:01:58+09:00",
+  "parentCount": 18,
   "fetchErrors": [],
+  "parentChildCounts": {
+    "chukyo0": 7,
+    "chukyo4": 9,
+    "chousa-koutou": 35,
+    "kokuritu": 5,
+    "daigaku": 2,
+    "gijyutu4": 9,
+    "chousa-shinkou": 22,
+    "chousa-gijyutu": 11,
+    "chousa-shisetu": 20,
+    "chousa-sonota": 1,
+    "gijyutu31": 1,
+    "gijyutu35": 1,
+    "gijyutu29": 5,
+    "gijyutu10": 4,
+    "gijyutu28": 2,
+    "shinkou-077": 1,
+    "kokuritu-002": 1,
+    "koutou-112": 5
+  },
+  "zeroChildParents": [],
   "counts": {
-    "totalActiveChildren": 121,
-    "tracked": 45,
+    "totalActiveChildren": 137,
+    "tracked": 53,
     "pending": 1,
-    "excluded": 75,
+    "excluded": 83,
     "unclassified": 0,
-    "launchedPending": 0
+    "launchedPending": 0,
+    "reactivatedExcluded": 0,
+    "zeroChildParents": 0
   },
   "unclassified": [],
   "launchedPending": [],
+  "reactivatedExcluded": [],
   "tracked": [
     {
       "parentId": "chukyo0",
@@ -342,6 +366,14 @@
       "councilId": "kagaku-saiko"
     },
     {
+      "parentId": "chousa-gijyutu",
+      "parentName": "文科省 有識者会議等（科学技術・学術政策）",
+      "path": "/b_menu/shingi/chousa/gijyutu/024/",
+      "name": "公正な研究活動の推進に関する有識者会議",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/024/index.htm",
+      "councilId": "kosei-kenkyu"
+    },
+    {
       "parentId": "chousa-shisetu",
       "parentName": "文科省 有識者会議等（文教施設）",
       "path": "/b_menu/shingi/chousa/shisetu/077/",
@@ -372,6 +404,62 @@
       "name": "日本成長戦略会議人材育成分科会",
       "url": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/005/index.htm",
       "councilId": "jinzai-ikusei"
+    },
+    {
+      "parentId": "gijyutu31",
+      "parentName": "科学技術・学術審議会 産業連携・地域振興部会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu31/001/",
+      "name": "科学技術・学術審議会 産業連携・地域振興部会及び大学研究力強化部会 産業競争力・研究力中核大学群に関するワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/001/index.html",
+      "councilId": "chuka-daigaku-wg"
+    },
+    {
+      "parentId": "gijyutu29",
+      "parentName": "科学技術・学術審議会 情報委員会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu29/006/",
+      "name": "AI for Scienceを支える研究データの管理・利活用と流通の在り方ワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/006/index.html",
+      "councilId": "kenkyu-data-wg"
+    },
+    {
+      "parentId": "gijyutu10",
+      "parentName": "科学技術・学術審議会 人材委員会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu10/006/",
+      "name": "人材委員会 次世代人材育成ワーキング・グループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/006/index.html",
+      "councilId": "jisedai-jinzai-wg"
+    },
+    {
+      "parentId": "gijyutu28",
+      "parentName": "科学技術・学術審議会 研究開発基盤部会",
+      "path": "/b_menu/shingi/gijyutu/gijyutu28/002/",
+      "name": "先端研究開発基盤強化委員会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/002/index.html",
+      "councilId": "sentan-kiban-iinkai"
+    },
+    {
+      "parentId": "shinkou-077",
+      "parentName": "AI for Science推進委員会（配下WG）",
+      "path": "/b_menu/shingi/chousa/shinkou/077/001/",
+      "name": "AI for Scienceを支える次世代研究インフラの構築ワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/001/index.html",
+      "councilId": "ai-for-science-infra"
+    },
+    {
+      "parentId": "kokuritu-002",
+      "parentName": "国立大学法人分科会（配下部会）",
+      "path": "/b_menu/shingi/kokuritu/002/002/",
+      "name": "国立大学法人分科会 指定国立大学法人部会",
+      "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/002/index.htm",
+      "councilId": "shitei-kokuritsu"
+    },
+    {
+      "parentId": "koutou-112",
+      "parentName": "大学入学者選抜協議会（配下WG）",
+      "path": "/b_menu/shingi/chousa/koutou/121/",
+      "name": "大学入学者選抜における総合的な英語力評価を推進するためのワーキンググループ",
+      "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/121/index.html",
+      "councilId": "eigo-hyoka-wg"
     }
   ],
   "pending": [

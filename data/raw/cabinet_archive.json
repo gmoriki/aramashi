@@ -1,9 +1,111 @@
 {
-  "collectedAt": "2026-12-09T02:38:23+09:00",
+  "collectedAt": "2026-12-10T03:00:46+09:00",
   "source": "cabinet-cao-cas-digital-mof",
-  "count": 85,
-  "span": "2019-04-18..2026-12-07",
+  "count": 133,
+  "span": "2019-04-18..2026-12-08",
   "meetings": [
+    {
+      "id": "nippon-seicho-11",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 11,
+      "heading": "日本成長戦略会議 第11回（2026-12-08）",
+      "date": "2026-12-08",
+      "agenda": [
+        "(1)「足元の4つの課題」について",
+        "(2)規制・制度改革、AI・デジタル改革について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/gijishidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "内閣官房副長官(衆)提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "内閣府特命担当大臣(金融)提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "AX 社会実装担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "内閣府特命担当大臣(規制改革)提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "AI・デジタル改革推進担当大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略実行計画(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略実行計画(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "鈴木委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou9-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "国土強靭化担当大臣発言補足資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/shiryou_sub.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai11/gijishidai.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
     {
       "id": "ai-digital-kaikaku-2",
       "councilId": "ai-digital-kaikaku",
@@ -112,6 +214,152 @@
       "minutesStatus": "pending"
     },
     {
+      "id": "kisei-kaikaku-20261204-261204",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 1,
+      "heading": "規制改革推進会議 第1回（2026-12-04）",
+      "date": "2026-12-04",
+      "agenda": [
+        "私立大学の統合・再編の円滑化について",
+        "労働時間法制の見直し及び離職者に対する経済的補償制度について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_agenda.pdf",
+          "size": "99KB"
+        },
+        {
+          "title": "資料1ー1 高知大学提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_0101.pdf",
+          "size": "777KB"
+        },
+        {
+          "title": "資料1ー2 アンダーソン・毛利・友常法律事務所提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_0102.pdf",
+          "size": "303KB"
+        },
+        {
+          "title": "資料1-3 文部科学省提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_0103.pdf",
+          "size": "2,790KB"
+        },
+        {
+          "title": "資料2 厚生労働省提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_02.pdf",
+          "size": "2,410KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_agenda.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "keizai-shimon-20261203",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 18,
+      "heading": "経済財政諮問会議 第18回（2026-12-03）",
+      "date": "2026-12-03",
+      "agenda": [
+        "令和9年度予算編成の基本方針",
+        "経済・財政の見通し・試算の見直し"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203shidai.pdf",
+          "size": "113KB"
+        },
+        {
+          "title": "資料1 内閣総理大臣からの諮問第56号について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203shiryo_01.pdf",
+          "size": "165KB"
+        },
+        {
+          "title": "資料2 令和9年度予算編成の基本方針(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203shiryo_02.pdf",
+          "size": "511KB"
+        },
+        {
+          "title": "資料3 経済財政の見通し・試算の見直し~「新たな経済財政運営のサイクル」の確立・定着に向けて~(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203shiryo_03.pdf",
+          "size": "370KB"
+        },
+        {
+          "title": "資料4 経済財政の見通し・試算の見直し~「新たな経済財政運営のサイクル」の確立・定着に向けて~(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203shiryo_04.pdf",
+          "size": "665KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1203gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20261124",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 17,
+      "heading": "経済財政諮問会議 第17回（2026-11-24）",
+      "date": "2026-11-24",
+      "agenda": [
+        "成長志向型で持続可能な社会基盤の在り方2",
+        "令和9年度予算編成の基本方針(原案)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shidai.pdf",
+          "size": "117KB"
+        },
+        {
+          "title": "資料1 成長志向型で持続可能な社会基盤の強化に向けて(社会保障制度改革)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shiryo_01.pdf",
+          "size": "532KB"
+        },
+        {
+          "title": "資料2 成長志向型で持続可能な社会基盤の強化に向けて(社会保障制度改革)(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shiryo_02.pdf",
+          "size": "1.5MB"
+        },
+        {
+          "title": "資料3 社会保障分野における今後の対応について(上野臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shiryo_03.pdf",
+          "size": "1.4MB"
+        },
+        {
+          "title": "資料4 令和9年度予算編成の基本方針(原案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shiryo_04.pdf",
+          "size": "496KB"
+        },
+        {
+          "title": "資料5 「令和9年度予算の編成等に関する建議」(財政制度等審議会)のポイント(片山議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124shiryo_05.pdf",
+          "size": "520KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/1124_gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "zaisei-shingi-20261120",
       "councilId": "zaisei-shingi",
       "councilName": "財務省 財政制度分科会",
@@ -138,6 +386,138 @@
       "minutesUrl": null,
       "minutesType": null,
       "minutesStatus": "pending"
+    },
+    {
+      "id": "nippon-seicho-9",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 9,
+      "heading": "日本成長戦略会議 第9回（2026-11-06）",
+      "date": "2026-11-06",
+      "agenda": [
+        "(1)「日本成長戦略実行計画」の策定に向けて(案)",
+        "(2)「足元の収益源」等における事業者からの説明"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「日本成長戦略実行計画」の策定に向けて(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "[English version]",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou1en.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「日本成長戦略実行計画」に盛り込む主な事項(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「足元の収益源」等に関するヒアリング対象事業者",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済産業大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "厚生労働大臣提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "キオクシア株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "イビデン株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "オオクマ電子株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "株式会社サンテック様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou9.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "ソフトバンク株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou10.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "川崎重工業株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou11.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "株式会社ハーモニック・ドライブ・システムズ様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou12.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "中外製薬株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou13.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "クオリプス株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou14.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "武田薬品工業株式会社様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou15.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou16-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou16-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou16-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou16-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/shiryou16-5.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/gijishidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai9/gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
     },
     {
       "id": "zaisei-shingi-20261022",
@@ -251,6 +631,268 @@
       "minutesStatus": "published"
     },
     {
+      "id": "nippon-seicho-8",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 8,
+      "heading": "日本成長戦略会議 第8回（2026-10-01）",
+      "date": "2026-10-01",
+      "agenda": [
+        "(1)「日本成長戦略実行計画」策定について",
+        "(2)当面の検討課題(案)について",
+        "(3)『「強く豊かな日本」投資枠』における特別会計について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「日本成長戦略実行計画」の策定にあたって",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "[English version]",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou1en.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "当面の検討課題(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "『「強く豊かな日本」投資枠』における特別会計について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "遠藤委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "松尾委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/shiryou4-8.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/gijishidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai8/gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "chiiki-daigakuhou-20260925-5",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 5,
+      "heading": "地方大学・産業創生法有識者会議 第5回（2026-09-25）",
+      "date": "2026-09-25",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "基礎資料(その1)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo1-1_1.pdf",
+          "size": "4,519KB"
+        },
+        {
+          "title": "基礎資料(その2)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo1-1_2.pdf",
+          "size": "4,048KB"
+        },
+        {
+          "title": "基礎資料(その3)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo1-1_3.pdf",
+          "size": "4,814KB"
+        },
+        {
+          "title": "昨今の政府方針の状況について",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo1-2.pdf",
+          "size": "2,678KB"
+        },
+        {
+          "title": "今後の措置の在り方に関連して検討するべき事項",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo2.pdf",
+          "size": "266KB"
+        },
+        {
+          "title": "今後のスケジュール",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo3.pdf",
+          "size": "79KB"
+        },
+        {
+          "title": "主な論点",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_sankou1.pdf",
+          "size": "182KB"
+        },
+        {
+          "title": "地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_sankou2.pdf",
+          "size": "136KB"
+        },
+        {
+          "title": "全国知事会提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo_t1.pdf",
+          "size": "581KB"
+        },
+        {
+          "title": "日本私立大学連盟提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/pdf/r08-09-25_shiryo_t2.pdf",
+          "size": "485KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai5/r08-09-25.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "csti-yusikisha-20260827",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 1,
+      "heading": "CSTI 有識者議員会合（2026-08-27）",
+      "date": "2026-08-27",
+      "agenda": [
+        "先端研究基盤刷新事業(EPOCH)の採択大学の決定について"
+      ],
+      "documents": [
+        {
+          "title": "先端研究基盤刷新事業(EPOCH)の採択大学の決定について",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260827/siryo1.pdf",
+          "size": "8,799KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260827.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260827/giji_20260827.pdf",
+      "minutesType": "議事概要",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "chiiki-daigakuhou-20260821-4",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 4,
+      "heading": "地方大学・産業創生法有識者会議 第4回（2026-08-21）",
+      "date": "2026-08-21",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "基礎資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo1.pdf",
+          "size": "3,974KB"
+        },
+        {
+          "title": "早稲田大学提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo2-1.pdf",
+          "size": "3,896KB"
+        },
+        {
+          "title": "早稲田大学提出資料(北九州キャンパス在学生の声)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo2-2.pdf",
+          "size": "866KB"
+        },
+        {
+          "title": "全国知事会提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo3.pdf",
+          "size": "2,679KB"
+        },
+        {
+          "title": "日本私立大学連盟提出資料(説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo4-1.pdf",
+          "size": "937KB"
+        },
+        {
+          "title": "日本私立大学連盟提出資料(参考資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo4-2.pdf",
+          "size": "2,277KB"
+        },
+        {
+          "title": "日本私立大学協会提出資料(説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo5-1.pdf",
+          "size": "733KB"
+        },
+        {
+          "title": "日本私立大学協会提出資料(参考資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo5-2.pdf",
+          "size": "1,282KB"
+        },
+        {
+          "title": "今後のスケジュール",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_shiryo6.pdf",
+          "size": "75KB"
+        },
+        {
+          "title": "主な論点",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_sankou1.pdf",
+          "size": "182KB"
+        },
+        {
+          "title": "地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_sankou2.pdf",
+          "size": "136KB"
+        },
+        {
+          "title": "成長分野転換基金について",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/pdf/r08-08-21_sankou3.pdf",
+          "size": "609KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai4/r08-08-21.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
       "id": "csti-plenary-86",
       "councilId": "csti-plenary",
       "councilName": "内閣府 CSTI 本会議",
@@ -308,6 +950,209 @@
       "minutesStatus": "published"
     },
     {
+      "id": "chiiki-daigakuhou-20260728-3",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 3,
+      "heading": "地方大学・産業創生法有識者会議 第3回（2026-07-28）",
+      "date": "2026-07-28",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "昨今の政府方針の状況について",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo1.pdf",
+          "size": "2,582KB"
+        },
+        {
+          "title": "地方大学の振興等に関する基礎資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo2.pdf",
+          "size": "4,191KB"
+        },
+        {
+          "title": "島根県提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo3.pdf",
+          "size": "3,591KB"
+        },
+        {
+          "title": "学校法人鶴学園提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo4-1.pdf",
+          "size": "3,042KB"
+        },
+        {
+          "title": "学校法人鶴学園提出資料(広島工業大学在学生の声)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo4-2.pdf",
+          "size": "1,440KB"
+        },
+        {
+          "title": "学校法人常磐大学提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo5.pdf",
+          "size": "3,150KB"
+        },
+        {
+          "title": "今後のスケジュール",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_shiryo6.pdf",
+          "size": "75KB"
+        },
+        {
+          "title": "主な論点",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_sankou1.pdf",
+          "size": "212KB"
+        },
+        {
+          "title": "地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_sankou2.pdf",
+          "size": "136KB"
+        },
+        {
+          "title": "「地域構想推進プラットフォーム」の採択状況",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/pdf/r08-07-28_sankou3.pdf",
+          "size": "615KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai3/r08-07-28.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "keizai-shimon-20260721",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 11,
+      "heading": "経済財政諮問会議 第11回（2026-07-21）",
+      "date": "2026-07-21",
+      "agenda": [
+        "日本成長戦略(案)",
+        "経済財政運営と改革の基本方針 2026(案)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721shidai.pdf",
+          "size": "116KB"
+        },
+        {
+          "title": "資料1 日本成長戦略(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo01.pdf",
+          "size": "1.0MB"
+        },
+        {
+          "title": "資料2 日本成長戦略(案)概要",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo02.pdf",
+          "size": "1021KB"
+        },
+        {
+          "title": "資料3 戦略17分野における「主要な製品・技術等」の官民投資ロードマップ(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo03.pdf",
+          "size": "5.7MB"
+        },
+        {
+          "title": "資料4 戦略17分野における「主要な製品・技術等」の官民投資ロードマップ(案)参考資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo04.pdf",
+          "size": "465KB"
+        },
+        {
+          "title": "資料5 地域未来戦略について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo05.pdf",
+          "size": "486KB"
+        },
+        {
+          "title": "資料6 内閣総理大臣からの諮問第55号について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo06.pdf",
+          "size": "171KB"
+        },
+        {
+          "title": "資料7 経済財政運営と改革の基本方針2026(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo07.pdf",
+          "size": "918KB"
+        },
+        {
+          "title": "資料8 経済財政運営と改革の基本方針2026(案)概要",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721_shiryo08.pdf",
+          "size": "355KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-7",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 7,
+      "heading": "日本成長戦略会議 第7回（2026-07-21）",
+      "date": "2026-07-21",
+      "agenda": [
+        "(1)日本成長戦略(案)",
+        "(2)経済財政運営と改革の基本方針2026(案)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」の官民投資ロードマップ(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」の官民投資ロードマップ(案)参考資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "地域未来戦略について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "内閣総理大臣からの諮問第55号について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済財政運営と改革の基本方針2026(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済財政運営と改革の基本方針2026(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/shiryou8.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai7/gijishidai.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0721gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "csti-plenary-85",
       "councilId": "csti-plenary",
       "councilName": "内閣府 CSTI 本会議",
@@ -347,6 +1192,37 @@
       "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui085/haihu-085.html",
       "minutesUrl": "https://www8.cao.go.jp/cstp/giji/giji-si085.pdf",
       "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-yusikisha-20260709",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 2,
+      "heading": "CSTI 有識者議員会合（2026-07-09）",
+      "date": "2026-07-09",
+      "agenda": [
+        "地域中核・特色ある研究大学総合振興パッケージの今年度更新について"
+      ],
+      "documents": [
+        {
+          "title": "R8地域中核・特色ある研究大学総合振興パッケージの更新について",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260709/siryo1.pdf",
+          "size": "646KB"
+        },
+        {
+          "title": "地域中核・特色ある研究大学総合振興パッケージ(更新)",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260709/siryo2.pdf",
+          "size": "6,845KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260709.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260709/giji_20260709.pdf",
+      "minutesType": "議事概要",
       "minutesStatus": "published"
     },
     {
@@ -433,6 +1309,103 @@
       "minutesStatus": "published"
     },
     {
+      "id": "keizai-shimon-20260630",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 10,
+      "heading": "経済財政諮問会議 第10回（2026-06-30）",
+      "date": "2026-06-30",
+      "agenda": [
+        "経済財政運営と改革の基本方針(骨太方針)に向けて"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0630shidai.pdf",
+          "size": "107KB"
+        },
+        {
+          "title": "資料1 経済財政運営と改革の基本方針 2026 原案",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0630_shiryo01.pdf",
+          "size": "746KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0630agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0630gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-6",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 6,
+      "heading": "日本成長戦略会議 第6回（2026-06-30）",
+      "date": "2026-06-30",
+      "agenda": [
+        "日本成長戦略(案)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "伊藤委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "松尾委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/shiryou3-6.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/gijishidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai6/gijiyousi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "zaisei-shingi-20260626",
       "councilId": "zaisei-shingi",
       "councilName": "財務省 財政制度分科会",
@@ -458,6 +1431,550 @@
       "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/zaiseia20260626.html",
       "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20260626zaiseia.html",
       "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20260625",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 9,
+      "heading": "経済財政諮問会議 第9回（2026-06-25）",
+      "date": "2026-06-25",
+      "agenda": [
+        "予算編成の抜本的見直しに向けて",
+        "経済財政運営と改革の基本方針(骨子案)について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625shidai.pdf",
+          "size": "121KB"
+        },
+        {
+          "title": "資料1 予算編成の抜本的見直しに向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_shiryo01.pdf",
+          "size": "430KB"
+        },
+        {
+          "title": "資料2 「強く豊かな日本」投資枠の創設など予算編成改革の具体化に向けて (片山議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_shiryo02.pdf",
+          "size": "639KB"
+        },
+        {
+          "title": "資料3 経済財政運営と改革の基本方針2026 骨子案",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_shiryo03.pdf",
+          "size": "308KB"
+        },
+        {
+          "title": "資料4 強い経済の実現と健全で持続可能な地方行財政基盤の確立のための地方税財政改革についての意見の概要(地方財政審議会)(林議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_shiryo04.pdf",
+          "size": "294KB"
+        },
+        {
+          "title": "資料5 財政制度等審議会の建議の方向(片山議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_shiryo05.pdf",
+          "size": "551KB"
+        },
+        {
+          "title": "配付資料1 日本成長戦略の下での中長期的な経済・財政の姿に関する試算(内閣府)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625_haifusiryo01.pdf",
+          "size": "520KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0625gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-5",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 5,
+      "heading": "日本成長戦略会議 第5回（2026-06-24）",
+      "date": "2026-06-24",
+      "agenda": [
+        "(1)戦略17分野の「主要な製品・技術等」における官民投資額について",
+        "(2)日本成長戦略の下での中長期的な経済・財政の姿に関する試算について",
+        "(3)地域未来戦略の政策パッケージについて"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野の「主要な製品・技術等」における官民投資額",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」の官民投資ロードマップ(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "8つの分野横断的課題への対応(主要な施策)(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略の下での中長期的な経済・財政の姿に関する試算",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "(参考資料)成長戦略によるTFP上昇率の押上げ",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "地域未来戦略の政策パッケージ",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "遠藤委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "鈴木委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "橋本委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済財政諮問会議有識者議員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/shiryou8-9.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済産業大臣発言補足資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/keisanshiryou.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai5/gijishidai.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0624gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-yusikisha-20260611",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 3,
+      "heading": "CSTI 有識者議員会合（2026-06-11）",
+      "date": "2026-06-11",
+      "agenda": [
+        "新しい時代の科学技術人材に関する基本政策"
+      ],
+      "documents": [
+        {
+          "title": "新しい時代の科学技術人材に関する基本政策(概要(案))",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260611/siryo1.pdf",
+          "size": "3,706KB"
+        },
+        {
+          "title": "新しい時代の科学技術人材に関する基本政策(本文(案))",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260611/siryo2.pdf",
+          "size": "4,614KB"
+        },
+        {
+          "title": "産業・科学革新人材事業(INSIGHT)について",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260611/siryo3.pdf",
+          "size": "3,006KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260611.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260611/giji_20260611.pdf",
+      "minutesType": "議事概要",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "chiiki-daigakuhou-20260610-2",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 2,
+      "heading": "地方大学・産業創生法有識者会議 第2回（2026-06-10）",
+      "date": "2026-06-10",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "高校生の進路選択の現状について(小林委員ご発表資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_shiryo1.pdf",
+          "size": "3,068KB"
+        },
+        {
+          "title": "若者の就業動向について(栗田委員ご発表資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_shiryo2.pdf",
+          "size": "3,943KB"
+        },
+        {
+          "title": "地域大学振興について(文部科学省説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_shiryo3.pdf",
+          "size": "4,924KB"
+        },
+        {
+          "title": "今後のスケジュール",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_shiryo4.pdf",
+          "size": "74KB"
+        },
+        {
+          "title": "主な論点",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_sankou1.pdf",
+          "size": "182KB"
+        },
+        {
+          "title": "基礎資料(第1回配布資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_sankou2.pdf",
+          "size": "4,076KB"
+        },
+        {
+          "title": "地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_sankou3.pdf",
+          "size": "134KB"
+        },
+        {
+          "title": "大村委員提出資料",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/pdf/r08-06-10_shiryo_t1.pdf",
+          "size": "951KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai2/r08-06-10.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "chiiki-daigakuhou-20260604-1",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 1,
+      "heading": "地方大学・産業創生法有識者会議 第1回（2026-06-04）",
+      "date": "2026-06-04",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "「地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律」の施行状況の検討に係る有識者会議の開催について",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo1.pdf",
+          "size": "158KB"
+        },
+        {
+          "title": "基礎資料(事務局説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo2.pdf",
+          "size": "4,057KB"
+        },
+        {
+          "title": "主な論点(案)(事務局説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo3.pdf",
+          "size": "182KB"
+        },
+        {
+          "title": "今後のスケジュール(案)(事務局説明資料)PDF/71KB)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "高校から大学・大学院等を通した人材育成システム改革ビジョン(文部科学省説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo5.pdf",
+          "size": "3,428KB"
+        },
+        {
+          "title": "高等教育改革の動向について(文部科学省説明資料)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_shiryo6.pdf",
+          "size": "1,381KB"
+        },
+        {
+          "title": "地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/pdf/r08-06-04_sankou.pdf",
+          "size": "135KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai1/r08-06-04.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
+    {
+      "id": "csti-yusikisha-20260521",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 4,
+      "heading": "CSTI 有識者議員会合（2026-05-21）",
+      "date": "2026-05-21",
+      "agenda": [
+        "「AI for Scienceの推進に向けた 基本的な戦略方針」の推進状況等について"
+      ],
+      "documents": [
+        {
+          "title": "「AI for Scienceの推進に向けた 基本的な戦略方針」の推進状況等について",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260521/siryo1.pdf",
+          "size": "3,367KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260521.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260521/giji_20260521.pdf",
+      "minutesType": "議事概要",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20260427",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 5,
+      "heading": "経済財政諮問会議 第5回（2026-04-27）",
+      "date": "2026-04-27",
+      "agenda": [
+        "経済財政一体改革1(非社会保障(インフラ整備、地方行財政等))",
+        "人材力強化(人材育成、労働市場政策)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427shidai.pdf",
+          "size": "125KB"
+        },
+        {
+          "title": "資料1 人口減少を踏まえた持続可能な地域の経済社会の構築に向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo01.pdf",
+          "size": "595KB"
+        },
+        {
+          "title": "資料2 人口減少を踏まえた持続可能な地域の経済社会の構築に向けて(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo02.pdf",
+          "size": "2.4MB"
+        },
+        {
+          "title": "資料3 「日本列島を、強く豊かに」する、インフラ整備の推進(金子臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo03.pdf",
+          "size": "3.7MB"
+        },
+        {
+          "title": "資料4 強い経済の実現と健全で持続可能な地方行財政基盤の確立に向けて(林議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo04.pdf",
+          "size": "1.7MB"
+        },
+        {
+          "title": "資料5 AIの社会実装を前提とした人材力の強化に向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo05.pdf",
+          "size": "507KB"
+        },
+        {
+          "title": "資料6 AIの社会実装を前提とした人材力の強化に向けて(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo06.pdf",
+          "size": "2.5MB"
+        },
+        {
+          "title": "資料7 国力の基盤となる人材力の強化に向けて ~高校から大学・大学院等を通した人材育成システム改革ビジョン~(松本臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo07.pdf",
+          "size": "3.8MB"
+        },
+        {
+          "title": "資料8 人材力強化(労働市場政策、人材育成)に向けた取組について(上野臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427_shiryo08.pdf",
+          "size": "2.6MB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0427gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-wg7-36",
+      "councilId": "keizai-shimon-wg7",
+      "councilName": "内閣府 経済社会の活力WG",
+      "councilFullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+      "councilCategory": "内閣府・歳出改革",
+      "sessionNumber": 36,
+      "heading": "経済社会の活力WG 第36回（2026-04-23）",
+      "date": "2026-04-23",
+      "agenda": [
+        "関係省庁等ヒアリング 1産業構造の転換等を見据えた人材育成 2「新技術立国」を目指す、科学技術・イノベーション施策 3財政制度審議会等の議論状況"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423shidai.pdf",
+          "size": "63KB"
+        },
+        {
+          "title": "資料1-1 文部科学省提出資料1",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423shiryou1-1.pdf",
+          "size": "2.8MB"
+        },
+        {
+          "title": "資料1-2 文部科学省提出資料2",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423shiryou1-2.pdf",
+          "size": "2.0MB"
+        },
+        {
+          "title": "資料2 文部科学省提出資料3",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423shiryou2.pdf",
+          "size": "3.6MB"
+        },
+        {
+          "title": "資料3 財務省提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423shiryou3.pdf",
+          "size": "3.4MB"
+        },
+        {
+          "title": "参考資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423sankou.pdf",
+          "size": "527KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2026/0423agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/summary_36th.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-4",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 4,
+      "heading": "日本成長戦略会議 第4回（2026-04-22）",
+      "date": "2026-04-22",
+      "agenda": [
+        "分野横断的課題への対応の方向性について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略の基本的考え方",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "分野横断的課題への対応の方向性",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "鈴木委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/shiryou3-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/sankou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済産業大臣発言補足資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/keisanshiryou.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/gijishidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai4/gijiyousi.pdf",
+      "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
     {
@@ -531,6 +2048,69 @@
       "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi13/gijishidai13.html",
       "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi13_gijiroku.pdf",
       "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-yusikisha-20260416",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 5,
+      "heading": "CSTI 有識者議員会合（2026-04-16）",
+      "date": "2026-04-16",
+      "agenda": [
+        "先端研究基盤刷新事業(EPOCH)概要および公募状況について"
+      ],
+      "documents": [
+        {
+          "title": "先端研究基盤刷新事業(EPOCH)~全国の研究者が挑戦できる研究基盤への刷新~",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260416/siryo1.pdf",
+          "size": "6951KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260416.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20260416/giji_20260416.pdf",
+      "minutesType": "議事概要",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20260413",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 4,
+      "heading": "経済財政諮問会議 第4回（2026-04-13）",
+      "date": "2026-04-13",
+      "agenda": [
+        "骨太方針策定に向けて",
+        "予算編成について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0413shidai.pdf",
+          "size": "110KB"
+        },
+        {
+          "title": "資料1 骨太方針2026の策定に向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0413_shiryo01.pdf",
+          "size": "484KB"
+        },
+        {
+          "title": "資料2 予算編成の在り方の抜本見直しに向けて(基本原則の提案)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0413_shiryo02.pdf",
+          "size": "582KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0413agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0413gijiyoushi.pdf",
+      "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
     {
@@ -613,6 +2193,93 @@
       "minutesStatus": "published"
     },
     {
+      "id": "nippon-seicho-3",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 3,
+      "heading": "日本成長戦略会議 第3回（2026-03-10）",
+      "date": "2026-03-10",
+      "agenda": [
+        "(1)戦略17分野における「主要な製品・技術等」について",
+        "(2)成長戦略が経済財政に与える効果試算について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "戦略17分野における「主要な製品・技術等」",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "先行して検討を進めている主要な製品・技術等の官民投資ロードマップ素案",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "成長戦略が経済財政に与える効果試算について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "鈴木委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "橋本委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/shiryou4-8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "経済産業大臣発言補足資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/keisanshiryou.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/gijishidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai3/gijiyousi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "csti-plenary-82",
       "councilId": "csti-plenary",
       "councilName": "内閣府 CSTI 本会議",
@@ -651,6 +2318,68 @@
       "noticeUrl": null,
       "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui082/haihu-082.html",
       "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si082.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20260224",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 2,
+      "heading": "経済財政諮問会議 第2回（2026-02-24）",
+      "date": "2026-02-24",
+      "agenda": [
+        "マクロ経済運営(金融政策、物価等に関する集中審議)",
+        "イノベーション(スタートアップ、大学改革等)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224shidai.pdf",
+          "size": "123KB"
+        },
+        {
+          "title": "資料1 植田議員提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo01.pdf",
+          "size": "150KB"
+        },
+        {
+          "title": "資料2 「責任ある積極財政」への本格的な転換に向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo02.pdf",
+          "size": "484KB"
+        },
+        {
+          "title": "資料3 「責任ある積極財政」への本格的な転換に向けて(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo03.pdf",
+          "size": "278KB"
+        },
+        {
+          "title": "資料4 我が国が世界有数の知的創造・イノベーション拠点となるために (有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo04.pdf",
+          "size": "509KB"
+        },
+        {
+          "title": "資料5 我が国が世界有数の知的創造・イノベーション拠点となるために (参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo05.pdf",
+          "size": "239KB"
+        },
+        {
+          "title": "資料6 第7期「科学技術・イノベーション基本計画」の策定に向けた対応 (小野田臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo06.pdf",
+          "size": "566KB"
+        },
+        {
+          "title": "資料7 文部科学省における研究力向上に向けた取組について (松本臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224_shiryo07.pdf",
+          "size": "737KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0224gijiyoushi.pdf",
       "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
@@ -752,6 +2481,234 @@
       "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi12/gijishidai12.html",
       "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi12_gijiroku.pdf",
       "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-2",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 2,
+      "heading": "日本成長戦略会議 第2回（2025-12-24）",
+      "date": "2025-12-24",
+      "agenda": [
+        "(1)成長戦略の検討体制",
+        "(2)分野横断的課題への対応の方向性"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "成長戦略の検討体制(概要)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou1-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "成長戦略の検討体制",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou1-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "分野横断的課題への対応の方向性",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "鈴木委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "筒井委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "橋本委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/shiryou3-9.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai2/gijiyousi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "csti-yusikisha-20251218",
+      "councilId": "csti-yusikisha",
+      "councilName": "内閣府 CSTI 有識者議員会合",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 6,
+      "heading": "CSTI 有識者議員会合（2025-12-18）",
+      "date": "2025-12-18",
+      "agenda": [
+        "(1)「ヒト胚モデルの取扱いについて(中間まとめ)」を踏まえた関係指針の見直しについて",
+        "(2)「研究セキュリティの確保に関する取組のための手順書」について"
+      ],
+      "documents": [
+        {
+          "title": "「ヒト胚モデルの取扱いについて(中間まとめ)」を踏まえた関係指針\r\nの見直しについて",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20251218/siryo1.pdf",
+          "size": "1161KB"
+        },
+        {
+          "title": "「研究セキュリティの確保に関する取組のための手順書」について",
+          "url": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20251218/siryo2.pdf",
+          "size": "521KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2025.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20251218.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20251218/giji_20251218.pdf",
+      "minutesType": "議事概要",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-wg7-35",
+      "councilId": "keizai-shimon-wg7",
+      "councilName": "内閣府 経済社会の活力WG",
+      "councilFullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+      "councilCategory": "内閣府・歳出改革",
+      "sessionNumber": 35,
+      "heading": "経済社会の活力WG 第35回（2025-12-08）",
+      "date": "2025-12-08",
+      "agenda": [
+        "EBPMアクションプランの新規策定について",
+        "進捗管理・点検・評価表等のフォローアップについて"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208shidai.pdf",
+          "size": "78KB"
+        },
+        {
+          "title": "参考資料1 「進捗管理・点検・評価表」において設定したKGI及びKPIの進捗状況の確認について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208sankou1.pdf",
+          "size": "256KB"
+        },
+        {
+          "title": "参考資料2 EBPMアクションプラン2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208sankou2.pdf",
+          "size": "1.4MB"
+        },
+        {
+          "title": "参考資料3 経済・財政新生計画 進捗管理・点検・評価表 2025(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208sankou3.pdf",
+          "size": "1.5MB"
+        },
+        {
+          "title": "参考資料4 経済・財政新生計画 改革実行プログラム2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208sankou4.pdf",
+          "size": "1.1MB"
+        },
+        {
+          "title": "参考資料5 経済・財政一体改革推進委員会 検討体制",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208sankou5.pdf",
+          "size": "183KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1208agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/summary_35th.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20251205",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 14,
+      "heading": "経済財政諮問会議 第14回（2025-12-05）",
+      "date": "2025-12-05",
+      "agenda": [
+        "令和8年度予算編成の基本方針等",
+        "来年度予算に向けた課題2"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205shidai.pdf",
+          "size": "116KB"
+        },
+        {
+          "title": "資料1 消費者物価の動向と経済対策の効果(内閣府)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo01.pdf",
+          "size": "663KB"
+        },
+        {
+          "title": "資料2 内閣総理大臣からの諮問第54号について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo02.pdf",
+          "size": "170KB"
+        },
+        {
+          "title": "資料3 令和8年度予算編成の基本方針(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo03.pdf",
+          "size": "535KB"
+        },
+        {
+          "title": "資料4 社会保障改革の新たなステージに向けて(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo04.pdf",
+          "size": "580KB"
+        },
+        {
+          "title": "資料5 社会保障改革の新たなステージに向けて(参考資料) (有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo05.pdf",
+          "size": "1018KB"
+        },
+        {
+          "title": "資料6 社会保障分野における今後の対応について(上野臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205_shiryo06.pdf",
+          "size": "943KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1205gijiyoushi.pdf",
+      "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
     {
@@ -862,6 +2819,132 @@
       "minutesStatus": "published"
     },
     {
+      "id": "keizai-shimon-20251127",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 13,
+      "heading": "経済財政諮問会議 第13回（2025-11-27）",
+      "date": "2025-11-27",
+      "agenda": [
+        "令和8年度予算編成の基本方針(原案)",
+        "来年度予算に向けた課題1"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127shidai.pdf",
+          "size": "117KB"
+        },
+        {
+          "title": "資料1 令和8年度予算編成の基本方針(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127_shiryo01.pdf",
+          "size": "540KB"
+        },
+        {
+          "title": "資料2 責任ある積極財政に向けた予算改革 ~物価を映す予算・中長期枠組み・政府効率化の三位一体で信認確保を~ (有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127_shiryo02.pdf",
+          "size": "453KB"
+        },
+        {
+          "title": "資料3 責任ある積極財政の下での非社会保障歳出の重点化・効率化 (有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127_shiryo03.pdf",
+          "size": "445KB"
+        },
+        {
+          "title": "資料4 財政制度等審議会の建議の方向(片山議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127_shiryo04.pdf",
+          "size": "498KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/1127gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-wg7-34",
+      "councilId": "keizai-shimon-wg7",
+      "councilName": "内閣府 経済社会の活力WG",
+      "councilFullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+      "councilCategory": "内閣府・歳出改革",
+      "sessionNumber": 34,
+      "heading": "経済社会の活力WG 第34回（2025-11-21）",
+      "date": "2025-11-21",
+      "agenda": [
+        "年内の「経済社会の活力WG」の進め方について",
+        "EBPMアクションプランの新規策定について",
+        "研究・イノベーションにおけるEBPMについて",
+        "進捗管理・点検・評価表等のフォローアップについて"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shidair.pdf",
+          "size": "93KB"
+        },
+        {
+          "title": "資料1-1 事務局提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shiryou1-1r.pdf",
+          "size": "603KB"
+        },
+        {
+          "title": "資料2-1 補足資料(高等教育の機能強化について)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shiryou2-1r.pdf",
+          "size": "3.1MB"
+        },
+        {
+          "title": "資料2-2 財務省提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shiryou2-2r.pdf",
+          "size": "1.4MB"
+        },
+        {
+          "title": "資料2-3 補足資料(財政審資料に対する文部科学省の見解)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shiryou2-3r.pdf",
+          "size": "2.0MB"
+        },
+        {
+          "title": "資料3-1 補足資料(世界最高水準の研究大学の実現に向けた国としてのKPIとKGIについて)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/shiryou3-1r.pdf",
+          "size": "2.0MB"
+        },
+        {
+          "title": "参考資料1 「進捗管理・点検・評価表」において設定したKGI及びKPIの進捗状況の確認について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/sankou1r.pdf",
+          "size": "256KB"
+        },
+        {
+          "title": "参考資料2 EBPMアクションプラン2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/sankou2r.pdf",
+          "size": "1.4MB"
+        },
+        {
+          "title": "参考資料3 経済・財政新生計画 進捗管理・点検・評価表 2025(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/sankou3r.pdf",
+          "size": "1.5MB"
+        },
+        {
+          "title": "参考資料4 経済・財政新生計画 改革実行プログラム2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/sankou4r.pdf",
+          "size": "1.1MB"
+        },
+        {
+          "title": "参考資料5 経済・財政一体改革推進委員会 検討体制",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/sankou5r.pdf",
+          "size": "183KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/2025/1121agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/summary_34th.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "zaisei-shingi-20251111",
       "councilId": "zaisei-shingi",
       "councilName": "財務省 財政制度分科会",
@@ -898,6 +2981,134 @@
       "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20251111zaiseia.html",
       "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20251111zaiseia.html",
       "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "nippon-seicho-1",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 1,
+      "heading": "日本成長戦略会議 第1回（2025-11-10）",
+      "date": "2025-11-10",
+      "agenda": [
+        "(1)会議の運営について",
+        "(2)官民連携での投資促進について",
+        "(3)総合経済対策に盛り込むべき重点施策(案)について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略会議構成員名簿",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略会議の開催について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略会議運営要領",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "成長戦略の検討課題",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本船主協会様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本造船工業会様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "Oishii Farm様提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "総合経済対策に盛り込むべき重点施策(案)の考え方",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou8-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "総合経済対策に盛り込むべき重点施策(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou8-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "こちら",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/juutensesaku_set.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "基礎資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou9.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "会田委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "伊藤委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "片岡委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "小林委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "竹内委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "筒井委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "平野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "松尾委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "芳野委員提出資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/shiryou10-9.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/gijisidai.html",
+      "minutesUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai1/gijiyousi.pdf",
+      "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
     {
@@ -944,6 +3155,79 @@
       "noticeUrl": null,
       "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihui079/haihu-079.html",
       "minutesUrl": "https://www8.cao.go.jp/cstp/siryo/giji/giji-si079.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20250613",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 8,
+      "heading": "経済財政諮問会議 第8回（2025-06-13）",
+      "date": "2025-06-13",
+      "agenda": [
+        "新しい資本主義のグランドデザイン及び実行計画 2025 年改訂版(案)",
+        "経済財政運営と改革の基本方針 2025(案)"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613_shidai.pdf",
+          "size": "111KB"
+        },
+        {
+          "title": "資料1 新しい資本主義のグランドデザイン及び実行計画 2025 年改訂版(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613_shiryo01.pdf",
+          "size": "2.7MB"
+        },
+        {
+          "title": "資料2 内閣総理大臣からの諮問第 53 号について",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613_shiryo02.pdf",
+          "size": "174KB"
+        },
+        {
+          "title": "資料3 経済財政運営と改革の基本方針 2025(案)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613_shiryo03.pdf",
+          "size": "1.1MB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0613gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-20250606",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 7,
+      "heading": "経済財政諮問会議 第7回（2025-06-06）",
+      "date": "2025-06-06",
+      "agenda": [
+        "経済財政運営と改革の基本方針(骨太方針)に向けて"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0606shidai.pdf",
+          "size": "107KB"
+        },
+        {
+          "title": "資料1 経済財政運営と改革の基本方針 2025原案",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0606shiryo_01.pdf",
+          "size": "1002KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0606agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0606gijiyoushi.pdf",
       "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
@@ -1024,6 +3308,104 @@
       "minutesStatus": "published"
     },
     {
+      "id": "keizai-shimon-20250526",
+      "councilId": "keizai-shimon",
+      "councilName": "内閣府 経済財政諮問会議",
+      "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・骨太方針",
+      "sessionNumber": 6,
+      "heading": "経済財政諮問会議 第6回（2025-05-26）",
+      "date": "2025-05-26",
+      "agenda": [
+        "少子化、社会保障、教育の重要課題",
+        "マクロ経済運営(金融政策、物価等に関する集中審議)",
+        "経済財政運営と改革の基本方針(骨子案)について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526shidai.pdf",
+          "size": "136KB"
+        },
+        {
+          "title": "資料1 人材希少社会における社会保障・教育政策の強化(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo01.pdf",
+          "size": "483KB"
+        },
+        {
+          "title": "資料2 人材希少社会における社会保障・教育政策の強化(参考資料)(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo02.pdf",
+          "size": "791KB"
+        },
+        {
+          "title": "資料3 こども大綱に基づくこども施策(こどもまんなか実行計画、こども未来戦略)の推進(三原臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo03.pdf",
+          "size": "1.5MB"
+        },
+        {
+          "title": "資料4 社会保障分野における今後の対応(福岡臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo04.pdf",
+          "size": "997KB"
+        },
+        {
+          "title": "資料5 教育改革・研究開発力の強化(あべ臨時議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo05.pdf",
+          "size": "532KB"
+        },
+        {
+          "title": "資料6 研究力の抜本的な強化に向けて(十倉議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo06.pdf",
+          "size": "473KB"
+        },
+        {
+          "title": "資料7 経済・財政新生計画 進捗管理・点検・評価表2025",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo07.pdf",
+          "size": "2.6MB"
+        },
+        {
+          "title": "資料8 植田議員提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo08.pdf",
+          "size": "227KB"
+        },
+        {
+          "title": "資料9 マクロ経済基礎資料(内閣府)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo09.pdf",
+          "size": "1.2MB"
+        },
+        {
+          "title": "資料10 マクロ経済運営について(有識者議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo10.pdf",
+          "size": "532KB"
+        },
+        {
+          "title": "資料11 経済財政運営と改革の基本方針2025 骨子案",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo11.pdf",
+          "size": "334KB"
+        },
+        {
+          "title": "資料12 「地方創生2.0」の推進と持続可能な地方行財政の確立に向けた地方税財政改革についての意見の概要(地方財政審議会) (村上議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo12.pdf",
+          "size": "516KB"
+        },
+        {
+          "title": "資料13 財政制度等審議会の建議の方向(加藤議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo13.pdf",
+          "size": "488KB"
+        },
+        {
+          "title": "資料14 2040年の産業構造・就業構造推計について(武藤議員提出資料)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526_shiryo14.pdf",
+          "size": "1.4MB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2025/0526gijiyoushi.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
       "id": "digital-gyozai-10",
       "councilId": "digital-gyozai",
       "councilName": "内閣官房 デジタル行財政改革会議",
@@ -1100,6 +3482,88 @@
       "materialsUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/kaigi10/gijishidai10.html",
       "minutesUrl": "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/pdf/kaigi11_gijiroku.pdf",
       "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "keizai-shimon-wg7-33",
+      "councilId": "keizai-shimon-wg7",
+      "councilName": "内閣府 経済社会の活力WG",
+      "councilFullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+      "councilCategory": "内閣府・歳出改革",
+      "sessionNumber": 33,
+      "heading": "経済社会の活力WG 第33回（2025-04-18）",
+      "date": "2025-04-18",
+      "agenda": [
+        "経済・財政新生計画 進捗管理・点検・評価表(案)について",
+        "関係府庁等ヒアリング"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shidai.pdf",
+          "size": "119KB"
+        },
+        {
+          "title": "資料1ー1 事務局提出資料1",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shiryou1-1.pdf",
+          "size": "396KB"
+        },
+        {
+          "title": "資料2-1 事務局提出資料2",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shiryou2-1.pdf",
+          "size": "462KB"
+        },
+        {
+          "title": "資料2-2 文部科学省提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shiryou2-2.pdf",
+          "size": "1362KB"
+        },
+        {
+          "title": "資料2-3 内閣府提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shiryou2-3.pdf",
+          "size": "1497KB"
+        },
+        {
+          "title": "資料2-4 財務省提出資料",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/shiryou2-4.pdf",
+          "size": "1814KB"
+        },
+        {
+          "title": "参考資料1 年央までの経済・財政一体改革推進委員会の進め方について(2025年4月3日 第52回経済・財政一体改革推進委員会 資料1)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou1.pdf",
+          "size": "420KB"
+        },
+        {
+          "title": "参考資料2 経済・財政一体改革における「進捗管理・点検・評価表(案)」・「EBPMアクションプラン」の活用について(2025年4月3日 第52回経済・財政一体改革推進委員会 資料2)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou2.pdf",
+          "size": "990KB"
+        },
+        {
+          "title": "参考資料3 EBPMアクションプラン2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou3.pdf",
+          "size": "1112KB"
+        },
+        {
+          "title": "参考資料4 経済・財政新生計画 改革実行プログラム2024(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou4.pdf",
+          "size": "1138KB"
+        },
+        {
+          "title": "参考資料5 新経済・財政再生計画 改革工程表2023(一部抜粋)",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou5.pdf",
+          "size": "1834KB"
+        },
+        {
+          "title": "参考資料6 経済・財政一体改革推進委員会 検討体制",
+          "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/sankou6.pdf",
+          "size": "292KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20250418/agenda.html",
+      "minutesUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/summary_33th.pdf",
+      "minutesType": "議事要旨",
       "minutesStatus": "published"
     },
     {
@@ -2262,6 +4726,43 @@
       "minutesStatus": "published"
     },
     {
+      "id": "kisei-kaikaku-20231211-231211",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 3,
+      "heading": "規制改革推進会議 第3回（2023-12-11）",
+      "date": "2023-12-11",
+      "agenda": [
+        "議事次第",
+        "「国立大学の入学金等のデジタル化」について"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_01common/231211/common01_01.pdf",
+          "size": "200KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_01common/231211/common01_02.pdf",
+          "size": "371KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_01common/231211/common01_03.pdf",
+          "size": "293KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_01common/231211/common03_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_01common/231211/common03_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
       "id": "digital-gyozai-2",
       "councilId": "digital-gyozai",
       "councilName": "内閣官房 デジタル行財政改革会議",
@@ -2809,6 +5310,50 @@
       "minutesStatus": "published"
     },
     {
+      "id": "kisei-kaikaku-20221130-221130",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 5,
+      "heading": "規制改革推進会議 第5回（2022-11-30）",
+      "date": "2022-11-30",
+      "agenda": [
+        "議事次第",
+        "「事後型の規制・制度」による学校法人・学校の連携・再編及び撤退の促進",
+        "高等学校の「事前型の規制・制度」の在り方",
+        "規制改革ホットライン処理方針について"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_0101.pdf",
+          "size": "2,094KB"
+        },
+        {
+          "title": "アクセンチュア株式会社ビジネスコンサルティング本部コンサルティンググループ 根本武マネジング・ディレクター御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_0102.pdf",
+          "size": "1,786KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_02.pdf",
+          "size": "948KB"
+        },
+        {
+          "title": "事務局 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_03.pdf",
+          "size": "322KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221130/human05_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
       "id": "zaisei-shingi-20221129",
       "councilId": "zaisei-shingi",
       "councilName": "財務省 財政制度分科会",
@@ -2892,6 +5437,58 @@
       "noticeUrl": null,
       "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/material/zaiseik20221114.html",
       "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings_sk/proceedings/20221114zaiseik.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kisei-kaikaku-20221114-221114",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 3,
+      "heading": "規制改革推進会議 第3回（2022-11-14）",
+      "date": "2022-11-14",
+      "agenda": [
+        "議事次第",
+        "大学等の教育研究及び経営に関する事後型の規制・制度の在り方"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_01.pdf",
+          "size": "2,217KB"
+        },
+        {
+          "title": "1",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_01_01.pdf",
+          "size": "1,856KB"
+        },
+        {
+          "title": "2",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_01_02.pdf",
+          "size": "1,384KB"
+        },
+        {
+          "title": "一般社団法人日本私立大学連盟 経営委員会 出見世信之委員 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_0201.pdf",
+          "size": "238KB"
+        },
+        {
+          "title": "一般社団法人日本私立大学連盟 経営委員会 出見世信之委員 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_0202.pdf",
+          "size": "1,185KB"
+        },
+        {
+          "title": "学校法人河合塾 教育研究開発本部 富沢弘和本部長 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_03.pdf",
+          "size": "2,024KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2210_02human/221114/human03_minutes.pdf",
       "minutesType": "議事録",
       "minutesStatus": "published"
     },
@@ -2990,6 +5587,33 @@
       "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/gijisidai.html",
       "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai4/gijiroku.pdf",
       "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kisei-kaikaku-20220928-220928",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 8,
+      "heading": "規制改革推進会議 第8回（2022-09-28）",
+      "date": "2022-09-28",
+      "agenda": [
+        "議事次第",
+        "大学設置基準・教育課程等に関する特例制度"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220928/human08_01.pdf",
+          "size": "882KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220928/human08_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220928/human08_minutes.pdf",
+      "minutesType": "議事録",
       "minutesStatus": "published"
     },
     {
@@ -3141,6 +5765,39 @@
       "materialsUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/gijisidai.html",
       "minutesUrl": "https://www.cas.go.jp/jp/seisaku/kyouikumirai/dai3/gijiroku.pdf",
       "minutesType": "議事要旨・議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kisei-kaikaku-20220422-220422",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 7,
+      "heading": "規制改革推進会議 第7回（2022-04-22）",
+      "date": "2022-04-22",
+      "agenda": [
+        "議事次第",
+        "社会に開かれた学修者主体の初等中等教育",
+        "多様な学修ニーズを実現する高等教育"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220422/human07_01.pdf",
+          "size": "1,881KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220422/human07_02.pdf",
+          "size": "1841KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220422/human07_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220422/human07_minutes.pdf",
+      "minutesType": "議事録",
       "minutesStatus": "published"
     },
     {
@@ -3311,6 +5968,54 @@
       "minutesStatus": "published"
     },
     {
+      "id": "kisei-kaikaku-20220131-220131",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 2,
+      "heading": "規制改革推進会議 第2回（2022-01-31）",
+      "date": "2022-01-31",
+      "agenda": [
+        "議事次第",
+        "イノベーションを促進する高等教育の推進",
+        "初等中等教育における専門人材の活用"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_0101.pdf",
+          "size": "1,830KB"
+        },
+        {
+          "title": "中央大学 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_0102.pdf",
+          "size": "469KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_0201.pdf",
+          "size": "693KB"
+        },
+        {
+          "title": "認定特定非営利活動法人カタリバ 今村久美代表理事 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_020201.pdf",
+          "size": "1,156KB"
+        },
+        {
+          "title": "認定特定非営利活動法人カタリバ 今村久美代表理事 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_020202.pdf",
+          "size": "821KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2201_02human/220131/human02_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
       "id": "kyouiku-mirai-1",
       "councilId": "kyouiku-mirai",
       "councilName": "内閣官房 教育未来創造会議",
@@ -3420,6 +6125,59 @@
       "noticeUrl": null,
       "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20211203zaiseia.html",
       "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/proceedings/20211203zaiseia.html",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kisei-kaikaku-20211117-211117",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 5,
+      "heading": "規制改革推進会議 第5回（2021-11-17）",
+      "date": "2021-11-17",
+      "agenda": [
+        "議事次第",
+        "デジタル時代を踏まえた大学設置基準の見直し",
+        "オンライン授業の実施状況について"
+      ],
+      "documents": [
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0101.pdf",
+          "size": "1,868KB"
+        },
+        {
+          "title": "一般社団法人日本私立大学連盟 村田治副会長 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0102_01.pdf",
+          "size": "241KB"
+        },
+        {
+          "title": "一般社団法人日本私立大学連盟 村田治副会長 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0102_02.pdf",
+          "size": "597KB"
+        },
+        {
+          "title": "東京都市大学学生支援部 住田曉弘部長 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0103.pdf",
+          "size": "1,881KB"
+        },
+        {
+          "title": "文部科学省 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0201.pdf",
+          "size": "1,622KB"
+        },
+        {
+          "title": "さいたま市教育委員会 細田眞由美教育長 御提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117kosodate_0202.pdf",
+          "size": "1,808KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/kosodate/211117/211117minutes.pdf",
       "minutesType": "議事録",
       "minutesStatus": "published"
     },
@@ -3586,6 +6344,45 @@
       "minutesStatus": "published"
     },
     {
+      "id": "kisei-kaikaku-20210518-20210518",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 10,
+      "heading": "規制改革推進会議 第10回（2021-05-18）",
+      "date": "2021-05-18",
+      "agenda": [
+        "議事次第",
+        "デジタル技術の進展を踏まえた大学・高校の設置基準等の見直し及び外部人材の積極活用のための教員資格制度の見直しに関する意見について",
+        "デジタル時代の刑事法の在り方について",
+        "規制改革推進に関する答申の構成案について"
+      ],
+      "documents": [
+        {
+          "title": "デジタル技術の進展を踏まえた大学・高校の設置基準等の見直し及び外部人材の積極活用のための教員資格制度の見直しに関する意見",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/committee/20210518/210518honkaigi01.pdf",
+          "size": "277KB"
+        },
+        {
+          "title": "デジタル時代の刑事法の在り方",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/committee/20210518/210518honkaigi02.pdf",
+          "size": "219KB"
+        },
+        {
+          "title": "規制改革推進に関する答申骨子(案)",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/committee/20210518/210518honkaigi03.pdf",
+          "size": "254KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/committee/20210518/agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/committee/20210518/gijiroku0518.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
+    },
+    {
       "id": "zaisei-shingi-20210421",
       "councilId": "zaisei-shingi",
       "councilName": "財務省 財政制度分科会",
@@ -3691,6 +6488,53 @@
       "materialsUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/haihui051/haihu-051.html",
       "minutesUrl": "https://warp.ndl.go.jp/web/20250901034125/https://www8.cao.go.jp/cstp/siryo/giji/giji-si051.pdf",
       "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
+    {
+      "id": "kisei-kaikaku-20210217-20210217",
+      "councilId": "kisei-kaikaku",
+      "councilName": "内閣府 規制改革推進会議",
+      "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "councilCategory": "内閣府・規制改革",
+      "sessionNumber": 6,
+      "heading": "規制改革推進会議 第6回（2021-02-17）",
+      "date": "2021-02-17",
+      "agenda": [
+        "議事次第",
+        "デジタル時代の人材育成に向けた大学・高校の設置、運営等にかかる規制・制度の見直し"
+      ],
+      "documents": [
+        {
+          "title": "日本私立大学連盟 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/210217koyou01.pdf",
+          "size": "195KB"
+        },
+        {
+          "title": "iU(情報経営イノベーション専門職大学) 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/210217koyou02.pdf",
+          "size": "70KB"
+        },
+        {
+          "title": "夏野委員 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/210217koyou03.pdf",
+          "size": "346KB"
+        },
+        {
+          "title": "文部科学省 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/210217koyou04.pdf",
+          "size": "702KB"
+        },
+        {
+          "title": "文部科学省 提出資料",
+          "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/210217koyou05.pdf",
+          "size": "164KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/agenda.html",
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/koyou/20210217/gijiroku0217.pdf",
+      "minutesType": "議事録",
       "minutesStatus": "published"
     },
     {

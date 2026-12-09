@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-09T02:39:24+09:00",
+  "collectedAt": "2026-12-10T03:02:02+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -18,8 +18,8 @@
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 16,
-      "resultFeedCount": 15,
+      "openFeedCount": 12,
+      "resultFeedCount": 11,
       "newMatched": 0,
       "prunedByFilter": 0,
       "errors": []
