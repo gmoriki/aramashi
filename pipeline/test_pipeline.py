@@ -1351,5 +1351,53 @@ class PipelineRegressionTests(unittest.TestCase):
             check_universe._LAST_REQUEST_MONOTONIC = orig_last
 
 
+class CssHealthCheckTests(unittest.TestCase):
+    def test_scan_css_vendor_prefix_order_detects_reversed_declaration(self):
+        import health_check
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bad_css = root / "bad.css"
+            bad_css.write_text(
+                ".sheet-backdrop { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }\n",
+                encoding="utf-8",
+            )
+            good_css = root / "good.css"
+            good_css.write_text(
+                ".sheet-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }\n",
+                encoding="utf-8",
+            )
+            bad_astro = root / "Comp.astro"
+            bad_astro.write_text(
+                "<div>ok</div><style>.pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }</style>",
+                encoding="utf-8",
+            )
+
+            hits = health_check.scan_css_vendor_prefix_order([bad_css, good_css, bad_astro], root=root)
+            self.assertEqual(len(hits), 2)
+            self.assertTrue(any("bad.css" in h for h in hits))
+            self.assertTrue(any("Comp.astro" in h for h in hits))
+
+    def test_scan_dist_css_stripped_standard_props(self):
+        import health_check
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dist = root / "dist" / "_astro"
+            dist.mkdir(parents=True)
+            (dist / "bad.css").write_text(
+                ".sheet-backdrop{z-index:70;-webkit-backdrop-filter:blur(6px)}",
+                encoding="utf-8",
+            )
+            (dist / "good.css").write_text(
+                ".sheet-backdrop{z-index:70;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}",
+                encoding="utf-8",
+            )
+
+            hits = health_check.scan_dist_css_stripped_standard_props(root / "dist", root=root)
+            self.assertEqual(len(hits), 1)
+            self.assertIn("bad.css", hits[0])
+
+
 if __name__ == "__main__":
     unittest.main()
