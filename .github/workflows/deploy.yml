@@ -1,8 +1,8 @@
 name: Deploy to Cloudflare Workers
 
 on:
-  push:
-    branches: ['main']
+  # 本番デプロイは毎日 02:17 JST の daily-update.yml（workflow_call）へ一本化し、
+  # 日中の main マージで即時デプロイが走らないようにする（緊急時のみ workflow_dispatch で手動実行）
   workflow_call:
     inputs:
       ref:

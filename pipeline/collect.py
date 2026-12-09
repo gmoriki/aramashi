@@ -368,61 +368,102 @@ def parse_council_index(council: dict) -> list[dict]:
                 raise
             continue
 
-        for h3_raw, ul_raw in pattern.findall(body):
-            heading = normalize_text(re.sub(r"<[^>]+>", "", h3_raw))
-            session_num = parse_session_number(heading)
-            if session_num is None:
-                continue
+        matched_h3 = pattern.findall(body)
+        if matched_h3:
+            for h3_raw, ul_raw in matched_h3:
+                heading = normalize_text(re.sub(r"<[^>]+>", "", h3_raw))
+                session_num = parse_session_number(heading)
+                if session_num is None:
+                    continue
 
-            links: dict[str, str] = {}
-            for href, label_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ul_raw, re.S | re.I):
-                label = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
-                full = abs_url(target_url, href)
-                if "配付資料" in label or "配布資料" in label:
-                    links["materialsUrl"] = full
-                elif "議事録" in label:
-                    links["minutesUrl"] = full
-                    links["minutesType"] = "議事録"
-                elif "議事要旨" in label:
-                    if "minutesUrl" not in links:
+                links: dict[str, str] = {}
+                for href, label_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ul_raw, re.S | re.I):
+                    label = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
+                    full = abs_url(target_url, href)
+                    if "配付資料" in label or "配布資料" in label:
+                        links["materialsUrl"] = full
+                    elif "議事録" in label:
                         links["minutesUrl"] = full
-                        links["minutesType"] = "議事要旨"
-                elif "開催案内" in label:
-                    links["noticeUrl"] = full
+                        links["minutesType"] = "議事録"
+                    elif "議事要旨" in label:
+                        if "minutesUrl" not in links:
+                            links["minutesUrl"] = full
+                            links["minutesType"] = "議事要旨"
+                    elif "開催案内" in label:
+                        links["noticeUrl"] = full
 
-            if not links.get("materialsUrl") and not links.get("minutesUrl") and not links.get("noticeUrl"):
-                continue
+                if not links.get("materialsUrl") and not links.get("minutesUrl") and not links.get("noticeUrl"):
+                    continue
 
-            date_iso = parse_japanese_date(heading) or ""
-            base_id = f"{council['id']}-{session_num}"
-            meeting_id = base_id
-            if meeting_id in seen_ids:
-                suffix = date_iso.replace("-", "") if date_iso else f"p{url_idx + 1}-{len(meetings) + 1}"
-                meeting_id = f"{base_id}-{suffix}"
-            if meeting_id in seen_ids:
-                meeting_id = f"{meeting_id}-{len(meetings) + 1}"
-            seen_ids.add(meeting_id)
+                date_iso = parse_japanese_date(heading) or ""
+                base_id = f"{council['id']}-{session_num}"
+                meeting_id = base_id
+                if meeting_id in seen_ids:
+                    suffix = date_iso.replace("-", "") if date_iso else f"p{url_idx + 1}-{len(meetings) + 1}"
+                    meeting_id = f"{base_id}-{suffix}"
+                if meeting_id in seen_ids:
+                    meeting_id = f"{meeting_id}-{len(meetings) + 1}"
+                seen_ids.add(meeting_id)
 
-            meetings.append(
-                {
-                    "id": meeting_id,
-                    "councilId": council["id"],
-                    "councilName": council["name"],
-                    "councilFullName": council["fullName"],
-                    "councilCategory": council["category"],
-                    "sessionNumber": session_num,
-                    "termLabel": term_label or None,
-                    "heading": heading,
-                    "date": date_iso,
-                    "sourceIndexUrl": council["indexUrl"],
-                    "noticeUrl": links.get("noticeUrl"),
-                    "materialsUrl": links.get("materialsUrl"),
-                    "minutesUrl": links.get("minutesUrl"),
-                    "minutesType": links.get("minutesType"),
-                }
-            )
-            if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
-                return meetings
+                meetings.append(
+                    {
+                        "id": meeting_id,
+                        "councilId": council["id"],
+                        "councilName": council["name"],
+                        "councilFullName": council["fullName"],
+                        "councilCategory": council["category"],
+                        "sessionNumber": session_num,
+                        "termLabel": term_label or None,
+                        "heading": heading,
+                        "date": date_iso,
+                        "sourceIndexUrl": council["indexUrl"],
+                        "noticeUrl": links.get("noticeUrl"),
+                        "materialsUrl": links.get("materialsUrl"),
+                        "minutesUrl": links.get("minutesUrl"),
+                        "minutesType": links.get("minutesType"),
+                    }
+                )
+                if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
+                    return meetings
+        else:
+            # 政策ページ型（<li><a href="...">令和X年Y月Z日 第N回</a></li> 等）のフォールバック
+            for href, label_raw in re.findall(r'<li[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', body, re.S | re.I):
+                heading = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
+                session_num = parse_session_number(heading)
+                date_iso = parse_japanese_date(heading) or ""
+                if session_num is None or not date_iso:
+                    continue
+                full = abs_url(target_url, href)
+                if not full.lower().endswith((".htm", ".html")):
+                    continue
+                base_id = f"{council['id']}-{session_num}"
+                meeting_id = base_id
+                if meeting_id in seen_ids:
+                    meeting_id = f"{base_id}-{date_iso.replace('-', '')}"
+                if meeting_id in seen_ids:
+                    meeting_id = f"{meeting_id}-{len(meetings) + 1}"
+                seen_ids.add(meeting_id)
+
+                meetings.append(
+                    {
+                        "id": meeting_id,
+                        "councilId": council["id"],
+                        "councilName": council["name"],
+                        "councilFullName": council["fullName"],
+                        "councilCategory": council["category"],
+                        "sessionNumber": session_num,
+                        "termLabel": term_label or None,
+                        "heading": heading,
+                        "date": date_iso,
+                        "sourceIndexUrl": council["indexUrl"],
+                        "noticeUrl": None,
+                        "materialsUrl": full,
+                        "minutesUrl": None,
+                        "minutesType": None,
+                    }
+                )
+                if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
+                    return meetings
 
     return meetings
 

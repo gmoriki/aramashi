@@ -4,7 +4,7 @@
 主要審議会・会議の公開HTMLから開催履歴・公式議題・配付資料PDFリンク・議事録リンクを収集し、
 data/raw/cabinet_archive.json に保存する。
 
-対象（5会議体）:
+対象（11会議体）:
   1. 内閣府 総合科学技術・イノベーション会議（CSTI 本会議）
      https://www8.cao.go.jp/cstp/giji.html（令和5〜8年度＋過去年度WARP）
   2. 内閣官房 教育未来創造会議
@@ -15,6 +15,18 @@ data/raw/cabinet_archive.json に保存する。
      https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html
   5. 財務省 財政制度等審議会 財政制度分科会（文教・科学技術・予算建議関連回）
      https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html
+  6. 内閣府 規制改革推進会議（全WG一覧から大学・高等教育関連回を行単位フィルタ）
+     https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html
+  7. 内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議
+     https://www.chisou.go.jp/sousei/meeting/index.html
+  8. 内閣府 経済財政諮問会議（大学・高等教育・骨太方針関連回）
+     https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html
+  9. 内閣府 経済財政諮問会議 経済社会の活力WG（wg7）
+     https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html
+ 10. 内閣府 CSTI 有識者議員会合（大学・研究力・EPOCH関連回）
+     https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html
+ 11. 内閣官房 日本成長戦略会議（大学・人材育成・実行計画関連回）
+     https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html
 """
 
 from __future__ import annotations
@@ -662,6 +674,597 @@ def collect_mof_fiscal(cached: dict[str, dict]) -> list[dict]:
     return meetings
 
 
+# ---------------------------------------------------------------------------
+# 6. 内閣府 規制改革推進会議（全WG一覧から大学・高等教育関連回を行単位フィルタ）
+# ---------------------------------------------------------------------------
+KISEI_UNIV_KEYWORDS = (
+    "大学",
+    "高等教育",
+    "学校法人",
+    "大学院",
+    "博士",
+    "設置基準",
+    "私学",
+    "産学連携",
+    "入学金",
+    "教員養成",
+    "教育課程",
+    "文部科学省",
+)
+
+
+def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
+    index_url = "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html"
+    try:
+        html = fetch_html(index_url, timeout=25)
+    except Exception as exc:
+        print(f"  [warn] kisei-kaikaku fetch failed: {exc}", file=sys.stderr)
+        return []
+
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I)
+
+    for tr in rows:
+        tds = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)
+        if len(tds) < 3:
+            continue
+        col0 = normalize_text(re.sub(r"<[^>]+>", " ", tds[0]))
+        col1 = normalize_text(re.sub(r"<[^>]+>", " ", tds[1]))
+        date_iso = parse_japanese_date(col1) or parse_japanese_date(col0)
+        if not date_iso:
+            continue
+        agenda_cell = tds[2] if parse_japanese_date(col1) else tds[1]
+        minutes_cell = tds[3] if (parse_japanese_date(col1) and len(tds) >= 4) else (tds[2] if len(tds) >= 3 else "")
+        col1_txt = normalize_text(re.sub(r"<br\s*/?>|</li>", "\n", agenda_cell, flags=re.I))
+        col1_txt = normalize_text(re.sub(r"<[^>]+>", "", col1_txt))
+        if not any(k in col1_txt for k in KISEI_UNIV_KEYWORDS):
+            continue
+
+        materials_url = None
+        for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', agenda_cell, re.S | re.I):
+            materials_url = urllib.parse.urljoin(index_url, href.strip())
+            break
+        minutes_url = None
+        minutes_type = None
+        if minutes_cell:
+            for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', minutes_cell, re.S | re.I):
+                lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+                full = urllib.parse.urljoin(index_url, href.strip())
+                if "議事録" in lbl or href.lower().endswith(".pdf"):
+                    minutes_url = full
+                    minutes_type = "議事録"
+                    break
+                if "議事要旨" in lbl or "概要" in lbl:
+                    minutes_url = full
+                    minutes_type = "議事要旨"
+
+        slug_hint = ""
+        if materials_url:
+            m_slug = re.search(r"/([^/]+)/[^/]+\.html?$", materials_url)
+            if m_slug:
+                slug_hint = re.sub(r"[^a-zA-Z0-9]+", "", m_slug.group(1))[:16]
+        mid = f"kisei-kaikaku-{date_iso.replace('-', '')}"
+        if slug_hint:
+            mid = f"{mid}-{slug_hint}"
+        if mid in seen_ids:
+            mid = f"{mid}-{len(meetings) + 1}"
+        seen_ids.add(mid)
+
+        m_num = re.search(r"第\s*(\d+)\s*回", col0)
+        session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
+        agenda = [
+            re.sub(r"^[\s・\-●○資料]+", "", ln).strip()
+            for ln in col1_txt.splitlines()
+            if ln.strip() and ln.strip() != "資料"
+        ]
+
+        prev = cached.get(mid)
+        if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+            docs = prev["documents"]
+        elif materials_url:
+            _, docs = parse_pdfs_and_agenda(materials_url)
+            time.sleep(0.1)
+        else:
+            docs = []
+
+        meetings.append(
+            {
+                "id": mid,
+                "councilId": "kisei-kaikaku",
+                "councilName": "内閣府 規制改革推進会議",
+                "councilFullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+                "councilCategory": "内閣府・規制改革",
+                "sessionNumber": session_num,
+                "heading": f"規制改革推進会議 第{session_num}回（{date_iso}）",
+                "date": date_iso,
+                "agenda": agenda,
+                "documents": docs,
+                "sourceIndexUrl": index_url,
+                "noticeUrl": None,
+                "materialsUrl": materials_url,
+                "minutesUrl": minutes_url,
+                "minutesType": minutes_type,
+                "minutesStatus": "published" if minutes_url else ("materials_only" if date_iso < "2024-01-01" else "pending"),
+            }
+        )
+
+    print(f"[cabinet] kisei-kaikaku: collected {len(meetings)} sessions (大学・高等教育関連回)", flush=True)
+    return meetings
+
+
+# ---------------------------------------------------------------------------
+# 7. 内閣官房 地域未来戦略本部事務局 地方大学・産業創生法有識者会議
+# ---------------------------------------------------------------------------
+def collect_chiiki_daigakuhou(cached: dict[str, dict]) -> list[dict]:
+    index_url = "https://www.chisou.go.jp/sousei/meeting/index.html"
+    try:
+        html = fetch_html(index_url, timeout=25)
+    except Exception as exc:
+        print(f"  [warn] chiiki-daigakuhou fetch failed: {exc}", file=sys.stderr)
+        return []
+
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+    for li in re.findall(r"<li[^>]*>(.*?)</li>", html, re.S | re.I):
+        if "chiiki_daigakuhou" not in li:
+            continue
+        txt = normalize_text(re.sub(r"<[^>]+>", " ", li))
+        date_iso = parse_japanese_date(txt)
+        if not date_iso:
+            continue
+        m_num = re.search(r"第\s*(\d+)\s*回", txt)
+        session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
+
+        materials_url = None
+        minutes_url = None
+        minutes_type = None
+        for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', li, re.S | re.I):
+            lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+            full = urllib.parse.urljoin(index_url, href.strip())
+            if "議事録" in lbl:
+                minutes_url = full
+                minutes_type = "議事録"
+            elif "議事要旨" in lbl and not minutes_url:
+                minutes_url = full
+                minutes_type = "議事要旨"
+            elif not materials_url:
+                materials_url = full
+
+        mid = f"chiiki-daigakuhou-{date_iso.replace('-', '')}-{session_num}"
+        if mid in seen_ids:
+            continue
+        seen_ids.add(mid)
+
+        prev = cached.get(mid)
+        if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+            agenda = prev.get("agenda", [])
+            docs = prev["documents"]
+        elif materials_url:
+            agenda, docs = parse_pdfs_and_agenda(materials_url)
+            time.sleep(0.1)
+        else:
+            agenda, docs = [], []
+
+        meetings.append(
+            {
+                "id": mid,
+                "councilId": "chiiki-daigakuhou",
+                "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+                "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+                "councilCategory": "内閣官房・地方創生",
+                "sessionNumber": session_num,
+                "heading": f"地方大学・産業創生法有識者会議 第{session_num}回（{date_iso}）",
+                "date": date_iso,
+                "agenda": agenda,
+                "documents": docs,
+                "sourceIndexUrl": index_url,
+                "noticeUrl": None,
+                "materialsUrl": materials_url,
+                "minutesUrl": minutes_url,
+                "minutesType": minutes_type,
+                "minutesStatus": "published" if minutes_url else ("materials_only" if date_iso < "2024-01-01" else "pending"),
+            }
+        )
+
+    print(f"[cabinet] chiiki-daigakuhou: collected {len(meetings)} sessions", flush=True)
+    return meetings
+
+
+# ---------------------------------------------------------------------------
+# 8. 内閣府 経済財政諮問会議（大学・高等教育・骨太方針関連回）
+# ---------------------------------------------------------------------------
+SHIMON_UNIV_KEYWORDS = (
+    "大学",
+    "高等教育",
+    "人への投資",
+    "人材育成",
+    "科学技術",
+    "イノベーション",
+    "基本方針",
+    "骨太",
+    "文部科学",
+    "教育",
+    "リスキリング",
+)
+
+
+def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
+    cur_year = datetime.now(JST).year
+    years = [cur_year, cur_year - 1]
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+
+    for yr in years:
+        index_url = f"https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/{yr}/index.html"
+        try:
+            html = fetch_html(index_url, timeout=20)
+        except Exception:
+            continue
+
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+            tds = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)
+            if len(tds) < 2:
+                continue
+            col0 = normalize_text(re.sub(r"<[^>]+>", " ", tds[0]))
+            date_iso = parse_japanese_date(col0)
+            if not date_iso:
+                continue
+            col1_txt = normalize_text(re.sub(r"<br\s*/?>|</li>", "\n", tds[1], flags=re.I))
+            col1_txt = normalize_text(re.sub(r"<[^>]+>", "", col1_txt))
+            if not any(k in col1_txt for k in SHIMON_UNIV_KEYWORDS):
+                continue
+
+            m_num = re.search(r"第\s*(\d+)\s*回", col0)
+            session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
+            mid = f"keizai-shimon-{date_iso.replace('-', '')}"
+            if mid in seen_ids:
+                continue
+            seen_ids.add(mid)
+
+            materials_url = None
+            for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[1], re.S | re.I):
+                materials_url = urllib.parse.urljoin(index_url, href.strip())
+                break
+            minutes_url = None
+            minutes_type = None
+            if len(tds) >= 4:
+                for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[3], re.S | re.I):
+                    lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+                    full = urllib.parse.urljoin(index_url, href.strip())
+                    if "議事録" in lbl:
+                        minutes_url = full
+                        minutes_type = "議事録"
+                        break
+                    if "議事要旨" in lbl or href.lower().endswith(".pdf"):
+                        minutes_url = full
+                        minutes_type = "議事要旨"
+
+            agenda = [
+                re.sub(r"^[\s・\-●○]+", "", ln).strip()
+                for ln in col1_txt.splitlines()
+                if ln.strip() and ln.strip() != "会議資料"
+            ]
+
+            prev = cached.get(mid)
+            if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+                docs = prev["documents"]
+            elif materials_url:
+                _, docs = parse_pdfs_and_agenda(materials_url)
+                time.sleep(0.1)
+            else:
+                docs = []
+
+            meetings.append(
+                {
+                    "id": mid,
+                    "councilId": "keizai-shimon",
+                    "councilName": "内閣府 経済財政諮問会議",
+                    "councilFullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+                    "councilCategory": "内閣府・骨太方針",
+                    "sessionNumber": session_num,
+                    "heading": f"経済財政諮問会議 第{session_num}回（{date_iso}）",
+                    "date": date_iso,
+                    "agenda": agenda,
+                    "documents": docs,
+                    "sourceIndexUrl": index_url,
+                    "noticeUrl": None,
+                    "materialsUrl": materials_url,
+                    "minutesUrl": minutes_url,
+                    "minutesType": minutes_type,
+                    "minutesStatus": "published" if minutes_url else "pending",
+                }
+            )
+
+    print(f"[cabinet] keizai-shimon: collected {len(meetings)} sessions (大学・骨太関連回)", flush=True)
+    return meetings
+
+
+# ---------------------------------------------------------------------------
+# 9. 内閣府 経済財政諮問会議 経済社会の活力WG（wg7・全件収録）
+# ---------------------------------------------------------------------------
+def collect_keizai_shimon_wg7(cached: dict[str, dict]) -> list[dict]:
+    index_url = "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html"
+    try:
+        html = fetch_html(index_url, timeout=20)
+    except Exception as exc:
+        print(f"  [warn] keizai-shimon-wg7 fetch failed: {exc}", file=sys.stderr)
+        return []
+
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+    blocks = re.split(r"(?=<h3[^>]*>)", html, flags=re.I)
+    for blk in blocks:
+        m_h3 = re.search(r"<h3[^>]*>(.*?)</h3>", blk, re.S | re.I)
+        if not m_h3:
+            continue
+        h3_txt = normalize_text(re.sub(r"<[^>]+>", "", m_h3.group(1)))
+        m_num = re.search(r"第\s*(\d+)\s*回", h3_txt)
+        if not m_num:
+            continue
+        session_num = int(m_num.group(1))
+        date_iso = parse_japanese_date(normalize_text(re.sub(r"<[^>]+>", " ", blk[:500])))
+        if not date_iso:
+            continue
+
+        mid = f"keizai-shimon-wg7-{session_num}"
+        if mid in seen_ids:
+            continue
+        seen_ids.add(mid)
+
+        agenda = [
+            normalize_text(re.sub(r"<[^>]+>", " ", li))
+            for ol in re.findall(r"<ol[^>]*>(.*?)</ol>", blk, re.S | re.I)
+            for li in re.findall(r"<li[^>]*>(.*?)</li>", ol, re.S | re.I)
+            if normalize_text(re.sub(r"<[^>]+>", " ", li))
+        ]
+        materials_url = None
+        minutes_url = None
+        minutes_type = None
+        for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', blk, re.S | re.I):
+            lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+            full = urllib.parse.urljoin(index_url, href.strip())
+            if "資料" in lbl and not materials_url:
+                materials_url = full
+            elif "議事録" in lbl:
+                minutes_url = full
+                minutes_type = "議事録"
+            elif "議事要旨" in lbl and not minutes_url:
+                minutes_url = full
+                minutes_type = "議事要旨"
+
+        prev = cached.get(mid)
+        if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+            docs = prev["documents"]
+        elif materials_url:
+            _, docs = parse_pdfs_and_agenda(materials_url)
+            time.sleep(0.1)
+        else:
+            docs = []
+
+        meetings.append(
+            {
+                "id": mid,
+                "councilId": "keizai-shimon-wg7",
+                "councilName": "内閣府 経済社会の活力WG",
+                "councilFullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+                "councilCategory": "内閣府・歳出改革",
+                "sessionNumber": session_num,
+                "heading": f"経済社会の活力WG 第{session_num}回（{date_iso}）",
+                "date": date_iso,
+                "agenda": agenda,
+                "documents": docs,
+                "sourceIndexUrl": index_url,
+                "noticeUrl": None,
+                "materialsUrl": materials_url,
+                "minutesUrl": minutes_url,
+                "minutesType": minutes_type,
+                "minutesStatus": "published" if minutes_url else ("materials_only" if date_iso < "2024-01-01" else "pending"),
+            }
+        )
+
+    print(f"[cabinet] keizai-shimon-wg7: collected {len(meetings)} sessions", flush=True)
+    return meetings
+
+
+# ---------------------------------------------------------------------------
+# 10. 内閣府 CSTI 有識者議員会合（大学・研究力・EPOCH関連回）
+# ---------------------------------------------------------------------------
+CSTI_YU_KEYWORDS = (
+    "大学",
+    "EPOCH",
+    "先端研究基盤",
+    "研究大学",
+    "地域中核",
+    "科学技術人材",
+    "博士",
+    "研究力",
+    "卓越",
+    "AI for Science",
+    "研究セキュリティ",
+    "文部科学",
+)
+
+
+def collect_csti_yusikisha(cached: dict[str, dict]) -> list[dict]:
+    cur_year = datetime.now(JST).year
+    years = [cur_year, cur_year - 1]
+    meetings: list[dict] = []
+    seen_ids: set[str] = set()
+
+    for yr in years:
+        index_url = f"https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index{yr}.html"
+        try:
+            html = fetch_html(index_url, timeout=20)
+        except Exception:
+            continue
+
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+            tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
+            if len(tds) < 3:
+                continue
+            date_iso = parse_japanese_date(normalize_text(re.sub(r"<[^>]+>", " ", tds[0])))
+            if not date_iso:
+                continue
+            agenda_txt = normalize_text(re.sub(r"<br\s*/?>", "\n", tds[1], flags=re.I))
+            agenda_txt = normalize_text(re.sub(r"<[^>]+>", "", agenda_txt))
+            if not any(k in agenda_txt for k in CSTI_YU_KEYWORDS):
+                continue
+
+            mid = f"csti-yusikisha-{date_iso.replace('-', '')}"
+            if mid in seen_ids:
+                continue
+            seen_ids.add(mid)
+
+            materials_url = None
+            for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[2], re.S | re.I):
+                materials_url = urllib.parse.urljoin(index_url, href.strip())
+                break
+            minutes_url = None
+            minutes_type = None
+            if len(tds) >= 4:
+                for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[3], re.S | re.I):
+                    minutes_url = urllib.parse.urljoin(index_url, href.strip())
+                    minutes_type = "議事概要"
+                    break
+
+            agenda = [ln.strip() for ln in agenda_txt.splitlines() if ln.strip()]
+            prev = cached.get(mid)
+            if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+                docs = prev["documents"]
+            elif materials_url:
+                _, docs = parse_pdfs_and_agenda(materials_url)
+                time.sleep(0.1)
+            else:
+                docs = []
+
+            meetings.append(
+                {
+                    "id": mid,
+                    "councilId": "csti-yusikisha",
+                    "councilName": "内閣府 CSTI 有識者議員会合",
+                    "councilFullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+                    "councilCategory": "内閣府・科学技術",
+                    "sessionNumber": len(meetings) + 1,
+                    "heading": f"CSTI 有識者議員会合（{date_iso}）",
+                    "date": date_iso,
+                    "agenda": agenda,
+                    "documents": docs,
+                    "sourceIndexUrl": index_url,
+                    "noticeUrl": None,
+                    "materialsUrl": materials_url,
+                    "minutesUrl": minutes_url,
+                    "minutesType": minutes_type,
+                    "minutesStatus": "published" if minutes_url else "pending",
+                }
+            )
+
+    print(f"[cabinet] csti-yusikisha: collected {len(meetings)} sessions (大学・研究力関連回)", flush=True)
+    return meetings
+
+
+# ---------------------------------------------------------------------------
+# 11. 内閣官房 日本成長戦略会議（大学・人材育成・実行計画関連回）
+# ---------------------------------------------------------------------------
+SEICHO_UNIV_KEYWORDS = (
+    "大学",
+    "高等教育",
+    "人材育成",
+    "人材",
+    "研究",
+    "AI",
+    "実行計画",
+    "成長戦略",
+    "文部科学",
+)
+
+
+def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
+    index_url = "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html"
+    try:
+        html = fetch_html(index_url, timeout=20)
+    except Exception as exc:
+        print(f"  [warn] nippon-seicho fetch failed: {exc}", file=sys.stderr)
+        return []
+
+    filtered: list[dict] = []
+    seen_ids: set[str] = set()
+    total_rows = 0
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        tds = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)
+        if len(tds) < 3:
+            continue
+        col0 = normalize_text(re.sub(r"<[^>]+>", " ", tds[0]))
+        m_num = re.search(r"第\s*(\d+)\s*回", col0)
+        date_iso = parse_japanese_date(normalize_text(re.sub(r"<[^>]+>", " ", tds[1])))
+        if not m_num or not date_iso:
+            continue
+        session_num = int(m_num.group(1))
+
+        materials_url = None
+        for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[2], re.S | re.I):
+            materials_url = urllib.parse.urljoin(index_url, href.strip())
+            break
+        if not materials_url or "/honbu/" in materials_url:
+            continue
+        total_rows += 1
+
+        minutes_url = None
+        minutes_type = None
+        for cell in tds[3:]:
+            for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', cell, re.S | re.I):
+                lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+                full = urllib.parse.urljoin(index_url, href.strip())
+                if "議事録" in lbl:
+                    minutes_url = full
+                    minutes_type = "議事録"
+                    break
+                if "議事要旨" in lbl and not minutes_url:
+                    minutes_url = full
+                    minutes_type = "議事要旨"
+
+        mid = f"nippon-seicho-{session_num}"
+        if mid in seen_ids:
+            continue
+        seen_ids.add(mid)
+
+        prev = cached.get(mid)
+        if prev and prev.get("materialsUrl") == materials_url and prev.get("documents"):
+            agenda = prev.get("agenda", [])
+            docs = prev["documents"]
+        else:
+            agenda, docs = parse_pdfs_and_agenda(materials_url)
+            time.sleep(0.1)
+
+        haystack = " ".join(agenda) + " " + " ".join(d.get("title", "") for d in docs)
+        if not any(k in haystack for k in SEICHO_UNIV_KEYWORDS):
+            continue
+
+        filtered.append(
+            {
+                "id": mid,
+                "councilId": "nippon-seicho",
+                "councilName": "内閣官房 日本成長戦略会議",
+                "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+                "councilCategory": "内閣官房・成長戦略",
+                "sessionNumber": session_num,
+                "heading": f"日本成長戦略会議 第{session_num}回（{date_iso}）",
+                "date": date_iso,
+                "agenda": agenda,
+                "documents": docs,
+                "sourceIndexUrl": index_url,
+                "noticeUrl": None,
+                "materialsUrl": materials_url,
+                "minutesUrl": minutes_url,
+                "minutesType": minutes_type,
+                "minutesStatus": "published" if minutes_url else "pending",
+            }
+        )
+
+    print(f"[cabinet] nippon-seicho: filtered {len(filtered)}/{total_rows} sessions (大学・人材育成関連回)", flush=True)
+    return filtered
+
+
 def main() -> None:
     cached: dict[str, dict] = {}
     if OUT_PATH.exists():
@@ -695,6 +1298,12 @@ def main() -> None:
         )
     )
     all_meetings.extend(collect_mof_fiscal(cached))
+    all_meetings.extend(collect_kisei_kaikaku(cached))
+    all_meetings.extend(collect_chiiki_daigakuhou(cached))
+    all_meetings.extend(collect_keizai_shimon(cached))
+    all_meetings.extend(collect_keizai_shimon_wg7(cached))
+    all_meetings.extend(collect_csti_yusikisha(cached))
+    all_meetings.extend(collect_nippon_seicho(cached))
 
     all_meetings.sort(key=lambda x: (x.get("date") or "", x.get("sessionNumber") or 0), reverse=True)
     dates = sorted([m["date"] for m in all_meetings if m.get("date")])
