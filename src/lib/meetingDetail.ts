@@ -356,6 +356,8 @@ export function renderMeetingBodyMarkup(opts: {
   headingTag?: 'h1' | 'h2';
 }): string {
   const { meeting: m, council: c, phases, themeBySlug, joinBase, headingTag = 'h2' } = opts;
+  const zoneTag = headingTag === 'h1' ? 'h2' : 'h3';
+  const subTag = headingTag === 'h1' ? 'h3' : 'h4';
 
   const isWarp =
     m.sourceArchive === 'ndl-warp' ||
@@ -380,17 +382,19 @@ export function renderMeetingBodyMarkup(opts: {
     ? `<span class="meta-phase">${statusGlyphSvg(phaseIdx)}<span>${escHtml(m.phase)}</span></span>`
     : '';
 
-  // Themes & departments
-  const themeLinks = (m.themes || [])
+  // Themes & departments (structured sharp tags)
+  const themeTagsHtml = (m.themes || [])
     .map((slug) => {
       const t = themeBySlug.get(slug);
       return t
-        ? `<a class="text-link" href="${escHtml(joinBase(`/themes/${slug}/`))}">${escHtml(t.shortTitle)}</a>`
+        ? `<a class="meta-tag is-theme" href="${escHtml(joinBase(`/themes/${slug}/`))}">${escHtml(t.shortTitle)}</a>`
         : '';
     })
     .filter(Boolean)
-    .join('<span class="meta-sep"> / </span>');
-  const deptText = (m.departments || []).join('、');
+    .join('');
+  const deptTagsHtml = (m.departments || [])
+    .map((dept) => `<span class="meta-tag is-dept">${escHtml(dept)}</span>`)
+    .join('');
 
   // Official direct links: 1 primary CTA + quiet inline links
   const officialLinks: { label: string; url: string }[] = [];
@@ -461,7 +465,7 @@ export function renderMeetingBodyMarkup(opts: {
   const agendaHtml = (m.agenda || []).length
     ? `
       <div class="doc-block">
-        <h3 class="doc-subhead">公式議題</h3>
+        <${subTag} class="doc-subhead">議題</${subTag}>
         <ol class="agenda-list">
           ${(m.agenda || [])
             .map(
@@ -494,12 +498,12 @@ export function renderMeetingBodyMarkup(opts: {
   };
   const docsHeading =
     m.councilId === 'diet-mext'
-      ? `公式審議中継・記録<span class="doc-subhead-count tabular">${docs.length}件</span>`
-      : `公式配付資料<span class="doc-subhead-count tabular">${docs.length}件</span>`;
+      ? `審議中継・記録<span class="doc-subhead-count tabular">${docs.length}件</span>`
+      : `配付資料<span class="doc-subhead-count tabular">${docs.length}件</span>`;
   const docsHtml = docs.length
     ? `
       <div class="doc-block">
-        <h3 class="doc-subhead">${docsHeading}</h3>
+        <${subTag} class="doc-subhead">${docsHeading}</${subTag}>
         <div class="doc-list">
           ${visibleDocs.map(renderDocRow).join('')}
         </div>
@@ -531,7 +535,7 @@ export function renderMeetingBodyMarkup(opts: {
   const refLinksHtml = refLinks.length
     ? `
       <div class="ai-block">
-        <h3 class="doc-subhead">参考リンク（民間・非公式）</h3>
+        <${subTag} class="doc-subhead">参考リンク（民間・非公式）</${subTag}>
         <div class="doc-list">
           ${refLinks
             .map(
@@ -554,20 +558,19 @@ export function renderMeetingBodyMarkup(opts: {
 
   const aiZoneHtml = hasAnyAi
     ? `
-      <section class="detail-zone detail-zone-ai" aria-label="AIによる整理メモ">
+      <section class="detail-zone detail-zone-ai" aria-label="議論のあらまし">
         <div class="zone-header">
           <div class="zone-heading-group">
-            <span class="zone-num is-ai tabular">02</span>
-            <span class="zone-badge is-ai">AIによる整理メモ（参考）</span>
+            <${zoneTag} class="zone-title is-ai">議論のあらまし</${zoneTag}>
           </div>
-          <span class="zone-caption">公式配付資料・議事録をもとに自動整理</span>
+          <span class="zone-caption">公開資料・議事録をもとに自動整理（参考）</span>
         </div>
 
         ${
           hasSummary
             ? `
           <div class="ai-block">
-            <h3 class="doc-subhead">要点</h3>
+            <${subTag} class="doc-subhead">要点</${subTag}>
             <ul class="prose-list">${(m.summary || []).map((s) => `<li>${escHtml(s)}</li>`).join('')}</ul>
           </div>
         `
@@ -578,7 +581,7 @@ export function renderMeetingBodyMarkup(opts: {
           hasDiff
             ? `
           <div class="ai-block">
-            <h3 class="doc-subhead">前回からの変化</h3>
+            <${subTag} class="doc-subhead">前回からの変化</${subTag}>
             ${m.diffFromPrevious?.previousRef ? `<div class="diff-ref">比較対象：${escHtml(m.diffFromPrevious.previousRef)}</div>` : ''}
             <ul class="prose-list">${(m.diffFromPrevious?.points || []).map((p) => `<li>${escHtml(p)}</li>`).join('')}</ul>
           </div>
@@ -590,7 +593,7 @@ export function renderMeetingBodyMarkup(opts: {
           hasMinutesHighlights
             ? `
           <div class="ai-block">
-            <h3 class="doc-subhead">議事録・要旨の主な指摘（二次整理）</h3>
+            <${subTag} class="doc-subhead">議事録・要旨の主な指摘</${subTag}>
             <ul class="prose-list">${(m.minutesHighlights || []).map((h) => `<li>${escHtml(h)}</li>`).join('')}</ul>
           </div>
         `
@@ -601,7 +604,7 @@ export function renderMeetingBodyMarkup(opts: {
           hasActions
             ? `
           <div class="ai-block">
-            <h3 class="doc-subhead">確認しておきたい実務</h3>
+            <${subTag} class="doc-subhead">確認しておきたい実務</${subTag}>
             <div class="action-list">
               ${(m.actionItems || [])
                 .map(
@@ -626,12 +629,11 @@ export function renderMeetingBodyMarkup(opts: {
       <section class="detail-zone detail-zone-ai is-archive-only" aria-label="収録範囲">
         <div class="zone-header">
           <div class="zone-heading-group">
-            <span class="zone-num is-ai tabular">02</span>
-            <span class="zone-badge is-ai">収録メモ</span>
+            <${zoneTag} class="zone-title is-ai">収録範囲</${zoneTag}>
           </div>
           <span class="zone-caption">${isWarp ? '国立国会図書館 WARP 過去アーカイブ収録' : '公式公開ページより自動収録'}</span>
         </div>
-        <p class="muted-note">この回次は公式の議題・配付資料・議事録リンクの一次情報のみを収録しています（AI整理メモは未生成）。</p>
+        <p class="muted-note">この回次は公式の議題・配付資料・議事録リンクの一次情報のみを収録しています（自動整理は未生成）。</p>
       </section>
     `;
 
@@ -656,7 +658,7 @@ export function renderMeetingBodyMarkup(opts: {
     ? `<span class="doc-kicker-council">${escHtml(fullLabel)}</span>`
     : `<span class="doc-kicker-council">${escHtml(fullLabel)}</span><span class="doc-kicker-sep" aria-hidden="true">·</span><span class="doc-kicker-sess tabular">${escHtml(sessStr)}</span>`;
 
-  const hasMetaRow2 = Boolean(themeLinks || deptText);
+  const hasMetaRow2 = Boolean(themeTagsHtml || deptTagsHtml);
 
   return `
     <div class="doc-hero">
@@ -673,9 +675,9 @@ export function renderMeetingBodyMarkup(opts: {
         ${
           hasMetaRow2
             ? `
-          <div class="meta-row-2">
-            ${themeLinks ? `<span class="meta-kv"><span class="meta-kv-label">テーマ</span><span>${themeLinks}</span></span>` : ''}
-            ${deptText ? `<span class="meta-kv"><span class="meta-kv-label">関係</span><span>${escHtml(deptText)}</span></span>` : ''}
+          <div class="meta-tags-grid">
+            ${themeTagsHtml ? `<div class="meta-tag-row"><span class="meta-kv-label">テーマ</span><div class="meta-tag-list">${themeTagsHtml}</div></div>` : ''}
+            ${deptTagsHtml ? `<div class="meta-tag-row"><span class="meta-kv-label">関係</span><div class="meta-tag-list">${deptTagsHtml}</div></div>` : ''}
           </div>
         `
             : ''
@@ -683,11 +685,10 @@ export function renderMeetingBodyMarkup(opts: {
       </div>
     </div>
 
-    <section class="detail-zone detail-zone-primary" aria-label="公式の一次情報">
+    <section class="detail-zone detail-zone-primary" aria-label="公式資料・議題">
       <div class="zone-header">
         <div class="zone-heading-group">
-          <span class="zone-num tabular">01</span>
-          <span class="zone-badge">公式の一次情報</span>
+          <${zoneTag} class="zone-title">公式資料・議題</${zoneTag}>
         </div>
         <span class="zone-caption">${escHtml(sourceAgency)}</span>
       </div>
