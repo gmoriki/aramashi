@@ -84,4 +84,4 @@ GitHub Issues へ窓口を一本化する代わりに、人間由来の Issue �
 4. **組み込みと夜間反映フロー（昼に作り、夜間に流す）**
    - 会議体追加やパイプライン改修は必ず PR ブランチで行い、日中は単体テスト（`npm run test:pipeline`, `npm run test:mcp`）と対象会議体の抽出ドライランまでを確認して止める。
    - 本番デプロイ（`.github/workflows/deploy.yml`）は `main` への `push` 自動実行を置かず、毎日 **02:17 JST** の `daily-update.yml`（データ更新・AI要約・ビルド・検証・デプロイ）へ一本化する（緊急時のみ `workflow_dispatch` で即時デプロイ可）。
-   - 大量追加直後の AI 要約は `daily-update.yml` の `SUMMARIZE_MAX_PER_RUN`（既定10件/回）で数日に平準化して消化する。
+   - 大量追加直後の AI 要約は `daily-update.yml` の `SUMMARIZE_MAX_PER_RUN`（既定25件/回）で数日に平準化して消化する。
