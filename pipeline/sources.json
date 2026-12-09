@@ -491,7 +491,13 @@
         "university-finance"
       ],
       "category": "国立大・財政",
-      "summary": "国立大学法人会計基準および財務報告・監査実務の見直しを検討"
+      "summary": "国立大学法人会計基準および財務報告・監査実務の見直しを検討",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shougai/128/giji_list/index.htm",
+          "term": "令和7年度"
+        }
+      ]
     },
     {
       "id": "governance-code",
@@ -941,6 +947,350 @@
       ],
       "category": "財務省・予算建議",
       "summary": "毎春・毎秋の建議および文教・科学技術審議を通じて、国立大運営費交付金・私学助成・無償化の財政方針を提言"
+    },
+    {
+      "id": "chuka-daigaku-wg",
+      "groupId": "statutory",
+      "role": "合同WG",
+      "shortLabel": "中核大学群WG",
+      "name": "科技審 産業競争力・研究力中核大学群WG",
+      "fullName": "科学技術・学術審議会 産業連携・地域振興部会及び大学研究力強化部会 産業競争力・研究力中核大学群に関するワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/001/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/001/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "研究力・産学連携",
+      "summary": "産業競争力・研究力中核大学群の在り方、産学連携と研究力強化を一体的に進める大学支援制度を審議"
+    },
+    {
+      "id": "daigaku-kenkyuryoku",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "研究力強化部会",
+      "name": "科技審 大学研究力強化部会",
+      "fullName": "科学技術・学術審議会 大学研究力強化部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu35/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu35/giji_list/index.htm",
+      "extraGijiListUrls": [
+        {
+          "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu32/giji_list/index.htm",
+          "term": "旧・大学研究力強化委員会"
+        }
+      ],
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "研究力・大学経営",
+      "summary": "大学の戦略的裁量経費、地域中核・特色ある研究大学群の支援、研究力強化策の全体設計を審議"
+    },
+    {
+      "id": "sangyo-renkei",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "産業連携部会",
+      "name": "科技審 産業連携・地域振興部会",
+      "fullName": "科学技術・学術審議会 産業連携・地域振興部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa",
+        "graduate-kosen"
+      ],
+      "category": "産学連携・地域振興",
+      "summary": "産学官連携、地域イノベーション、中核大学群形成推進事業の事前評価・設計を審議"
+    },
+    {
+      "id": "daigaku-keiei-kenkyukai",
+      "groupId": "mext-panels",
+      "role": "共同研究会",
+      "shortLabel": "大学経営研究会",
+      "name": "世界で競い成長する大学経営研究会",
+      "fullName": "世界で競い成長する大学経営のあり方に関する研究会（文科省・経産省共同）",
+      "indexUrl": "https://www.mext.go.jp/a_menu/kagaku/platform/index_00010.htm",
+      "gijiListUrl": "https://www.mext.go.jp/a_menu/kagaku/platform/index_00010.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance",
+        "graduate-kosen"
+      ],
+      "category": "大学経営・産学連携",
+      "summary": "文科省・経産省共同で、大学の資源配分・経営改革から産業競争力・研究力中核大学群構想に至る方向性を検討"
+    },
+    {
+      "id": "shitei-kokuritsu",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "指定国立大部会",
+      "name": "国立大評価委 指定国立大学法人部会",
+      "fullName": "国立大学法人評価委員会 国立大学法人分科会 指定国立大学法人部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/002/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/002/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "university-finance",
+        "quality-assurance"
+      ],
+      "category": "国立大・評価",
+      "summary": "指定国立大学法人の指定審査、第4期フォローアップ、第5期に向けた構想・評価を審議"
+    },
+    {
+      "id": "ai-for-science-infra",
+      "groupId": "mext-panels",
+      "role": "WG",
+      "shortLabel": "AI研究インフラ",
+      "name": "AI for Science次世代研究インフラWG",
+      "fullName": "AI for Science推進委員会 AI for Scienceを支える次世代研究インフラの構築ワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/001/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/001/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai",
+        "graduate-kosen"
+      ],
+      "category": "生成AI・研究DX",
+      "summary": "実験・データ・計算基盤を接続するAI for Science次世代研究インフラの具体化・項目別評価を検討"
+    },
+    {
+      "id": "joho-iinkai",
+      "groupId": "statutory",
+      "role": "委員会",
+      "shortLabel": "情報委員会",
+      "name": "科技審 情報委員会",
+      "fullName": "科学技術・学術審議会 情報委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai",
+        "graduate-kosen"
+      ],
+      "category": "生成AI・研究DX",
+      "summary": "AI研究開発力、計算・研究データ基盤、情報科学技術分野の研究振興方針を審議"
+    },
+    {
+      "id": "kenkyu-data-wg",
+      "groupId": "statutory",
+      "role": "WG",
+      "shortLabel": "研究データWG",
+      "name": "科技審 AI for Science研究データWG",
+      "fullName": "科学技術・学術審議会 情報委員会 AI for Scienceを支える研究データの管理・利活用と流通の在り方に関するワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/006/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/006/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "ax-generative-ai",
+        "graduate-kosen"
+      ],
+      "category": "生成AI・研究DX",
+      "summary": "大学における研究データの管理・公開・利活用と流通基盤の在り方を審議"
+    },
+    {
+      "id": "jinzai-iinkai",
+      "groupId": "statutory",
+      "role": "委員会",
+      "shortLabel": "人材委員会",
+      "name": "科技審 人材委員会",
+      "fullName": "科学技術・学術審議会 人材委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "faculty-staff-sd"
+      ],
+      "category": "博士・研究人材",
+      "summary": "科学技術人材の基本政策、若手研究者・博士人材・研究支援人材の育成とキャリアパスを審議"
+    },
+    {
+      "id": "jisedai-jinzai-wg",
+      "groupId": "statutory",
+      "role": "WG",
+      "shortLabel": "次世代人材WG",
+      "name": "科技審 次世代人材育成WG",
+      "fullName": "科学技術・学術審議会 人材委員会 次世代人材育成ワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/006/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/006/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen"
+      ],
+      "category": "博士・研究人材",
+      "summary": "博士後期課程学生の経済的支援・処遇改善と次世代研究人材の育成策を検討"
+    },
+    {
+      "id": "kenkyu-kiban-bukai",
+      "groupId": "statutory",
+      "role": "部会",
+      "shortLabel": "研究開発基盤部会",
+      "name": "科技審 研究開発基盤部会",
+      "fullName": "科学技術・学術審議会 研究開発基盤部会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "研究設備・基盤",
+      "summary": "全国の研究設備共用・先端研究基盤刷新（EPOCH）・競争的研究費と連動した研究基盤整備を審議"
+    },
+    {
+      "id": "sentan-kiban-iinkai",
+      "groupId": "statutory",
+      "role": "委員会",
+      "shortLabel": "先端研究基盤委",
+      "name": "科技審 先端研究開発基盤強化委員会",
+      "fullName": "科学技術・学術審議会 研究開発基盤部会 先端研究開発基盤強化委員会",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/002/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/002/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "graduate-kosen",
+        "university-finance"
+      ],
+      "category": "研究設備・基盤",
+      "summary": "先端研究基盤刷新事業（EPOCH）や大学間共用設備の運用・支援方策を検討"
+    },
+    {
+      "id": "kosei-kenkyu",
+      "groupId": "mext-panels",
+      "role": "有識者会議",
+      "shortLabel": "研究公正会議",
+      "name": "公正な研究活動の推進有識者会議",
+      "fullName": "公正な研究活動の推進に関する有識者会議",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/024/index.htm",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/gijyutu/024/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "category": "研究公正・ガバナンス",
+      "summary": "大学・研究機関における研究公正の実施方針、履行状況確認、研究不正防止体制を継続審議"
+    },
+    {
+      "id": "eigo-hyoka-wg",
+      "groupId": "mext-panels",
+      "role": "WG",
+      "shortLabel": "英語力評価WG",
+      "name": "大学入試 総合的英語力評価WG",
+      "fullName": "大学入学者選抜における総合的な英語力評価を推進するためのワーキンググループ",
+      "indexUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/121/index.html",
+      "gijiListUrl": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/121/giji_list/index.htm",
+      "limit": null,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "入試・高大接続",
+      "summary": "大学入試における英語資格・検定試験の活用推進、参画団体要件、不正対策を検討"
+    },
+    {
+      "id": "kisei-kaikaku",
+      "groupId": "cabinet",
+      "role": "内閣府会議",
+      "shortLabel": "規制改革推進会議",
+      "name": "内閣府 規制改革推進会議",
+      "fullName": "内閣府 規制改革推進会議（大学・高等教育関連回）",
+      "indexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "gijiListUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
+      "limit": 0,
+      "defaultThemes": [
+        "quality-assurance",
+        "university-finance"
+      ],
+      "category": "内閣府・規制改革",
+      "summary": "私立大学の統合・再編の円滑化、大学設置基準・事後型規制の見直しなど、規制改革側から大学制度を動かす関連回を収録"
+    },
+    {
+      "id": "chiiki-daigakuhou",
+      "groupId": "cabinet",
+      "role": "内閣官房有識者",
+      "shortLabel": "地方大学法会議",
+      "name": "内閣官房 地方大学・産業創生法有識者会議",
+      "fullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "indexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "gijiListUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "chi-no-sowa",
+        "university-finance"
+      ],
+      "category": "内閣官房・地方創生",
+      "summary": "東京23区の大学定員増抑制規制の存廃や地方大学・地域産業創生交付金の施行状況を審議"
+    },
+    {
+      "id": "keizai-shimon",
+      "groupId": "cabinet",
+      "role": "内閣府会議",
+      "shortLabel": "経済財政諮問会議",
+      "name": "内閣府 経済財政諮問会議",
+      "fullName": "内閣府 経済財政諮問会議（大学・高等教育関連回）",
+      "indexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "gijiListUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "university-finance",
+        "chi-no-sowa"
+      ],
+      "category": "内閣府・骨太方針",
+      "summary": "骨太方針における大学の規模適正化・理系転換・高等教育投資の方針に関わる関連回を収録"
+    },
+    {
+      "id": "keizai-shimon-wg7",
+      "groupId": "cabinet",
+      "role": "内閣府WG",
+      "shortLabel": "経済社会の活力WG",
+      "name": "内閣府 経済社会の活力WG",
+      "fullName": "内閣府 経済財政諮問会議 経済・財政一体改革推進委員会 経済社会の活力ワーキング・グループ",
+      "indexUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "gijiListUrl": "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "university-finance",
+        "graduate-kosen"
+      ],
+      "category": "内閣府・歳出改革",
+      "summary": "文教・科学技術の歳出改革や研究大学KPI・人材育成施策のEBPM検証を審議"
+    },
+    {
+      "id": "csti-yusikisha",
+      "groupId": "cabinet",
+      "role": "内閣府有識者",
+      "shortLabel": "CSTI有識者会合",
+      "name": "内閣府 CSTI 有識者議員会合",
+      "fullName": "内閣府 総合科学技術・イノベーション会議 有識者議員会合（大学・研究力関連回）",
+      "indexUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "gijiListUrl": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2026.html",
+      "limit": 0,
+      "defaultThemes": [
+        "graduate-kosen",
+        "ax-generative-ai"
+      ],
+      "category": "内閣府・科学技術",
+      "summary": "CSTI本会議の前段階で、EPOCH採択・地域中核研究大学振興パッケージ・科学技術人材政策を実質審議する関連回を収録"
+    },
+    {
+      "id": "nippon-seicho",
+      "groupId": "cabinet",
+      "role": "内閣官房会議",
+      "shortLabel": "日本成長戦略会議",
+      "name": "内閣官房 日本成長戦略会議",
+      "fullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "indexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "gijiListUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "limit": 0,
+      "defaultThemes": [
+        "chi-no-sowa",
+        "graduate-kosen"
+      ],
+      "category": "内閣官房・成長戦略",
+      "summary": "日本成長戦略実行計画における高等教育・研究力・人材育成施策に関わる関連回を収録"
     }
   ],
   "themes": [
@@ -1123,6 +1473,54 @@
         "name": "文科省 有識者会議等（その他）",
         "url": "https://www.mext.go.jp/b_menu/shingi/chousa/sonota/index.htm",
         "childPathRegex": "^/b_menu/shingi/chousa/sonota/\\d+/index\\.html?$"
+      },
+      {
+        "id": "gijyutu31",
+        "name": "科学技術・学術審議会 産業連携・地域振興部会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu31/index.html",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu31/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "gijyutu35",
+        "name": "科学技術・学術審議会 大学研究力強化部会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu35/index.html",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu(?:35|31)/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "gijyutu29",
+        "name": "科学技術・学術審議会 情報委員会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu29/index.htm",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu29/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "gijyutu10",
+        "name": "科学技術・学術審議会 人材委員会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu10/index.htm",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu10/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "gijyutu28",
+        "name": "科学技術・学術審議会 研究開発基盤部会",
+        "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu28/index.htm",
+        "childPathRegex": "^/b_menu/shingi/gijyutu/gijyutu28/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "shinkou-077",
+        "name": "AI for Science推進委員会（配下WG）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shinkou/077/index.html",
+        "childPathRegex": "^/b_menu/shingi/chousa/shinkou/077/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "kokuritu-002",
+        "name": "国立大学法人分科会（配下部会）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/kokuritu/002/index.html",
+        "childPathRegex": "^/b_menu/shingi/kokuritu/002/\\d+/(?:index\\.html?)?$"
+      },
+      {
+        "id": "koutou-112",
+        "name": "大学入学者選抜協議会（配下WG）",
+        "url": "https://www.mext.go.jp/b_menu/shingi/chousa/koutou/112/index.html",
+        "childPathRegex": "^/b_menu/shingi/chousa/koutou/\\d+/(?:index\\.html?)?$"
       }
     ],
     "pendingLaunch": [
@@ -1458,12 +1856,6 @@
         "reason": "個別人材事業懇談会"
       },
       {
-        "path": "/b_menu/shingi/chousa/gijyutu/024/",
-        "name": "公正な研究活動の推進に関する有識者会議",
-        "category": "終了済み過去期・コロナ対応単年度",
-        "reason": "研究不正ガイドライン策定の過去期（改定動向が出れば再評価）"
-      },
-      {
         "path": "/b_menu/shingi/chousa/gijyutu/037/",
         "name": "NanoTerasu利活用の在り方有識者会議",
         "category": "大型研究施設・スパコン・PFI実務",
@@ -1582,6 +1974,60 @@
         "name": "学校施設等の防災・減災対策推進協力者会議",
         "category": "初等中等教育・生涯学習・公立学校施設",
         "reason": "学校防災建築特化"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu29/001/",
+        "name": "ジャーナル問題検討部会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "情報委員会配下の過去期WG（最新方針は情報委員会・研究データWGで収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu29/002/",
+        "name": "次世代計算基盤検討部会",
+        "category": "個別科学技術分野特化",
+        "reason": "スパコン・計算基盤特化（大学研究DXは情報委員会・AI研究インフラWGで収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu29/004/",
+        "name": "オープンサイエンス時代における大学図書館の在り方検討部会",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "過去期部会（現行は2030デジタル・ライブラリー検討会・研究データWGで収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu29/005/",
+        "name": "情報科学技術分野における戦略的重要研究開発領域に関する検討会",
+        "category": "個別科学技術分野特化",
+        "reason": "情報科学技術の個別研究開発領域特化（上位方針は情報委員会で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu10/004/",
+        "name": "人材委員会 研究者・教員等の流動性・安定性に関するワーキング・グループ",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "人材委員会配下の過去期WG（最新方針は人材委員会本体で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu10/005/",
+        "name": "人材委員会 研究開発イノベーションの創出に関わるマネジメント業務・人材に係るワーキング・グループ",
+        "category": "終了済み過去期・コロナ対応単年度",
+        "reason": "2025年2月で一段落（上位方針は人材委員会本体で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu10/007/",
+        "name": "人材委員会 科学技術人材多様化ワーキンググループ",
+        "category": "親会議で上位方針を収録済み",
+        "reason": "技術職員人事等の個別WG（上位方針は人材委員会本体で収録）"
+      },
+      {
+        "path": "/b_menu/shingi/gijyutu/gijyutu28/001/",
+        "name": "量子ビーム施設利用推進委員会",
+        "category": "個別科学技術分野特化",
+        "reason": "量子ビーム大型施設の個別利用推進特化"
+      },
+      {
+        "path": "/b_menu/shingi/chousa/koutou/131/",
+        "name": "大学院入学者選抜ワーキンググループ",
+        "category": "親会議で上位方針を収録済み",
+        "reason": "2024年11月以降更新なし（大学入学者選抜協議会・大学院部会で収録）"
       }
     ]
   }

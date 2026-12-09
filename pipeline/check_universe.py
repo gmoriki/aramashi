@@ -163,8 +163,27 @@ def check_pending_launched(item: dict) -> bool:
     return False
 
 
+def check_reactivated_excluded(item: dict, min_year: int | None = None) -> bool:
+    """終了・過去期として除外済みの会議体ページに、当年以降の開催実績が再出現していないか確認する。"""
+    target_year = min_year or datetime.now(JST).year
+    reiwa_min = target_year - 2018
+    year_rx = re.compile(
+        rf"(?:{target_year}|{target_year + 1})年|令和\s*(?:{reiwa_min}|{reiwa_min + 1})\s*年"
+    )
+    base = "https://www.mext.go.jp" + item["path"]
+    for suffix in ("giji_list/index.htm", "index.html", "index.htm"):
+        try:
+            body = fetch_html(base + suffix, timeout=12)
+            if year_rx.search(body) and re.search(r"(第\s*\d+\s*回|配付資料|配布資料|議事録|議事要旨)", body):
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def main() -> None:
     strict = "--strict" in sys.argv
+    check_reactivated = "--check-reactivated" in sys.argv
     sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
     monitor = sources.get("universeMonitor") or {}
     parent_indexes = monitor.get("parentIndexes") or []
@@ -193,10 +212,12 @@ def main() -> None:
     unclassified: list[dict] = []
     seen_all_paths: set[str] = set()
 
+    parent_child_counts: dict[str, int] = {}
     for res in parent_results:
         if res["error"]:
             fetch_errors.append({"parentId": res["id"], "url": res["url"], "error": res["error"]})
             continue
+        parent_child_counts[res["id"]] = len(res["children"])
         for ch in res["children"]:
             prefix = ch["path"]
             if prefix in seen_all_paths:
@@ -227,11 +248,26 @@ def main() -> None:
         if check_pending_launched(p):
             launched_pending.append(p)
 
+    reactivated_excluded: list[dict] = []
+    if check_reactivated:
+        for e in excluded_list:
+            if e.get("category") == "終了済み過去期・コロナ対応単年度":
+                if check_reactivated_excluded(e):
+                    reactivated_excluded.append(e)
+
+    zero_child_parents = [
+        {"parentId": pid, "childCount": cnt}
+        for pid, cnt in parent_child_counts.items()
+        if cnt == 0
+    ]
+
     now_iso = datetime.now(JST).isoformat(timespec="seconds")
     report = {
         "checkedAt": now_iso,
         "parentCount": len(parent_indexes),
         "fetchErrors": fetch_errors,
+        "parentChildCounts": parent_child_counts,
+        "zeroChildParents": zero_child_parents,
         "counts": {
             "totalActiveChildren": len(seen_all_paths),
             "tracked": len(tracked_hits),
@@ -239,9 +275,12 @@ def main() -> None:
             "excluded": len(excluded_hits),
             "unclassified": len(unclassified),
             "launchedPending": len(launched_pending),
+            "reactivatedExcluded": len(reactivated_excluded),
+            "zeroChildParents": len(zero_child_parents),
         },
         "unclassified": unclassified,
         "launchedPending": launched_pending,
+        "reactivatedExcluded": reactivated_excluded,
         "tracked": tracked_hits,
         "pending": pending_hits,
     }

@@ -218,6 +218,16 @@ def main() -> None:
             warnings.append(
                 f"開催待ち会議に第1回が公開されました（sources.councils への昇格候補）: {', '.join(names)}"
             )
+        if ur.get("reactivatedExcluded"):
+            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["reactivatedExcluded"][:5]]
+            warnings.append(
+                f"過去期として除外済みの会議に今年の開催実績を検知しました（除外理由の再確認が必要）: {', '.join(names)}"
+            )
+        if ur.get("zeroChildParents"):
+            pids = [str(x.get("parentId")) for x in ur["zeroChildParents"]]
+            warnings.append(
+                f"母集団チェックで子リンク0件となった親一覧があります（HTML構造変更の可能性）: {', '.join(pids)}"
+            )
         if ur.get("fetchErrors"):
             pids = [f"{x.get('parentId')}({x.get('error')})" for x in ur["fetchErrors"]]
             warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(pids)}")

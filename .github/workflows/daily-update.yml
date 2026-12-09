@@ -39,11 +39,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
+      code_changed: ${{ steps.commit.outputs.code_changed }}
       commit_sha: ${{ steps.commit.outputs.commit_sha }}
       health_status: ${{ steps.health.outputs.status }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
 
       - name: Install poppler-utils for pdftotext
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
@@ -136,6 +139,11 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+          if [ -n "$(git log --since='26 hours ago' --grep='^chore(data):' --invert-grep --oneline)" ]; then
+            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code_changed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Notify via GitHub Issue only on failure or warning
         if: failure() || steps.health.outputs.status == 'warning'
@@ -184,7 +192,7 @@ jobs:
 
   deploy:
     needs: update
-    if: ${{ needs.update.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_even_if_unchanged == true) }}
+    if: ${{ needs.update.outputs.changed == 'true' || needs.update.outputs.code_changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_even_if_unchanged == true) }}
     uses: ./.github/workflows/deploy.yml
     with:
       ref: ${{ needs.update.outputs.commit_sha }}

@@ -51,6 +51,10 @@ jobs:
       - name: Generate static AI exports for audit (llms.txt / api / md)
         run: python3 pipeline/build_ai_exports.py
 
+      - name: Refresh MEXT universe monitor (including reactivated excluded councils)
+        continue-on-error: true
+        run: python3 pipeline/check_universe.py --check-reactivated
+
       - name: Run Read-Only quality audit and generate Safe Outputs manifest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
