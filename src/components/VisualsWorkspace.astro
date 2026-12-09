@@ -46,6 +46,31 @@ const payload = {
     <div class="sheet-header">
       <div class="sheet-path" id="sheet-path"></div>
       <div class="sheet-actions">
+        <button
+          type="button"
+          id="sheet-read-toggle"
+          class="sheet-read-btn"
+          data-read="true"
+          title="確認済・未確認を切り替え"
+          aria-label="未確認に戻す"
+        >
+          <svg class="read-ico-undo" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 6.4A5.1 5.1 0 1 1 4.8 11.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M3.5 3.4V6.4H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg class="read-ico-check" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35" />
+            <path d="M5.6 8.2L7.3 9.9L10.6 6.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-read-label>未確認に戻す</span>
+        </button>
+        <span class="sheet-head-sep" aria-hidden="true"></span>
+        <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.7 9.3a3.2 3.2 0 0 0 4.5.1l1.8-1.8a3.2 3.2 0 0 0-4.5-4.5L7.4 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M9.3 6.7a3.2 3.2 0 0 0-4.5-.1L3 8.4a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
         <div class="md-split no-print" role="group" aria-label="AI用Markdown操作">
           <button
             type="button"
@@ -78,18 +103,14 @@ const payload = {
             </svg>
           </a>
         </div>
-        <a id="sheet-full-link" class="sheet-util-btn" href="#" title="ページで開く">
+        <a id="sheet-full-link" class="sheet-open-page-btn" href="#" title="独立ページで開く" aria-label="ページで開く">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9.5 2.5H13.5V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13.5 2.5L7.5 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M12.5 9.5V12.5C12.5 13.05 12.05 13.5 11.5 13.5H3.5C2.95 13.5 2.5 13.05 2.5 12.5V4.5C2.5 3.95 2.95 3.5 3.5 3.5H6.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
           <span>ページで開く</span>
         </a>
-        <button type="button" id="sheet-read-toggle" class="sheet-util-btn" title="確認済・未確認を切り替え">
-          未確認に戻す
-        </button>
-        <button type="button" id="sheet-copy-btn" class="sheet-icon-btn" title="この会議のURLをコピー" aria-label="URLをコピー">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M6.7 9.3a3.2 3.2 0 0 0 4.5.1l1.8-1.8a3.2 3.2 0 0 0-4.5-4.5L7.4 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-            <path d="M9.3 6.7a3.2 3.2 0 0 0-4.5-.1L3 8.4a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-          </svg>
-        </button>
         <span class="sheet-head-sep" aria-hidden="true"></span>
         <button type="button" id="sheet-close" class="sheet-close-btn" title="閉じる (Esc)" aria-label="閉じる">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -220,8 +241,21 @@ const payload = {
       sheetInertEls.clear();
     }
 
+    let sheetLoadingTimer: number | null = null;
+
+    function updateSheetReadToggleUi(isRead: boolean) {
+      const label = isRead ? '未確認に戻す' : '確認済にする';
+      sheetReadToggle.setAttribute('data-read', String(isRead));
+      sheetReadToggle.setAttribute('aria-label', label);
+      sheetReadToggle.title = label;
+      const span = sheetReadToggle.querySelector('[data-read-label]');
+      if (span) span.textContent = label;
+      else sheetReadToggle.textContent = label;
+    }
+
     async function openSheet(meetingId: string) {
       if (!meetingId) return;
+      const wasOpen = sheetBackdrop.getAttribute('data-open') === 'true';
       if (!activeSheetId && document.activeElement instanceof HTMLElement) {
         lastSheetTrigger = document.activeElement;
       }
@@ -236,14 +270,20 @@ const payload = {
       }
       if (sheetMdRaw) sheetMdRaw.href = mdHref;
       sheetFullLink.href = joinBase(`/meetings/${meetingId}/`);
-      sheetReadToggle.textContent = readIds.has(meetingId) ? '未確認に戻す' : '確認済にする';
+      updateSheetReadToggleUi(readIds.has(meetingId));
 
-      sheetBackdrop.inert = false;
-      sheetBackdrop.setAttribute('data-open', 'true');
-      sheetBackdrop.setAttribute('aria-hidden', 'false');
-      lockSheetBackground();
-      sheetBody.scrollTop = 0;
-      window.setTimeout(() => sheetClose.focus({ preventScroll: true }), 20);
+      if (!wasOpen) {
+        sheetBackdrop.inert = false;
+        sheetBackdrop.setAttribute('data-open', 'true');
+        sheetBackdrop.setAttribute('aria-hidden', 'false');
+        lockSheetBackground();
+        window.setTimeout(() => sheetClose.focus({ preventScroll: true }), 20);
+      }
+
+      if (sheetLoadingTimer !== null) {
+        window.clearTimeout(sheetLoadingTimer);
+        sheetLoadingTimer = null;
+      }
 
       const renderDetail = (full: DetailMeeting) => {
         const c = councilById.get(full.councilId) || null;
@@ -252,6 +292,7 @@ const payload = {
           <span class="sheet-path-sep" aria-hidden="true">/</span>
           <strong class="tabular">${escHtml(sessionText(full))}</strong>
         `;
+        sheetBody.removeAttribute('data-loading');
         sheetBody.innerHTML = renderMeetingBodyMarkup({
           meeting: full,
           council: c,
@@ -260,6 +301,7 @@ const payload = {
           joinBase,
           headingTag: 'h2',
         });
+        sheetBody.scrollTop = 0;
       };
 
       const cached = fullMeetingCache.get(meetingId);
@@ -268,12 +310,27 @@ const payload = {
         return;
       }
 
-      sheetPath.innerHTML = `<span class="sheet-path-council">会議詳細</span>`;
-      sheetBody.innerHTML = `<div class="sheet-loading">公式配付資料・詳細を読み込み中…</div>`;
+      if (!wasOpen) {
+        sheetPath.innerHTML = `<span class="sheet-path-council">会議詳細</span>`;
+        sheetBody.innerHTML = '';
+        sheetBody.scrollTop = 0;
+      }
+      sheetLoadingTimer = window.setTimeout(() => {
+        sheetLoadingTimer = null;
+        if (activeSheetId !== meetingId) return;
+        sheetBody.setAttribute('data-loading', 'true');
+        if (!wasOpen && !sheetBody.innerHTML) {
+          sheetBody.innerHTML = `<div class="sheet-loading">詳細を読み込み中…</div>`;
+        }
+      }, 140);
 
       try {
         const res = await fetch(joinBase(`/api/v1/meetings/${encodeURIComponent(meetingId)}.json`));
         if (activeSheetId !== meetingId) return;
+        if (sheetLoadingTimer !== null) {
+          window.clearTimeout(sheetLoadingTimer);
+          sheetLoadingTimer = null;
+        }
         if (res.ok) {
           const json = await res.json();
           if (json.meeting) {
@@ -285,10 +342,16 @@ const payload = {
       } catch {}
 
       if (activeSheetId !== meetingId) return;
+      sheetBody.removeAttribute('data-loading');
       window.location.href = joinBase(`/meetings/${meetingId}/`);
     }
 
     function closeSheet() {
+      if (sheetLoadingTimer !== null) {
+        window.clearTimeout(sheetLoadingTimer);
+        sheetLoadingTimer = null;
+      }
+      sheetBody.removeAttribute('data-loading');
       activeSheetId = null;
       if (document.activeElement instanceof HTMLElement && sheetBackdrop.contains(document.activeElement)) {
         document.activeElement.blur();
@@ -351,11 +414,11 @@ const payload = {
       if (!activeSheetId) return;
       if (readIds.has(activeSheetId)) {
         readIds.delete(activeSheetId);
-        sheetReadToggle.textContent = '確認済にする';
+        updateSheetReadToggleUi(false);
         showHud('未確認に戻しました');
       } else {
         readIds.add(activeSheetId);
-        sheetReadToggle.textContent = '未確認に戻す';
+        updateSheetReadToggleUi(true);
         showHud('確認済にしました');
       }
       saveReadIds();
