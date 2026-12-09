@@ -3665,8 +3665,8 @@ html[data-theme='dark'] .rm-tooltip {
   inset: 0;
   z-index: 70;
   background: rgba(11, 22, 17, 0.56);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;

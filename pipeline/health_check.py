@@ -17,6 +17,7 @@ Issue を自動起票できるように、構造化レポート（JSON + Markdow
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -28,6 +29,7 @@ COLLECT_REPORT_PATH = ROOT / "data" / "raw" / "collect_report.json"
 SUMMARIZE_REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
 UNIVERSE_REPORT_PATH = ROOT / "data" / "raw" / "universe_report.json"
 PUBLIC_DIR = ROOT / "public"
+SRC_DIR = ROOT / "src"
 DIST_DIR = ROOT / "dist"
 OUT_JSON = ROOT / "data" / "health_report.json"
 OUT_MD = ROOT / "data" / "health_report.md"
@@ -57,6 +59,83 @@ def scan_forbidden_text(paths: list[Path], needle: str) -> list[str]:
         if needle in text:
             hits.append(str(p.relative_to(ROOT)))
     return hits
+
+
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+_STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.DOTALL | re.IGNORECASE)
+_CSS_LEAF_BLOCK_RE = re.compile(r"\{([^{}]*)\}")
+_CSS_DECL_PROP_RE = re.compile(r"(?:^|[;\n])\s*([a-zA-Z0-9_-]+)\s*:")
+_VENDOR_PREFIX_RE = re.compile(r"^-(?:webkit|moz|ms|o)-(.+)$")
+_WEBKIT_BACKDROP_RE = re.compile(r"(?<![a-zA-Z0-9_-])-webkit-backdrop-filter\s*:")
+_STD_BACKDROP_RE = re.compile(r"(?<![a-zA-Z0-9_-])backdrop-filter\s*:")
+
+
+def _extract_css_chunks(path: Path) -> list[str]:
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return []
+    if path.suffix == ".css":
+        return [text]
+    if path.suffix == ".astro":
+        return _STYLE_BLOCK_RE.findall(text)
+    return []
+
+
+def scan_css_vendor_prefix_order(paths: list[Path], root: Path = ROOT) -> list[str]:
+    """同一CSSブロック内で標準プロパティの後にベンダー接頭辞版が書かれている逆順宣言を検出する。
+
+    LightningCSS 等のミニファイアは backdrop-filter の後に -webkit-backdrop-filter が続くと
+    標準プロパティを削除してしまい、Chromium/Firefox で描画が欠落する。
+    """
+    violations: list[str] = []
+    for p in paths:
+        if not p.is_file():
+            continue
+        try:
+            rel = str(p.relative_to(root))
+        except ValueError:
+            rel = str(p)
+        for chunk in _extract_css_chunks(p):
+            cleaned = _CSS_COMMENT_RE.sub("", chunk)
+            for block in _CSS_LEAF_BLOCK_RE.findall(cleaned):
+                seen_standard: set[str] = set()
+                for m in _CSS_DECL_PROP_RE.finditer(block):
+                    prop = m.group(1).lower()
+                    if prop.startswith("--"):
+                        continue
+                    vm = _VENDOR_PREFIX_RE.match(prop)
+                    if vm:
+                        std_prop = vm.group(1)
+                        if std_prop in seen_standard:
+                            violations.append(f"{rel} ({std_prop} の後に {prop})")
+                    else:
+                        seen_standard.add(prop)
+    return violations
+
+
+def scan_dist_css_stripped_standard_props(dist_dir: Path, root: Path = ROOT) -> list[str]:
+    """ビルド済み CSS で -webkit-backdrop-filter のみ残り標準 backdrop-filter が欠落したルールを検出する。"""
+    violations: list[str] = []
+    if not dist_dir.exists():
+        return violations
+    for css_path in sorted(dist_dir.rglob("*.css")):
+        if not css_path.is_file():
+            continue
+        try:
+            text = css_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        cleaned = _CSS_COMMENT_RE.sub("", text)
+        for block in _CSS_LEAF_BLOCK_RE.findall(cleaned):
+            if _WEBKIT_BACKDROP_RE.search(block) and not _STD_BACKDROP_RE.search(block):
+                try:
+                    rel = str(css_path.relative_to(root))
+                except ValueError:
+                    rel = str(css_path)
+                violations.append(f"{rel} (-webkit-backdrop-filter のみで標準 backdrop-filter 欠落)")
+                break
+    return violations
 
 
 def main() -> None:
@@ -347,6 +426,18 @@ def main() -> None:
     if arrow_hits:
         errors.append(f"AI配信テキストに禁止記号 '↗' が混入しています: {', '.join(arrow_hits[:5])}")
 
+    # 5b. ソース CSS のベンダー接頭辞順序チェック（標準プロパティの後置を禁止）
+    src_style_files = [
+        p for p in SRC_DIR.rglob("*") if p.is_file() and p.suffix in {".css", ".astro"}
+    ]
+    css_order_violations = scan_css_vendor_prefix_order(src_style_files)
+    if css_order_violations:
+        errors.append(
+            "CSS のベンダー接頭辞が標準プロパティより後に書かれています（ミニファイで標準側が削られる恐れ）: "
+            + ", ".join(css_order_violations[:5])
+        )
+    checks["cssVendorPrefixOrderViolations"] = len(css_order_violations)
+
     if check_dist and DIST_DIR.exists():
         dist_files = [p for p in DIST_DIR.rglob("*") if p.is_file() and p.suffix in {".html", ".txt", ".md", ".json", ".js", ".css"}]
         dist_arrows = scan_forbidden_text(dist_files, "↗")
@@ -355,6 +446,12 @@ def main() -> None:
             errors.append(f"dist/ 内に禁止記号 '↗' があります: {', '.join(dist_arrows[:5])}")
         if dist_console:
             errors.append(f"dist/ 内に禁止語 'コンソール' があります: {', '.join(dist_console[:5])}")
+        dist_css_stripped = scan_dist_css_stripped_standard_props(DIST_DIR)
+        if dist_css_stripped:
+            errors.append(
+                f"dist/ のビルド済み CSS から標準 backdrop-filter が欠落しています: {', '.join(dist_css_stripped[:5])}"
+            )
+        checks["distCssStrippedStandardProps"] = len(dist_css_stripped)
         if (DIST_DIR / "design-system").exists():
             errors.append("dist/design-system/ が生成されています（公開サイトから除外対象）")
         if not (DIST_DIR / "timeline" / "index.html").exists():
