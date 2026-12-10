@@ -1,9 +1,57 @@
 {
-  "collectedAt": "2026-12-10T03:00:46+09:00",
+  "collectedAt": "2026-12-11T02:40:08+09:00",
   "source": "cabinet-cao-cas-digital-mof",
-  "count": 133,
-  "span": "2019-04-18..2026-12-08",
+  "count": 134,
+  "span": "2019-04-18..2026-12-10",
   "meetings": [
+    {
+      "id": "csti-plenary-87",
+      "councilId": "csti-plenary",
+      "councilName": "内閣府 CSTI 本会議",
+      "councilFullName": "内閣府 総合科学技術・イノベーション会議（本会議）",
+      "councilCategory": "内閣府・科学技術",
+      "sessionNumber": 87,
+      "heading": "第87回総合科学技術・イノベーション会議（2026-12-10）",
+      "date": "2026-12-10",
+      "agenda": [
+        "(1)ムーンショット型研究開発制度の進捗状況等の評価について",
+        "(2)福島国際研究教育機構の令和7年度研究開発等業務の実績評価に対する総合科学技術・イノベーション会議の意見について(諮問・答申)"
+      ],
+      "documents": [
+        {
+          "title": "ムーンショット型研究開発制度の進捗状況等の評価について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-087/siryo1-1.pdf",
+          "size": "392KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標8)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-087/siryo1-2.pdf",
+          "size": "275KB"
+        },
+        {
+          "title": "ムーンショット型研究開発制度5年目評価について(案)(目標9)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-087/siryo1-3.pdf",
+          "size": "272KB"
+        },
+        {
+          "title": "福島国際研究教育機構(F-REI)の令和7年度研究開発等業務の実績評価に対する総合科学技術・イノベーション会議の意見について",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-087/siryo2-1.pdf",
+          "size": "344KB"
+        },
+        {
+          "title": "諮問第 57 号「福島国際研究教育機構の令和7年度業務実績に関する主務大臣評価(案)について(諮問)」に対する答申(案)",
+          "url": "https://www8.cao.go.jp/cstp/siryo/haihu-087/siryo2-2.pdf",
+          "size": "134KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www8.cao.go.jp/cstp/giji.html",
+      "sourceArchive": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://www8.cao.go.jp/cstp/siryo/haihu-087/haihu-087.html",
+      "minutesUrl": "https://www8.cao.go.jp/cstp/giji/giji-si087.pdf",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
+    },
     {
       "id": "nippon-seicho-11",
       "councilId": "nippon-seicho",
