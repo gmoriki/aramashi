@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-11T02:41:08+09:00",
+  "collectedAt": "2026-12-12T02:42:13+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -18,9 +18,9 @@
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 11,
-      "resultFeedCount": 14,
-      "newMatched": 1,
+      "openFeedCount": 17,
+      "resultFeedCount": 12,
+      "newMatched": 0,
       "prunedByFilter": 0,
       "errors": []
     },
@@ -37,7 +37,7 @@
       "deadlineAt": null,
       "publishedAt": "2026-12-09T15:00:Z",
       "firstSeenAt": "2026-12-11T02:41:05+09:00",
-      "lastSeenAt": "2026-12-11T02:41:05+09:00",
+      "lastSeenAt": "2026-12-12T02:42:09+09:00",
       "matchedKeywords": [
         "修学支援"
       ],

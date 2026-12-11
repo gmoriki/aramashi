@@ -1,0 +1,82 @@
+{
+  "headline": "大学経営のあり方研究会、中間とりまとめ案を審議",
+  "summary": [
+    "文科省・経産省共同の第5回研究会が開催され、「世界で競い成長する大学経営のあり方に関する研究会 中間とりまとめ(案)」と自由討議が議題とされました。",
+    "植草委員、牧委員、松本委員、河原委員から提出資料が示されており、大学経営のあり方に関する検討内容が今後の法人・経営企画やIR等の実務に関わる見込みです。",
+    "配付資料の本文や議事内容の抜粋は未取得のため、中間とりまとめ案の具体的内容や委員意見の詳細は、公式の議事要旨・議事録や公表資料で確認する必要があります。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "法人・経営",
+    "IR・評価"
+  ],
+  "themes": [
+    "university-finance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": []
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "中間とりまとめ案の正式公表および議事要旨・議事録を確認し経営方針への影響を把握する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "委員提出資料や議事録を確認し、大学経営に関する今後の指標や論点の動向を整理する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "議事次第",
+      "url": "https://www.mext.go.jp/content/20260325-mxt_sanchi01-000048519_00.pdf",
+      "note": "第5回の議題構成と配付資料の全体像を確認できる"
+    },
+    {
+      "title": "資料3 植草委員提出資料",
+      "url": "https://www.mext.go.jp/content/20260325-mxt_sanchi01-000048519_03.pdf",
+      "note": "中間とりまとめ案に向けた植草委員の論点・提案を確認できる"
+    },
+    {
+      "title": "資料4 牧委員提出資料",
+      "url": "https://www.mext.go.jp/content/20260325-mxt_sanchi01-000048519_04.pdf",
+      "note": "中間とりまとめ案に向けた牧委員の論点・提案を確認できる"
+    },
+    {
+      "title": "資料5 松本委員提出資料",
+      "url": "https://www.mext.go.jp/content/20260325-mxt_sanchi01-000048519_05.pdf",
+      "note": "中間とりまとめ案に向けた松本委員の論点・提案を確認できる"
+    },
+    {
+      "title": "資料6 河原委員提出資料",
+      "url": "https://www.mext.go.jp/content/20260325-mxt_sanchi01-000048519_06.pdf",
+      "note": "中間とりまとめ案に向けた河原委員の論点・提案を確認できる"
+    },
+    {
+      "title": "議事要旨",
+      "url": "https://www.mext.go.jp/content/20260424-mxt_sanchi01-000048519_01.pdf",
+      "note": "第5回研究会での主な議論の要点を短時間で確認できる"
+    },
+    {
+      "title": "議事録",
+      "url": "https://www.mext.go.jp/content/20260424-mxt_sanchi01-000048519_02.pdf",
+      "note": "中間とりまとめ案や自由討議における委員発言の詳細を確認できる"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "daigaku-keiei-kenkyukai-5",
+  "contentHash": "33997a2df2ab",
+  "enrichedAt": "2026-12-12T02:51:40+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
