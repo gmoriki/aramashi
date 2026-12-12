@@ -14,16 +14,36 @@ export interface ReferenceLink {
   note?: string;
 }
 
+export interface DiffEvidenceSide {
+  title?: string;
+  url: string;
+  pdfPage?: number;
+}
+
+export interface DiffEvidence {
+  pointIndex: number;
+  previous?: DiffEvidenceSide;
+  current?: DiffEvidenceSide;
+}
+
 export interface MeetingDiff {
   hasDiff: boolean;
   previousRef: string;
+  previousMeetingId?: string;
   points: string[];
+  evidence?: DiffEvidence[];
 }
 
 export interface ActionItem {
   dept: string;
   action: string;
   deadline: string;
+}
+
+export interface MeetingUpdate {
+  kind: 'minutes' | 'materials' | 'summary';
+  detectedAt: string;
+  revision: string;
 }
 
 export interface Meeting {
@@ -38,9 +58,11 @@ export interface Meeting {
   heading: string;
   headline: string;
   hasDetailedSummary: boolean;
+  summaryStale?: boolean;
   enrichedAt?: string | null;
   minutesDetectedAt?: string | null;
   minutesPublishedAt?: string | null;
+  latestUpdate?: MeetingUpdate | null;
   summary: string[];
   phase: string;
   departments: string[];

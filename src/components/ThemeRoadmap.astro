@@ -82,6 +82,7 @@ const packedRecentMeetings = meetings
       firstDiff ? [m.diffFromPrevious.previousRef || '', firstDiff] : 0,
       (m.documents || []).length,
       firstSummary || 0,
+      m.latestUpdate ? [m.latestUpdate.kind, m.latestUpdate.detectedAt, m.latestUpdate.revision] : 0,
     ];
   });
 
@@ -145,6 +146,7 @@ const clientPayload = {
     type RoadmapRowInput,
     type RoadmapWindow,
   } from '../lib/roadmap';
+  import { buildEffectiveReadSet, loadReadState } from '../lib/meetingReadState';
 
   const dataEl = document.getElementById('theme-roadmap-data');
   const container = document.getElementById('theme-roadmap-container');
@@ -183,6 +185,9 @@ const clientPayload = {
           : { hasDiff: false, previousRef: '', points: [] },
         docCount: r[12] || 0,
         summary: r[13] ? [r[13]] : [],
+        latestUpdate: Array.isArray(r[14])
+          ? { kind: r[14][0], detectedAt: r[14][1], revision: r[14][2] }
+          : null,
       };
     });
     const meetingMap = new Map<string, any>(meetings.map((m: any) => [m.id, m]));
@@ -239,10 +244,11 @@ const clientPayload = {
       });
     }
 
-    let readIds = loadReadIds();
+    const getEffectiveReadIds = () => buildEffectiveReadSet(meetings, loadReadState());
+    let readIds = getEffectiveReadIds();
 
     function syncReadStatesInDom() {
-      readIds = loadReadIds();
+      readIds = getEffectiveReadIds();
       container!.querySelectorAll('[data-meeting-id]').forEach((el) => {
         const mid = el.getAttribute('data-meeting-id') || '';
         el.setAttribute('data-read', String(Boolean(mid && readIds.has(mid))));
@@ -299,7 +305,7 @@ const clientPayload = {
       const periodMeetings = filterMeetingsByWindow(meetings, currentWindow, todayIso);
       const isMob = mobileMq.matches;
 
-      readIds = loadReadIds();
+      readIds = getEffectiveReadIds();
       if (!filteredRows.length) {
         container!.innerHTML = '<div class="empty-state">この期間の開催記録はありません。</div>';
       } else if (isMob) {

@@ -191,6 +191,24 @@ async function runSuite(label, envOverrides, expectedMode) {
     const act = JSON.parse(actRes.result.content[0].text);
     assert.ok(act.totalMatched >= 1);
     assert.ok(act.actions.every((a) => a.dept === 'IR・評価'));
+    assert.ok(act.actions.every((a) => typeof a.summaryStale === 'boolean'));
+
+    // 5b. search_meetings with search-extra (document title) & updatedSince
+    const extraRes = await client.request('tools/call', {
+      name: 'search_meetings',
+      arguments: { query: '定員割れ', limit: 5 },
+    });
+    const extraSearch = JSON.parse(extraRes.result.content[0].text);
+    assert.ok(extraSearch.totalMatched >= 1, 'Document title keyword 定員割れ should match via search-extra');
+    assert.ok(extraSearch.meetings.some((m) => typeof m.matchedIn === 'string' && m.matchedIn.includes('資料')));
+
+    const updRes = await client.request('tools/call', {
+      name: 'search_meetings',
+      arguments: { updatedSince: '2026-12-09', limit: 20 },
+    });
+    const updSearch = JSON.parse(updRes.result.content[0].text);
+    assert.ok(updSearch.totalMatched >= 1, 'updatedSince should match recent updates');
+    assert.ok(updSearch.meetings.every((m) => typeof m.summaryStale === 'boolean'));
 
     // 6. compare_sessions (default, toMeetingId only -> adjacent previous, reversed rejected)
     const cmpRes = await client.request('tools/call', {

@@ -147,6 +147,8 @@ export class AramashiStore extends AramashiEngine {
               themes: m.themes || [],
               officialUrl,
               isAiSummary: true,
+              summaryStale: Boolean(m.summaryStale),
+              enrichedAt: m.enrichedAt ?? null,
             });
           }
         }
@@ -185,6 +187,19 @@ export class AramashiStore extends AramashiEngine {
           }
         }
         const p = path.join(publicApiDir, 'meetings', `${cleanId}.json`);
+        if (!(await exists(p))) return null;
+        return readLocalJson(p);
+      },
+
+      async loadSearchExtra() {
+        if (apiBase) {
+          try {
+            return await fetchJson('search-extra.json');
+          } catch {
+            return null;
+          }
+        }
+        const p = path.join(publicApiDir, 'search-extra.json');
         if (!(await exists(p))) return null;
         return readLocalJson(p);
       },

@@ -142,12 +142,12 @@ const payload = {
 <script>
   import { mountVisualsGallery, type VisualsDockState, type VisualsGalleryApi, type VisualsPayload } from '../lib/visualsGallery';
   import { renderMeetingBodyMarkup, type DetailMeeting } from '../lib/meetingDetail';
+  import { isMeetingRead, loadReadState, markMeetingRead, saveReadState, unmarkMeetingRead } from '../lib/meetingReadState';
 
   const rawEl = document.getElementById('visuals-page-data');
   const visualsRoot = document.getElementById('visuals-root');
   if (rawEl && visualsRoot) {
     const DATA = JSON.parse(rawEl.textContent || '{}');
-    const READ_KEY = 'aramashi:reads:v1';
     const councilById = new Map<string, any>((DATA.councils || []).map((c: any) => [c.id, c]));
     const themeBySlug = new Map<string, any>((DATA.themes || []).map((t: any) => [t.slug, t]));
     const fullMeetingCache = new Map<string, DetailMeeting>();
@@ -175,16 +175,7 @@ const payload = {
       return `第${m.sessionNumber}回`;
     };
 
-    let readIds = new Set<string>();
-    try {
-      const s = localStorage.getItem(READ_KEY);
-      if (s) readIds = new Set(JSON.parse(s));
-    } catch {}
-    const saveReadIds = () => {
-      try {
-        localStorage.setItem(READ_KEY, JSON.stringify(Array.from(readIds)));
-      } catch {}
-    };
+    const readState = loadReadState();
 
     // Sheet DOM wiring
     const sheetBackdrop = document.getElementById('sheet-backdrop')!;
@@ -260,8 +251,12 @@ const payload = {
         lastSheetTrigger = document.activeElement;
       }
       activeSheetId = meetingId;
-      readIds.add(meetingId);
-      saveReadIds();
+      const preCached = fullMeetingCache.get(meetingId);
+      if (preCached) {
+        markMeetingRead(preCached as any, readState);
+      } else {
+        readState.ids.add(meetingId);
+      }
 
       const mdHref = joinBase(`/md/meetings/${meetingId}.md`);
       if (sheetMdCopy) {
@@ -270,7 +265,7 @@ const payload = {
       }
       if (sheetMdRaw) sheetMdRaw.href = mdHref;
       sheetFullLink.href = joinBase(`/meetings/${meetingId}/`);
-      updateSheetReadToggleUi(readIds.has(meetingId));
+      updateSheetReadToggleUi(true);
 
       if (!wasOpen) {
         sheetBackdrop.inert = false;
@@ -335,6 +330,9 @@ const payload = {
           const json = await res.json();
           if (json.meeting) {
             fullMeetingCache.set(meetingId, json.meeting);
+            if (readState.ids.has(meetingId)) {
+              markMeetingRead(json.meeting, readState);
+            }
             renderDetail(json.meeting);
             return;
           }
@@ -412,16 +410,22 @@ const payload = {
 
     sheetReadToggle.addEventListener('click', () => {
       if (!activeSheetId) return;
-      if (readIds.has(activeSheetId)) {
-        readIds.delete(activeSheetId);
+      const cached = fullMeetingCache.get(activeSheetId) as any;
+      const target = cached || { id: activeSheetId };
+      if (isMeetingRead(target, readState)) {
+        unmarkMeetingRead(activeSheetId, readState);
         updateSheetReadToggleUi(false);
         showHud('未確認に戻しました');
       } else {
-        readIds.add(activeSheetId);
+        if (cached) {
+          markMeetingRead(cached, readState);
+        } else {
+          readState.ids.add(activeSheetId);
+          saveReadState(readState);
+        }
         updateSheetReadToggleUi(true);
         showHud('確認済にしました');
       }
-      saveReadIds();
     });
 
     sheetClose.addEventListener('click', closeSheet);

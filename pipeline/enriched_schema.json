@@ -56,9 +56,40 @@
       "properties": {
         "hasDiff": { "type": "boolean" },
         "previousRef": { "type": "string" },
+        "previousMeetingId": { "type": "string" },
         "points": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pointIndex": { "type": "integer", "minimum": 0 },
+              "previous": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "url": { "type": "string" },
+                  "pdfPage": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string" }
+                },
+                "required": ["url"]
+              },
+              "current": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "url": { "type": "string" },
+                  "pdfPage": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string" }
+                },
+                "required": ["url"]
+              }
+            },
+            "required": ["pointIndex"]
+          }
         }
       },
       "required": ["hasDiff", "previousRef", "points"]

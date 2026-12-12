@@ -70,6 +70,7 @@ function packDetail(m: Meeting) {
     headline: m.headline,
     themes: m.themes || [],
     summary: (m.summary || []).slice(0, 4),
+    summaryStale: Boolean(m.summaryStale),
     diff: m.diffFromPrevious?.hasDiff ? (m.diffFromPrevious.points || []).slice(0, 2) : [],
     agenda: !m.hasDetailedSummary ? (m.agenda || []).slice(0, 3) : [],
     docs,
@@ -1375,6 +1376,17 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
       font-size: 15px;
       line-height: 1.65;
       color: var(--m-ink-soft);
+    }
+
+    .mob-sheet-stale {
+      margin: 0;
+      padding: 9px 11px;
+      border-left: 3px solid var(--m-amber, #c97a2b);
+      background: rgba(201, 122, 43, 0.12);
+      border-radius: 0 6px 6px 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--m-ink);
     }
 
     .mob-sheet-ul {

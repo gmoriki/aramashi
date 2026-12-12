@@ -14,6 +14,7 @@ data/enriched/<meeting_id>.json へ保存する。
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -120,9 +122,37 @@ def build_prompt(meeting: dict, prev_meeting: dict | None, sources: dict) -> str
     phase_list = ", ".join(sources["phases"])
     dept_list = ", ".join(sources["departments"])
 
+    pipeline_dir = str(Path(__file__).resolve().parent)
+    if pipeline_dir not in sys.path:
+        sys.path.insert(0, pipeline_dir)
+    import collect  # noqa: PLC0415
+
+    def get_pdf_sha_map(m_obj: dict | None) -> dict[str, str]:
+        out: dict[str, str] = {}
+        if not isinstance(m_obj, dict):
+            return out
+        std = m_obj.get("sourceTextDigest") if isinstance(m_obj.get("sourceTextDigest"), dict) else {}
+        for dd in std.get("extractedDocuments") or []:
+            if isinstance(dd, dict) and (dd.get("url") or "").strip() and (dd.get("pdfSha256") or "").strip():
+                out[dd["url"].strip()] = dd["pdfSha256"].strip()
+        http_pdfs = (m_obj.get("httpMeta") or {}).get("pdfs") if isinstance(m_obj.get("httpMeta"), dict) else None
+        if isinstance(http_pdfs, dict):
+            for u, meta in http_pdfs.items():
+                if isinstance(meta, dict) and (meta.get("sha256") or "").strip() and u not in out:
+                    out[u] = meta["sha256"].strip()
+        return out
+
+    curr_pdf_shas = get_pdf_sha_map(meeting)
+    curr_allowed_urls = {(d.get("url") or "").strip() for d in meeting.get("documents", []) if (d.get("url") or "").strip()}
+    curr_extracted = [
+        d
+        for d in meeting.get("extractedDocuments", [])
+        if (d.get("url") or "").strip() in curr_allowed_urls
+    ]
     docs_block = "\n\n".join(
-        f"### {d['title']}\n{d['excerpt'][:3500]}"
-        for d in meeting.get("extractedDocuments", [])[:5]
+        f"### {d['title']} ({d.get('url', '')})\n"
+        f"{collect.format_excerpt_with_page_markers(d.get('excerpt', ''), 3500, explicit_pages=d.get('pages') or collect.load_pdf_pages(d.get('url', ''), expected_sha256=curr_pdf_shas.get((d.get('url') or '').strip(), '')))}"
+        for d in curr_extracted[:5]
     )
     if not docs_block:
         docs_block = "（PDF本文なし。資料タイトル一覧を参照）\n" + "\n".join(
@@ -132,12 +162,21 @@ def build_prompt(meeting: dict, prev_meeting: dict | None, sources: dict) -> str
     prev_block = "なし（直近収録の最初の回、または比較対象なし）"
     prev_has_body = False
     if prev_meeting:
-        prev_docs = "\n".join(f"- {d['title']}" for d in prev_meeting.get("documents", [])[:8])
+        prev_pdf_shas = get_pdf_sha_map(prev_meeting)
+        prev_allowed_urls = {
+            (d.get("url") or "").strip() for d in prev_meeting.get("documents", []) if (d.get("url") or "").strip()
+        }
+        prev_docs = "\n".join(f"- {d['title']} ({d.get('url', '')})" for d in prev_meeting.get("documents", [])[:8])
         prev_agenda = " / ".join(prev_meeting.get("agenda", []))
+        prev_extracted_list = [
+            d
+            for d in prev_meeting.get("extractedDocuments", [])
+            if d.get("excerpt") and (d.get("url") or "").strip() in prev_allowed_urls
+        ]
         prev_extracted = "\n\n".join(
-            f"#### {d['title']}\n{d['excerpt'][:1500]}"
-            for d in prev_meeting.get("extractedDocuments", [])[:3]
-            if d.get("excerpt")
+            f"#### {d['title']} ({d.get('url', '')})\n"
+            f"{collect.format_excerpt_with_page_markers(d.get('excerpt', ''), 1500, explicit_pages=d.get('pages') or collect.load_pdf_pages(d.get('url', ''), expected_sha256=prev_pdf_shas.get((d.get('url') or '').strip(), '')))}"
+            for d in prev_extracted_list[:3]
         )
         prev_minutes = (prev_meeting.get("minutesExcerpt") or "")[:2000]
         prev_has_body = bool(prev_extracted or prev_minutes)
@@ -216,6 +255,13 @@ def build_prompt(meeting: dict, prev_meeting: dict | None, sources: dict) -> str
     "previousRef": "前回（第◯回・YYYY-MM-DD）との比較対象名、比較不可なら空文字",
     "points": [
       "前回から前進・具体化・変更された点（1〜3件、具体的に）"
+    ],
+    "evidence": [
+      {{
+        "pointIndex": 0,
+        "previous": {{ "title": "前回資料名", "url": "提示された前回資料URLのみ", "pdfPage": 8, "quote": "そのページに実在する10〜25文字の抜粋" }},
+        "current": {{ "title": "今回資料名", "url": "提示された今回資料URLのみ", "pdfPage": 12, "quote": "そのページに実在する10〜25文字の抜粋" }}
+      }}
     ]
   }},
   "targetInstitutions": ["該当する学校種（国立大学/公立大学/私立大学/短期大学/高等専門学校）"],
@@ -360,6 +406,125 @@ def parse_cli_args(argv: list[str]) -> dict:
     return opts
 
 
+def _normalize_match_text(text: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(text or ""))).lower()
+
+
+def sanitize_diff_evidence(enriched: dict, meeting: dict, prev_meeting: dict | None) -> dict:
+    """
+    diffFromPrevious の previousMeetingId を確定し、evidence の URL・pdfPage を
+    収集済み資料および抽出ページ本文と機械照合して、検証済みの根拠だけを残す。
+    """
+    diff = enriched.get("diffFromPrevious")
+    if not isinstance(diff, dict):
+        return enriched
+
+    if prev_meeting and prev_meeting.get("id"):
+        diff["previousMeetingId"] = prev_meeting["id"]
+
+    raw_evidence = diff.get("evidence")
+    points = diff.get("points") or []
+    if not isinstance(raw_evidence, list) or not points:
+        diff.pop("evidence", None)
+        return enriched
+
+    pipeline_dir = str(Path(__file__).resolve().parent)
+    if pipeline_dir not in sys.path:
+        sys.path.insert(0, pipeline_dir)
+    import collect  # noqa: PLC0415
+
+    def build_doc_lookup(
+        m_obj: dict | None,
+    ) -> tuple[dict[str, str], dict[str, dict[int, str]], dict[str, str]]:
+        url_to_title: dict[str, str] = {}
+        url_to_pages: dict[str, dict[int, str]] = {}
+        url_to_digest: dict[str, str] = {}
+        if not isinstance(m_obj, dict):
+            return url_to_title, url_to_pages, url_to_digest
+        for d in m_obj.get("documents") or []:
+            u = (d.get("url") or "").strip()
+            if u:
+                url_to_title[u] = (d.get("title") or "").strip()
+        digest_info = m_obj.get("sourceTextDigest") if isinstance(m_obj.get("sourceTextDigest"), dict) else {}
+        for dd in digest_info.get("extractedDocuments") or []:
+            if not isinstance(dd, dict):
+                continue
+            u = (dd.get("url") or "").strip()
+            dg = (dd.get("pdfSha256") or "").strip()
+            if u and dg:
+                url_to_digest[u] = dg
+        http_pdfs = (m_obj.get("httpMeta") or {}).get("pdfs") if isinstance(m_obj.get("httpMeta"), dict) else None
+        if isinstance(http_pdfs, dict):
+            for u, meta in http_pdfs.items():
+                if isinstance(meta, dict) and (meta.get("sha256") or "").strip() and u not in url_to_digest:
+                    url_to_digest[u] = meta["sha256"].strip()
+        for ed in m_obj.get("extractedDocuments") or []:
+            u = (ed.get("url") or "").strip()
+            # 現行 documents 一覧に存在しない旧キャッシュ URL は根拠許可リストへ入れない
+            if not u or u not in url_to_title:
+                continue
+            pdf_sha = url_to_digest.get(u, "")
+            explicit = ed.get("pages") or collect.load_pdf_pages(u, expected_sha256=pdf_sha)
+            pages = collect.parse_paginated_pdf_text(ed.get("excerpt") or "", explicit_pages=explicit)
+            if pages:
+                url_to_pages[u] = pages
+        return url_to_title, url_to_pages, url_to_digest
+
+    prev_titles, prev_pages, prev_digests = build_doc_lookup(prev_meeting)
+    curr_titles, curr_pages, curr_digests = build_doc_lookup(meeting)
+
+    def sanitize_side(
+        side: object,
+        url_to_title: dict[str, str],
+        url_to_pages: dict[str, dict[int, str]],
+        url_to_digest: dict[str, str],
+    ) -> dict | None:
+        if not isinstance(side, dict):
+            return None
+        url = str(side.get("url") or "").strip()
+        if not url or url not in url_to_title:
+            return None
+        out: dict = {
+            "title": url_to_title[url] or str(side.get("title") or "").strip(),
+            "url": url,
+        }
+        raw_page = side.get("pdfPage")
+        quote = str(side.get("quote") or "").strip()
+        if isinstance(raw_page, int) and raw_page >= 1 and quote and url in url_to_digest:
+            page_body = (url_to_pages.get(url) or {}).get(raw_page, "")
+            norm_quote = _normalize_match_text(quote)
+            if len(norm_quote) >= 6 and norm_quote in _normalize_match_text(page_body):
+                out["pdfPage"] = raw_page
+                out["docDigest"] = url_to_digest[url]
+        return out
+
+    cleaned_evidence: list[dict] = []
+    seen_idx: set[int] = set()
+    for item in raw_evidence:
+        if not isinstance(item, dict):
+            continue
+        pidx = item.get("pointIndex")
+        if not isinstance(pidx, int) or pidx < 0 or pidx >= len(points) or pidx in seen_idx:
+            continue
+        prev_side = sanitize_side(item.get("previous"), prev_titles, prev_pages, prev_digests)
+        curr_side = sanitize_side(item.get("current"), curr_titles, curr_pages, curr_digests)
+        if not prev_side and not curr_side:
+            continue
+        rec: dict = {"pointIndex": pidx}
+        if prev_side:
+            rec["previous"] = prev_side
+        if curr_side:
+            rec["current"] = curr_side
+        cleaned_evidence.append(rec)
+        seen_idx.add(pidx)
+
+    if cleaned_evidence:
+        diff["evidence"] = cleaned_evidence
+    else:
+        diff.pop("evidence", None)
+    return enriched
+
+
 def build_prev_map(meetings: list[dict]) -> dict[str, dict | None]:
     """会議体ごとに開催日→期→回次→IDの昇順で前回参照を作る（期をまたぐ日付逆行を防ぐ）。"""
     by_council: dict[str, list[dict]] = {}
@@ -489,37 +654,108 @@ def hydrate_meeting_excerpts(
     else:
         target_pdf_docs = key_docs
 
-    existing_docs_by_url = {
-        d.get("url", ""): d
-        for d in (hydrated.get("extractedDocuments") or [])
-        if isinstance(d, dict) and d.get("url") and (d.get("excerpt") or "").strip()
-    }
+    expected_sha_by_url: dict[str, str] = {}
+    expected_ex_by_url: dict[str, str] = {}
+    digest_ex_by_url: dict[str, str] = {}
+    for dd in digest.get("extractedDocuments") or []:
+        if not isinstance(dd, dict):
+            continue
+        u = (dd.get("url") or "").strip()
+        if not u:
+            continue
+        ex_h = (dd.get("excerptHash") or "").strip()
+        digest_ex_by_url[u] = ex_h
+        if (dd.get("pdfSha256") or "").strip():
+            expected_sha_by_url[u] = dd["pdfSha256"].strip()
+        if ex_h:
+            expected_ex_by_url[u] = ex_h
+
+    has_explicit_digest_docs = bool(digest_ex_by_url) or (digest.get("hasExtractedDocuments") is False)
+    existing_docs_by_url: dict[str, dict] = {}
+    stale_existing_dropped = False
+    for d in hydrated.get("extractedDocuments") or []:
+        if not (isinstance(d, dict) and d.get("url") and (d.get("excerpt") or "").strip()):
+            continue
+        u = d["url"]
+        if has_explicit_digest_docs and u not in digest_ex_by_url:
+            stale_existing_dropped = True
+            continue
+        if u in digest_ex_by_url:
+            exp_ex = digest_ex_by_url[u]
+            if not exp_ex:
+                stale_existing_dropped = True
+                continue
+            if re.fullmatch(r"[0-9a-f]{16}", exp_ex):
+                actual_ex = hashlib.sha256((d.get("excerpt") or "").encode("utf-8")).hexdigest()[:16]
+                if actual_ex != exp_ex:
+                    stale_existing_dropped = True
+                    continue
+        existing_docs_by_url[u] = d
+    if stale_existing_dropped:
+        hydrated["extractedDocuments"] = list(existing_docs_by_url.values())
     missing_pdf_docs = [doc for doc in target_pdf_docs if doc.get("url") not in existing_docs_by_url]
 
     # 1. PDF本文が未保持のURLごとにオンデマンド取得（部分キャッシュ時は欠損URLのみ再取得）
     if missing_pdf_docs:
         pdf_http_meta = dict((hydrated.get("httpMeta") or {}).get("pdfs") or {})
+        for u, meta in pdf_http_meta.items():
+            if isinstance(meta, dict) and (meta.get("sha256") or "").strip() and u not in expected_sha_by_url:
+                expected_sha_by_url[u] = meta["sha256"].strip()
         fetched_by_url = dict(existing_docs_by_url)
         for doc in missing_pdf_docs:
-            txt, new_meta = collect.extract_pdf_text(
-                doc["url"],
-                max_chars=5000,
-                pdf_meta=pdf_http_meta.get(doc["url"]),
-                force_recheck=False,
+            doc_u = (doc.get("url") or "").strip()
+            exp_sha = expected_sha_by_url.get(doc_u, "")
+            exp_ex = expected_ex_by_url.get(doc_u, "")
+            call_kwargs = {
+                "max_chars": 5000,
+                "pdf_meta": pdf_http_meta.get(doc["url"]) if exp_ex else None,
+                "force_recheck": True,
+            }
+            if exp_sha or exp_ex:
+                try:
+                    txt, new_meta = collect.extract_pdf_text(
+                        doc["url"],
+                        expected_sha256=exp_sha,
+                        expected_excerpt_hash=exp_ex,
+                        **call_kwargs,
+                    )
+                except TypeError:
+                    txt, new_meta = collect.extract_pdf_text(doc["url"], **call_kwargs)
+            else:
+                txt, new_meta = collect.extract_pdf_text(doc["url"], **call_kwargs)
+            doc_failed = isinstance(new_meta, dict) and bool(new_meta.get("_fetchFailed") or new_meta.get("_shaMismatch"))
+            got_sha = (new_meta.get("sha256") or "").strip() if isinstance(new_meta, dict) else ""
+            # 実運用の SHA-256（16文字以上）が双方にあり不一致の場合は、再収集まで要約を保留する
+            sha_mismatch = bool(len(exp_sha) >= 16 and len(got_sha) >= 16 and got_sha != exp_sha)
+            ex_mismatch = bool(
+                txt
+                and exp_ex
+                and re.fullmatch(r"[0-9a-f]{16}", exp_ex)
+                and hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16] != exp_ex
             )
-            if isinstance(new_meta, dict) and new_meta.get("_fetchFailed"):
+            if doc_failed or sha_mismatch or ex_mismatch:
                 had_fetch_error = True
-            if txt:
+            elif txt:
                 fetched_by_url[doc["url"]] = {"title": doc["title"], "url": doc["url"], "excerpt": txt}
                 changed = True
         ordered_docs = [fetched_by_url[doc["url"]] for doc in target_pdf_docs if doc["url"] in fetched_by_url]
         for url, doc_rec in fetched_by_url.items():
             if not any(d["url"] == url for d in ordered_docs):
                 ordered_docs.append(doc_rec)
-        if ordered_docs:
+        if ordered_docs or stale_existing_dropped:
             hydrated["extractedDocuments"] = ordered_docs
 
     # 2. 議事録抜粋が未保持かつ議事録URLがある場合にオンデマンド無条件取得
+    exp_min_hash = (digest.get("minutesExcerptHash") or "").strip()
+    if (hydrated.get("minutesExcerpt") or "").strip() and (
+        digest.get("hasMinutesExcerpt") is False
+        or (
+            exp_min_hash
+            and re.fullmatch(r"[0-9a-f]{16}", exp_min_hash)
+            and hashlib.sha256((hydrated.get("minutesExcerpt") or "").encode("utf-8")).hexdigest()[:16] != exp_min_hash
+        )
+    ):
+        hydrated["minutesExcerpt"] = ""
     need_minutes = bool(
         not (hydrated.get("minutesExcerpt") or "").strip()
         and hydrated.get("minutesUrl")
@@ -531,8 +767,15 @@ def hydrate_meeting_excerpts(
             if m_html is not None:
                 m_txt = collect.extract_section_text(m_html)[:12000]
                 if m_txt.strip():
-                    hydrated["minutesExcerpt"] = m_txt
-                    changed = True
+                    if (
+                        exp_min_hash
+                        and re.fullmatch(r"[0-9a-f]{16}", exp_min_hash)
+                        and hashlib.sha256(m_txt.encode("utf-8")).hexdigest()[:16] != exp_min_hash
+                    ):
+                        had_fetch_error = True
+                    else:
+                        hydrated["minutesExcerpt"] = m_txt
+                        changed = True
         except Exception as exc:
             print(f"  [warn] on-demand minutes fetch failed ({mid}): {exc}", file=sys.stderr)
             had_fetch_error = True
@@ -730,6 +973,7 @@ def main() -> None:
             report["failed"].append({"id": m["id"], "reason": f"validation: {msg}"})
             continue
 
+        sanitize_diff_evidence(enriched, hydrated_m, prev_m)
         enriched["id"] = m["id"]
         enriched["contentHash"] = m["contentHash"]
         enriched["enrichedAt"] = datetime.now(JST).isoformat(timespec="seconds")

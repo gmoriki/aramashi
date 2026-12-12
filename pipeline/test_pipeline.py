@@ -1398,6 +1398,309 @@ class CssHealthCheckTests(unittest.TestCase):
             self.assertEqual(len(hits), 1)
             self.assertIn("bad.css", hits[0])
 
+    def test_paginated_pdf_roundtrip_and_diff_evidence_sanitization(self) -> None:
+        # 先頭が画像のみの空ページでも物理ページ番号（p.2, p.3）が1ページずれないこと
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(collect, "PDF_CACHE_DIR", Path(tmp)):
+                saved_pages = collect.save_pdf_pages_from_raw(
+                    "https://www.mext.go.jp/img_cover.pdf",
+                    ["", "actual page two", "actual page three"],
+                    pdf_sha256="sha_img_cover_v1",
+                )
+                self.assertNotIn(1, saved_pages)
+                self.assertEqual(saved_pages[2], "actual page two")
+                self.assertEqual(saved_pages[3], "actual page three")
+                loaded = collect.load_pdf_pages("https://www.mext.go.jp/img_cover.pdf", expected_sha256="sha_img_cover_v1")
+                self.assertEqual(loaded[2], "actual page two")
+                # SHA不一致時は旧ページキャッシュを採用しない
+                self.assertEqual(collect.load_pdf_pages("https://www.mext.go.jp/img_cover.pdf", expected_sha256="sha_different_v2"), {})
+                prompt_text = collect.format_excerpt_with_page_markers(
+                    collect.normalize_text("\factual page two\factual page three\f"),
+                    3500,
+                    explicit_pages=loaded,
+                )
+                self.assertIn("[p.2]\nactual page two", prompt_text)
+                self.assertNotIn("[p.1]", prompt_text)
+
+        prev_m = {
+            "id": "c1-1",
+            "documents": [{"title": "資料1 素案", "url": "https://www.mext.go.jp/prev.pdf"}],
+            "sourceTextDigest": {
+                "extractedDocuments": [{"url": "https://www.mext.go.jp/prev.pdf", "pdfSha256": "sha_prev_v1"}]
+            },
+            "extractedDocuments": [
+                {
+                    "title": "資料1 素案",
+                    "url": "https://www.mext.go.jp/prev.pdf",
+                    "excerpt": collect.normalize_text("表紙\f前回は検討中と記載\f"),
+                    "pages": {1: "表紙", 2: "前回は検討中と記載"},
+                },
+                {
+                    "title": "削除済み旧資料",
+                    "url": "https://www.mext.go.jp/removed_old.pdf",
+                    "excerpt": "削除済み旧資料の本文",
+                    "pages": {1: "削除済み旧資料の本文"},
+                },
+            ],
+        }
+        curr_m = {
+            "id": "c1-2",
+            "documents": [{"title": "資料2 改正案", "url": "https://www.mext.go.jp/curr.pdf"}],
+            "sourceTextDigest": {
+                "extractedDocuments": [{"url": "https://www.mext.go.jp/curr.pdf", "pdfSha256": "sha_curr_v1"}]
+            },
+            "extractedDocuments": [
+                {
+                    "title": "資料2 改正案",
+                    "url": "https://www.mext.go.jp/curr.pdf",
+                    "excerpt": collect.normalize_text("表紙\f目次\f2028年4月施行予定と明記\f"),
+                    "pages": {1: "表紙", 2: "目次", 3: "2028年4月施行予定と明記"},
+                }
+            ],
+        }
+        enriched = {
+            "diffFromPrevious": {
+                "hasDiff": True,
+                "previousRef": "第1回",
+                "points": ["施行時期が明記された", "根拠不明の項目"],
+                "evidence": [
+                    {
+                        "pointIndex": 0,
+                        "previous": {
+                            "title": "資料1 素案",
+                            "url": "https://www.mext.go.jp/prev.pdf",
+                            "pdfPage": 2,
+                            "quote": "前回は検討中と記載",
+                        },
+                        "current": {
+                            "title": "資料2 改正案",
+                            "url": "https://www.mext.go.jp/curr.pdf",
+                            "pdfPage": 3,
+                            "quote": "2028年4月施行予定と明記",
+                        },
+                    },
+                    {
+                        "pointIndex": 1,
+                        "previous": {
+                            "title": "捏造URL",
+                            "url": "https://evil.example/fake.pdf",
+                            "pdfPage": 1,
+                            "quote": "捏造引用",
+                        },
+                        "current": {
+                            "title": "資料2 改正案",
+                            "url": "https://www.mext.go.jp/curr.pdf",
+                            "pdfPage": 2,
+                            "quote": "このページには存在しない文言",
+                        },
+                    },
+                ],
+            }
+        }
+        summarize.sanitize_diff_evidence(enriched, curr_m, prev_m)
+        diff = enriched["diffFromPrevious"]
+        self.assertEqual(diff["previousMeetingId"], "c1-1")
+        self.assertEqual(len(diff["evidence"]), 2)
+        ev0 = diff["evidence"][0]
+        self.assertEqual(ev0["previous"]["pdfPage"], 2)
+        self.assertEqual(ev0["current"]["pdfPage"], 3)
+        self.assertNotIn("quote", ev0["previous"])
+        # pointIndex=1: 捏造URLは除外され、誤ページ番号のpdfPageも除外されてURLのみ残る
+        ev1 = diff["evidence"][1]
+        self.assertNotIn("previous", ev1)
+        self.assertEqual(ev1["current"]["url"], "https://www.mext.go.jp/curr.pdf")
+        self.assertNotIn("pdfPage", ev1["current"])
+
+    def test_atom_feed_includes_late_minutes_update(self) -> None:
+        dataset = {
+            "site": {"title": "あらまし", "subtitle": "高等教育政策ログ"},
+            "collectedAt": "2026-12-12T03:00:00+09:00",
+            "meetings": [
+                {
+                    "id": "kenkyuhi-7",
+                    "councilId": "kenkyuhi",
+                    "councilName": "研究費部会",
+                    "sessionNumber": 7,
+                    "date": "2026-10-26",
+                    "headline": "科研費の今後の在り方",
+                    "hasDetailedSummary": False,
+                    "minutesStatus": "published",
+                    "minutesDetectedAt": "2026-12-10T02:30:00+09:00",
+                    "latestUpdate": {
+                        "kind": "minutes",
+                        "detectedAt": "2026-12-10T02:30:00+09:00",
+                        "revision": "minutes:2026-12-10",
+                    },
+                    "materialsUrl": "https://www.mext.go.jp/example.html",
+                    "agenda": ["科研費の在り方について"],
+                }
+            ],
+        }
+        xml = build_ai_exports.render_atom_feed(dataset, "https://aramashi.app", "/")
+        self.assertIn("【議事録追加】", xml)
+        self.assertIn("2026-12-10T02:30:00+09:00", xml)
+
+    def test_page_markers_do_not_change_content_hash(self) -> None:
+        import hashlib
+        # 実際の pdftotext 旧出力と同じ \f 区切り・5000字超の本文でハッシュ互換性とページ復元を確認
+        long_p1 = "表紙と背景説明。" * 400
+        long_p2 = "2ページ目の質保証システム改正案の記述。" * 250
+        raw_pdftotext = f"{long_p1}\f{long_p2}\f"
+        self.assertGreater(len(raw_pdftotext), 5000)
+
+        cleaned = collect.normalize_text(raw_pdftotext)
+        excerpt_5000 = cleaned[:5000]
+        # 改ページ文字 \f が維持され、物理ページ情報がない旧キャッシュでは誤ページ推定を行わない
+        self.assertIn("\f", excerpt_5000)
+        self.assertEqual(collect.parse_paginated_pdf_text(excerpt_5000), {})
+        explicit = {1: long_p1[:200], 2: long_p2[:200]}
+        pages = collect.parse_paginated_pdf_text(excerpt_5000, explicit_pages=explicit)
+        self.assertIn(1, pages)
+        self.assertIn(2, pages)
+        prompt_excerpt = collect.format_excerpt_with_page_markers(excerpt_5000, 3500, explicit_pages=explicit)
+        self.assertIn("[p.1]", prompt_excerpt)
+
+        base_entry = {
+            "id": "c1-1",
+            "date": "2026-12-10",
+            "agenda": ["質保証について"],
+            "minutesStatus": "pending",
+            "documents": [{"title": "資料1", "url": "https://www.mext.go.jp/a.pdf"}],
+        }
+        e1 = {**base_entry, "extractedDocuments": [{"url": "https://www.mext.go.jp/a.pdf", "excerpt": excerpt_5000}]}
+        # 部分失敗経路 (_mergedExtractedDigests) でも完全同一ハッシュになること
+        merged_digest = [{"url": "https://www.mext.go.jp/a.pdf", "excerptHash": hashlib.sha256(excerpt_5000.encode("utf-8")).hexdigest()[:16]}]
+        e2 = {**base_entry, "_mergedExtractedDigests": merged_digest}
+        self.assertEqual(collect.compute_content_hash(e1), collect.compute_content_hash(e2))
+
+    def test_legacy_pdf_without_boundaries_rejects_pdf_page_and_formfeed_parses(self) -> None:
+        # 物理ページ情報がない旧キャッシュ本文では（\f の有無に関わらず先頭空ページずれ防止のため）pdfPage=1 を誤採用しない
+        self.assertEqual(collect.parse_paginated_pdf_text("1ページ目の文言\n2ページ目の文言"), {})
+        self.assertEqual(collect.parse_paginated_pdf_text("1ページ目の文言\f2ページ目の質保証案\f"), {})
+
+        curr_m = {
+            "id": "c1-2",
+            "documents": [{"title": "資料1", "url": "https://www.mext.go.jp/curr.pdf"}],
+            "extractedDocuments": [
+                {
+                    "title": "資料1",
+                    "url": "https://www.mext.go.jp/curr.pdf",
+                    "excerpt": "境界なしの旧キャッシュ本文で2ページ目の文言が混在している",
+                }
+            ],
+        }
+        enriched = {
+            "diffFromPrevious": {
+                "hasDiff": True,
+                "previousRef": "第1回",
+                "points": ["変更点"],
+                "evidence": [
+                    {
+                        "pointIndex": 0,
+                        "current": {
+                            "title": "資料1",
+                            "url": "https://www.mext.go.jp/curr.pdf",
+                            "pdfPage": 1,
+                            "quote": "2ページ目の文言が混在",
+                        },
+                    }
+                ],
+            }
+        }
+        summarize.sanitize_diff_evidence(enriched, curr_m, None)
+        ev = enriched["diffFromPrevious"]["evidence"][0]["current"]
+        self.assertEqual(ev["url"], "https://www.mext.go.jp/curr.pdf")
+        self.assertNotIn("pdfPage", ev)
+
+    def test_last_checked_at_does_not_overwrite_latest_update(self) -> None:
+        import build_dataset
+        # 1日目に議事録を検知し、8日目に lastCheckedAt だけ進んでも latestUpdate は minutes のまま維持される
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw_path = root / "meetings_raw.json"
+            enriched_dir = root / "enriched"
+            enriched_dir.mkdir()
+            out_path = root / "dataset.json"
+            sources_path = root / "sources.json"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "site": {"title": "あらまし", "subtitle": "テスト"},
+                        "phases": ["論点整理・検討"],
+                        "departments": ["教務"],
+                        "themes": [{"slug": "quality-assurance", "title": "質保証", "shortTitle": "質保証", "stage": "検討", "description": "", "departments": ["教務"]}],
+                        "councilGroups": [{"id": "g1", "parent": "文科省", "name": "G1", "description": "", "officialUrl": "https://example.com", "councilIds": ["c1"]}],
+                        "councils": [{"id": "c1", "groupId": "g1", "name": "C1", "fullName": "C1 Full", "category": "部会", "indexUrl": "https://example.com", "defaultThemes": ["quality-assurance"]}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (enriched_dir / "c1-1.json").write_text(
+                json.dumps(
+                    {
+                        "id": "c1-1",
+                        "contentHash": "oldhash",
+                        "enrichedAt": "2026-12-01T03:00:00+09:00",
+                        "curated": True,
+                        "headline": "見出し",
+                        "summary": ["要点"],
+                        "phase": "論点整理・検討",
+                        "departments": ["教務"],
+                        "themes": ["quality-assurance"],
+                        "diffFromPrevious": {"hasDiff": False, "previousRef": "", "points": []},
+                        "actionItems": [],
+                        "documentNotes": [],
+                        "minutesHighlights": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            raw_path.write_text(
+                json.dumps(
+                    {
+                        "collectedAt": "2026-12-18T02:20:00+09:00",
+                        "meetings": [
+                            {
+                                "id": "c1-1",
+                                "councilId": "c1",
+                                "councilName": "C1",
+                                "councilFullName": "C1 Full",
+                                "councilCategory": "部会",
+                                "sessionNumber": 1,
+                                "date": "2026-11-20",
+                                "heading": "第1回",
+                                "contentHash": "newhash",
+                                "contentHashChangedAt": "2026-12-10T02:20:00+09:00",
+                                "minutesDetectedAt": "2026-12-10T02:20:00+09:00",
+                                "lastCheckedAt": "2026-12-18T02:20:00+09:00",
+                                "minutesStatus": "published",
+                                "materialsUrl": "https://example.com/m",
+                                "minutesUrl": "https://example.com/g",
+                                "agenda": ["議題1"],
+                                "documents": [],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(build_dataset, "ROOT", root),
+                mock.patch.object(build_dataset, "SOURCES_PATH", sources_path),
+                mock.patch.object(build_dataset, "RAW_PATH", raw_path),
+                mock.patch.object(build_dataset, "ENRICHED_DIR", enriched_dir),
+                mock.patch.object(build_dataset, "OUT_PATH", out_path),
+                mock.patch.object(build_dataset, "WARP_PATH", root / "none1.json"),
+                mock.patch.object(build_dataset, "DIET_PATH", root / "none2.json"),
+                mock.patch.object(build_dataset, "CABINET_PATH", root / "none3.json"),
+            ):
+                build_dataset.main()
+            ds = json.loads(out_path.read_text(encoding="utf-8"))
+            m = ds["meetings"][0]
+            self.assertTrue(m["summaryStale"])
+            self.assertEqual(m["latestUpdate"]["kind"], "minutes")
+            self.assertEqual(m["latestUpdate"]["revision"], "minutes:2026-12-10")
+
 
 if __name__ == "__main__":
     unittest.main()

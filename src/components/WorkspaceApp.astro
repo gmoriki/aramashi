@@ -70,6 +70,8 @@ const packedMeetings = dataset.meetings
       firstDiff ? [m.diffFromPrevious.previousRef || '', firstDiff] : 0,
       dIdxs.length ? dIdxs : 0,
       actionSearch || 0,
+      m.latestUpdate ? [m.latestUpdate.kind, m.latestUpdate.detectedAt, m.latestUpdate.revision] : 0,
+      m.summaryStale ? 1 : 0,
     ];
   });
 
@@ -391,6 +393,23 @@ const payload = {
     VisualsPayload,
   } from '../lib/visualsGallery';
   import { VISUAL_PLATES, findVisualPlate, visualPlateUrl } from '../lib/visualsCatalog';
+  import {
+    buildEffectiveReadSet,
+    getMeetingReupdateLabel,
+    isMeetingRead,
+    loadReadState,
+    markMeetingRead,
+    unmarkMeetingRead,
+  } from '../lib/meetingReadState';
+  import {
+    extraEntryHaystack,
+    fetchSearchExtra,
+    findExtraMatchReason,
+    matchesSearchTokens,
+    normSearchText,
+    tokenizeSearchQuery,
+    type SearchExtraMap,
+  } from '../lib/meetingSearch';
 
   const rawEl = document.getElementById('workspace-data');
   if (!rawEl) throw new Error('workspace-data missing');
@@ -426,6 +445,10 @@ const payload = {
           ? { hasDiff: true, previousRef: diffTuple[0] || '', points: [diffTuple[1]] }
           : { hasDiff: false, previousRef: '', points: [] },
         actionSearch: row[16] || '',
+        latestUpdate: Array.isArray(row[17])
+          ? { kind: row[17][0], detectedAt: row[17][1], revision: row[17][2] }
+          : null,
+        summaryStale: Boolean(row[18]),
       };
     });
     delete DATA.packedMeetings;
@@ -443,46 +466,55 @@ const payload = {
   const meetingById = new Map<string, any>(DATA.meetings.map((m: any) => [m.id, m]));
   const fullMeetingCache = new Map<string, DetailMeeting>();
 
-  function normText(s: unknown): string {
-    return String(s ?? '')
-      .normalize('NFKC')
-      .toLowerCase()
-      .trim();
-  }
+  const normText = normSearchText;
+  const tokenizeQuery = tokenizeSearchQuery;
+  const matchesTokens = matchesSearchTokens;
+  let searchExtraMap: SearchExtraMap | null = null;
+  let searchExtraPromise: Promise<SearchExtraMap | null> | null = null;
 
-  function tokenizeQuery(raw: string): string[] {
-    const n = normText(raw);
-    return n ? n.split(/[\s　]+/).filter(Boolean) : [];
-  }
-
-  function matchesTokens(haystack: string, tokens: string[]): boolean {
-    if (!tokens.length) return true;
-    for (let i = 0; i < tokens.length; i += 1) {
-      if (!haystack.includes(tokens[i])) return false;
+  function ensureSearchExtraLoaded(onReady?: () => void): void {
+    if (searchExtraMap) return;
+    if (!searchExtraPromise) {
+      searchExtraPromise = fetchSearchExtra(joinBase('/api/v1/search-extra.json')).then((items) => {
+        if (items) {
+          searchExtraMap = items;
+          for (const m of DATA.meetings) {
+            if (items[m.id]) indexMeeting(m);
+          }
+        } else {
+          searchExtraPromise = null;
+        }
+        return items;
+      });
     }
-    return true;
+    if (onReady) {
+      searchExtraPromise.then((items) => {
+        if (items) onReady();
+      });
+    }
   }
 
   // Pre-compute compact NFKC-normalized search haystack once at startup (only ~330 recent items on initial load!)
+  const primarySearchIndexById = new Map<string, string>();
   const searchIndexById = new Map<string, string>();
   function indexMeeting(m: any) {
-    searchIndexById.set(
-      m.id,
-      normText(
-        [
-          m.headline,
-          m.councilName,
-          m.councilFullName,
-          m.date,
-          m.phase,
-          ...(m.departments || []),
-          ...(m.summary || []),
-          ...(m.agenda || []),
-          ...(m.diffFromPrevious?.points || []),
-          m.actionSearch || '',
-        ].join(' ')
-      )
+    const primary = normText(
+      [
+        m.headline,
+        m.councilName,
+        m.councilFullName,
+        m.date,
+        m.phase,
+        ...(m.departments || []),
+        ...(m.summary || []),
+        ...(m.agenda || []),
+        ...(m.diffFromPrevious?.points || []),
+        m.actionSearch || '',
+      ].join(' ')
     );
+    primarySearchIndexById.set(m.id, primary);
+    const extra = searchExtraMap?.[m.id];
+    searchIndexById.set(m.id, extra ? `${primary} ${extraEntryHaystack(extra)}` : primary);
   }
   for (const m of DATA.meetings) {
     indexMeeting(m);
@@ -525,6 +557,7 @@ const payload = {
             indexMeeting(m);
           }
           archiveLoaded = true;
+          syncEffectiveReadIds();
         })
         .catch(() => {
           archivePromise = null;
@@ -608,23 +641,11 @@ const payload = {
     return `<span class="status-pending">資料公開</span>`;
   }
 
-  function loadReadIds(): string[] {
-    try {
-      let s = localStorage.getItem(READ_KEY);
-      if (s === null) {
-        s = localStorage.getItem(LEGACY_READ_KEY);
-        if (s !== null) {
-          localStorage.setItem(READ_KEY, s);
-          localStorage.removeItem(LEGACY_READ_KEY);
-        }
-      }
-      return s ? JSON.parse(s) : [];
-    } catch {
-      return [];
-    }
+  const readState = loadReadState();
+  let readIds = buildEffectiveReadSet(DATA.meetings, readState);
+  function syncEffectiveReadIds() {
+    readIds = buildEffectiveReadSet(DATA.meetings, readState);
   }
-
-  let readIds = new Set<string>(loadReadIds());
   let prefs: UserPrefs = loadUserPrefs();
 
   const LEGACY_GROUP_MAP: Record<string, string> = {
@@ -929,6 +950,9 @@ const payload = {
 
   function getScopedMeetings(ignoreYear = false): any[] {
     const qTokens = tokenizeQuery(state.query);
+    if (qTokens.length && !searchExtraMap) {
+      ensureSearchExtraLoaded(() => render());
+    }
     const grp = state.group !== 'all' ? groupById.get(state.group) : null;
     const groupSet = grp ? new Set<string>(grp.councilIds) : null;
 
@@ -1825,11 +1849,14 @@ const payload = {
           : '<span class="norm-td-muted">—</span>';
         const docsCount = m.docCount ?? 0;
         const docsLabel = docsCount > 0 ? `${docsCount}件` : '—';
-        const isRead = readIds.has(m.id);
+        const isRead = isMeetingRead(m, readState);
+        const reupdateLabel = getMeetingReupdateLabel(m, readState);
         const newKind = getMeetingNewKind(m);
-        const newBadgeHtml = newKind
-          ? `<span class="new-badge" data-kind="${newKind}" data-read="${isRead}" title="直近開催の新着会議です">NEW</span>`
-          : '';
+        const newBadgeHtml = reupdateLabel
+          ? `<span class="reupdate-badge" title="確認後に更新がありました">${escHtml(reupdateLabel)}</span>`
+          : newKind
+            ? `<span class="new-badge" data-kind="${newKind}" data-read="${isRead}" title="直近開催の新着会議です">NEW</span>`
+            : '';
 
         return `
           <tr class="norm-tr" data-open-meeting="${escHtml(m.id)}" data-read="${isRead}" tabindex="0">
@@ -2061,8 +2088,8 @@ const payload = {
     tooltipApi.hide();
     closeFilterPopover();
     state.activeSheetId = meetingId;
-    readIds.add(meetingId);
-    saveJson(READ_KEY, Array.from(readIds));
+    markMeetingRead(slim, readState);
+    syncEffectiveReadIds();
 
     // Mark read in-place immediately without resetting timeline scroll
     document
@@ -2288,16 +2315,31 @@ const payload = {
       })
       .slice(0, 14)
       .forEach((m: any) => {
+        let reasonSuffix = '';
+        if (qTokens.length && searchExtraMap?.[m.id]) {
+          const primaryHay = primarySearchIndexById.get(m.id) || '';
+          if (!matchesTokens(primaryHay, qTokens)) {
+            const reason = findExtraMatchReason(searchExtraMap[m.id], qTokens);
+            if (reason) reasonSuffix = ` · ${reason}`;
+          }
+        }
         list.push({
           group: '会議',
           label: m.headline,
-          sub: `${fmtDateDot(m.date)} ${m.councilName}`,
+          sub: `${fmtDateDot(m.date)} ${m.councilName}${reasonSuffix}`,
           action: () => {
             closeCmd();
             openSheet(m.id);
           },
         });
       });
+    if (qTokens.length) {
+      ensureSearchExtraLoaded(() => {
+        if (cmdBackdrop.getAttribute('data-open') === 'true') {
+          renderCmdList(cmdInput.value);
+        }
+      });
+    }
 
     cmdEntries = list;
     cmdActiveIdx = 0;
@@ -2786,6 +2828,12 @@ const payload = {
   function applyArchiveSearchQuery() {
     state.query = archiveSearch.value;
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
+    if (state.query.trim()) {
+      ensureSearchExtraLoaded(() => {
+        renderArchive();
+        renderActiveFilterChips();
+      });
+    }
     renderArchive();
     renderActiveFilterChips();
     if (urlSyncDebounce !== null) window.clearTimeout(urlSyncDebounce);
@@ -2999,17 +3047,19 @@ const payload = {
   sheetReadToggle.addEventListener('click', () => {
     if (!state.activeSheetId) return;
     const mid = state.activeSheetId;
-    if (readIds.has(mid)) {
-      readIds.delete(mid);
+    const targetMeeting = meetingById.get(mid) || { id: mid };
+    if (isMeetingRead(targetMeeting, readState)) {
+      unmarkMeetingRead(mid, readState);
+      syncEffectiveReadIds();
       updateSheetReadToggleUi(false);
       showHud('未確認に戻しました');
     } else {
-      readIds.add(mid);
+      markMeetingRead(targetMeeting, readState);
+      syncEffectiveReadIds();
       updateSheetReadToggleUi(true);
       showHud('確認済にしました');
     }
-    saveJson(READ_KEY, Array.from(readIds));
-    const isRead = String(readIds.has(mid));
+    const isRead = String(isMeetingRead(targetMeeting, readState));
     document
       .querySelectorAll(`[data-meeting-id="${CSS.escape(mid)}"], [data-open-meeting="${CSS.escape(mid)}"]`)
       .forEach((el) => el.setAttribute('data-read', isRead));

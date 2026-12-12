@@ -173,8 +173,30 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
     if diff.get("hasDiff") and diff.get("points"):
         prev_ref = f"（比較対象: {diff['previousRef']}）" if diff.get("previousRef") else ""
         lines.extend(["", f"## 前回からの変化{prev_ref}（二次整理）"])
-        for p in diff["points"]:
+        ev_by_idx = {
+            ev.get("pointIndex"): ev
+            for ev in (diff.get("evidence") or [])
+            if isinstance(ev, dict) and isinstance(ev.get("pointIndex"), int)
+        }
+        for idx, p in enumerate(diff["points"]):
             lines.append(f"- {p}")
+            ev = ev_by_idx.get(idx)
+            if ev:
+                ev_parts: list[str] = []
+                for lbl, key in (("前回", "previous"), ("今回", "current")):
+                    side = ev.get(key)
+                    if isinstance(side, dict) and side.get("url"):
+                        u = str(side["url"])
+                        if not u.startswith(("http://", "https://")):
+                            continue
+                        pg = side.get("pdfPage")
+                        if isinstance(pg, int) and pg >= 1 and ".pdf" in u.lower() and "#" not in u:
+                            u = f"{u}#page={pg}"
+                        t = str(side.get("title") or "公式資料").replace("[", "\\[").replace("]", "\\]")
+                        pg_lbl = f" p.{pg}" if isinstance(pg, int) and pg >= 1 else ""
+                        ev_parts.append(f"{lbl}: [{t}{pg_lbl}]({u})")
+                if ev_parts:
+                    lines.append(f"  - 根拠資料: {' → '.join(ev_parts)}")
 
     if m.get("minutesHighlights"):
         lines.extend(["", "## 議事録・要旨の主な指摘（二次整理）"])
@@ -441,13 +463,30 @@ def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
     home_url = abs_url(site_origin, base_path, "timeline/")
     updated_iso = dataset.get("collectedAt") or dataset.get("generatedAt") or "2026-12-06T00:00:00+09:00"
 
+    def latest_update_iso(m: dict) -> str:
+        cands = [
+            (m.get("latestUpdate") or {}).get("detectedAt") or "",
+            m.get("minutesDetectedAt") or "",
+            m.get("enrichedAt") or "",
+        ]
+        best = max((c for c in cands if c), default="")
+        return best
+
     def sort_key(m: dict) -> tuple[str, str]:
-        enr = m.get("enrichedAt") or ""
+        upd = latest_update_iso(m)
         dt = m.get("date") or ""
-        return (enr[:10] if enr else dt, dt)
+        return (upd[:10] if upd else dt, dt)
 
     recent_items = [
-        m for m in dataset.get("meetings", []) if m.get("date") and (m.get("hasDetailedSummary") or m.get("date", "") >= "2025-10-01")
+        m
+        for m in dataset.get("meetings", [])
+        if m.get("date")
+        and (
+            m.get("hasDetailedSummary")
+            or m.get("minutesDetectedAt")
+            or m.get("latestUpdate")
+            or m.get("date", "") >= "2025-10-01"
+        )
     ]
     recent_items.sort(key=sort_key, reverse=True)
     recent_items = recent_items[:30]
@@ -470,8 +509,10 @@ def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
         page_url = abs_url(site_origin, base_path, f"meetings/{mid}/")
         off_url = primary_official_url(m)
         dt = m.get("date") or "2026-01-01"
-        entry_updated = m.get("enrichedAt") or f"{dt}T09:00:00+09:00"
-        title_str = f"[{m['councilName']} {session_label(m)}] {m.get('headline', '')}"
+        entry_updated = latest_update_iso(m) or f"{dt}T09:00:00+09:00"
+        upd_kind = (m.get("latestUpdate") or {}).get("kind")
+        upd_tag = "【議事録追加】" if upd_kind == "minutes" else ("【資料更新】" if upd_kind == "materials" else "")
+        title_str = f"{upd_tag}[{m['councilName']} {session_label(m)}] {m.get('headline', '')}"
 
         body_parts: list[str] = [
             f"開催日: {dt} / 公開状況: {status_label_ja(m)}",
@@ -479,6 +520,8 @@ def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
         if off_url:
             body_parts.append(f"公式一次資料: {off_url}")
         if m.get("hasDetailedSummary") and m.get("summary"):
+            if m.get("summaryStale"):
+                body_parts.append("※ 要約作成後に公式資料が更新されています。最新の詳細は公式一次資料をご確認ください。")
             body_parts.append("【要点（AI補助による二次整理）】")
             for s in m["summary"][:3]:
                 body_parts.append(f"・{s}")
@@ -669,6 +712,10 @@ def main() -> None:
                 "sourceArchive": m.get("sourceArchive"),
                 "hasDetailedSummary": is_ai_summary,
                 "isAiSummary": is_ai_summary,
+                "summaryStale": bool(m.get("summaryStale")),
+                "enrichedAt": m.get("enrichedAt"),
+                "minutesDetectedAt": m.get("minutesDetectedAt"),
+                "latestUpdate": m.get("latestUpdate"),
                 "phase": m.get("phase", ""),
                 "themes": m.get("themes", []),
                 "departments": m.get("departments", []),
@@ -729,6 +776,8 @@ def main() -> None:
                     "detailApiPath": detail_api_path,
                     "markdownPath": md_path,
                     "isAiSummary": True,
+                    "summaryStale": bool(m.get("summaryStale")),
+                    "enrichedAt": m.get("enrichedAt"),
                 }
             )
 
@@ -742,6 +791,44 @@ def main() -> None:
             "count": len(meetings_index),
             "meetings": meetings_index,
         },
+    )
+
+    # 検索専用の追加索引（資料名・議事録の要点・確認実務のみ。キーワード検索時に遅延読込）
+    search_extra_items: dict[str, dict] = {}
+    for m in dataset["meetings"]:
+        entry: dict[str, list[str]] = {}
+        doc_titles = [
+            f"{d.get('title', '').strip()} {d.get('note', '').strip()}".strip()
+            for d in m.get("documents", [])
+            if (d.get("title") or d.get("note") or "").strip()
+        ]
+        if doc_titles:
+            entry["d"] = doc_titles
+        mh = [h.strip() for h in (m.get("minutesHighlights") or []) if isinstance(h, str) and h.strip()]
+        if mh:
+            entry["m"] = mh
+        acts = [
+            f"{a.get('dept', '')} {a.get('action', '')} {a.get('deadline', '')}".strip()
+            for a in (m.get("actionItems") or [])
+            if (a.get("action") or "").strip()
+        ]
+        if acts:
+            entry["a"] = acts
+        if entry:
+            search_extra_items[m["id"]] = entry
+
+    (API_V1_DIR / "search-extra.json").write_text(
+        json.dumps(
+            {
+                "schemaVersion": SCHEMA_VERSION,
+                "generatedAt": generated_at,
+                "count": len(search_extra_items),
+                "items": search_extra_items,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+        encoding="utf-8",
     )
 
     # 2段静的ロード用の過去アーカイブ軽量JSON（2024年以前のみ・最小化JSON）
@@ -765,6 +852,7 @@ def main() -> None:
                 "date": m["date"],
                 "headline": m["headline"],
                 "hasDetailedSummary": bool(m.get("hasDetailedSummary")),
+                "summaryStale": bool(m.get("summaryStale")),
                 "phase": m.get("phase") or "",
                 "themes": m.get("themes") or [],
                 "departments": m.get("departments") or [],
@@ -778,6 +866,7 @@ def main() -> None:
                     if first_diff
                     else {"hasDiff": False, "previousRef": "", "points": []}
                 ),
+                "latestUpdate": m.get("latestUpdate"),
             }
         )
     (API_V1_DIR / "archive-slim.json").write_text(

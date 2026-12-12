@@ -23,10 +23,18 @@ export interface DetailMeeting {
   referenceLinks?: { title: string; url: string; note?: string }[];
   minutesHighlights?: string[];
   summary?: string[];
+  summaryStale?: boolean;
+  enrichedAt?: string | null;
   diffFromPrevious?: {
     hasDiff?: boolean;
     previousRef?: string;
+    previousMeetingId?: string;
     points?: string[];
+    evidence?: {
+      pointIndex: number;
+      previous?: { title?: string; url: string; pdfPage?: number };
+      current?: { title?: string; url: string; pdfPage?: number };
+    }[];
   };
   actionItems?: { dept: string; action: string; deadline: string }[];
 }
@@ -565,6 +573,11 @@ export function renderMeetingBodyMarkup(opts: {
           </div>
           <span class="zone-caption">公開資料・議事録をもとに自動整理（参考）</span>
         </div>
+        ${
+          m.summaryStale
+            ? '<div class="ai-stale-note" role="note">要約作成後に収録情報が更新されました。最新の詳細は公式一次資料をご確認ください。</div>'
+            : ''
+        }
 
         ${
           hasSummary
@@ -583,7 +596,29 @@ export function renderMeetingBodyMarkup(opts: {
           <div class="ai-block">
             <${subTag} class="doc-subhead">前回からの変化</${subTag}>
             ${m.diffFromPrevious?.previousRef ? `<div class="diff-ref">比較対象：${escHtml(m.diffFromPrevious.previousRef)}</div>` : ''}
-            <ul class="prose-list">${(m.diffFromPrevious?.points || []).map((p) => `<li>${escHtml(p)}</li>`).join('')}</ul>
+            <ul class="prose-list">${(m.diffFromPrevious?.points || [])
+              .map((p, idx) => {
+                const ev = (m.diffFromPrevious?.evidence || []).find((e) => e.pointIndex === idx);
+                const fmtSide = (label: string, side?: { title?: string; url: string; pdfPage?: number }) => {
+                  if (!side?.url || !/^https?:\/\//i.test(side.url)) return '';
+                  const isPdf = /\.pdf($|[?#])/i.test(side.url);
+                  const href =
+                    side.pdfPage && side.pdfPage >= 1 && isPdf && !side.url.includes('#')
+                      ? `${side.url}#page=${side.pdfPage}`
+                      : side.url;
+                  const shortTitle = (side.title || '公式資料').length > 26 ? `${(side.title || '公式資料').slice(0, 26)}…` : side.title || '公式資料';
+                  const pageSuffix = side.pdfPage && side.pdfPage >= 1 ? ` p.${side.pdfPage}` : '';
+                  return `<span class="diff-ev-item"><span class="diff-ev-k">${label}</span><a class="diff-ev-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${escHtml(shortTitle)}${escHtml(pageSuffix)}${EXT_ICON_SVG}</a></span>`;
+                };
+                const evParts = ev
+                  ? [fmtSide('前回', ev.previous), fmtSide('今回', ev.current)].filter(Boolean)
+                  : [];
+                const evHtml = evParts.length
+                  ? `<div class="diff-evidence">${evParts.join('<span class="diff-ev-sep" aria-hidden="true">→</span>')}</div>`
+                  : '';
+                return `<li>${escHtml(p)}${evHtml}</li>`;
+              })
+              .join('')}</ul>
           </div>
         `
             : ''

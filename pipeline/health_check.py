@@ -530,7 +530,30 @@ def main() -> None:
 
         checks["distVerified"] = True
 
-    # 7. 鮮度チェック
+    # 7. 鮮度チェック・要再確認要約（summaryStale）の記録
+    stale_ids = [m["id"] for m in dataset.get("meetings", []) if m.get("summaryStale")]
+    curated_stale_ids: list[str] = []
+    enriched_dir = ROOT / "data" / "enriched"
+    if enriched_dir.exists():
+        for mid in stale_ids:
+            ep = enriched_dir / f"{mid}.json"
+            if ep.exists():
+                try:
+                    ed = json.loads(ep.read_text(encoding="utf-8"))
+                    if ed.get("curated"):
+                        curated_stale_ids.append(mid)
+                except Exception:
+                    pass
+    checks["staleSummaries"] = {
+        "total": len(stale_ids),
+        "curatedCount": len(curated_stale_ids),
+        "curatedIds": curated_stale_ids[:20],
+    }
+    if curated_stale_ids:
+        warnings.append(
+            f"編集済み(curated)要約のうち {len(curated_stale_ids)} 件で原資料が更新され要再確認(summaryStale)になっています: {', '.join(curated_stale_ids[:5])}"
+        )
+
     now = datetime.now(JST)
     collected_at = dataset.get("collectedAt", "")
     if collected_at:

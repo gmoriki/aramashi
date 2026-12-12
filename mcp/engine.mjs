@@ -47,7 +47,7 @@ function tokenizeQuery(query) {
   return norm.split(/[\s　]+/).filter(Boolean);
 }
 
-function meetingSearchText(m) {
+function meetingPrimarySearchText(m) {
   const parts = [
     m.id,
     m.councilId,
@@ -63,11 +63,54 @@ function meetingSearchText(m) {
     ...(m.agenda || []),
     ...(m.summary || []),
     ...(m.diffFromPrevious?.points || []),
-    ...(m.minutesHighlights || []),
-    ...((m.actionItems || []).map((a) => `${a.dept || ''} ${a.action || ''} ${a.deadline || ''}`)),
-    ...((m.documents || []).map((d) => `${d.title || ''} ${d.note || ''}`)),
   ];
   return normalizeQuery(parts.join(' '));
+}
+
+function buildInlineSearchExtra(m) {
+  const d = (m.documents || [])
+    .map((doc) => `${doc.title || ''} ${doc.note || ''}`.trim())
+    .filter(Boolean);
+  const mh = (m.minutesHighlights || []).filter((h) => typeof h === 'string' && h.trim());
+  const a = (m.actionItems || [])
+    .map((act) => `${act.dept || ''} ${act.action || ''} ${act.deadline || ''}`.trim())
+    .filter(Boolean);
+  if (!d.length && !mh.length && !a.length) return null;
+  return { d, m: mh, a };
+}
+
+function meetingSearchText(m, extra = null) {
+  const parts = [meetingPrimarySearchText(m)];
+  if (extra) {
+    if (Array.isArray(extra.d)) parts.push(...extra.d);
+    if (Array.isArray(extra.m)) parts.push(...extra.m);
+    if (Array.isArray(extra.a)) parts.push(...extra.a);
+  }
+  return normalizeQuery(parts.join(' '));
+}
+
+function detectExtraMatchReason(extra, tokens) {
+  if (!extra || !tokens.length) return null;
+  if (Array.isArray(extra.d)) {
+    for (const title of extra.d) {
+      const nt = normalizeQuery(title);
+      if (tokens.every((tk) => nt.includes(tk))) {
+        const shortTitle = title.length > 32 ? `${title.slice(0, 32)}…` : title;
+        return `資料「${shortTitle}」に一致`;
+      }
+    }
+    const allDocs = normalizeQuery(extra.d.join(' '));
+    if (tokens.every((tk) => allDocs.includes(tk))) return '配付資料名に一致';
+  }
+  if (Array.isArray(extra.m)) {
+    const allMh = normalizeQuery(extra.m.join(' '));
+    if (tokens.every((tk) => allMh.includes(tk))) return '議事録の要点に一致';
+  }
+  if (Array.isArray(extra.a)) {
+    const allActs = normalizeQuery(extra.a.join(' '));
+    if (tokens.every((tk) => allActs.includes(tk))) return '確認実務に一致';
+  }
+  return null;
 }
 
 export class AramashiEngine {
@@ -134,6 +177,11 @@ export class AramashiEngine {
       }
       return bundle;
     });
+  }
+
+  async _loadSearchExtra() {
+    if (typeof this.loader.loadSearchExtra !== 'function') return null;
+    return this._readCached('searchExtra', () => this.loader.loadSearchExtra());
   }
 
   async _loadMeetingDetail(meetingId) {
@@ -225,6 +273,7 @@ export class AramashiEngine {
     sourceArchive = '',
     minutesStatus = '',
     detailedOnly = false,
+    updatedSince = '',
     limit = 10,
   } = {}) {
     const bundle = await this._loadBundle();
@@ -277,17 +326,53 @@ export class AramashiEngine {
     if (detailedOnly) {
       items = items.filter((m) => Boolean(m.hasDetailedSummary));
     }
+    if (updatedSince) {
+      const since = String(updatedSince).trim().slice(0, 10);
+      const refToday = (bundle.collectedAt || bundle.generatedAt || new Date().toISOString()).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+        items = items.filter((m) => {
+          const meetingDay = (m.date || '').slice(0, 10);
+          const pastMeetingDay = meetingDay && meetingDay <= refToday ? meetingDay : '';
+          const days = [
+            m.latestUpdate?.detectedAt?.slice(0, 10) || '',
+            m.minutesDetectedAt?.slice(0, 10) || '',
+            m.enrichedAt?.slice(0, 10) || '',
+            pastMeetingDay,
+          ].filter(Boolean);
+          const latestDay = days.sort().pop() || '';
+          return latestDay >= since;
+        });
+      }
+    }
+    const matchReasons = new Map();
     if (tokens.length > 0) {
-      items = items.filter((m) => {
-        const hay = meetingSearchText(m);
-        return tokens.every((tk) => hay.includes(tk));
-      });
+      const extraPayload = !bundle.hasInlineMeetingDetails ? await this._loadSearchExtra() : null;
+      const extraItems = extraPayload?.items || {};
+      const primaryHits = [];
+      const extraHits = [];
+      for (const m of items) {
+        const primaryHay = meetingPrimarySearchText(m);
+        if (tokens.every((tk) => primaryHay.includes(tk))) {
+          primaryHits.push(m);
+          continue;
+        }
+        const extra = bundle.hasInlineMeetingDetails ? buildInlineSearchExtra(m) : extraItems[m.id];
+        if (extra) {
+          const fullHay = meetingSearchText(m, extra);
+          if (tokens.every((tk) => fullHay.includes(tk))) {
+            const reason = detectExtraMatchReason(extra, tokens);
+            if (reason) matchReasons.set(m.id, reason);
+            extraHits.push(m);
+          }
+        }
+      }
+      items = [...primaryHits, ...extraHits];
     }
 
     return {
       totalMatched: items.length,
       returned: Math.min(items.length, maxItems),
-      filters: { query, theme, councilId, department, year, yearFrom, yearTo, sourceArchive, minutesStatus, detailedOnly },
+      filters: { query, theme, councilId, department, year, yearFrom, yearTo, sourceArchive, minutesStatus, detailedOnly, updatedSince },
       meetings: items.slice(0, maxItems).map((m) => ({
         id: m.id,
         date: m.date,
@@ -303,6 +388,11 @@ export class AramashiEngine {
         minutesType: m.minutesType,
         sourceArchive: m.sourceArchive ?? null,
         isAiSummary: Boolean(m.isAiSummary ?? m.hasDetailedSummary),
+        summaryStale: Boolean(m.summaryStale),
+        enrichedAt: m.enrichedAt ?? null,
+        minutesDetectedAt: m.minutesDetectedAt ?? null,
+        latestUpdate: m.latestUpdate ?? null,
+        matchedIn: matchReasons.get(m.id) ?? null,
         summary: m.summary || [],
         diffFromPrevious: m.diffFromPrevious || null,
         documentCount: m.documentCount ?? (m.documents || []).length,
@@ -387,6 +477,10 @@ export class AramashiEngine {
         minutesStatus: m.minutesStatus,
         sourceArchive: m.sourceArchive ?? null,
         isAiSummary: Boolean(m.isAiSummary ?? m.hasDetailedSummary),
+        summaryStale: Boolean(m.summaryStale),
+        enrichedAt: m.enrichedAt ?? null,
+        minutesDetectedAt: m.minutesDetectedAt ?? null,
+        latestUpdate: m.latestUpdate ?? null,
         summary: m.summary || [],
         diffPoints: m.diffFromPrevious?.points || [],
         officialUrl: m.officialUrl || primaryOfficialUrl(m),
@@ -510,7 +604,9 @@ export class AramashiEngine {
     ]);
 
     const isAdjacentPrevious = fromIdx === toIdx + 1;
-    const pack = (detail, stub) => {
+    const toStoredPrevId = toFull?.meeting?.diffFromPrevious?.previousMeetingId || '';
+    const matchesStoredPrevious = Boolean(toStoredPrevId && toStoredPrevId === fromStub.id);
+    const pack = (detail, stub, { includeStoredDiff = true } = {}) => {
       const m = detail?.meeting || stub;
       return {
         id: m.id,
@@ -520,10 +616,12 @@ export class AramashiEngine {
         phase: m.phase,
         minutesStatus: m.minutesStatus,
         isAiSummary: Boolean(m.hasDetailedSummary),
+        summaryStale: Boolean(m.summaryStale),
+        enrichedAt: m.enrichedAt ?? null,
         agenda: m.agenda || [],
         summary: m.summary || [],
         storedDiffFromPrevious: m.diffFromPrevious || null,
-        diffFromPrevious: m.diffFromPrevious || null,
+        diffFromPrevious: includeStoredDiff ? m.diffFromPrevious || null : null,
         actionItems: m.actionItems || [],
         documentTitles: (m.documents || []).map((d) => ({ title: d.title, url: d.url })),
         officialUrl: primaryOfficialUrl(m),
@@ -537,12 +635,15 @@ export class AramashiEngine {
         fromMeetingId: fromStub.id,
         toMeetingId: toStub.id,
         isAdjacentPrevious,
-        note: isAdjacentPrevious
-          ? 'from は to の直前回です。to.storedDiffFromPrevious は保存済みの直前回差分メモです。'
-          : 'from と to は連続回ではありません。両回の agenda / summary / documentTitles を直接比較してください（to.storedDiffFromPrevious は to の直前回との保存済み差分であり、from との直接差分ではありません）。',
+        matchesStoredPrevious,
+        note: matchesStoredPrevious
+          ? 'from は to の保存済み比較元（previousMeetingId）と一致します。to.diffFromPrevious（根拠PDFリンク含む）を直接参照できます。'
+          : isAdjacentPrevious
+            ? 'from は開催順で to の直前回ですが、to.storedDiffFromPrevious に比較元会議IDが未記録または別回次と紐づいているため、両回の agenda / summary / documentTitles を直接比較して確認してください。'
+            : 'from と to は連続回ではありません。両回の agenda / summary / documentTitles を直接比較してください（to.storedDiffFromPrevious は別回次との保存済み差分のため、直接比較の根拠へ流用しないでください）。',
       },
-      from: pack(fromFull, fromStub),
-      to: pack(toFull, toStub),
+      from: pack(fromFull, fromStub, { includeStoredDiff: false }),
+      to: pack(toFull, toStub, { includeStoredDiff: matchesStoredPrevious }),
       attribution: bundle.attribution,
     };
   }
@@ -875,6 +976,10 @@ export const TOOL_DEFINITIONS = [
         detailedOnly: {
           type: 'boolean',
           description: 'true の場合、要点・前回変化・確認実務が付いた詳細整理済み会議のみに絞る',
+        },
+        updatedSince: {
+          type: 'string',
+          description: '指定日（YYYY-MM-DD）以降に議事録公開・要約更新・開催があった会議のみに絞る（例: "2026-12-01"）',
         },
         limit: {
           type: 'integer',

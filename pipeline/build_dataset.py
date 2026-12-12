@@ -389,6 +389,44 @@ def main() -> None:
 
         cleaned_agenda = [clean_agenda_item(a) for a in (m.get("agenda") or []) if clean_agenda_item(a)]
 
+        # 利用者が再確認する意味のある最新更新（議事録公開・要約更新・内容ハッシュ変更検知）を確定
+        # lastCheckedAt（巡回時刻）は使わず、実際に内容変化が検知された contentHashChangedAt のみを使用する。
+        update_candidates: list[tuple[str, str, str]] = []
+        min_det = m.get("minutesDetectedAt")
+        if min_det:
+            update_candidates.append((str(min_det), "minutes", f"minutes:{str(min_det)[:10]}"))
+        if enriched_at:
+            update_candidates.append((str(enriched_at), "summary", f"summary:{str(enriched_at)[:10]}"))
+        hash_changed_at = m.get("contentHashChangedAt")
+        if hash_changed_at:
+            hc = str(hash_changed_at)
+            # 議事録公開検知と同一収集時刻のハッシュ変化のみ重複除外し、同日後の追加資料差し替えは検知する
+            same_run_as_minutes = bool(min_det and hc == str(min_det))
+            if not same_run_as_minutes:
+                update_candidates.append((hc, "materials", f"materials:{(raw_hash or hc[:10])[:10]}"))
+        latest_update = None
+        if update_candidates:
+            kind_priority = {"minutes": 3, "materials": 2, "summary": 1}
+            # 同日内の表示種別は minutes > materials > summary を優先しつつ、
+            # 後続の実質変更（materials）が同日後に起きた場合は最新時刻と版へ反映する
+            latest_dt = max(c[0] for c in update_candidates)
+            update_candidates.sort(key=lambda x: (x[0][:10], kind_priority.get(x[1], 0), x[0]), reverse=True)
+            top_dt, top_kind, top_rev = update_candidates[0]
+            later_materials = [c for c in update_candidates if c[1] == "materials" and c[0] > top_dt]
+            if later_materials:
+                mat_dt, _, mat_rev = max(later_materials, key=lambda x: x[0])
+                latest_update = {
+                    "kind": top_kind,
+                    "detectedAt": mat_dt,
+                    "revision": f"{top_rev}+{mat_rev}",
+                }
+            else:
+                latest_update = {
+                    "kind": top_kind,
+                    "detectedAt": top_dt if top_kind != "minutes" or latest_dt[:10] == top_dt[:10] else latest_dt,
+                    "revision": top_rev,
+                }
+
         merged_meetings.append(
             {
                 "id": m["id"],
@@ -404,6 +442,7 @@ def main() -> None:
                 "hasDetailedSummary": has_detailed,
                 "enrichedAt": enriched_at,
                 "summaryStale": summary_stale,
+                "latestUpdate": latest_update,
                 "sourceContentHash": raw_hash,
                 "enrichedContentHash": enriched_hash,
                 "primarySourceVerification": primary_verification,
@@ -429,6 +468,82 @@ def main() -> None:
                 "minutesHighlights": minutes_highlights,
             }
         )
+
+    # 全会議マージ後、diffFromPrevious.evidence の根拠URLおよびPDFダイジェストを前回・今回の現行資料と照合し、
+    # 削除済みPDFへのリンク除去および同一URL差し替え時の旧pdfPage除去を行う
+    doc_urls_by_mid: dict[str, set[str]] = {
+        m["id"]: {(d.get("url") or "").strip() for d in (m.get("documents") or []) if (d.get("url") or "").strip()}
+        for m in merged_meetings
+    }
+    doc_digests_by_mid: dict[str, dict[str, set[str]]] = {}
+    for rm in [*raw["meetings"], *warp_meetings, *cabinet_meetings, *diet_meetings]:
+        mid = rm.get("id")
+        if not mid:
+            continue
+        dmap: dict[str, set[str]] = {}
+        std = rm.get("sourceTextDigest") if isinstance(rm.get("sourceTextDigest"), dict) else {}
+        for dd in std.get("extractedDocuments") or []:
+            if not isinstance(dd, dict):
+                continue
+            u = (dd.get("url") or "").strip()
+            sha = (dd.get("pdfSha256") or "").strip()
+            if u and sha:
+                dmap.setdefault(u, set()).add(sha)
+        http_pdfs = (rm.get("httpMeta") or {}).get("pdfs") if isinstance(rm.get("httpMeta"), dict) else None
+        if isinstance(http_pdfs, dict):
+            for u, meta in http_pdfs.items():
+                if isinstance(meta, dict) and (meta.get("sha256") or "").strip():
+                    dmap.setdefault(u, set()).add(meta["sha256"].strip())
+        if dmap:
+            doc_digests_by_mid[mid] = dmap
+
+    def clean_evidence_side(
+        side: object,
+        allowed_urls: set[str],
+        digest_map: dict[str, set[str]],
+    ) -> dict | None:
+        if not isinstance(side, dict):
+            return None
+        u = (side.get("url") or "").strip()
+        if not u or u not in allowed_urls:
+            return None
+        cleaned = {k: v for k, v in side.items() if k != "docDigest"}
+        if "pdfPage" in cleaned:
+            saved_digest = str(side.get("docDigest") or "").strip()
+            curr_digests = digest_map.get(u, set())
+            if not saved_digest or saved_digest not in curr_digests:
+                cleaned.pop("pdfPage", None)
+        return cleaned
+
+    for m in merged_meetings:
+        diff = m.get("diffFromPrevious")
+        if not isinstance(diff, dict):
+            continue
+        raw_ev = diff.get("evidence")
+        if not isinstance(raw_ev, list):
+            continue
+        curr_urls = doc_urls_by_mid.get(m["id"], set())
+        curr_digests = doc_digests_by_mid.get(m["id"], {})
+        prev_mid = diff.get("previousMeetingId") or ""
+        prev_urls = doc_urls_by_mid.get(prev_mid, set()) if prev_mid else set()
+        prev_digests = doc_digests_by_mid.get(prev_mid, {}) if prev_mid else {}
+        filtered_ev: list[dict] = []
+        for item in raw_ev:
+            if not isinstance(item, dict):
+                continue
+            new_item = {"pointIndex": item.get("pointIndex")}
+            prev_clean = clean_evidence_side(item.get("previous"), prev_urls, prev_digests)
+            if prev_clean:
+                new_item["previous"] = prev_clean
+            curr_clean = clean_evidence_side(item.get("current"), curr_urls, curr_digests)
+            if curr_clean:
+                new_item["current"] = curr_clean
+            if "previous" in new_item or "current" in new_item:
+                filtered_ev.append(new_item)
+        if filtered_ev:
+            diff["evidence"] = filtered_ev
+        else:
+            diff.pop("evidence", None)
 
     # 追加の国会審議レコード（data/curated/*.json）を統合
     for cm in curated_records:

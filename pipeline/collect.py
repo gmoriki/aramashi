@@ -262,7 +262,10 @@ def compute_content_hash(entry: dict) -> str:
     """URL一覧だけでなく議題・資料メタ・抽出本文ダイジェスト・PDFバイナリSHA・議事録ダイジェストを含めたハッシュを算出する。"""
     pdf_http_meta = (entry.get("httpMeta") or {}).get("pdfs") or {}
     digest = build_source_text_digest(entry, entry.get("sourceTextDigest"))
-    extracted_digests = digest["extractedDocuments"]
+    # 通信失敗プレースホルダ（excerptHash も pdfSha256 も空）は再取得用であり、contentHash 変動要因には含めない
+    extracted_digests = [
+        d for d in digest["extractedDocuments"] if isinstance(d, dict) and (d.get("excerptHash") or d.get("pdfSha256"))
+    ]
     pdf_sha_map = {
         url: meta.get("sha256", "")
         for url, meta in sorted(pdf_http_meta.items())
@@ -535,11 +538,105 @@ def parse_materials_page_html(url: str, body: str) -> dict:
     }
 
 
+def load_pdf_pages(url: str, expected_sha256: str = "") -> dict[int, str]:
+    """
+    extract_pdf_text が副次保存した物理ページ辞書（{digest}.pages.json）を読み込む。
+    expected_sha256 が指定された場合（または記録があるのに一致しない場合）は、
+    抽出元の pdfSha256 が一致するときのみページ辞書を返す。
+    """
+    if not url:
+        return {}
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    pages_path = PDF_CACHE_DIR / f"{digest}.pages.json"
+    if not pages_path.exists():
+        return {}
+    try:
+        raw = json.loads(pages_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return {}
+        saved_sha = str(raw.get("pdfSha256") or "").strip()
+        exp_sha = str(expected_sha256 or "").strip()
+        if not exp_sha or not saved_sha or saved_sha != exp_sha:
+            return {}
+        raw_pages = raw.get("pages")
+        if not isinstance(raw_pages, dict):
+            return {}
+        out: dict[int, str] = {}
+        for k, v in raw_pages.items():
+            try:
+                pno = int(k)
+            except (TypeError, ValueError):
+                continue
+            if pno >= 1 and isinstance(v, str) and v.strip():
+                out[pno] = v.strip()
+        return out
+    except Exception:
+        return {}
+
+
+def save_pdf_pages_from_raw(url: str, raw_pages: list[str], pdf_sha256: str = "") -> dict[int, str]:
+    """物理ページ番号（1始まり・空ページもカウント維持）と抽出元 pdfSha256 を {digest}.pages.json へ保存する。"""
+    sha = str(pdf_sha256 or "").strip()
+    if not sha:
+        return {}
+    pages: dict[int, str] = {}
+    for idx, raw_p in enumerate(raw_pages, start=1):
+        cleaned_p = normalize_text(raw_p)
+        if cleaned_p:
+            pages[idx] = cleaned_p
+    if not pages:
+        return {}
+    PDF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    pages_path = PDF_CACHE_DIR / f"{digest}.pages.json"
+    pages_path.write_text(
+        json.dumps({"pdfSha256": sha, "pages": {str(k): v for k, v in pages.items()}}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return pages
+
+
+def parse_paginated_pdf_text(text: str, explicit_pages: dict[int, str] | None = None) -> dict[int, str]:
+    """
+    pdfSha256 検証済みの物理ページ辞書（explicit_pages）のみから {ページ番号: 本文} を返す。
+    本文中のテキスト表記（[p.N] や \\f）は改ざん・旧キャッシュ混入の恐れがあるため採用しない。
+    """
+    if isinstance(explicit_pages, dict) and explicit_pages:
+        out: dict[int, str] = {}
+        for k, v in explicit_pages.items():
+            try:
+                pno = int(k)
+            except (TypeError, ValueError):
+                continue
+            if pno >= 1 and isinstance(v, str) and v.strip():
+                out[pno] = v.strip()
+        return out
+    return {}
+
+
+def format_excerpt_with_page_markers(
+    text: str,
+    max_chars: int = 3500,
+    explicit_pages: dict[int, str] | None = None,
+) -> str:
+    """
+    LLMプロンプト投入直前のみ、物理ページが確定できる本文を [p.N] 付きへ整形する。
+    キャッシュ保存や contentHash 計算には使わないため既存ハッシュ互換性を100%維持する。
+    """
+    pages = parse_paginated_pdf_text(text, explicit_pages=explicit_pages)
+    if not pages:
+        return (text or "")[:max_chars]
+    formatted = "\n\n".join(f"[p.{pno}]\n{body}" for pno, body in sorted(pages.items()))
+    return formatted[:max_chars]
+
+
 def extract_pdf_text(
     url: str,
     max_chars: int = 8000,
     pdf_meta: dict[str, str] | None = None,
     force_recheck: bool = False,
+    expected_sha256: str = "",
+    expected_excerpt_hash: str = "",
 ) -> tuple[str, dict[str, str]]:
     PDF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
@@ -562,22 +659,52 @@ def extract_pdf_text(
             return cache_txt.read_text(encoding="utf-8")[:max_chars], err_meta
         return "", err_meta
 
+    exp_ex_hash = str(expected_excerpt_hash or "").strip()
+
+    def _cache_matches_expected(txt_val: str) -> bool:
+        if not exp_ex_hash:
+            return True
+        return hashlib.sha256(txt_val.encode("utf-8")).hexdigest()[:16] == exp_ex_hash
+
     if not_modified and cache_txt.exists():
-        merged_meta = {**prev_meta, **{k: v for k, v in new_meta.items() if v}}
-        return cache_txt.read_text(encoding="utf-8")[:max_chars], merged_meta
+        cached_val = cache_txt.read_text(encoding="utf-8")[:max_chars]
+        if _cache_matches_expected(cached_val):
+            merged_meta = {**prev_meta, **{k: v for k, v in new_meta.items() if v}}
+            return cached_val, merged_meta
+        # 期待 excerptHash と不一致のキャッシュは再利用せず無条件取得で再抽出する
+        try:
+            data, new_meta, _ = fetch_bytes_conditional(url, etag=None, last_modified=None, timeout=30)
+        except Exception as exc:
+            print(f"  [warn] PDF unconditional re-fetch failed ({url}): {exc}", file=sys.stderr)
+            return "", {**prev_meta, "_fetchFailed": True}
 
     if data is None:
         return "", prev_meta
 
-    # 同一URLでもサーバーが304を返さず200を返す場合、本文ハッシュ一致なら抽出キャッシュを再利用
+    exp_sha = str(expected_sha256 or "").strip()
+    got_sha = str(new_meta.get("sha256") or "").strip()
+    if len(exp_sha) >= 16 and len(got_sha) >= 16 and got_sha != exp_sha:
+        # 期待する収集済みSHAと異なる版はキャッシュへ書き込まず保留する
+        return "", {**new_meta, "_shaMismatch": True}
+
+    # 同一URLでもサーバーが304を返さず200を返す場合、本文ハッシュ一致かつ期待excerptHash一致なら抽出キャッシュを再利用
     if cache_txt.exists() and prev_meta.get("sha256") and prev_meta.get("sha256") == new_meta.get("sha256"):
-        return cache_txt.read_text(encoding="utf-8")[:max_chars], new_meta
+        cached_val = cache_txt.read_text(encoding="utf-8")[:max_chars]
+        if _cache_matches_expected(cached_val):
+            return cached_val, new_meta
 
     if len(data) > 15 * 1024 * 1024:
         print(f"  [skip] PDF too large ({len(data)//1024//1024}MB): {url}", file=sys.stderr)
+        for stale_cache in (cache_txt, PDF_CACHE_DIR / f"{digest}.pages.json"):
+            if stale_cache.exists():
+                try:
+                    stale_cache.unlink()
+                except OSError:
+                    pass
         return "", new_meta
 
     extracted = ""
+    raw_pages_for_sidecar: list[str] = []
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
         tmp.write(data)
         tmp_path = tmp.name
@@ -591,6 +718,11 @@ def extract_pdf_text(
             )
             if res.returncode == 0:
                 extracted = res.stdout.decode("utf-8", errors="replace")
+                if "\f" in extracted:
+                    split_pages = extracted.split("\f")
+                    if split_pages and not split_pages[-1].strip():
+                        split_pages.pop()
+                    raw_pages_for_sidecar = split_pages
         if not extracted.strip():
             try:
                 from pypdf import PdfReader
@@ -600,6 +732,7 @@ def extract_pdf_text(
                 for page in reader.pages[:12]:
                     parts.append(page.extract_text() or "")
                 extracted = "\n".join(parts)
+                raw_pages_for_sidecar = parts
             except Exception as exc:
                 print(f"  [warn] pypdf fallback failed ({url}): {exc}", file=sys.stderr)
     finally:
@@ -610,6 +743,8 @@ def extract_pdf_text(
 
     cleaned = normalize_text(extracted)
     cache_txt.write_text(cleaned, encoding="utf-8")
+    if raw_pages_for_sidecar and new_meta.get("sha256"):
+        save_pdf_pages_from_raw(url, raw_pages_for_sidecar, pdf_sha256=new_meta["sha256"])
     return cleaned[:max_chars], new_meta
 
 
@@ -725,6 +860,10 @@ def main() -> None:
                     updated_count += 1
                 http_meta = dict(prev_http_meta)
                 check_succeeded = True
+                pdf_any_failed = False
+                any_succeeded_doc_changed = False
+                preserve_prev_pdf_digest = False
+                extracted_docs = []
                 mat_target = entry.get("materialsUrl") or entry.get("noticeUrl")
                 materials_changed = prev is None or prev.get("materialsUrl") != entry.get("materialsUrl")
                 docs_list_changed = materials_changed
@@ -799,53 +938,105 @@ def main() -> None:
                         for d in ((prev_digest or {}).get("extractedDocuments") or [])
                         if isinstance(d, dict) and d.get("url")
                     }
+                    selected_key_docs = select_key_pdfs(entry["documents"])
+                    selected_urls = {d["url"] for d in selected_key_docs if isinstance(d, dict) and d.get("url")}
+                    prev_selected_urls = {
+                        d["url"]
+                        for d in select_key_pdfs((prev or {}).get("documents") or [])
+                        if isinstance(d, dict) and d.get("url")
+                    }
                     pdf_any_failed = False
+                    any_succeeded_doc_changed = False
                     # HTMLが304でも再確認対象（直近3件・既存抜粋持ちの定期再確認・--refresh）では同一URL PDFの差し替えを条件付きGETで検証する
                     recheck_pdfs = bool(materials_changed or should_recheck or force_refresh)
-                    for doc in select_key_pdfs(entry["documents"]):
+                    for doc in selected_key_docs:
                         doc_url = doc["url"]
-                        txt, new_pdf_meta = extract_pdf_text(
-                            doc_url,
-                            max_chars=5000,
-                            pdf_meta=pdf_http_meta.get(doc_url),
-                            force_recheck=recheck_pdfs,
-                        )
+                        prev_ex_for_url = (prev_digest_by_url.get(doc_url) or {}).get("excerptHash", "")
+                        extract_kwargs = {
+                            "max_chars": 5000,
+                            "pdf_meta": pdf_http_meta.get(doc_url) if prev_ex_for_url else None,
+                            "force_recheck": recheck_pdfs,
+                        }
+                        if prev_ex_for_url:
+                            try:
+                                txt, new_pdf_meta = extract_pdf_text(
+                                    doc_url,
+                                    expected_excerpt_hash=prev_ex_for_url,
+                                    **extract_kwargs,
+                                )
+                            except TypeError:
+                                txt, new_pdf_meta = extract_pdf_text(doc_url, **extract_kwargs)
+                        else:
+                            txt, new_pdf_meta = extract_pdf_text(doc_url, **extract_kwargs)
                         clean_pdf_meta = dict(new_pdf_meta) if isinstance(new_pdf_meta, dict) else {}
                         doc_failed = bool(clean_pdf_meta.pop("_fetchFailed", False))
                         if doc_failed:
                             pdf_any_failed = True
                             check_succeeded = False
-                            if doc_url in prev_pdf_http_meta:
+                            # 通信失敗時に extract_pdf_text が返した未検証キャッシュ本文は採用しない
+                            txt = ""
+                            prev_d = prev_digest_by_url.get(doc_url) or {}
+                            has_prev_verified = bool(
+                                doc_url in prev_selected_urls
+                                and (prev_d.get("excerptHash") or prev_d.get("pdfSha256") or doc_url in prev_pdf_http_meta)
+                            )
+                            if not has_prev_verified:
+                                pdf_http_meta.pop(doc_url, None)
+                                url_dig = hashlib.sha256(doc_url.encode("utf-8")).hexdigest()[:16]
+                                for stale_p in (PDF_CACHE_DIR / f"{url_dig}.txt", PDF_CACHE_DIR / f"{url_dig}.pages.json"):
+                                    if stale_p.exists():
+                                        try:
+                                            stale_p.unlink()
+                                        except OSError:
+                                            pass
+                            elif doc_url in prev_pdf_http_meta:
                                 pdf_http_meta[doc_url] = prev_pdf_http_meta[doc_url]
                         elif clean_pdf_meta:
                             pdf_http_meta[doc_url] = clean_pdf_meta
+                            prev_sha = (prev_digest_by_url.get(doc_url) or {}).get("pdfSha256") or (
+                                prev_pdf_http_meta.get(doc_url) or {}
+                            ).get("sha256", "")
+                            new_sha = clean_pdf_meta.get("sha256", "")
+                            if new_sha and new_sha != prev_sha:
+                                any_succeeded_doc_changed = True
                         if txt:
                             extracted_docs.append({"title": doc["title"], "url": doc_url, "excerpt": txt})
+                            new_ex_hash = hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16]
+                            prev_ex_hash = (prev_digest_by_url.get(doc_url) or {}).get("excerptHash", "")
+                            if new_ex_hash != prev_ex_hash:
+                                any_succeeded_doc_changed = True
                             merged_digests.append(
                                 {
                                     "url": doc_url,
-                                    "excerptHash": hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16],
+                                    "excerptHash": new_ex_hash,
                                     "pdfSha256": (pdf_http_meta.get(doc_url) or {}).get("sha256", ""),
                                 }
                             )
-                        elif doc_failed and doc_url in prev_extracted_by_url:
+                        elif doc_failed and has_prev_verified and doc_url in prev_extracted_by_url:
                             prev_doc_rec = prev_extracted_by_url[doc_url]
-                            extracted_docs.append(prev_doc_rec)
-                            merged_digests.append(
-                                {
-                                    "url": doc_url,
-                                    "excerptHash": hashlib.sha256((prev_doc_rec.get("excerpt") or "").encode("utf-8")).hexdigest()[:16],
-                                    "pdfSha256": (pdf_http_meta.get(doc_url) or {}).get("sha256", ""),
-                                }
-                            )
-                        elif doc_failed:
-                            if doc_url in prev_digest_by_url:
+                            prev_rec_hash = hashlib.sha256((prev_doc_rec.get("excerpt") or "").encode("utf-8")).hexdigest()[:16]
+                            expected_ex_hash = (prev_digest_by_url.get(doc_url) or {}).get("excerptHash", "")
+                            if expected_ex_hash and prev_rec_hash == expected_ex_hash:
+                                extracted_docs.append(prev_doc_rec)
+                                merged_digests.append(
+                                    {
+                                        "url": doc_url,
+                                        "excerptHash": prev_rec_hash,
+                                        "pdfSha256": (pdf_http_meta.get(doc_url) or {}).get("sha256", ""),
+                                    }
+                                )
+                            elif doc_url in prev_digest_by_url:
                                 merged_digests.append(dict(prev_digest_by_url[doc_url]))
-                            else:
+                        elif doc_failed:
+                            if has_prev_verified and doc_url in prev_digest_by_url:
+                                merged_digests.append(dict(prev_digest_by_url[doc_url]))
+                            elif not has_prev_verified:
                                 merged_digests.append({"url": doc_url, "excerptHash": "", "pdfSha256": ""})
                     preserve_prev_pdf_digest = bool(
                         pdf_any_failed
                         and not docs_list_changed
+                        and selected_urls == prev_selected_urls
+                        and not any_succeeded_doc_changed
                         and (prev_digest or {}).get("hasExtractedDocuments")
                         and (
                             not extracted_docs
@@ -862,6 +1053,12 @@ def main() -> None:
                             entry["_mergedExtractedDigests"] = merged_digests
                 elif docs_list_changed and not entry["documents"]:
                     entry["extractedDocuments"] = []
+
+                current_doc_urls = {
+                    d["url"] for d in (entry.get("documents") or []) if isinstance(d, dict) and d.get("url")
+                }
+                if isinstance(http_meta.get("pdfs"), dict):
+                    http_meta["pdfs"] = {u: v for u, v in http_meta["pdfs"].items() if u in current_doc_urls}
 
                 prev_minutes_text = prev_excerpts.get("minutesExcerpt") or ""
                 if not entry.get("minutesUrl"):
@@ -902,6 +1099,28 @@ def main() -> None:
                     entry["sourceTextDigest"] = prev_digest
                 entry["lastCheckedAt"] = now_entry_iso if check_succeeded else (prev.get("lastCheckedAt") if prev else None)
 
+            active_doc_urls = {
+                d["url"] for d in (entry.get("documents") or []) if isinstance(d, dict) and d.get("url")
+            }
+            if isinstance(entry.get("httpMeta"), dict) and isinstance(entry["httpMeta"].get("pdfs"), dict):
+                entry["httpMeta"] = {
+                    **entry["httpMeta"],
+                    "pdfs": {u: v for u, v in entry["httpMeta"]["pdfs"].items() if u in active_doc_urls},
+                }
+            if isinstance(prev_digest, dict):
+                filtered_prev_docs = [
+                    d
+                    for d in (prev_digest.get("extractedDocuments") or [])
+                    if isinstance(d, dict) and d.get("url") in active_doc_urls
+                ]
+                prev_digest = {
+                    **prev_digest,
+                    "extractedDocuments": filtered_prev_docs,
+                    "hasExtractedDocuments": bool(filtered_prev_docs),
+                }
+                if isinstance(entry.get("sourceTextDigest"), dict):
+                    entry["sourceTextDigest"] = prev_digest
+
             if entry.get("minutesUrl"):
                 entry["minutesStatus"] = "published"
                 detected_at = resolve_minutes_detected_at(prev, True, now_entry_iso)
@@ -913,12 +1132,25 @@ def main() -> None:
                 entry["minutesStatus"] = "scheduled"
 
             entry["contentHash"] = compute_content_hash(entry)
+            prev_hash = prev.get("contentHash") if prev else None
+            if prev_hash and entry["contentHash"] != prev_hash:
+                entry["contentHashChangedAt"] = now_entry_iso
+            elif prev and prev.get("contentHashChangedAt"):
+                entry["contentHashChangedAt"] = prev["contentHashChangedAt"]
             cleaned_entry, excerpt_rec = strip_source_excerpts(entry, prev_digest)
-            merged_docs = (
-                (excerpt_rec or {}).get("extractedDocuments")
-                if "extractedDocuments" in entry
-                else (prev_excerpts.get("extractedDocuments") or [])
+            use_verified_extracted = False if can_reuse else bool(preserve_prev_pdf_digest)
+            raw_merged_docs = (
+                extracted_docs
+                if use_verified_extracted
+                else (
+                    (excerpt_rec or {}).get("extractedDocuments")
+                    if "extractedDocuments" in entry
+                    else (prev_excerpts.get("extractedDocuments") or [])
+                )
             )
+            merged_docs = [
+                d for d in (raw_merged_docs or []) if isinstance(d, dict) and d.get("url") in active_doc_urls
+            ]
             merged_minutes = (
                 (excerpt_rec or {}).get("minutesExcerpt")
                 if "minutesExcerpt" in entry

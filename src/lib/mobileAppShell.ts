@@ -5,6 +5,15 @@ import {
   type MobileFlowMode,
   type MobileFlowSkin,
 } from './mobileFlowCanvas';
+import {
+  extraEntryHaystack,
+  fetchSearchExtra,
+  findExtraMatchReason,
+  matchesSearchTokens,
+  normSearchText,
+  tokenizeSearchQuery,
+  type SearchExtraMap,
+} from './meetingSearch';
 
 interface MobDoc {
   title: string;
@@ -23,6 +32,7 @@ interface MobMeeting {
   headline: string;
   themes: string[];
   summary: string[];
+  summaryStale?: boolean;
   diff: string[];
   agenda: string[];
   docs: MobDoc[];
@@ -143,6 +153,7 @@ function hydrateFromWorkspace(slim: SlimMobPayload): FullMobPayload {
         headline: String(row[5] || ''),
         themes: tIdxs.map((ti) => ws.themes?.[ti]?.slug).filter(Boolean),
         summary: row[13] ? [String(row[13])] : [],
+        summaryStale: Boolean(row[18]),
         diff: diffTuple && diffTuple[1] ? [String(diffTuple[1])] : [],
         agenda: Array.isArray(row[12]) ? row[12] : [],
         docs: [] as MobDoc[],
@@ -683,6 +694,7 @@ export function bootMobileAppShell(): void {
       </div>
       <h3 class="mob-sheet-h">${esc(m.headline)}</h3>
       <p class="mob-sheet-p">${esc(m.councilLabel)}</p>
+      ${m.summaryStale ? '<p class="mob-sheet-stale" role="note">要約作成後に収録情報が更新されました。公式資料で最新の内容をご確認ください。</p>' : ''}
       ${points.length ? `<ul class="mob-sheet-ul">${points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
       ${diffHtml}
       ${docsHtml}
@@ -718,6 +730,7 @@ export function bootMobileAppShell(): void {
           const hydrated: MobMeeting = {
             ...target,
             summary: Array.isArray(full.summary) ? full.summary.slice(0, 4) : target.summary,
+            summaryStale: Boolean(full.summaryStale),
             diff: full.diffFromPrevious?.hasDiff ? (full.diffFromPrevious.points || []).slice(0, 2) : target.diff,
             agenda: !full.hasDetailedSummary && Array.isArray(full.agenda) ? full.agenda.slice(0, 3) : target.agenda,
             docs: Array.isArray(full.documents)
@@ -770,10 +783,19 @@ export function bootMobileAppShell(): void {
     const input = document.getElementById('mob-search-input') as HTMLInputElement | null;
     const resultsEl = document.getElementById('mob-search-results');
 
+    let mobSearchExtra: SearchExtraMap | null = null;
+    const basePrefix = payload.base.endsWith('/') ? payload.base : `${payload.base}/`;
+    fetchSearchExtra(`${basePrefix}api/v1/search-extra.json`).then((items) => {
+      if (items) {
+        mobSearchExtra = items;
+        if (input && input.value.trim()) renderSearch(input.value);
+      }
+    });
+
     function renderSearch(qRaw: string): void {
       if (!resultsEl) return;
-      const q = qRaw.trim().toLowerCase();
-      if (!q) {
+      const tokens = tokenizeSearchQuery(qRaw);
+      if (!tokens.length) {
         resultsEl.innerHTML = payload.themes
           .map(
             (t) =>
@@ -785,7 +807,7 @@ export function bootMobileAppShell(): void {
 
       const out: string[] = [];
       for (const t of payload.themes) {
-        if (t.title.toLowerCase().includes(q) || t.shortTitle.toLowerCase().includes(q)) {
+        if (matchesSearchTokens(normSearchText(`${t.title} ${t.shortTitle}`), tokens)) {
           out.push(
             `<a class="mob-sr-item" href="${esc(t.href)}"><span class="mob-sr-k">テーマ</span><span class="mob-sr-t">${esc(t.shortTitle)}</span></a>`,
           );
@@ -793,14 +815,24 @@ export function bootMobileAppShell(): void {
       }
 
       const seenIds = new Set<string>();
+      const extraMatchedRows: string[] = [];
       for (const m of payload.feed) {
-        const hay = `${m.councilLabel} ${m.headline} ${m.summary.join(' ')}`.toLowerCase();
-        if (hay.includes(q)) {
+        const hay = normSearchText(`${m.councilLabel} ${m.headline} ${m.summary.join(' ')}`);
+        if (matchesSearchTokens(hay, tokens)) {
           seenIds.add(m.id);
           out.push(
             `<button type="button" class="mob-sr-item" data-sr-mid="${esc(m.id)}"><span class="mob-sr-k mono">${esc(m.date)} · ${esc(m.councilName)}</span><span class="mob-sr-t">${esc(m.headline)}</span></button>`,
           );
           if (out.length >= 24) break;
+        } else if (mobSearchExtra?.[m.id]) {
+          const ex = mobSearchExtra[m.id];
+          if (matchesSearchTokens(`${hay} ${extraEntryHaystack(ex)}`, tokens)) {
+            seenIds.add(m.id);
+            const reason = findExtraMatchReason(ex, tokens);
+            extraMatchedRows.push(
+              `<button type="button" class="mob-sr-item" data-sr-mid="${esc(m.id)}"><span class="mob-sr-k mono">${esc(m.date)} · ${esc(m.councilName)}${reason ? ` · ${esc(reason)}` : ''}</span><span class="mob-sr-t">${esc(m.headline)}</span></button>`,
+            );
+          }
         }
       }
 
@@ -808,15 +840,28 @@ export function bootMobileAppShell(): void {
       if (out.length < 24) {
         for (const row of extras) {
           if (!row?.id || seenIds.has(row.id)) continue;
-          const hay = `${row.councilName || ''} ${row.headline || ''} ${row.date || ''} ${(row.agenda || []).join(' ')}`.toLowerCase();
-          if (hay.includes(q)) {
+          const hay = normSearchText(`${row.councilName || ''} ${row.headline || ''} ${row.date || ''} ${(row.agenda || []).join(' ')}`);
+          if (matchesSearchTokens(hay, tokens)) {
             seenIds.add(row.id);
             out.push(
               `<a class="mob-sr-item" href="${esc(`${payload.base}meetings/${row.id}/`)}"><span class="mob-sr-k mono">${esc(row.date)} · ${esc(row.councilName)}</span><span class="mob-sr-t">${esc(row.headline)}</span></a>`,
             );
             if (out.length >= 24) break;
+          } else if (mobSearchExtra?.[row.id]) {
+            const ex = mobSearchExtra[row.id];
+            if (matchesSearchTokens(`${hay} ${extraEntryHaystack(ex)}`, tokens)) {
+              seenIds.add(row.id);
+              const reason = findExtraMatchReason(ex, tokens);
+              extraMatchedRows.push(
+                `<a class="mob-sr-item" href="${esc(`${payload.base}meetings/${row.id}/`)}"><span class="mob-sr-k mono">${esc(row.date)} · ${esc(row.councilName)}${reason ? ` · ${esc(reason)}` : ''}</span><span class="mob-sr-t">${esc(row.headline)}</span></a>`,
+              );
+            }
           }
         }
+      }
+      for (const rowHtml of extraMatchedRows) {
+        if (out.length >= 24) break;
+        out.push(rowHtml);
       }
 
       resultsEl.innerHTML = out.length

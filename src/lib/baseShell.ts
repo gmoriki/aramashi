@@ -10,6 +10,12 @@ const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
 const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
+import {
+  extraEntryHaystack,
+  fetchSearchExtra,
+  findExtraMatchReason,
+  type SearchExtraMap,
+} from './meetingSearch';
 
 export function initBaseShell(): void {
   const shellEl = document.getElementById('app-shell');
@@ -722,6 +728,7 @@ export function initBaseShell(): void {
     let gMeetingsLoaded = false;
     let gMeetingsLoading = false;
     let gMeetingsError = false;
+    let gSearchExtra: SearchExtraMap | null = null;
     let gEntries: { group: string; label: string; sub: string; href: string }[] = [];
     let gActiveIdx = 0;
     let gLastTrigger: HTMLElement | null = null;
@@ -781,6 +788,16 @@ export function initBaseShell(): void {
           }
         }
       }
+      if (!gSearchExtra) {
+        fetchSearchExtra(joinPath('/api/v1/search-extra.json')).then((items) => {
+          if (items) {
+            gSearchExtra = items;
+            if (gCmdBackdrop!.getAttribute('data-open') === 'true' && gCmdInput!.value.trim()) {
+              renderGlobalCmd(gCmdInput!.value);
+            }
+          }
+        });
+      }
     }
 
     function renderGlobalCmd(rawQ: string): void {
@@ -824,6 +841,7 @@ export function initBaseShell(): void {
           }
         });
         let hitCount = 0;
+        const extraHits: { group: string; label: string; sub: string; href: string }[] = [];
         for (let i = 0; i < gMeetings.length && hitCount < 24; i++) {
           const m = gMeetings[i];
           const hay = `${m.councilName || ''} ${m.headline || ''} ${(m.agenda || []).join(' ')} ${(m.summary || []).join(' ')}`;
@@ -835,7 +853,23 @@ export function initBaseShell(): void {
               sub: `${m.date || ''} · ${m.councilName || ''}`,
               href: joinPath(`/meetings/${m.id}/`),
             });
+          } else if (gSearchExtra && gSearchExtra[m.id] && extraHits.length < 24) {
+            const extraEntry = gSearchExtra[m.id];
+            if (matches(`${hay} ${extraEntryHaystack(extraEntry)}`)) {
+              const reason = findExtraMatchReason(extraEntry, tokens);
+              extraHits.push({
+                group: '会議',
+                label: m.headline || m.councilName,
+                sub: `${m.date || ''} · ${m.councilName || ''}${reason ? ` · ${reason}` : ''}`,
+                href: joinPath(`/meetings/${m.id}/`),
+              });
+            }
           }
+        }
+        for (const eh of extraHits) {
+          if (hitCount >= 24) break;
+          hitCount += 1;
+          list.push(eh);
         }
         staticPages.forEach((p) => {
           if (matches(`${p.label} ${p.sub}`)) list.push(p);

@@ -4686,6 +4686,71 @@ html[data-theme='dark'] .sheet-dialog {
   margin-bottom: 10px;
 }
 
+.diff-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.diff-ev-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.diff-ev-k {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.diff-ev-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.diff-ev-link:hover {
+  color: var(--ink-1);
+}
+
+.diff-ev-sep {
+  color: var(--ink-3);
+}
+
+.ai-stale-note {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--signal);
+  background: var(--signal-soft);
+  color: var(--ink-1);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+}
+
+.reupdate-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
 /* Quick Search & Settings Modals */
 .cmd-backdrop {
   position: fixed;
