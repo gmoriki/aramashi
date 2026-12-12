@@ -1,0 +1,84 @@
+{
+  "headline": "SINETの高度化・セキュリティとAI研究基盤の戦略方針を議論",
+  "summary": [
+    "NIIからSINETの現状と今後、セキュリティについて説明を受け、令和8年度当初予算案やAI for Science推進の基本戦略方針の検討状況を確認しました。",
+    "全国1,000以上の大学等が利用するSINET6の400Gbps化や70拠点接続、5Gモバイル・国際回線の活用に加え、遠隔実験や計算機連携への期待が示されました。",
+    "欧米の800Gbps化が進み日本が遅れつつある中、800GbpsやIOWN技術による省電力・分散データセンター連携、大量データ流通のセキュリティ対策が注目点です。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "情報・AI",
+    "研究支援",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "graduate-kosen"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第1回（2025-12-24）",
+    "points": [
+      "前回はNIIからSINETやNII RDCを含む学術研究プラットフォームの全体像が示されたが、今回はSINETの現状・今後とデータ流通のセキュリティに焦点を当てて深掘りされた。",
+      "前回は令和7年度補正予算（AI for Scienceを支える情報基盤等関連）が説明されたのに対し、今回は令和8年度当初予算案（情報分野の全体像）と「AI for Science の推進に向けた基本的な戦略方針」の検討状況が新たに資料提示された。"
+    ],
+    "previousMeetingId": "kenkyu-data-wg-1"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "情報・AI",
+      "action": "自大学のSINET接続帯域・冗長性や5Gモバイル等の利用状況と今後の大容量化対応を確認",
+      "deadline": "随時"
+    },
+    {
+      "dept": "情報・AI",
+      "action": "AI研究データの大量流通を見据え、学内ネットワークのセキュリティ対策やNII提供資料を確認",
+      "deadline": "次年度準備"
+    },
+    {
+      "dept": "研究支援",
+      "action": "遠隔実験や先端研究設備共用・計算機連携に向け、SINET活用や令和8年度関連予算の動向を把握",
+      "deadline": "次年度準備"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1-1】SINETの現状と今後(国立情報学研究所(NII)説明資料)",
+      "url": "https://www.mext.go.jp/content/20260213-mxt_jyohoka01-000047372_1.pdf",
+      "note": "SINET6の整備状況や欧米の800Gbps化、IOWN活用など次世代動向を確認"
+    },
+    {
+      "title": "【資料1-2】セキュリティについて(国立情報学研究所(NII)説明資料)",
+      "url": "https://www.mext.go.jp/content/20260213-mxt_jyohoka01-000047372_2.pdf",
+      "note": "大量の研究データ流通を支える安全・安心の確保に向けたNIIのセキュリティ説明資料"
+    },
+    {
+      "title": "【資料2】令和8年度当初予算案(情報分野の全体像)について",
+      "url": "https://www.mext.go.jp/content/20260213-mxt_jyohoka01-000047372_3.pdf",
+      "note": "文部科学省の情報分野における令和8年度当初予算案の全体構成と規模を確認"
+    },
+    {
+      "title": "【資料3】AI for Science の推進に向けた基本的な戦略方針について 検討状況",
+      "url": "https://www.mext.go.jp/content/20260213-mxt_jyohoka01-000047372_4.pdf",
+      "note": "AI for Science推進に向けた基本戦略方針の最新検討状況を確認"
+    }
+  ],
+  "minutesHighlights": [
+    "尾上主査は、全国1,000以上・300万人超の大学等関係者を支えるSINETの深掘りと、AI for Scienceで大量に創出されるデータ流通の安全・安心を確保するセキュリティ議論を本回の焦点と位置づけた。",
+    "NII栗本教授は、SINETが2019年に世界に先駆けて400Gbpsを導入した一方、現在は欧米の学術網で800Gbps導入が進み日本が遅れつつある現状と、800Gbps化・IOWN技術による省電力や分散データセンター連携の可能性を報告した。",
+    "SINET6（2022年4月運用開始）について、全国400Gbps化と70拠点への拡大、野外研究向けの5Gモバイル提供、北米・欧州400Gbps等の国際回線増強、ケーブル障害時の無中断運用などの現状が説明された。"
+  ],
+  "id": "kenkyu-data-wg-2",
+  "contentHash": "526b5e1467c1",
+  "enrichedAt": "2026-12-13T02:59:52+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

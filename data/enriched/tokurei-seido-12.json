@@ -1,0 +1,51 @@
+{
+  "headline": "第12回教育課程等特例制度運営委員会の議事要旨を公表",
+  "summary": [
+    "2026年2月27日に教育課程等特例制度等運営委員会（第12回）が開催され、議事要旨PDFが公表された。具体的な議題や審議内容は要旨PDFの確認が必要である。",
+    "教育課程等特例制度の運営に関わる委員会であり、制度の活用や教育課程編成を担当する教務・評価・法人部門は公表PDFの内容を確認する必要がある。",
+    "前回（第11回）は2月16日〜24日の期間開催であったのに対し、今回は2月27日に1時間で開催された。今後の審議や公表資料の更新を引き続き確認したい。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "教務",
+    "IR・評価",
+    "法人・経営"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "quality-assurance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "tokurei-seido-11"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "公表された第12回議事要旨PDFを確認し、教育課程等特例制度の最新動向を把握する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "特例制度の運用・審査に関する事項の有無を議事要旨PDFで確認する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "tokurei-seido-12",
+  "contentHash": "20c9fb40cd70",
+  "enrichedAt": "2026-12-13T02:46:47+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

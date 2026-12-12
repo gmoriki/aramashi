@@ -1,0 +1,44 @@
+{
+  "headline": "教育課程等特例制度運営委員会（第11回）の議事要旨を公表",
+  "summary": [
+    "大学分科会の教育課程等特例制度運営委員会（第11回）が令和8年2月16日〜24日に実施され、議事要旨のPDFファイル（62KB）が公表された。",
+    "本委員会は教育課程等特例制度の運営に関わる会議体であり、具体的な審議内容や決定事項の確認には公表された議事要旨PDFの本文参照が必要である。",
+    "第10回（令和8年1月20日開催）に続く回次だが、提供情報では議題や配付資料の詳細は不明のため、大学振興課公表の公式PDFを確認したい。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "教務",
+    "法人・経営"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "quality-assurance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "tokurei-seido-10"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "公表された第11回議事要旨PDFを確認し、教育課程等特例制度に関する審議内容を把握する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "tokurei-seido-11",
+  "contentHash": "6c6b3aa2448c",
+  "enrichedAt": "2026-12-13T02:56:18+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

@@ -1,0 +1,85 @@
+{
+  "headline": "大学経営の今後の方向性を整理、早大・九大・東北大が発表",
+  "summary": [
+    "文科省・経産省共同の研究会第4回では、「これまでの議論の整理及び今後の方向性」や、早稲田大・九州大・東北大幹部によるプレゼンと自由討議が行われました。",
+    "早稲田大学総長や九州大学・東北大学のプロボストの発表資料や委員5名の提出資料が配付され、大学経営や企画戦略の実務検討の参考になります。",
+    "資料2でこれまでの議論の整理と今後の方向性が扱われています。本要約は議題と資料一覧に基づく速報のため、具体的な論点や発表内容は各公開PDFでの確認が必要です。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "研究支援",
+    "IR・評価"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "daigaku-keiei-kenkyukai-3"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "資料2で議論の整理と今後の方向性を確認し、自大学の経営・ガバナンス課題と照合する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "研究支援",
+      "action": "早大・九大・東北大の発表資料と委員提出資料から、産学連携や研究戦略の事例を確認する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "議事要旨・議事録の公開PDFを確認し、経営戦略・企画立案に資する論点を整理する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "資料2_これまでの議論の整理及び今後の方向性について",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_02.pdf",
+      "note": "これまでの研究会での議論整理と今後の政策の方向性を確認できる事務局資料"
+    },
+    {
+      "title": "資料3_早稲田大学プレゼンテーション資料",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_03.pdf",
+      "note": "早稲田大学・田中愛治総長によるプレゼンテーション資料"
+    },
+    {
+      "title": "資料4_九州大学プレゼンテーション資料",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_04.pdf",
+      "note": "九州大学・荒殿誠理事・副学長・プロボストによるプレゼンテーション資料"
+    },
+    {
+      "title": "資料5_東北大学プレゼンテーション資料",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_05.pdf",
+      "note": "東北大学・青木孝文理事・副学長・プロボスト・CDOによる発表資料"
+    },
+    {
+      "title": "議事要旨",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_11.pdf",
+      "note": "第4回研究会の議論の概要を確認するための公式議事要旨"
+    },
+    {
+      "title": "議事録",
+      "url": "https://www.mext.go.jp/content/20260216-mxt_sanchi01-000047384_12.pdf",
+      "note": "有識者発表後の自由討議など詳細な発言内容を確認できる公式議事録"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "daigaku-keiei-kenkyukai-4",
+  "contentHash": "33afce804c46",
+  "enrichedAt": "2026-12-13T02:57:50+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
