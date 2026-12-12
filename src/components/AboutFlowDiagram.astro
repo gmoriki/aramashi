@@ -5,7 +5,14 @@ const consoleHref = withBase('/timeline/');
 const githubHref = 'https://github.com/gmoriki/aramashi';
 ---
 
-<section class="about-flow-section" id="about-flow" data-mode="human" aria-label="あらましのしくみと使い方">
+<section
+  class="about-flow-section"
+  id="about-flow"
+  data-mode="human"
+  data-console-href={consoleHref}
+  data-github-href={githubHref}
+  aria-label="あらましのしくみと使い方"
+>
   <div class="af-header">
     <h2 class="af-heading">しくみと使い方</h2>
     <div class="af-mode-tabs" role="tablist" aria-label="利用者の切替">

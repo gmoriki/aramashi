@@ -718,45 +718,67 @@ export function initBaseShell(): void {
     let gCouncils: any[] = [];
     let gMeetings: any[] = [];
     let gMetaLoaded = false;
+    let gMetaLoading = false;
     let gMeetingsLoaded = false;
     let gMeetingsLoading = false;
+    let gMeetingsError = false;
     let gEntries: { group: string; label: string; sub: string; href: string }[] = [];
     let gActiveIdx = 0;
     let gLastTrigger: HTMLElement | null = null;
 
     async function ensureSearchData(): Promise<void> {
-      if (!gMetaLoaded) {
-        gMetaLoaded = true;
+      if (!gMetaLoaded && !gMetaLoading) {
+        gMetaLoading = true;
         try {
           const [tRes, cRes] = await Promise.all([
             fetch(joinPath('/api/v1/themes.json')),
             fetch(joinPath('/api/v1/councils.json')),
           ]);
+          let themesOk = false;
+          let councilsOk = false;
           if (tRes.ok) {
             const tj = await tRes.json();
-            gThemes = Array.isArray(tj.themes) ? tj.themes : [];
+            if (Array.isArray(tj?.themes)) {
+              gThemes = tj.themes;
+              themesOk = true;
+            }
           }
           if (cRes.ok) {
             const cj = await cRes.json();
-            gCouncils = Array.isArray(cj.councils) ? cj.councils : [];
+            if (Array.isArray(cj?.councils)) {
+              gCouncils = cj.councils;
+              councilsOk = true;
+            }
           }
-          renderGlobalCmd(gCmdInput!.value);
-        } catch {}
-      }
-      if (!gMeetingsLoaded && !gMeetingsLoading) {
-        gMeetingsLoading = true;
-        try {
-          const mRes = await fetch(joinPath('/api/v1/meetings.json'));
-          if (mRes.ok) {
-            const mj = await mRes.json();
-            gMeetings = Array.isArray(mj.meetings) ? mj.meetings : [];
+          if (themesOk && councilsOk) {
+            gMetaLoaded = true;
           }
-          gMeetingsLoaded = true;
           if (gCmdBackdrop!.getAttribute('data-open') === 'true') {
             renderGlobalCmd(gCmdInput!.value);
           }
         } catch {
+          // Retryable on next search open
+        } finally {
+          gMetaLoading = false;
+        }
+      }
+      if (!gMeetingsLoaded && !gMeetingsLoading) {
+        gMeetingsLoading = true;
+        gMeetingsError = false;
+        try {
+          const mRes = await fetch(joinPath('/api/v1/meetings.json'));
+          if (!mRes.ok) throw new Error(`HTTP ${mRes.status}`);
+          const mj = await mRes.json();
+          if (!Array.isArray(mj?.meetings)) throw new Error('Invalid meetings payload');
+          gMeetings = mj.meetings;
+          gMeetingsLoaded = true;
+        } catch {
+          gMeetingsError = true;
+        } finally {
           gMeetingsLoading = false;
+          if (gCmdBackdrop!.getAttribute('data-open') === 'true') {
+            renderGlobalCmd(gCmdInput!.value);
+          }
         }
       }
     }
@@ -825,7 +847,11 @@ export function initBaseShell(): void {
 
       if (!list.length) {
         gCmdList!.innerHTML = `<div class="cmd-empty">${
-          tokens.length && !gMeetingsLoaded ? '会議データを読み込み中…' : '一致する項目がありません'
+          tokens.length && !gMeetingsLoaded
+            ? gMeetingsError
+              ? '会議データの読み込みに失敗しました（再度開くと再取得します）'
+              : '会議データを読み込み中…'
+            : '一致する項目がありません'
         }</div>`;
         return;
       }
@@ -843,7 +869,11 @@ export function initBaseShell(): void {
         </button>`;
       });
       if (tokens.length && !gMeetingsLoaded) {
-        html += `<div class="cmd-empty">会議データを読み込み中…</div>`;
+        html += `<div class="cmd-empty">${
+          gMeetingsError
+            ? '会議データの読み込みに失敗しました（再度開くと再取得します）'
+            : '会議データを読み込み中…'
+        }</div>`;
       }
       gCmdList!.innerHTML = html;
     }
@@ -913,6 +943,7 @@ export function initBaseShell(): void {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       const isOpen = gCmdBackdrop.getAttribute('data-open') === 'true';
       if (isOpen) {
         if (e.key === 'Tab') {

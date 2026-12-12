@@ -562,14 +562,19 @@ export function initAboutFlowDiagram(consoleHref: string, githubHref: string): v
     });
   }
 
-  const mobileMq = window.matchMedia('(max-width: 640px)');
+  const mobileMq = window.matchMedia('(max-width: 767px)');
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   let isMobileLayout = mobileMq.matches;
   let reducedMotion = reducedMq.matches;
   let playing = !reducedMotion;
   let isVisible = true;
-  let currentMode = 'human';
-  let prevMode = 'human';
+  const initialMode =
+    root.getAttribute('data-mode') === 'ai' ||
+    document.getElementById('tab-ai')?.getAttribute('aria-selected') === 'true'
+      ? 'ai'
+      : 'human';
+  let currentMode = initialMode;
+  let prevMode = initialMode;
   let modeElapsed = MORPH_DURATION + 1.0;
   let simTime = 1.2;
   let rafId = 0;
@@ -626,7 +631,7 @@ export function initAboutFlowDiagram(consoleHref: string, githubHref: string): v
     if (safe !== currentMode) {
       prevMode = currentMode;
       currentMode = safe;
-      modeElapsed = reducedMotion ? MORPH_DURATION + 1.0 : 0;
+      modeElapsed = reducedMotion || !playing ? MORPH_DURATION + 1.0 : 0;
     }
     syncChrome();
     renderFrame();

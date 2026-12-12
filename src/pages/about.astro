@@ -1725,12 +1725,16 @@ const aiEndpoints = [
       }
       if (panelHuman) panelHuman.hidden = isAi;
       if (panelAi) panelAi.hidden = !isAi;
+      document.getElementById('about-flow')?.setAttribute('data-mode', mode);
 
       window.dispatchEvent(new CustomEvent('aramashi-about-mode-change', { detail: { mode } }));
 
       if (updateUrl) {
+        const params = new URLSearchParams(window.location.search);
+        params.delete('mode');
+        const nextSearch = params.toString() ? `?${params.toString()}` : '';
         const nextHash = isAi ? '#ai' : '';
-        const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+        const nextUrl = `${window.location.pathname}${nextSearch}${nextHash}`;
         window.history.replaceState(null, '', nextUrl);
       }
     }
@@ -1796,6 +1800,11 @@ const aiEndpoints = [
       if (!targetEl) return;
       let cur: Element | null = targetEl;
       let openedAny = false;
+      const clientPanel = targetEl.closest<HTMLElement>('[data-client-panel]');
+      if (clientPanel?.dataset.clientPanel) {
+        selectClientTab(clientPanel.dataset.clientPanel, false);
+        openedAny = true;
+      }
       while (cur) {
         if (cur.tagName === 'DETAILS') {
           (cur as HTMLDetailsElement).open = true;
@@ -1809,14 +1818,6 @@ const aiEndpoints = [
         });
       }
     }
-
-    window.addEventListener('hashchange', () => {
-      setAboutMode(detectInitialMode(), false);
-      openHashDetails();
-    });
-
-    setAboutMode(detectInitialMode(), false);
-    openHashDetails();
 
     // 3. AI Client Quickstart Tabs (ARIA + Keyboard navigation)
     const clientTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-client-tab]'));
@@ -1852,6 +1853,14 @@ const aiEndpoints = [
         }
       });
     });
+
+    window.addEventListener('hashchange', () => {
+      setAboutMode(detectInitialMode(), false);
+      openHashDetails();
+    });
+
+    setAboutMode(detectInitialMode(), false);
+    openHashDetails();
 
     // 4. One-click Copy Buttons
     const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-text]'));

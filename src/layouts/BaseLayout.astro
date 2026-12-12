@@ -167,6 +167,7 @@ const siteJsonLd = {
       try {
         const spMode = new URLSearchParams(location.search);
         const qViewMode = spMode.get('view');
+        const hashMode = window.location.hash.replace(/^#/, '').toLowerCase();
         const hasWorkspaceDeepLink = Boolean(
           spMode.get('council') ||
             spMode.get('group') ||
@@ -178,7 +179,10 @@ const siteJsonLd = {
             spMode.get('phase') ||
             qViewMode === 'feed' ||
             qViewMode === 'timeline' ||
-            qViewMode === 'archive'
+            qViewMode === 'archive' ||
+            hashMode === 'feed' ||
+            hashMode === 'timeline' ||
+            hashMode === 'archive'
         );
         if (spMode.get('desktop') === '1') {
           try {

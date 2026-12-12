@@ -1097,9 +1097,17 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     }
     if (syncPathMode === 'none' || mode === 'none') return;
     if (syncPathMode === 'dedicated') {
-      const targetUrl = showAllPlates
-        ? `${basePath.endsWith('/') ? basePath : `${basePath}/`}visuals/?all=1`
-        : buildCanonicalPlateUrl(cur.slug, false);
+      let targetUrl: string;
+      if (showAllPlates) {
+        const sp = new URLSearchParams(window.location.search);
+        sp.delete('plate');
+        sp.delete('view');
+        sp.set('all', '1');
+        const qs = sp.toString();
+        targetUrl = `${basePath.endsWith('/') ? basePath : `${basePath}/`}visuals/${qs ? `?${qs}` : ''}`;
+      } else {
+        targetUrl = buildCanonicalPlateUrl(cur.slug, false);
+      }
       const currentFull = `${window.location.pathname}${window.location.search}`;
       if (currentFull !== targetUrl) {
         if (mode === 'push') window.history.pushState({ plateSlug: cur.slug, showAll: showAllPlates }, '', targetUrl);
@@ -1419,6 +1427,13 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   const onPopState = () => {
     const sp = new URLSearchParams(window.location.search);
     const nextShowAll = sp.get('all') === '1';
+    const nextGroup = sp.get('group') || 'all';
+    const nextCouncil = sp.get('council') || '';
+    const scopeChanged = currentScope.group !== nextGroup || currentScope.council !== nextCouncil;
+    if (scopeChanged) {
+      currentScope = { group: nextGroup, council: nextCouncil };
+      updateScopeBanner();
+    }
     activePlateId = resolvePlateIdFromLocation(false);
     if (nextShowAll && fullscreenPlateId) {
       exitFullscreen();
@@ -1428,6 +1443,9 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       fullscreenPlateId = activePlateId;
     }
     applyGalleryView(true, 'none');
+    if (scopeChanged) {
+      drawMap();
+    }
     if (fullscreenPlateId) {
       focusFullscreenControl('close');
     }

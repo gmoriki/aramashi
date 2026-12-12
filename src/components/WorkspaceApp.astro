@@ -511,9 +511,13 @@ const payload = {
     if (archiveLoaded) return Promise.resolve();
     if (!archivePromise) {
       archivePromise = fetch(DATA.archiveUrl)
-        .then((res) => (res.ok ? res.json() : null))
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then((json) => {
-          const hist: any[] = json?.meetings || [];
+          if (!Array.isArray(json?.meetings)) throw new Error('Invalid archive payload');
+          const hist: any[] = json.meetings;
           for (const m of hist) {
             if (meetingById.has(m.id)) continue;
             DATA.meetings.push(m);
@@ -524,6 +528,7 @@ const payload = {
         })
         .catch(() => {
           archivePromise = null;
+          showHud('過去会議データの取得に失敗しました');
         });
     }
     if (onDone) {
@@ -3019,6 +3024,17 @@ const payload = {
     if (e.target === cmdBackdrop) closeCmd();
   });
   cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+  cmdList.addEventListener('focusin', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-cmd-idx]');
+    if (!btn) return;
+    const idx = Number(btn.getAttribute('data-cmd-idx') || '-1');
+    if (Number.isNaN(idx) || idx < 0 || idx >= cmdEntries.length) return;
+    cmdActiveIdx = idx;
+    cmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
+      el.setAttribute('aria-selected', String(i === cmdActiveIdx));
+    });
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   cmdList.addEventListener('click', (e) => {
     const item = (e.target instanceof Element ? e.target : null)?.closest('[data-cmd-idx]');
     if (item) cmdEntries[Number(item.getAttribute('data-cmd-idx'))]?.action();
@@ -3038,6 +3054,7 @@ const payload = {
 
   // Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
 
@@ -3053,11 +3070,24 @@ const payload = {
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         if (!cmdEntries.length) return;
+        const focusInList = Boolean(document.activeElement && cmdList.contains(document.activeElement));
         cmdActiveIdx = (cmdActiveIdx + (e.key === 'ArrowDown' ? 1 : -1) + cmdEntries.length) % cmdEntries.length;
-        cmdList.querySelectorAll('.cmd-item').forEach((el, i) => el.setAttribute('aria-selected', String(i === cmdActiveIdx)));
+        let activeBtn: HTMLElement | null = null;
+        cmdList.querySelectorAll<HTMLElement>('.cmd-item').forEach((el, i) => {
+          const active = i === cmdActiveIdx;
+          el.setAttribute('aria-selected', String(active));
+          if (active) activeBtn = el;
+        });
+        if (activeBtn) {
+          if (focusInList) (activeBtn as HTMLElement).focus({ preventScroll: true });
+          (activeBtn as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        cmdEntries[cmdActiveIdx]?.action();
+        const focusedBtn =
+          document.activeElement instanceof Element ? document.activeElement.closest('[data-cmd-idx]') : null;
+        const idx = focusedBtn ? Number(focusedBtn.getAttribute('data-cmd-idx') || '-1') : cmdActiveIdx;
+        cmdEntries[idx]?.action();
       }
       return;
     }
