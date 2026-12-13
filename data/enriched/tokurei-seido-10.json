@@ -1,0 +1,49 @@
+{
+  "headline": "教育課程等特例制度運営委員会第10回の議事要旨を公開",
+  "summary": [
+    "2026年1月20日に大学分科会 教育課程等特例制度運営委員会（第10回）が開催され、PDF形式の議事要旨が公開されている。",
+    "提供資料に議事要旨PDFの本文や配付資料一覧が含まれていないため、大学現場への具体的な影響や審議内容は公式PDFでの確認が必要。",
+    "前回第9回（令和7年2月27日〜3月5日）に続く開催で、今回は16時から18時に実施され、問合せ先は高等教育局大学振興課となっている。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "教務",
+    "法人・経営"
+  ],
+  "themes": [
+    "chi-no-sowa",
+    "quality-assurance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "tokurei-seido-9"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "教務",
+      "action": "文科省サイトで第10回議事要旨PDF（77KB）の本文を確認する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "教育課程等特例制度の最新動向と問合せ先（大学振興課）を把握する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "tokurei-seido-10",
+  "contentHash": "f342d9efaa33",
+  "enrichedAt": "2026-12-14T02:50:57+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

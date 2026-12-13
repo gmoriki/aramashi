@@ -1,0 +1,90 @@
+{
+  "headline": "AI for Science戦略方針の方向性と関連予算案を審議",
+  "summary": [
+    "令和8年度当初予算案・令和7年度補正予算の情報科学技術関連事業、研究データWGの第1回開催報告、AI for Scienceの基本戦略方針の方向性などが議題となった。",
+    "補正予算は関連経費含め1,527億円を計上し、GPU増強公募やCRONOS増額、研究データ基盤・次期SINETの検討が大学の研究支援や情報基盤整備に関わる。",
+    "今年度中にAI for Scienceの基本戦略方針を策定予定であり、研究データWGは次期SINETやデータ基盤について翌年度6月までに報告書を取りまとめる。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "情報・AI",
+    "研究支援",
+    "法人・経営"
+  ],
+  "themes": [
+    "ax-generative-ai"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "前回（第44回・2025-10-06）",
+    "points": [
+      "前回承認された研究データの管理・利活用と流通の在り方WGが12月24日に第1回会合を開催し、翌年度6月の報告書取りまとめに向けた検討が始動した。",
+      "前回のAI for Scienceの基本的な考え方に関する議論から進み、今年度中の策定に向けた基本的な戦略方針の方向性や情報分野研究開発プラン(案)が提示された。",
+      "令和8年度当初予算案および令和7年度補正予算（AI for Science関連経費含め補正総額1,527億円、GPU資源増強76億円等）の具体規模と事業構成が示された。"
+    ],
+    "previousMeetingId": "joho-iinkai-44"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "情報・AI",
+      "action": "補正予算のGPU資源増強公募や次期SINET・研究データ基盤の検討動向を確認する。",
+      "deadline": "2026.06頃まで"
+    },
+    {
+      "dept": "研究支援",
+      "action": "AI for Science関連の新規ファンディングやCRONOS増額分の公募情報を注視する。",
+      "deadline": "次年度準備"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "年度内策定予定のAI for Science基本戦略方針と第7期基本計画の動向を把握する。",
+      "deadline": "2026.03策定前"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "【資料1】令和8年度当初予算案・令和7年度補正予算(情報科学技術関連)について",
+      "url": "https://www.mext.go.jp/content/20260114-mxt_jyohoka01-000046711_1.pdf",
+      "note": "AI for Science補正総額1,527億円やGPU増強、新規公募等の予算規模を確認。"
+    },
+    {
+      "title": "【資料2】AI for Scienceを支える研究データの管理・利活用と流通の在り方ワーキンググループについて",
+      "url": "https://www.mext.go.jp/content/20260114-mxt_jyohoka01-000046711_2.pdf",
+      "note": "第1回WG概要と次期SINET・研究データ基盤の翌年度6月取りまとめ予定を確認。"
+    },
+    {
+      "title": "【資料3-3】AI for Scienceの推進に向けた基本的な戦略方針の方向性について",
+      "url": "https://www.mext.go.jp/content/20260114-mxt_jyohoka01-000046711_5.pdf",
+      "note": "今年度中の策定に向けたAI for Science推進の基本戦略方針の検討状況を確認。"
+    },
+    {
+      "title": "【資料3-1】AI for Scienceの動向2026 -AIトランスフォーメーションに伴う科学技術・イノベーションの変容- 概要(未定稿)",
+      "url": "https://www.mext.go.jp/content/20260114-mxt_jyohoka01-000046711_3.pdf",
+      "note": "2025年12月末までの国内外動向を整理したCRDS報告書の概要(未定稿)を確認。"
+    },
+    {
+      "title": "【資料4】情報分野研究開発プラン(案)",
+      "url": "https://www.mext.go.jp/content/20260114-mxt_jyohoka01-000046711_6.pdf",
+      "note": "第45回で議題となった情報分野研究開発プランの変更案を確認。"
+    }
+  ],
+  "minutesHighlights": [
+    "事務局から、AI for Science関連の補正予算は関連経費を含め総額1,527億円であり、計算基盤強化（GPU資源増強）の76億円の公募やAIによるメタデータ付与機能の開発、CRONOSの新規公募増額などを進める旨が説明された。",
+    "研究データの管理・利活用と流通の在り方WGについて、12月24日の第1回会合でNIIから学術研究プラットフォームの将来像等が示され活発な意見が出たこと、次期SINET等を含め翌年度6月までに報告書を取りまとめるスケジュールが報告された。",
+    "JST/CRDSから、2025年12月末までの国内外動向を分析した「AI for Scienceの動向2026」（未定稿、翌月発行予定）が提示され、今年度中の基本戦略方針策定に向けた検討状況の共有が行われた。"
+  ],
+  "id": "joho-iinkai-45",
+  "contentHash": "f5c99299b0d9",
+  "enrichedAt": "2026-12-14T02:52:37+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

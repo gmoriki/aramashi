@@ -1,0 +1,107 @@
+{
+  "headline": "大学経営の政策方向性と研究開発税制拡充・財務会計課題を議論",
+  "summary": [
+    "第1・2回の議論を踏まえた政策の方向性案に加え、国家戦略技術領域の研究開発機関認定制度や研究開発税制の見直し状況、大学の財務会計制度の課題が示されました。",
+    "大学本部の体制要件を満たし指定を受ければ共同研究の第三者監査が不要になる税制緩和や、戦略技術領域の認定研究拠点制度など産学連携・財務実務に直結する内容です。",
+    "令和10年度末までの新税制適用や認定制度の具体化に加え、インフレ対応や6年中期計画の枠を超えた中長期財務戦略を可能にする制度改善の行方が注目されます。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "研究支援"
+  ],
+  "themes": [
+    "university-finance",
+    "chi-no-sowa"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": true,
+    "previousRef": "第2回（2025-10-27）",
+    "points": [
+      "前回は欧米・アジアなど世界トップ大学の経営改革事例の把握が中心だったが、今回は第1・2回の意見を集約し、人材・資金・ガバナンス等の観点からの政策方向性の整理へ進んだ。",
+      "前回にはなかった具体的施策として、国家戦略技術領域の研究開発機関認定制度や研究開発税制の拡充・共同研究監査不要化、大学の財務会計上の制度課題が新たに提示された。",
+      "前回に有識者プレゼンを行った東京大学大学院教育学研究科の両角亜希子教授が、今回から構成員（委員）に加わった。"
+    ],
+    "evidence": [
+      {
+        "pointIndex": 0,
+        "previous": {
+          "title": "資料2_世界トップ大学の経営、改革の状況について",
+          "url": "https://www.mext.go.jp/content/251027-mxt_sanchi01-000045569_03.pdf",
+          "pdfPage": 2,
+          "docDigest": "f029edfb3268e53e"
+        },
+        "current": {
+          "title": "資料2_世界で競い成長する大学の実現に向けた政策の方向性について",
+          "url": "https://www.mext.go.jp/content/20260121-mxt_sanchi01-000047383_02.pdf",
+          "pdfPage": 3,
+          "docDigest": "a33377d045189847"
+        }
+      },
+      {
+        "pointIndex": 1,
+        "previous": {
+          "title": "議事次第",
+          "url": "https://www.mext.go.jp/content/251027-mxt_sanchi01-000045569_01.pdf",
+          "pdfPage": 1,
+          "docDigest": "6cf91060db33b196"
+        },
+        "current": {
+          "title": "資料3_これまでの政策の進捗について",
+          "url": "https://www.mext.go.jp/content/20260121-mxt_sanchi01-000047383_03.pdf",
+          "pdfPage": 4,
+          "docDigest": "485d6e1ef2d9f97b"
+        }
+      }
+    ],
+    "previousMeetingId": "daigaku-keiei-kenkyukai-2"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "大学院あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "経産大臣指定による共同研究の第三者監査不要化に向け、大学本部の管理・認定体制の要件を確認する",
+      "deadline": "次年度準備"
+    },
+    {
+      "dept": "研究支援",
+      "action": "国家戦略技術領域6分野での自大学の強みを整理し、研究開発機関認定制度や50%税額控除の活用を検討する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "物価・人件費上昇による中長期の収支不足額を試算し、施設・機器更新を含む財務リスクを把握する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [
+    {
+      "title": "資料2_世界で競い成長する大学の実現に向けた政策の方向性について",
+      "url": "https://www.mext.go.jp/content/20260121-mxt_sanchi01-000047383_02.pdf",
+      "note": "第1・2回の意見整理と海外トップ大学の多様な収益確保・経営改革事例をまとめた事務局資料"
+    },
+    {
+      "title": "資料3_これまでの政策の進捗について",
+      "url": "https://www.mext.go.jp/content/20260121-mxt_sanchi01-000047383_03.pdf",
+      "note": "国家戦略技術領域の研究開発機関認定制度や共同研究の監査不要化など研究開発税制の見直し概要"
+    },
+    {
+      "title": "資料4_植草委員提出資料",
+      "url": "https://www.mext.go.jp/content/20260121-mxt_sanchi01-000047383_04.pdf",
+      "note": "中期計画の単年度・6年縛りや繰越・起債規制、物価上昇による不足額試算など財務会計上の課題"
+    }
+  ],
+  "minutesHighlights": [],
+  "id": "daigaku-keiei-kenkyukai-3",
+  "contentHash": "1c95d52e15a0",
+  "enrichedAt": "2026-12-14T02:50:39+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
