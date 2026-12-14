@@ -1,24 +1,76 @@
 {
-  "headline": "EPOCH事業と研究開発基盤の最新動向を議論予定（第7回）",
+  "headline": "EPOCH始動後の進捗と全国共通KPI・人材・データ標準化",
   "summary": [
-    "2026年12月14日に第7回委員会が開催予定で、研究開発基盤に係る最近の動向と先端研究基盤刷新事業（EPOCH）が主な議題となっています。",
-    "前回に引き続きEPOCH事業が議論されるため、研究大学等における機器共用、統括部局整備、技術職員の育成・キャリア支援等の実務動向が注目されます。",
-    "現時点で配付資料と議事録は未公開のため詳細は確認できませんが、開催後の公開資料でEPOCH事業の推進体制や最近の政策動向を確認する必要があります。"
+    "ICRI2026ローマ声明等の国際動向に加え、EPOCH採択後の状況や全国共通KPI、金沢大の事例、研究基盤協議会の人材・データ標準化の取組が示された。",
+    "研究設備の個人管理から全学的な組織管理への転換が進み、利用料の多年度積立や技術職員の認定・能力給制度、設備情報の共通標準化とIR活用が各大学に求められる。",
+    "2027年1月20日登録締切の研究基盤EXPO2027でデータガバナンスモデル案や設備マスタ標準仕様Ver.1.0が公開され、1月27日にシンポジウムが開かれる。"
   ],
   "phase": "進捗フォロー・審査",
   "departments": [
     "研究支援",
-    "法人・経営",
-    "IR・評価"
+    "情報・AI",
+    "法人・経営"
   ],
   "themes": [
     "graduate-kosen",
     "university-finance"
   ],
   "diffFromPrevious": {
-    "hasDiff": false,
-    "previousRef": "",
-    "points": []
+    "hasDiff": true,
+    "previousRef": "前回（第6回・2026-10-22）",
+    "points": [
+      "EPOCH事業は採択後のサイトビジットやキックオフ開催の段階へ進み、第7期基本計画を踏まえた方向性や全国共通KPIが資料構成に盛り込まれた。",
+      "研究基盤協議会のオールジャパン人財育成事業について、3年後の到達目標や2026年度の成果物（役割整理、段階別処方箋、職階・称号の大学間比較等）が具体化された。",
+      "前回提起されたデータ・AI標準化の課題に対し、研究データガバナンス実装モデル案や研究設備マスタ標準仕様Ver.1.0のEXPO2027公開とシンポジウム開催が明示された。"
+    ],
+    "evidence": [
+      {
+        "pointIndex": 0,
+        "previous": {
+          "title": "【資料1-1】先端研究基盤刷新事業(EPOCH)~全国の研究者が挑戦できる研究基盤への刷新~",
+          "url": "https://www.mext.go.jp/content/20261022-mxt_kibanken01-000052560_1.pdf",
+          "pdfPage": 2,
+          "docDigest": "6bc7efa85b32858f"
+        },
+        "current": {
+          "title": "【資料2-1】先端研究基盤刷新事業(EPOCH)~全国の研究者が挑戦できる研究基盤への刷新~",
+          "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_2.pdf",
+          "pdfPage": 2,
+          "docDigest": "434bf79b224c5910"
+        }
+      },
+      {
+        "pointIndex": 1,
+        "previous": {
+          "title": "【資料1-3-1】「研究基盤革新元年」日本全体を1つの巨大なラボに~大学・研究機関を接続するプラットフォーム構築へ~(江端委員御発表資料)",
+          "url": "https://www.mext.go.jp/content/20261022-mxt_kibanken01-000052560_3.pdf",
+          "pdfPage": 4,
+          "docDigest": "a3c43806bf9c55fa"
+        },
+        "current": {
+          "title": "【資料2-3-1】「研究基盤革新元年」日本全体を1つの巨大なラボに~大学・研究機関を接続するプラットフォーム構築へ~(江端委員御発表資料)",
+          "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_4.pdf",
+          "pdfPage": 7,
+          "docDigest": "a3c1012c7537eb72"
+        }
+      },
+      {
+        "pointIndex": 2,
+        "previous": {
+          "title": "【資料1-2】EPOCH事業の方向性に関するディスカッションペーパー(植草先生御発表資料)",
+          "url": "https://www.mext.go.jp/content/20261022-mxt_kibanken01-000052560_2.pdf",
+          "pdfPage": 2,
+          "docDigest": "439a2c80c8f8c8a9"
+        },
+        "current": {
+          "title": "【資料2-3-2】研究基盤協議会オールジャパンデータプラットフォーム事業実行委員会取組のご紹介(荒砂委員御発表資料)",
+          "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_5.pdf",
+          "pdfPage": 2,
+          "docDigest": "3e630a83a7c2c918"
+        }
+      }
+    ],
+    "previousMeetingId": "sentan-kiban-iinkai-6"
   },
   "targetInstitutions": [
     "国立大学",
@@ -31,25 +83,51 @@
   "actionItems": [
     {
       "dept": "研究支援",
-      "action": "第7回開催後に公開される配付資料でEPOCH事業や研究基盤の最新動向を確認する",
-      "deadline": "2026.12開催後"
+      "action": "研究基盤EXPO2027（1/20締切）に参加し、設備マスタ標準仕様や人材処方箋を確認する",
+      "deadline": "2027.01.20締切"
+    },
+    {
+      "dept": "情報・AI",
+      "action": "研究データガバナンス実装モデル案を踏まえ、学内の機器計測データ管理・共有体制を点検する",
+      "deadline": "2027年1月公開後"
     },
     {
       "dept": "法人・経営",
-      "action": "前回整理された研究基盤経営や統括部局等の論点と自大学の研究設備運用体制を照合する",
-      "deadline": "随時"
-    },
-    {
-      "dept": "IR・評価",
-      "action": "研究設備の共用状況や利用データ把握の現状を確認し、今後の資料公開に備える",
-      "deadline": "随時"
+      "action": "金沢大等の事例を参考に、利用料の多年度積立や技術職員の評価・認定・処遇制度を検討する",
+      "deadline": "次年度準備"
     }
   ],
-  "documentNotes": [],
+  "documentNotes": [
+    {
+      "title": "【資料1】研究開発基盤に係る最近の動向",
+      "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_1.pdf",
+      "note": "ICRI2026ローマ声明の10提言やOECD-GSFのコアファシリティ調査動向を整理。"
+    },
+    {
+      "title": "【資料2-1】先端研究基盤刷新事業(EPOCH)~全国の研究者が挑戦できる研究基盤への刷新~",
+      "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_2.pdf",
+      "note": "EPOCH採択大学一覧や11月のサイトビジット実績、第7期基本計画の方向性を確認できる。"
+    },
+    {
+      "title": "【資料2-2】EPOCH金沢大学サイエンスコモンズを基軸とした研究基盤刷新プロジェクト(長谷川先生御発表資料)",
+      "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_3.pdf",
+      "note": "多年度資金運用や高度技術専門職員認定・能力給、北陸地域連携の具体モデルが参考になる。"
+    },
+    {
+      "title": "【資料2-3-1】「研究基盤革新元年」日本全体を1つの巨大なラボに~大学・研究機関を接続するプラットフォーム構築へ~(江端委員御発表資料)",
+      "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_4.pdf",
+      "note": "研究基盤人財の役割整理や段階別処方箋、職階比較など2026年度成果目標を提示。"
+    },
+    {
+      "title": "【資料2-3-2】研究基盤協議会オールジャパンデータプラットフォーム事業実行委員会取組のご紹介(荒砂委員御発表資料)",
+      "url": "https://www.mext.go.jp/content/20261214-mxt_kibanken01-000053991_5.pdf",
+      "note": "データガバナンスモデル案や設備マスタ標準仕様Ver.1.0の公開と1/27シンポ案内。"
+    }
+  ],
   "minutesHighlights": [],
   "id": "sentan-kiban-iinkai-7",
-  "contentHash": "bd91238f87f8",
-  "enrichedAt": "2026-12-10T03:02:25+09:00",
+  "contentHash": "0f7c91d8fcd7",
+  "enrichedAt": "2026-12-15T02:54:41+09:00",
   "model": "gemini-4-neon",
   "backend": "gemini-api"
 }
