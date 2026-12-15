@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-15T02:53:45+09:00",
+  "collectedAt": "2026-12-16T02:46:53+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -10,23 +10,60 @@
     "note": "パブリック・コメントRSSは直近新着のみ配信されるため、日次収集による蓄積データです。最新・網羅確認は必ずe-Gov公式ページをご確認ください。"
   },
   "stats": {
-    "publicCommentCount": 1,
-    "openPublicCommentCount": 0,
+    "publicCommentCount": 3,
+    "openPublicCommentCount": 2,
     "resultPublicCommentCount": 1,
     "lawCount": 6,
     "totalRevisionsCaptured": 45
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 16,
-      "resultFeedCount": 14,
-      "newMatched": 0,
+      "openFeedCount": 15,
+      "resultFeedCount": 12,
+      "newMatched": 2,
       "prunedByFilter": 0,
       "errors": []
     },
     "lawErrors": []
   },
   "publicComments": [
+    {
+      "caseId": "185001519",
+      "url": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=185001519&Mode=0",
+      "title": "学校教育法施行規則及び高等学校通信教育規程の一部を改正する省令案並びに高等学校の通信教育の適正な実施及び運営の確保のための基本的な指針案に関するパブリック・コメント(意見公募手続)の実施について",
+      "description": "案の公示日:2026/12/15<br/>受付締切日時:2027/01/13 23:59<br/>カテゴリー:教育<br/>問合せ先(所管省庁・部局名等):文部科学省初等中等教育局高等学校振興課(03-5253-4111(内線3705))<br/>",
+      "creator": "",
+      "status": "open",
+      "deadlineAt": "2027-01-13T23:59:00+09:00",
+      "publishedAt": "2026-12-14T15:00:Z",
+      "firstSeenAt": "2026-12-16T02:46:49+09:00",
+      "lastSeenAt": "2026-12-16T02:46:49+09:00",
+      "matchedKeywords": [
+        "学校教育法施行規則"
+      ],
+      "themes": [
+        "quality-assurance"
+      ]
+    },
+    {
+      "caseId": "595320134",
+      "url": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&id=595320134&Mode=0",
+      "title": "産業競争力・研究力中核大学群に関するワーキンググループとりまとめ(案)に対する意見公募",
+      "description": "案の公示日:2026/12/14<br/>受付締切日時:2027/01/12 23:59<br/>カテゴリー:産業一般<br/>問合せ先(所管省庁・部局名等):経済産業省イノベーション・環境局イノベーション政策課大学連携推進室 \n文部科学省科学技術・学術政策局産業連携・地域振興課<br/>",
+      "creator": "",
+      "status": "open",
+      "deadlineAt": "2027-01-12T23:59:00+09:00",
+      "publishedAt": "2026-12-13T15:00:Z",
+      "firstSeenAt": "2026-12-16T02:46:49+09:00",
+      "lastSeenAt": "2026-12-16T02:46:49+09:00",
+      "matchedKeywords": [
+        "大学",
+        "学術"
+      ],
+      "themes": [
+        "graduate-kosen"
+      ]
+    },
     {
       "caseId": "185001517",
       "url": "https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCM1040&id=185001517&Mode=1",
