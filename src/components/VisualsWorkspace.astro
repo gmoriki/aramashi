@@ -523,6 +523,10 @@ const payload = {
           '<div class="vg-loading-state">図解データの読み込みに失敗しました。再読み込みしてください。</div>';
       });
 
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && activeSheetId && history.state?.networkPair) closeSheet();
+    });
+
     window.addEventListener('aramashi-sidebar-toggle', () => {
       requestAnimationFrame(() => visualsApi?.redraw());
     });

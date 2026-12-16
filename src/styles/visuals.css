@@ -1952,6 +1952,10 @@ html[data-vg-fullscreen='true'] .key-hud {
   overflow-y: auto;
 }
 
+.vg-section.vg-is-fullscreen .vg-rn-evidence:has(#vgNetPair:not([hidden])) {
+  max-height: 44dvh;
+}
+
 .vg-section.vg-is-fullscreen > .vg-updates-host,
 .vg-section.vg-is-fullscreen > .vg-split-grid {
   flex: 1 1 0;
@@ -2065,4 +2069,37 @@ html[data-vg-fullscreen='true'] .key-hud {
   .vg-fs-native-btn {
     display: none;
   }
+}
+
+#vgNetTopic {
+  max-width: min(18em, 100%);
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.vg-rn-chip[aria-expanded="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+#vgNetPair {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 12px;
+  background: var(--brand-soft);
+  scroll-margin-block: 80px;
+}
+#vgNetPair p { margin: 4px 0 10px; font-size: 13px; }
+#vgNetPair .vg-rn-ev-row { color: inherit; min-height: 44px; overflow-wrap: anywhere; }
+#vgNetPair .vg-rn-chip { margin-top: 10px; }
+
+#vgNetTopic:focus-visible, #vgNetPair:focus-visible, .vg-rn-chip:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  #vgNetTopic, .vg-rn-chip, .vg-rn-council { min-height: 44px; }
 }

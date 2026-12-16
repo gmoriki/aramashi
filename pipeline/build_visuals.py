@@ -1042,6 +1042,7 @@ def build_recent_network(ds: dict, ref_dt, all_council_strings: list[str]) -> di
                     "sharedCouncils": len(shared_c),
                     "isCrossGroup": len(shared_g) >= 2,
                     "sampleMeetings": [d["id"] for d in shared[:3]],
+                    "meetingIds": [d["id"] for d in shared],
                 })
 
         # 各ノード上位3本・全体最大48本へ剪定（Munznerの E < 4N 基準を大きく下回る見やすい密度へ）
@@ -1077,7 +1078,13 @@ def build_recent_network(ds: dict, ref_dt, all_council_strings: list[str]) -> di
             "edges": pruned_edges,
         }
 
+    # Keep metadata only for meetings used by a displayed pair, shared across both windows.
+    used = {mid for win in windows_out.values() for edge in win["edges"] for mid in edge["meetingIds"]}
     return {
+        "meetingLabels": {
+            m["id"]: [m["date"], m["councilName"], m.get("sessionNumber"), m["councilId"], m.get("termLabel")]
+            for m in ds["meetings"] if m["id"] in used
+        },
         "themes": [{"slug": slug, "label": label} for slug, label, _, _ in THEME_ZONE_ORDER],
         "windows": windows_out,
     }

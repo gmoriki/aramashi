@@ -12,6 +12,7 @@
  */
 
 import '../styles/visuals.css';
+import { sessionText } from './roadmap';
 import { mountArchiveMap, type ArchiveMapController, type ArchiveMapPayload } from './archiveMapCanvas';
 import {
   mountRecentNetwork,
@@ -177,6 +178,7 @@ export interface VisualsNetworkEdge {
   sharedCouncils: number;
   isCrossGroup: boolean;
   sampleMeetings: string[];
+  meetingIds?: string[];
 }
 
 export interface VisualsNetworkZone {
@@ -202,6 +204,7 @@ export interface VisualsNetworkWindow {
 }
 
 export interface VisualsRecentNetwork {
+  meetingLabels?: Record<string, [string, string, number | null, string?, (string | null)?]>;
   themes: VisualsNetworkTheme[];
   windows: Record<string, VisualsNetworkWindow>;
 }
@@ -745,10 +748,11 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           <div class="vg-ro-badge" id="vgNetTagWrap"><span class="vg-ro-dot" aria-hidden="true"></span><span id="vgNetTag">${escHtml(pNetwork.title)}</span></div>
           <div class="vg-ro-text" id="vgNetText">気になる論点を選ぶと強く結びつく語と会議体を強調し、発言要旨と詳細リンクを表示します。</div>
           <div class="vg-ro-actions">
+            <select id="vgNetTopic" aria-label="論点を選ぶ"></select>
             <button type="button" class="vg-ro-clear hidden" id="vgNetClearBtn">解除</button>
           </div>
         </div>
-        <div id="vgNetEvidence" class="vg-rn-evidence" aria-live="polite"></div>
+        <div id="vgNetEvidence" class="vg-rn-evidence"></div>
       </article>${archivePlateHtml}
 
       <!-- ${pMatrix.num}: Chronological Voxel Matrix -->
@@ -1443,6 +1447,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       fullscreenPlateId = activePlateId;
     }
     applyGalleryView(true, 'none');
+    restorePair();
     if (scopeChanged) {
       drawMap();
     }
@@ -1505,20 +1510,111 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   let netPinnedId: number | null = null;
   let recentNetCtrl: RecentNetworkController | null = null;
 
+  // The canvas addresses nodes by array position. Resolve source IDs once,
+  // including older snapshots where the array is ordered differently.
+  const network = data.recentNetwork && {
+    ...data.recentNetwork,
+    windows: Object.fromEntries(Object.entries(data.recentNetwork.windows).map(([key, win]) => {
+      const indices = new Map(win.nodes.map((n, index) => [n.id, index]));
+      const nodes = win.nodes.map((n, id) => ({ ...n, id }));
+      const edges = win.edges.flatMap(edge => {
+        const s = indices.get(edge.s);
+        const t = indices.get(edge.t);
+        return s === undefined || t === undefined ? [] : [{ ...edge, s, t }];
+      });
+      return [key, { ...win, nodes, edges }];
+    })),
+  };
+
   function getNetWin(): VisualsNetworkWindow | null {
-    const rn = data.recentNetwork;
+    const rn = network;
     if (!rn) return null;
     return rn.windows[netWinKey] || rn.windows['3m'] || rn.windows['6m'] || null;
   }
 
-  function getNetNeighbors(win: VisualsNetworkWindow, nodeId: number): { id: number; co: number; weight: number; isCrossGroup: boolean }[] {
-    const list: { id: number; co: number; weight: number; isCrossGroup: boolean }[] = [];
-    for (const e of win.edges) {
-      if (e.s === nodeId) list.push({ id: e.t, co: e.co, weight: e.weight, isCrossGroup: e.isCrossGroup });
-      else if (e.t === nodeId) list.push({ id: e.s, co: e.co, weight: e.weight, isCrossGroup: e.isCrossGroup });
+  const netTopic = document.getElementById('vgNetTopic') as HTMLSelectElement | null;
+  netTopic?.addEventListener('change', () => {
+    recentNetCtrl?.pinNode(netTopic.value === '' ? null : Number(netTopic.value));
+  });
+
+  // Store terms, not numeric IDs: the next daily build can reorder nodes.
+  let restoringPair = false;
+  function rememberPair(row?: HTMLElement) {
+    if (restoringPair) return;
+    const panel = netEvidenceEl?.querySelector<HTMLElement>('#vgNetPair:not([hidden])');
+    const state = { ...history.state };
+    if (panel) {
+      state.networkPair = {
+        period: netWinKey, first: panel.dataset.first, second: panel.dataset.second,
+        meeting: row?.dataset.rnOpenMeeting, top: row?.getBoundingClientRect().top,
+      };
+    } else if (state.networkPair) {
+      delete state.networkPair;
+    } else return;
+    history.replaceState(state, '');
+  }
+
+  function restorePair() {
+    if (!netEvidenceEl || !recentNetCtrl || (!showAllPlates && activePlateId !== pNetwork.plateId)) return;
+    const saved = history.state?.networkPair;
+    if (!saved || !['3m', '6m'].includes(saved.period)) return;
+    const win = network?.windows[saved.period];
+    const first = win?.nodes.find(n => n.term === saved.first);
+    const second = win?.nodes.find(n => n.term === saved.second);
+    if (!win || !first || !second) return;
+    restoringPair = true;
+    try {
+      recentNetCtrl.setWindow(saved.period);
+      root.querySelectorAll('[data-rn-win]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-rn-win') === saved.period)));
+      recentNetCtrl.pinNode(first.id);
+      const chip = netEvidenceEl.querySelector<HTMLButtonElement>(`[data-rn-pair="${second.id}"]`);
+      if (!chip) return;
+      netEvidenceEl.querySelectorAll('[data-rn-pair]').forEach(b => b.setAttribute('aria-expanded', String(b === chip)));
+      showPair(win, first.id, second.id);
+      const row = Array.from(netEvidenceEl.querySelectorAll<HTMLElement>('#vgNetPair [data-rn-open-meeting]'))
+        .find(b => b.dataset.rnOpenMeeting === saved.meeting);
+      if (row) requestAnimationFrame(() => {
+        if (!row.isConnected || !row.offsetWidth) return;
+        row.focus({ preventScroll: true });
+        row.scrollIntoView({ block: 'center', behavior: 'instant' });
+        if (!fullscreenPlateId && Number.isFinite(saved.top) && saved.top > 60 && saved.top < innerHeight - 90) {
+          window.scrollBy({ top: row.getBoundingClientRect().top - saved.top, behavior: 'instant' });
+        }
+      });
+    } finally {
+      restoringPair = false;
     }
-    list.sort((a, b) => b.weight - a.weight || b.co - a.co);
-    return list;
+  }
+
+  function showPair(win: VisualsNetworkWindow, first: number, second: number) {
+    const panel = netEvidenceEl?.querySelector<HTMLElement>('#vgNetPair');
+    const edge = win.edges.find(e => (e.s === first && e.t === second) || (e.t === first && e.s === second));
+    const source = win.nodes.find(n => n.id === first);
+    const target = win.nodes.find(n => n.id === second);
+    if (!edge || !panel || !source || !target) return;
+    const ids = [...new Set(edge.meetingIds ?? edge.sampleMeetings ?? [])];
+    const complete = edge.meetingIds && ids.length === edge.co;
+    const rows = ids.map(mid => {
+      const label = network?.meetingLabels?.[mid];
+      const [date, name, session, councilId = '', termLabel] = label ?? ['', mid, null];
+      const suffix = typeof session === 'number' ? sessionText({ councilId, termLabel, sessionNumber: session }) : '';
+      return `<button type="button" class="vg-rn-ev-row" data-rn-open-meeting="${escHtml(mid)}">
+        <span class="tabular">${escHtml(date)}</span>
+        <strong>${escHtml(name)} ${escHtml(suffix)}</strong></button>`;
+    }).join('');
+    const term = escHtml(target.term);
+    panel.innerHTML = `
+      <strong>「${escHtml(source.term)}」と「${term}」の共起 · <span class="nowrap">${edge.co}会議</span>${complete ? '' : '（代表例のみ表示）'}</strong>
+      <p>${escHtml(win.startDate)} 〜 ${escHtml(win.endDate)}。同じ会議の見出し・要約・議事録の要点・前回差分・議題・資料名に両方の語が現れると1件です。原文中の共起や政策の因果関係は示しません。</p>
+      <div class="vg-rn-ev-list">${rows || '会議の一覧を取得できませんでした。'}</div>
+      <button type="button" class="vg-rn-chip" data-rn-pick="${second}">「${term}」を起点に見る</button>`;
+    panel.hidden = false;
+    panel.dataset.first = source.term;
+    panel.dataset.second = target.term;
+    rememberPair();
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
   }
 
   function updateNetReadout() {
@@ -1530,11 +1626,11 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     }
 
     const focusId = netPinnedId !== null ? netPinnedId : netHoverId;
-    const focus = focusId !== null ? win.nodes[focusId] || null : null;
-    const pinnedFocus = netPinnedId !== null ? win.nodes[netPinnedId] || null : null;
+    const focus = focusId !== null ? win.nodes.find(n => n.id === focusId) || null : null;
+    const pinnedFocus = netPinnedId !== null ? win.nodes.find(n => n.id === netPinnedId) || null : null;
 
     if (focus) {
-      const themeLabel = data.recentNetwork?.themes?.[focus.themeIdx]?.label || '';
+      const themeLabel = network?.themes?.[focus.themeIdx]?.label || '';
       const tags: string[] = [];
       if (focus.isRising) tags.push(`対過去5年 急上昇 (z=${focus.logOddsZ > 0 ? '+' : ''}${focus.logOddsZ.toFixed(1)})`);
       if (focus.isBridge) tags.push(`${focus.groups}所管横断`);
@@ -1561,14 +1657,24 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
 
     // Only expand the multi-row clickable evidence drawer when a node is PINNED (clicked/tapped).
     // Transient hover updates the readout + canvas highlights without shifting stage height.
+    if (netTopic) {
+      if (netTopic.dataset.window !== netWinKey) {
+        netTopic.replaceChildren(new Option('論点を選ぶ', ''), ...win.nodes.map(n => new Option(n.term, String(n.id))));
+        netTopic.dataset.window = netWinKey;
+      }
+      netTopic.value = pinnedFocus ? String(pinnedFocus.id) : '';
+    }
     if (pinnedFocus) {
-      const nbrs = getNetNeighbors(win, pinnedFocus.id);
+      // Hover notifications must not replace an open pair or its focus/scroll state.
+      if (netEvidenceEl.dataset.rnMode === `pin:${netWinKey}:${pinnedFocus.id}`) return;
+      const nbrs = win.edges.filter(e => e.s === pinnedFocus.id || e.t === pinnedFocus.id)
+        .map(e => ({ ...e, id: e.s === pinnedFocus.id ? e.t : e.s }))
+        .sort((a, b) => b.weight - a.weight || b.co - a.co);
       const nbrChips = nbrs
-        .slice(0, 6)
         .map((nb) => {
-          const nNode = win.nodes[nb.id];
+          const nNode = win.nodes.find(n => n.id === nb.id);
           if (!nNode) return '';
-          return `<button type="button" class="vg-rn-chip${nNode.isRising ? ' is-rising' : ''}" data-rn-pick="${nb.id}">${escHtml(nNode.term)}<span class="vg-rn-chip-co tabular">${nb.co}件</span></button>`;
+          return `<button type="button" class="vg-rn-chip${nNode.isRising ? ' is-rising' : ''}" data-rn-pair="${nb.id}" aria-controls="vgNetPair" aria-expanded="false">${escHtml(nNode.term)}<span class="vg-rn-chip-co tabular">${nb.co}件</span></button>`;
         })
         .join('');
 
@@ -1602,7 +1708,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
         <div class="vg-rn-ev-top">
           ${
             nbrChips
-              ? `<div class="vg-rn-ev-group"><span class="vg-rn-ev-k">強く結びつく語</span><div class="vg-rn-ev-chips">${nbrChips}</div></div>`
+              ? `<div class="vg-rn-ev-group"><span class="vg-rn-ev-k">一緒に現れた語を選んで会議を見る</span><div class="vg-rn-ev-chips">${nbrChips}</div></div>`
               : ''
           }
           ${
@@ -1611,7 +1717,8 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               : ''
           }
         </div>
-        ${evRows ? `<div class="vg-rn-ev-list">${evRows}</div>` : ''}
+        <div id="vgNetPair" tabindex="-1" hidden></div>
+        ${evRows ? `<div class="vg-rn-ev-list"><span class="vg-rn-ev-k">「${escHtml(pinnedFocus.term)}」の代表例</span>${evRows}</div>` : ''}
       `;
     } else {
       const featured = win.nodes
@@ -1633,12 +1740,13 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     netEvidenceEl.setAttribute('data-rn-mode', pinnedFocus ? `pin:${netWinKey}:${pinnedFocus.id}` : `idle:${netWinKey}`);
   }
 
-  if (netCanvas && data.recentNetwork) {
+  if (netCanvas && network) {
     recentNetCtrl = mountRecentNetwork({
       root,
       canvas: netCanvas,
-      network: data.recentNetwork,
+      network,
       onSelectChange(st) {
+        const changed = netWinKey !== st.winKey || netPinnedId !== st.pinnedId;
         netWinKey = st.winKey;
         netFilter = st.filter;
         netHoverId = st.hoverId;
@@ -1647,6 +1755,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
           b.setAttribute('aria-pressed', String(b.getAttribute('data-rn-filter') === netFilter)),
         );
         updateNetReadout();
+        if (changed) rememberPair();
       },
     });
   }
@@ -1655,11 +1764,10 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     btn.addEventListener('click', () => {
       const wk = btn.getAttribute('data-rn-win');
       if (wk !== '3m' && wk !== '6m') return;
-      netWinKey = wk;
+      recentNetCtrl?.setWindow(wk);
       root.querySelectorAll('[data-rn-win]').forEach((b) =>
         b.setAttribute('aria-pressed', String(b.getAttribute('data-rn-win') === netWinKey)),
       );
-      recentNetCtrl?.setWindow(wk);
     });
   });
 
@@ -1687,11 +1795,25 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   netEvidenceEl?.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
+    const pair = t.closest<HTMLButtonElement>('[data-rn-pair]');
+    if (pair && netPinnedId !== null) {
+      const win = getNetWin();
+      const expanded = pair.getAttribute('aria-expanded') === 'true';
+      netEvidenceEl.querySelectorAll('[data-rn-pair]').forEach(b =>
+        b.setAttribute('aria-expanded', String(!expanded && b === pair)));
+      const panel = netEvidenceEl.querySelector<HTMLElement>('#vgNetPair');
+      if (expanded && panel) {
+        panel.hidden = true;
+        rememberPair();
+      } else if (win) showPair(win, netPinnedId, Number(pair.dataset.rnPair));
+      return;
+    }
     const pick = t.closest('[data-rn-pick]');
     if (pick) {
       const nid = Number(pick.getAttribute('data-rn-pick'));
       if (!Number.isNaN(nid)) {
         recentNetCtrl?.pinNode(nid);
+        (netEvidenceEl.querySelector<HTMLElement>('[data-rn-pair]') ?? netTopic)?.focus();
       }
       return;
     }
@@ -1704,7 +1826,11 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     const meetBtn = t.closest('[data-rn-open-meeting]');
     if (meetBtn) {
       const mid = meetBtn.getAttribute('data-rn-open-meeting');
-      if (mid) onOpenMeeting(mid);
+      if (mid) {
+        if (meetBtn.closest('#vgNetPair')) rememberPair(meetBtn as HTMLElement);
+        (meetBtn as HTMLElement).focus({ preventScroll: true });
+        onOpenMeeting(mid);
+      }
     }
   });
 
@@ -2749,6 +2875,13 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
     if (typing) return;
 
     if (e.key === 'Escape') {
+      const chip = netEvidenceEl?.querySelector<HTMLButtonElement>('[data-rn-pair][aria-expanded="true"]');
+      if (chip?.offsetWidth) {
+        e.preventDefault();
+        chip.click();
+        chip.focus();
+        return;
+      }
       if (fullscreenPlateId) {
         e.preventDefault();
         e.stopPropagation();
@@ -2803,6 +2936,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   updateToneReadout();
   renderUpdatesPlate();
   applyGalleryView(true, 'none');
+  restorePair();
 
   return {
     setScope(scope: VisualsGalleryScope) {

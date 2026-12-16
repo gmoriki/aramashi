@@ -1702,5 +1702,31 @@ class CssHealthCheckTests(unittest.TestCase):
             self.assertEqual(m["latestUpdate"]["revision"], "minutes:2026-12-10")
 
 
+class NetworkEvidenceTest(unittest.TestCase):
+    def test_published_pair_membership(self):
+        data = json.loads((ROOT / "src/data/dataset.json").read_text(encoding="utf-8"))
+        meetings = {m["id"]: m for m in data["meetings"]}
+        network = json.loads((ROOT / "src/data/visuals.json").read_text(encoding="utf-8"))["recentNetwork"]
+        labels = network["meetingLabels"]
+        used = set()
+        for period in ("3m", "6m"):
+            window = network["windows"][period]
+            for edge in window["edges"]:
+                with self.subTest(period=period, pair=(edge["s"], edge["t"])):
+                    ids = edge["meetingIds"]
+                    self.assertEqual(len(ids), edge["co"])
+                    self.assertEqual(len(set(ids)), edge["co"])
+                    self.assertEqual(ids[:3], edge["sampleMeetings"])
+                    for mid in ids:
+                        meeting = meetings[mid]
+                        self.assertLessEqual(window["startDate"], meeting["date"])
+                        self.assertLessEqual(meeting["date"], window["endDate"])
+                        self.assertEqual(labels[mid], [
+                            meeting["date"], meeting["councilName"], meeting.get("sessionNumber"), meeting["councilId"], meeting.get("termLabel"),
+                        ])
+                        used.add(mid)
+        self.assertEqual(used, set(labels))
+
+
 if __name__ == "__main__":
     unittest.main()
