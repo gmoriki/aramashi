@@ -1,4 +1,8 @@
+import { lookupPages, pageReader } from '../../mcp/pageShards.mjs';
+export { pageMatches } from '../../mcp/pageKeywords.mjs';
+
 export interface SearchExtraEntry {
+  p?: { url: string; title: string; page: number; terms: string[] }[];
   /** Document titles */
   d?: string[];
   /** Minutes highlights */
@@ -85,6 +89,9 @@ export function fetchSearchExtra(url: string): Promise<SearchExtraMap | null> {
     .then((json) => {
       const items = json && typeof json.items === 'object' && !Array.isArray(json.items) ? (json.items as SearchExtraMap) : null;
       if (items) {
+        if (typeof json.pageIndex === 'string' && /^[a-f0-9]{64}$/.test(json.pageIndex)) {
+          pageSources.set(items, {version:json.pageIndex, mask:json.pageMask, coverage:json.coverage, base:new URL(url, document.baseURI)});
+        }
         extraCache.set(url, items);
       }
       return items;
@@ -96,4 +103,52 @@ export function fetchSearchExtra(url: string): Promise<SearchExtraMap | null> {
 
   extraInFlight.set(url, promise);
   return promise;
+}
+
+const pageSources = new WeakMap<SearchExtraMap, {version:string; mask?:string; coverage?:{documents:number;totalDocuments:number;pages:number;totalPages:number;asOf:string}; base:URL}>();
+const readPart = pageReader(async (url: string) => {
+  const response = await fetch(url);
+  return response.ok ? response.json() : null;
+});
+
+// Share downloaded files, but never apply results from a previous search to a new one.
+export function pageLookup(statusId?: string) {
+  const note = statusId ? document.getElementById(statusId) : null;
+  const show = (message: string) => {
+    if (!note) return;
+    note.hidden = !message;
+    if (note.textContent !== message) note.textContent = message;
+  };
+  let current = '';
+  let timer: ReturnType<typeof setTimeout>;
+  let rows: Record<string, SearchExtraEntry['p']> = {};
+  return (items: SearchExtraMap | null, tokens: string[], ready: () => void) => {
+    const source = items && pageSources.get(items);
+    const key = source && tokens.length ? JSON.stringify([source.version, tokens]) : '';
+    if (!tokens.length) show('');
+    else if (!source) show('PDFの重要語はまだ検索できていません。会議の検索結果を表示します。');
+    if (key !== current) {
+      current = key;
+      clearTimeout(timer);
+      rows = {};
+      if (source && key) show('PDFの重要語を検索中…');
+      if (source && key) timer = setTimeout(async () => {
+        try {
+          const c = source.coverage;
+          if (c?.documents === 0) throw new Error('No verified PDFs');
+          const result = await lookupPages(source.version, tokens, (name:string) =>
+            readPart(new URL(name, source.base).href), items, source.mask);
+          if (current === key) {
+            rows = result;
+            const counts = c ? `（${c.asOf}時点の${c.totalDocuments}資料中${c.documents}資料、${c.totalPages}ページ中${c.pages}ページ）` : '';
+            show(`PDFの重要語検索は2025年以降の大学分科会・私立大学の在り方検討会議の一部${counts}が対象です。全文検索ではありません。候補ページは公式PDFでご確認ください。`);
+            ready();
+          }
+        } catch {
+          if (current === key) show('PDFの重要語を検索できませんでした。会議の検索結果のみ表示しています。');
+        }
+      }, 150);
+    }
+    return rows;
+  };
 }

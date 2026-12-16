@@ -817,19 +817,9 @@ def main() -> None:
         if entry:
             search_extra_items[m["id"]] = entry
 
-    (API_V1_DIR / "search-extra.json").write_text(
-        json.dumps(
-            {
-                "schemaVersion": SCHEMA_VERSION,
-                "generatedAt": generated_at,
-                "count": len(search_extra_items),
-                "items": search_extra_items,
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        ),
-        encoding="utf-8",
-    )
+    from council_keywords import publish
+    publish(API_V1_DIR, dataset, dict(schemaVersion=SCHEMA_VERSION, generatedAt=generated_at,
+                                    items=search_extra_items))
 
     # 2段静的ロード用の過去アーカイブ軽量JSON（2024年以前のみ・最小化JSON）
     archive_cutoff = "2025-01-01"

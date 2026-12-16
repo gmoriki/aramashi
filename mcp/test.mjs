@@ -78,6 +78,27 @@ function createMcpClient(envOverrides = {}) {
   return { request, notify, close };
 }
 
+async function checkKeywords(call) {
+  const {coverage} = JSON.parse(await fs.readFile(path.join(PUBLIC_DIR,'api/v1/search-extra.json'),'utf8'));
+  assert.equal(coverage.totalDocuments, 215);
+  for (const [query,mid,file] of [
+    ['学生募集停止','daigaku-bunkakai-194','20261112-mxt_koutou01-000053084_003.pdf'],
+    ['資金ショート','shidai-2040-2','20250424-mxt-sigakugy-000041754_07.pdf'],
+    ['該当なしテスト92471',null,null],
+  ]) {
+    const body = await call({name:'search_meetings', arguments:{query, limit:30}});
+    const data = JSON.parse(body.result.content[0].text);
+    assert.equal(data.pageSearch.pages, coverage.pages);
+    assert.equal(data.pageSearch.status, coverage.documents ? 'searched' : 'unavailable');
+    if (!mid) assert.equal(data.totalMatched,0);
+    if (mid && coverage.documents === coverage.totalDocuments) {
+      const hits = data.meetings.find(m=>m.id===mid)?.pageMatches ?? [];
+      assert.ok(hits.some(h=>h.url==='https://www.mext.go.jp/content/'+file+'#page=2'),query);
+      for (const hit of hits) assert.deepEqual(Object.keys(hit).sort(),['page','title','url']);
+    }
+  }
+}
+
 async function runSuite(label, envOverrides, expectedMode) {
   const client = createMcpClient(envOverrides);
   try {
@@ -192,6 +213,8 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.ok(act.totalMatched >= 1);
     assert.ok(act.actions.every((a) => a.dept === 'IR・評価'));
     assert.ok(act.actions.every((a) => typeof a.summaryStale === 'boolean'));
+
+    await checkKeywords(params=>client.request('tools/call',params));
 
     // 5b. search_meetings with search-extra (document title) & updatedSince
     const extraRes = await client.request('tools/call', {
@@ -413,6 +436,8 @@ async function runWorkerRemoteMcpSuite() {
   });
   const mdReadBody = await mdReadRes.json();
   assert.ok(mdReadBody.result.contents[0].text.includes('学校教育法施行規則'));
+
+  await checkKeywords(async params => (await rpc({jsonrpc:'2.0',id:73,method:'tools/call',params})).json());
 
   // 3b. MCP Analytics Engine: records tool/resource stats without leaking search query text
   const secretQuery = '極秘自大学規程テストXYZ';

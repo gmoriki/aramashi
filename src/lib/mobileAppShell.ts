@@ -6,6 +6,8 @@ import {
   type MobileFlowSkin,
 } from './mobileFlowCanvas';
 import {
+  pageLookup,
+  pageMatches,
   extraEntryHaystack,
   fetchSearchExtra,
   findExtraMatchReason,
@@ -777,7 +779,8 @@ export function bootMobileAppShell(): void {
         <button type="button" class="mob-sheet-close" data-mob-close aria-label="閉じる">×</button>
       </div>
       <input id="mob-search-input" class="mob-sheet-input" type="search" placeholder="認証評価、生成AI、交付金…" autocomplete="off" />
-      <div id="mob-search-results" class="mob-search-results"></div>
+      <div id="mobile-coverage" class="keyword-coverage" role="status" hidden></div>
+    <div id="mob-search-results" class="mob-search-results"></div>
     `);
 
     const input = document.getElementById('mob-search-input') as HTMLInputElement | null;
@@ -792,9 +795,11 @@ export function bootMobileAppShell(): void {
       }
     });
 
+    const mobilePages = pageLookup('mobile-coverage');
     function renderSearch(qRaw: string): void {
       if (!resultsEl) return;
       const tokens = tokenizeSearchQuery(qRaw);
+      const hints = mobilePages(mobSearchExtra, tokens, () => renderSearch(input?.value || ''));
       if (!tokens.length) {
         resultsEl.innerHTML = payload.themes
           .map(
@@ -816,48 +821,36 @@ export function bootMobileAppShell(): void {
 
       const seenIds = new Set<string>();
       const extraMatchedRows: string[] = [];
-      for (const m of payload.feed) {
-        const hay = normSearchText(`${m.councilLabel} ${m.headline} ${m.summary.join(' ')}`);
-        if (matchesSearchTokens(hay, tokens)) {
-          seenIds.add(m.id);
-          out.push(
-            `<button type="button" class="mob-sr-item" data-sr-mid="${esc(m.id)}"><span class="mob-sr-k mono">${esc(m.date)} · ${esc(m.councilName)}</span><span class="mob-sr-t">${esc(m.headline)}</span></button>`,
-          );
-          if (out.length >= 24) break;
-        } else if (mobSearchExtra?.[m.id]) {
-          const ex = mobSearchExtra[m.id];
-          if (matchesSearchTokens(`${hay} ${extraEntryHaystack(ex)}`, tokens)) {
-            seenIds.add(m.id);
-            const reason = findExtraMatchReason(ex, tokens);
-            extraMatchedRows.push(
-              `<button type="button" class="mob-sr-item" data-sr-mid="${esc(m.id)}"><span class="mob-sr-k mono">${esc(m.date)} · ${esc(m.councilName)}${reason ? ` · ${esc(reason)}` : ''}</span><span class="mob-sr-t">${esc(m.headline)}</span></button>`,
-            );
-          }
-        }
+      function addMeeting(m: MobSearchExtra, hay: string, inFeed: boolean): void {
+        if (!m?.id || seenIds.has(m.id)) return;
+        const primary = matchesSearchTokens(hay, tokens);
+        const extra = mobSearchExtra?.[m.id];
+        const full = `${hay} ${extraEntryHaystack(extra)}`;
+        const pages = pageMatches(hints[m.id] ? {p:hints[m.id]} : extra, tokens, full);
+        if (!primary && !pages.length && !matchesSearchTokens(full, tokens)) return;
+        seenIds.add(m.id);
+        const reason = primary ? null : findExtraMatchReason(extra, tokens) || (pages.length ? 'PDFの重要語に一致' : null);
+        const label = `<span class="mob-sr-k mono">${esc(m.date)} · ${esc(m.councilName)}${reason ? ` · ${esc(reason)}` : ''}</span><span class="mob-sr-t">${esc(m.headline)}</span>`;
+        const meeting = inFeed
+          ? `<button type="button" class="mob-sr-item" data-sr-mid="${esc(m.id)}">${label}</button>`
+          : `<a class="mob-sr-item" href="${esc(`${payload.base}meetings/${m.id}/`)}">${label}</a>`;
+        const links = pages.map(({ title, page, url }) =>
+          `<a class="mob-sr-item" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="mob-sr-k">重要語に一致 · 公式PDF ${page}ページ</span><span class="mob-sr-t">${esc(title)}</span></a>`
+        );
+        const more = links.length > 3
+          ? `<details><summary class="mob-sr-item">ほかの候補ページを表示（${links.length - 3}件）</summary>${links.slice(3).join('')}</details>`
+          : '';
+        (primary ? out : extraMatchedRows).push(meeting + links.slice(0, 3).join('') + more);
       }
 
-      const extras = [...(payload.recentSearchExtras || []), ...(archiveCache || [])];
-      if (out.length < 24) {
-        for (const row of extras) {
-          if (!row?.id || seenIds.has(row.id)) continue;
-          const hay = normSearchText(`${row.councilName || ''} ${row.headline || ''} ${row.date || ''} ${(row.agenda || []).join(' ')}`);
-          if (matchesSearchTokens(hay, tokens)) {
-            seenIds.add(row.id);
-            out.push(
-              `<a class="mob-sr-item" href="${esc(`${payload.base}meetings/${row.id}/`)}"><span class="mob-sr-k mono">${esc(row.date)} · ${esc(row.councilName)}</span><span class="mob-sr-t">${esc(row.headline)}</span></a>`,
-            );
-            if (out.length >= 24) break;
-          } else if (mobSearchExtra?.[row.id]) {
-            const ex = mobSearchExtra[row.id];
-            if (matchesSearchTokens(`${hay} ${extraEntryHaystack(ex)}`, tokens)) {
-              seenIds.add(row.id);
-              const reason = findExtraMatchReason(ex, tokens);
-              extraMatchedRows.push(
-                `<a class="mob-sr-item" href="${esc(`${payload.base}meetings/${row.id}/`)}"><span class="mob-sr-k mono">${esc(row.date)} · ${esc(row.councilName)}${reason ? ` · ${esc(reason)}` : ''}</span><span class="mob-sr-t">${esc(row.headline)}</span></a>`,
-              );
-            }
-          }
-        }
+      for (const m of payload.feed) {
+        if (out.length >= 24) break;
+        addMeeting(m, normSearchText(`${m.councilLabel} ${m.headline} ${m.summary.join(' ')}`), true);
+      }
+      for (const row of [...(payload.recentSearchExtras || []), ...(archiveCache || [])]) {
+        if (out.length >= 24) break;
+        if (!row?.id) continue;
+        addMeeting(row, normSearchText(`${row.councilName || ''} ${row.headline || ''} ${row.date || ''} ${(row.agenda || []).join(' ')}`), false);
       }
       for (const rowHtml of extraMatchedRows) {
         if (out.length >= 24) break;

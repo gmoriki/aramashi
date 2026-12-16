@@ -21,9 +21,10 @@ const DEFAULT_REGULATORY_RAW_PATH = path.join(REPO_ROOT, 'data', 'raw', 'regulat
 
 export class AramashiStore extends AramashiEngine {
   constructor(options = {}) {
-    const apiBase = (options.apiBase ?? process.env.ARAMASHI_API_BASE ?? '').replace(/\/+$/, '');
+    const apiBase = (options.apiBase ?? (options.localSearchDir ? '' : process.env.ARAMASHI_API_BASE) ?? '').replace(/\/+$/, '');
     const basicAuth = (options.basicAuth ?? process.env.ARAMASHI_BASIC_AUTH ?? '').trim();
     const publicApiDir = options.publicApiDir ?? DEFAULT_PUBLIC_API_DIR;
+    const searchDir = options.localSearchDir ?? publicApiDir;
     const publicMdDir = options.publicMdDir ?? DEFAULT_PUBLIC_MD_DIR;
     const datasetPath = options.datasetPath ?? DEFAULT_DATASET_PATH;
     const regulatoryRawPath = options.regulatoryRawPath ?? DEFAULT_REGULATORY_RAW_PATH;
@@ -191,6 +192,9 @@ export class AramashiStore extends AramashiEngine {
         return readLocalJson(p);
       },
 
+      async loadPageShard(name) {
+        return apiBase ? fetchJson(name) : readLocalJson(path.join(searchDir, name));
+      },
       async loadSearchExtra() {
         if (apiBase) {
           try {
@@ -199,7 +203,7 @@ export class AramashiStore extends AramashiEngine {
             return null;
           }
         }
-        const p = path.join(publicApiDir, 'search-extra.json');
+        const p = path.join(searchDir, 'search-extra.json');
         if (!(await exists(p))) return null;
         return readLocalJson(p);
       },

@@ -11,6 +11,8 @@ const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
 import {
+  pageLookup,
+  pageMatches,
   extraEntryHaystack,
   fetchSearchExtra,
   findExtraMatchReason,
@@ -697,7 +699,7 @@ export function initBaseShell(): void {
 
   if (gCmdBackdrop && gCmdInput && gCmdList) {
     const joinPath = (p: string) => `${basePrefix.replace(/\/$/, '')}${p.startsWith('/') ? p : `/${p}`}`;
-    const norm = (s: string) => (s || '').toLowerCase().normalize('NFKC');
+    const norm = (s: string) => (s || '').normalize('NFKC').toLowerCase();
     const escHtml = (s: unknown) =>
       String(s || '')
         .replace(/&/g, '&amp;')
@@ -800,8 +802,10 @@ export function initBaseShell(): void {
       }
     }
 
+    const globalPages = pageLookup('global-coverage');
     function renderGlobalCmd(rawQ: string): void {
       const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
+      const hints = globalPages(gSearchExtra, tokens, () => renderGlobalCmd(gCmdInput!.value));
       const matches = (hay: string) => {
         if (!tokens.length) return true;
         const nh = norm(hay);
@@ -841,41 +845,50 @@ export function initBaseShell(): void {
           }
         });
         let hitCount = 0;
+        const previews = new Map<string, { label:string; sub:string; href:string }[]>();
         const extraHits: { group: string; label: string; sub: string; href: string }[] = [];
         for (let i = 0; i < gMeetings.length && hitCount < 24; i++) {
           const m = gMeetings[i];
           const hay = `${m.councilName || ''} ${m.headline || ''} ${(m.agenda || []).join(' ')} ${(m.summary || []).join(' ')}`;
-          if (matches(hay)) {
-            hitCount += 1;
-            list.push({
-              group: '会議',
-              label: m.headline || m.councilName,
-              sub: `${m.date || ''} · ${m.councilName || ''}`,
-              href: joinPath(`/meetings/${m.id}/`),
-            });
-          } else if (gSearchExtra && gSearchExtra[m.id] && extraHits.length < 24) {
-            const extraEntry = gSearchExtra[m.id];
-            if (matches(`${hay} ${extraEntryHaystack(extraEntry)}`)) {
-              const reason = findExtraMatchReason(extraEntry, tokens);
-              extraHits.push({
-                group: '会議',
-                label: m.headline || m.councilName,
-                sub: `${m.date || ''} · ${m.councilName || ''}${reason ? ` · ${reason}` : ''}`,
-                href: joinPath(`/meetings/${m.id}/`),
-              });
-            }
+          const primary = matches(hay);
+          const extra = gSearchExtra?.[m.id];
+          const full = norm(`${hay} ${extraEntryHaystack(extra)}`);
+          const pages = pageMatches(hints[m.id] ? {p:hints[m.id]} : extra, tokens, full);
+          if (!primary && !pages.length && !matches(full)) continue;
+          const reason = primary ? null : findExtraMatchReason(extra, tokens) || (pages.length ? 'PDFの重要語に一致' : null);
+          const target = primary ? list : extraHits;
+          if (primary) hitCount += 1;
+          target.push({
+            group: '会議',
+            label: m.headline || m.councilName,
+            sub: `${m.date || ''} · ${m.councilName || ''}${reason ? ` · ${reason}` : ''}`,
+            href: joinPath(`/meetings/${m.id}/`),
+          });
+          if (pages.length) {
+            previews.set(joinPath(`/meetings/${m.id}/`), pages.slice(0, 4).map(({title, page, url}) =>
+              ({label: `公式PDF ${page}ページ · ${title}`, sub: m.councilName, href: url})));
           }
         }
         for (const eh of extraHits) {
-          if (hitCount >= 24) break;
-          hitCount += 1;
+          if (hitCount >= 24 && eh.group === '会議') break;
+          if (eh.group === '会議') hitCount += 1;
           list.push(eh);
+        }
+        const candidates = list.flatMap(item => previews.get(item.href) || []);
+        for (const item of candidates.slice(0, 3)) list.push({group:'重要語に一致', ...item});
+        if (candidates.length > 3) {
+          list.push({
+            group: '一覧表', label: '候補ページをすべて見る', sub: '一覧表で表示',
+            href: joinPath(`/timeline/?q=${encodeURIComponent(rawQ)}#archive`),
+          });
         }
         staticPages.forEach((p) => {
           if (matches(`${p.label} ${p.sub}`)) list.push(p);
         });
       }
 
+      const priority = (group: string) => group === '一覧表' ? 2 : group === '重要語に一致' ? 1 : 0;
+      list.sort((a, b) => priority(a.group) - priority(b.group));
       gEntries = list;
       gActiveIdx = 0;
 
@@ -934,6 +947,7 @@ export function initBaseShell(): void {
     }
 
     function closeGlobalCmd(): void {
+      globalPages(null, [], () => {});
       if (document.activeElement instanceof HTMLElement && gCmdBackdrop!.contains(document.activeElement)) {
         document.activeElement.blur();
       }
@@ -971,7 +985,8 @@ export function initBaseShell(): void {
         const item = gEntries[idx];
         if (item?.href) {
           closeGlobalCmd();
-          window.location.href = item.href;
+          if (item.group === '重要語に一致') window.open(item.href, '_blank', 'noopener,noreferrer');
+          else window.location.href = item.href;
         }
       }
     });
@@ -1012,7 +1027,8 @@ export function initBaseShell(): void {
           if (item?.href) {
             e.preventDefault();
             closeGlobalCmd();
-            window.location.href = item.href;
+            if (item.group === '重要語に一致') window.open(item.href, '_blank', 'noopener,noreferrer');
+            else window.location.href = item.href;
           }
         }
         return;

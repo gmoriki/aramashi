@@ -5,6 +5,9 @@
  * Node.js ローカル stdio MCP（mcp/server.mjs）の双方から共有される。
  */
 
+import { lookupPages, pageReader } from './pageShards.mjs';
+import { pageMatches } from './pageKeywords.mjs';
+
 export const SERVER_INFO = {
   name: 'aramashi-mcp',
   version: '1.1.0',
@@ -41,7 +44,7 @@ function normalizeQuery(str) {
     .trim();
 }
 
-function tokenizeQuery(query) {
+export function tokenizeQuery(query) {
   const norm = normalizeQuery(query);
   if (!norm) return [];
   return norm.split(/[\s　]+/).filter(Boolean);
@@ -122,6 +125,7 @@ export class AramashiEngine {
     this.cacheTtlMs = Number(cacheTtlMs);
     this.maxCacheEntries = Math.max(16, Number(maxCacheEntries) || 200);
     this._cache = new Map();
+    this._readPage = pageReader(name => loader.loadPageShard(name), this.cacheTtlMs);
     this._inFlight = new Map();
   }
 
@@ -181,7 +185,9 @@ export class AramashiEngine {
 
   async _loadSearchExtra() {
     if (typeof this.loader.loadSearchExtra !== 'function') return null;
-    return this._readCached('searchExtra', () => this.loader.loadSearchExtra());
+    return this._readCached('searchExtra', async () => {
+      try { return await this.loader.loadSearchExtra(); } catch { return null; }
+    }, { cacheNull: true });
   }
 
   async _loadMeetingDetail(meetingId) {
@@ -345,31 +351,46 @@ export class AramashiEngine {
       }
     }
     const matchReasons = new Map();
+    const pagesByMeeting = new Map();
+    let pageSearch;
     if (tokens.length > 0) {
-      const extraPayload = !bundle.hasInlineMeetingDetails ? await this._loadSearchExtra() : null;
+      const extraPayload = await this._loadSearchExtra();
       const extraItems = extraPayload?.items || {};
+      let hints = {};
+      pageSearch = { ...extraPayload?.coverage, status:'unavailable',
+        note:'資料の重要語から推定した候補です。全文検索ではありません。内容は公式PDFで確認してください。' };
+      if (extraPayload?.pageIndex && this.loader.loadPageShard && extraPayload.coverage?.documents !== 0) {
+        pageSearch.status = 'filtered_out';
+        if (items.length) {
+          try {
+            hints = await lookupPages(extraPayload.pageIndex, tokens, this._readPage, extraItems, extraPayload.pageMask);
+            pageSearch.status = 'searched';
+          } catch { pageSearch.status = 'unavailable'; }
+        }
+      }
       const primaryHits = [];
       const extraHits = [];
       for (const m of items) {
         const primaryHay = meetingPrimarySearchText(m);
-        if (tokens.every((tk) => primaryHay.includes(tk))) {
-          primaryHits.push(m);
-          continue;
-        }
+        const primary = tokens.every((tk) => primaryHay.includes(tk));
         const extra = bundle.hasInlineMeetingDetails ? buildInlineSearchExtra(m) : extraItems[m.id];
-        if (extra) {
-          const fullHay = meetingSearchText(m, extra);
-          if (tokens.every((tk) => fullHay.includes(tk))) {
-            const reason = detectExtraMatchReason(extra, tokens);
-            if (reason) matchReasons.set(m.id, reason);
-            extraHits.push(m);
-          }
+        const fullHay = extra ? meetingSearchText(m, extra) : primaryHay;
+        const pages = pageMatches(hints[m.id] ? {p:hints[m.id]} : extraItems[m.id], tokens, fullHay);
+        if (!pages.length && !tokens.every((tk) => fullHay.includes(tk))) continue;
+        if (pages.length) pagesByMeeting.set(m.id, pages);
+        if (!primary) {
+          const reason = tokens.every(tk => fullHay.includes(tk))
+            ? detectExtraMatchReason(extra, tokens)
+            : 'PDFの重要語に一致（全文検索ではありません）';
+          matchReasons.set(m.id, reason);
         }
+        (primary ? primaryHits : extraHits).push(m);
       }
       items = [...primaryHits, ...extraHits];
     }
 
     return {
+      ...(pageSearch ? {pageSearch} : {}),
       totalMatched: items.length,
       returned: Math.min(items.length, maxItems),
       filters: { query, theme, councilId, department, year, yearFrom, yearTo, sourceArchive, minutesStatus, detailedOnly, updatedSince },
@@ -393,6 +414,7 @@ export class AramashiEngine {
         minutesDetectedAt: m.minutesDetectedAt ?? null,
         latestUpdate: m.latestUpdate ?? null,
         matchedIn: matchReasons.get(m.id) ?? null,
+        ...(pagesByMeeting.has(m.id) ? { pageMatches: pagesByMeeting.get(m.id) } : {}),
         summary: m.summary || [],
         diffFromPrevious: m.diffFromPrevious || null,
         documentCount: m.documentCount ?? (m.documents || []).length,
@@ -930,7 +952,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '2001年以降の全会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。',
+      '2001年以降の全会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
     inputSchema: {
       type: 'object',
       properties: {

@@ -163,7 +163,7 @@ const aboutHref = withBase('/about/');
     const hash = window.location.hash;
     const isVisualsEntry = vParam === 'visuals' || hash === '#visuals' || hash.startsWith('#vg-plate-');
     const hasDeepLink = Boolean(
-      sp.get('m') || sp.get('meeting') || sp.get('council') || sp.get('group') || sp.get('search')
+      sp.get('m') || sp.get('meeting') || sp.get('council') || sp.get('group') || sp.get('search') || sp.get('q')
     );
     const isMobileNativeShell = () =>
       Boolean(document.getElementById('mobile-app-shell')) &&

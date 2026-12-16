@@ -377,6 +377,9 @@ function getAssetsEngine(env, origin) {
     async loadMeetingDetail(cleanId) {
       return fetchAssetJson(`/api/v1/meetings/${cleanId}.json`);
     },
+    async loadPageShard(name) {
+      return fetchAssetJson('/api/v1/' + name);
+    },
     async loadSearchExtra() {
       return fetchAssetJson('/api/v1/search-extra.json');
     },

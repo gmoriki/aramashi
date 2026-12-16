@@ -126,7 +126,8 @@ const payload = {
   <h1 id="ws-title" class="sr-only">いま動いている議論</h1>
 
   <!-- Active Filter Chips Strip (Only visible when any filter is active) -->
-  <div id="active-filters" class="active-filters ws-active-filters hidden"></div>
+  <div id="view-coverage" class="keyword-coverage" role="status" hidden></div>
+    <div id="active-filters" class="active-filters ws-active-filters hidden"></div>
 
   <!-- View 1: X/Twitter-Inspired Airy Chronological Feed (Desktop 660px column + Mobile default) -->
   <section id="panel-feed" class="hidden" aria-label="フィード">
@@ -354,6 +355,7 @@ const payload = {
       />
       <span class="mono kbd-esc">Esc</span>
     </div>
+    <div id="command-coverage" class="keyword-coverage" role="status" hidden></div>
     <div id="cmd-list" class="cmd-list"></div>
   </div>
 </div>
@@ -402,6 +404,8 @@ const payload = {
     unmarkMeetingRead,
   } from '../lib/meetingReadState';
   import {
+    pageLookup,
+    pageMatches,
     extraEntryHaystack,
     fetchSearchExtra,
     findExtraMatchReason,
@@ -948,8 +952,40 @@ const payload = {
     }
   }
 
+  const viewPages = pageLookup('view-coverage');
+  const commandPages = pageLookup('command-coverage');
+  const sheetPages = pageLookup();
+  let viewHints: ReturnType<typeof viewPages> = {};
+
+  function matchingPages(id: string, tokens: string[], hints = viewHints) {
+    return pageMatches(hints[id] ? {p:hints[id]} : searchExtraMap?.[id], tokens, searchIndexById.get(id));
+  }
+
+  function pageHints(id: string, tokens: string[], hints = viewHints) {
+    const links = matchingPages(id, tokens, hints).map(({ url, title, page }) =>
+      `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">公式PDF ${page}ページ · ${escHtml(title)}</a>`
+    );
+    if (!links.length) return '';
+    const more = links.length > 3
+      ? `<details><summary>ほかの候補ページ（${links.length - 3}件）</summary>${links.slice(3).join('<br>')}</details>`
+      : '';
+    return `<div class="keyword-pages">重要語に一致 · 候補ページ<br>${links.slice(0, 3).join('<br>')}${more}</div>`;
+  }
+
+  function renderPageHints(panel: HTMLElement, meetings: any[]) {
+    panel.querySelector('.keyword-results')?.remove();
+    const tokens = tokenizeQuery(state.query);
+    if (!tokens.length) return;
+    const rows = meetings.map(m => {
+      const hints = pageHints(m.id, tokens);
+      return hints ? `<div>${escHtml(m.date)} · ${escHtml(m.councilName)}${hints}</div>` : '';
+    }).join('');
+    if (rows) panel.insertAdjacentHTML('afterbegin', `<aside class="keyword-results">${rows}</aside>`);
+  }
+
   function getScopedMeetings(ignoreYear = false): any[] {
     const qTokens = tokenizeQuery(state.query);
+    viewHints = viewPages(searchExtraMap, qTokens, render);
     if (qTokens.length && !searchExtraMap) {
       ensureSearchExtraLoaded(() => render());
     }
@@ -970,7 +1006,7 @@ const payload = {
       if (state.unreadOnly && readIds.has(m.id)) return false;
       if (qTokens.length) {
         const hay = searchIndexById.get(m.id) || '';
-        if (!matchesTokens(hay, qTokens)) return false;
+        if (!matchesTokens(hay, qTokens) && !matchingPages(m.id, qTokens).length) return false;
       }
       return true;
     });
@@ -1509,6 +1545,7 @@ const payload = {
     const nw = normalizeWindowMode(state.rmWindow);
     const scoped = getScopedMeetings(true);
     const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
+    renderPageHints(panelFeed, inPeriod);
     updatePeriodMeta(scoped, inPeriod, nw);
 
     const prevTabScroll = feedRoot.querySelector('.xfeed-tabbar')?.scrollLeft ?? 0;
@@ -1568,6 +1605,7 @@ const payload = {
     const scoped = getScopedMeetings(true);
     const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
     const periodLabel = windowModeLabel(nw);
+    renderPageHints(panelTimeline, inPeriod);
     updatePeriodMeta(scoped, inPeriod, nw);
 
     const rows = buildRoadmapRows(scoped);
@@ -1836,6 +1874,7 @@ const payload = {
     const visibleList = list.slice(0, state.archiveLimit);
     const remaining = Math.max(0, list.length - visibleList.length);
 
+    const archiveTokens = tokenizeQuery(state.query);
     const rowsHtml = visibleList
       .map((m: any) => {
         const c = councilById.get(m.councilId);
@@ -1863,7 +1902,7 @@ const payload = {
             <td class="norm-td-date tabular">${escHtml(fmtDateDot(m.date))}</td>
             <td class="norm-td-council">${escHtml(councilLabel)}</td>
             <td class="norm-td-theme">${firstTheme ? `${escHtml(firstTheme.shortTitle)}<span class="norm-td-muted">${extraThemes}</span>` : '<span class="norm-td-muted">—</span>'}</td>
-            <td class="norm-td-title">${newBadgeHtml}${escHtml(m.headline)}</td>
+            <td class="norm-td-title">${newBadgeHtml}${escHtml(m.headline)}${pageHints(m.id, archiveTokens)}</td>
             <td class="norm-td-phase">${phaseCell}</td>
             <td class="norm-td-pub">${statusTagHtml(m)}</td>
             <td class="norm-td-docs tabular">${docsLabel}</td>
@@ -2078,7 +2117,18 @@ const payload = {
   }
 
   // Center Document Detail Sheet (on-demand full detail from /api/v1/meetings/{id}.json)
-  async function openSheet(meetingId: string) {
+  let sheetTokens: string[] = [];
+
+  function refreshSheetHints() {
+    const id = state.activeSheetId;
+    const slot = sheetBody.querySelector<HTMLElement>('[data-sheet-hints]');
+    if (!id || !slot) return;
+    if (sheetTokens.length && !searchExtraMap) ensureSearchExtraLoaded(refreshSheetHints);
+    const hints = sheetPages(searchExtraMap, sheetTokens, refreshSheetHints);
+    slot.innerHTML = pageHints(id, sheetTokens, hints);
+  }
+
+  async function openSheet(meetingId: string, tokens?: string[]) {
     const slim = meetingById.get(meetingId);
     if (!slim) return;
     const wasOpen = sheetBackdrop.getAttribute('data-open') === 'true';
@@ -2087,6 +2137,7 @@ const payload = {
     }
     tooltipApi.hide();
     closeFilterPopover();
+    sheetTokens = tokens ?? (wasOpen ? sheetTokens : tokenizeQuery(state.query));
     state.activeSheetId = meetingId;
     markMeetingRead(slim, readState);
     syncEffectiveReadIds();
@@ -2141,7 +2192,7 @@ const payload = {
     const cached = fullMeetingCache.get(meetingId);
     if (cached) {
       sheetBody.removeAttribute('data-loading');
-      sheetBody.innerHTML = renderMeetingBodyMarkup({
+      sheetBody.innerHTML = '<div data-sheet-hints></div>' + renderMeetingBodyMarkup({
         meeting: cached,
         council: c,
         phases: DATA.phases,
@@ -2149,6 +2200,7 @@ const payload = {
         joinBase,
         headingTag: 'h2',
       });
+      refreshSheetHints();
       sheetBody.scrollTop = 0;
       return;
     }
@@ -2175,7 +2227,7 @@ const payload = {
       sheetLoadingTimer = null;
     }
     sheetBody.removeAttribute('data-loading');
-    sheetBody.innerHTML = renderMeetingBodyMarkup({
+    sheetBody.innerHTML = '<div data-sheet-hints></div>' + renderMeetingBodyMarkup({
       meeting: full || slim,
       council: c,
       phases: DATA.phases,
@@ -2183,6 +2235,7 @@ const payload = {
       joinBase,
       headingTag: 'h2',
     });
+    refreshSheetHints();
     sheetBody.scrollTop = 0;
   }
 
@@ -2194,6 +2247,7 @@ const payload = {
     sheetBody.removeAttribute('data-loading');
     const closedId = state.activeSheetId;
     state.activeSheetId = null;
+    sheetPages(null, [], refreshSheetHints);
     sheetBackdrop.setAttribute('data-open', 'false');
     sheetBackdrop.setAttribute('aria-hidden', 'true');
     if (closedId) {
@@ -2230,6 +2284,7 @@ const payload = {
   }
 
   function closeCmd() {
+    commandPages(null, [], () => {});
     cmdBackdrop.setAttribute('data-open', 'false');
     cmdBackdrop.setAttribute('aria-hidden', 'true');
     const toFocus = lastCmdTrigger;
@@ -2243,6 +2298,10 @@ const payload = {
 
   function renderCmdList(rawQ: string) {
     const qTokens = tokenizeQuery(rawQ);
+    const hints = commandPages(searchExtraMap, qTokens, () => {
+      if (cmdBackdrop.getAttribute('data-open') === 'true') renderCmdList(cmdInput.value);
+    });
+    let pageCount = 0;
     const list: typeof cmdEntries = [];
 
     DATA.themes.forEach((t: any) => {
@@ -2311,15 +2370,16 @@ const payload = {
     DATA.meetings
       .filter((m: any) => {
         if (!qTokens.length) return m.hasDetailedSummary;
-        return matchesTokens(searchIndexById.get(m.id) || '', qTokens);
+        return matchesTokens(searchIndexById.get(m.id) || '', qTokens) || matchingPages(m.id, qTokens, hints).length;
       })
       .slice(0, 14)
       .forEach((m: any) => {
         let reasonSuffix = '';
-        if (qTokens.length && searchExtraMap?.[m.id]) {
+        const pages = matchingPages(m.id, qTokens, hints);
+        if (qTokens.length) {
           const primaryHay = primarySearchIndexById.get(m.id) || '';
           if (!matchesTokens(primaryHay, qTokens)) {
-            const reason = findExtraMatchReason(searchExtraMap[m.id], qTokens);
+            const reason = findExtraMatchReason(searchExtraMap?.[m.id], qTokens) || (pages.length ? 'PDFの重要語に一致' : null);
             if (reason) reasonSuffix = ` · ${reason}`;
           }
         }
@@ -2329,10 +2389,31 @@ const payload = {
           sub: `${fmtDateDot(m.date)} ${m.councilName}${reasonSuffix}`,
           action: () => {
             closeCmd();
-            openSheet(m.id);
+            openSheet(m.id, qTokens);
           },
         });
+        for (const { title, page, url } of pages.slice(0, Math.max(0, 3 - pageCount))) {
+          list.push({
+            group: '重要語に一致',
+            label: `公式PDF ${page}ページ · ${title}`,
+            sub: m.councilName,
+            action: () => { closeCmd(); window.open(url, '_blank', 'noopener,noreferrer'); },
+          });
+        }
+        pageCount += pages.length;
       });
+    if (pageCount > 3) {
+      list.push({
+        group: '重要語に一致',
+        label: '候補ページをすべて見る',
+        sub: '一覧表で表示',
+        action: () => {
+          closeCmd();
+          state.view = 'archive';
+          resetArchiveFilters(rawQ);
+        },
+      });
+    }
     if (qTokens.length) {
       ensureSearchExtraLoaded(() => {
         if (cmdBackdrop.getAttribute('data-open') === 'true') {
@@ -2341,6 +2422,7 @@ const payload = {
       });
     }
 
+    list.sort((a, b) => Number(a.group === '重要語に一致') - Number(b.group === '重要語に一致'));
     cmdEntries = list;
     cmdActiveIdx = 0;
 
@@ -2769,12 +2851,14 @@ const payload = {
       renderArchive();
       return;
     }
+    if (t?.closest('a, summary')) return;
     const row = t?.closest('[data-open-meeting]');
     if (row) openSheet(row.getAttribute('data-open-meeting') || '');
   });
 
   archiveListRoot.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target instanceof Element && e.target.closest('a, summary')) return;
     const row = (e.target instanceof Element ? e.target : null)?.closest('tr[data-open-meeting]');
     if (row) {
       e.preventDefault();
@@ -2853,10 +2937,10 @@ const payload = {
     searchDebounce = window.setTimeout(applyArchiveSearchQuery, 120);
   });
 
-  archiveReset.addEventListener('click', () => {
+  function resetArchiveFilters(query: string) {
     state.group = 'all';
     state.council = '';
-    state.query = '';
+    state.query = query;
     state.theme = '';
     state.dept = '';
     state.phase = '';
@@ -2867,7 +2951,8 @@ const payload = {
     closeColFilterPopover();
     syncUrlState();
     render();
-  });
+  }
+  archiveReset.addEventListener('click', () => resetArchiveFilters(''));
 
   // Dock Controls
   dockViewBtns.forEach((btn) => {

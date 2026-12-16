@@ -2035,6 +2035,14 @@
         "minutes": {
           "etag": "\"41c599d312f62a4cb48c4e54c3406c80\"",
           "lastModified": "Wed, 16 Dec 2026 05:10:23 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20261112-mxt_koutou01-000053084_004.pdf": {
+            "sha256": "d483865da8f2f930",
+            "sha256Full": "d483865da8f2f930b19755c5b3c2284888744d320574ac82c98d2a79857c8c61",
+            "retrievedAt": "2026-12-16T22:31:41.109031+00:00",
+            "checkedAt": "2026-12-16T22:31:41.109031+00:00"
+          }
         }
       },
       "sourceTextDigest": {
@@ -4749,6 +4757,44 @@
         "minutes": {
           "etag": "\"bfc7a3490fe026fb00f043f036c0ff66\"",
           "lastModified": "Wed, 09 Dec 2026 11:21:07 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_10.pdf": {
+            "sha256": "6715e6fe663f89ae",
+            "sha256Full": "6715e6fe663f89aeac2061582e53c6f13c85cb6f6e3ea07e89b097afb12d51f1",
+            "retrievedAt": "2026-12-16T22:31:34.198950+00:00",
+            "checkedAt": "2026-12-16T22:31:34.198950+00:00"
+          },
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_11.pdf": {
+            "sha256": "b82bde31aa7d9884",
+            "sha256Full": "b82bde31aa7d9884f76990e43bcf76389fa2b944cfdcc8c65b315d8e76cb1317",
+            "retrievedAt": "2026-12-16T22:31:35.227181+00:00",
+            "checkedAt": "2026-12-16T22:31:35.227181+00:00"
+          },
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_6.pdf": {
+            "sha256": "7806f299c3e80d00",
+            "sha256Full": "7806f299c3e80d00281f20b4c0b66df6f401a85b30099a4180614c7154ed7067",
+            "retrievedAt": "2026-12-16T22:31:36.164033+00:00",
+            "checkedAt": "2026-12-16T22:31:36.164033+00:00"
+          },
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_7.pdf": {
+            "sha256": "98c64582fc597e91",
+            "sha256Full": "98c64582fc597e913cd212145f8aba8fe962d32133b6308bf40afaa78837a3af",
+            "retrievedAt": "2026-12-16T22:31:37.328660+00:00",
+            "checkedAt": "2026-12-16T22:31:37.328660+00:00"
+          },
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_8.pdf": {
+            "sha256": "f515bfedbaa6113f",
+            "sha256Full": "f515bfedbaa6113f80e6d434ea34c9a0e189727b506f232c336abdd2519ca6ff",
+            "retrievedAt": "2026-12-16T22:31:38.513591+00:00",
+            "checkedAt": "2026-12-16T22:31:38.513591+00:00"
+          },
+          "https://www.mext.go.jp/content/20260909-mxt_koutou01-000051907_9.pdf": {
+            "sha256": "335e2d9cfb285786",
+            "sha256Full": "335e2d9cfb2857867e0c03e696461dcf18dd4eb0328a6d99a61ba4805f1ddf65",
+            "retrievedAt": "2026-12-16T22:31:39.522779+00:00",
+            "checkedAt": "2026-12-16T22:31:39.522779+00:00"
+          }
         }
       },
       "sourceTextDigest": {
@@ -7431,6 +7477,44 @@
         "minutes": {
           "etag": "\"256d0-659e7e75abe7e\"",
           "lastModified": "Wed, 26 Aug 2026 00:00:14 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_10.pdf": {
+            "sha256": "ee4e5d743a305bc3",
+            "sha256Full": "ee4e5d743a305bc321e266656e9787e8a874fca4faeceb993a5329cd066f6071",
+            "retrievedAt": "2026-12-16T22:31:27.039760+00:00",
+            "checkedAt": "2026-12-16T22:31:27.039760+00:00"
+          },
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_4.pdf": {
+            "sha256": "c249741b8ca6db4d",
+            "sha256Full": "c249741b8ca6db4d32c16c4a2000b8bcccf6b2be5738fc6d71233875748a4327",
+            "retrievedAt": "2026-12-16T22:31:28.027854+00:00",
+            "checkedAt": "2026-12-16T22:31:28.027854+00:00"
+          },
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_5.pdf": {
+            "sha256": "a023060e3600fd1b",
+            "sha256Full": "a023060e3600fd1be44ea0e3f6521218ecfa546a2a99224315ae9b4aae6f40d8",
+            "retrievedAt": "2026-12-16T22:31:29.564558+00:00",
+            "checkedAt": "2026-12-16T22:31:29.564558+00:00"
+          },
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_6.pdf": {
+            "sha256": "4f20054de278904e",
+            "sha256Full": "4f20054de278904edef5aaaa92a900f1be516182fb6544cbb51df198f69b9823",
+            "retrievedAt": "2026-12-16T22:31:30.603843+00:00",
+            "checkedAt": "2026-12-16T22:31:30.603843+00:00"
+          },
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_7.pdf": {
+            "sha256": "2f0bbe1f3d81e3e1",
+            "sha256Full": "2f0bbe1f3d81e3e139a3d53787ded3d71402e0efdc4e71efd33d77785122371a",
+            "retrievedAt": "2026-12-16T22:31:31.636648+00:00",
+            "checkedAt": "2026-12-16T22:31:31.636648+00:00"
+          },
+          "https://www.mext.go.jp/content/20260716-mxt_koutou01-000050992_9.pdf": {
+            "sha256": "389e3c3146736d73",
+            "sha256Full": "389e3c3146736d73b4ceed9eda06f9de5061e784ddf5f6857fa20eae1da4ff04",
+            "retrievedAt": "2026-12-16T22:31:33.204781+00:00",
+            "checkedAt": "2026-12-16T22:31:33.204781+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -9101,6 +9185,50 @@
         "minutes": {
           "etag": "\"25b27-65687ba59bd6e\"",
           "lastModified": "Tue, 14 Jul 2026 01:00:07 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_10.pdf": {
+            "sha256": "2146522ee4a2890c",
+            "sha256Full": "2146522ee4a2890c40a6c92398ab50af466f821dfbf2afb06537500ed08ea010",
+            "retrievedAt": "2026-12-16T22:31:18.622557+00:00",
+            "checkedAt": "2026-12-16T22:31:18.622557+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_11.pdf": {
+            "sha256": "88fe680cd0135963",
+            "sha256Full": "88fe680cd01359634773586403c668c37d21fb2347f41d2d518da2fe22e27b97",
+            "retrievedAt": "2026-12-16T22:31:19.663381+00:00",
+            "checkedAt": "2026-12-16T22:31:19.663381+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_12.pdf": {
+            "sha256": "d04cfdf7a8e6fdf7",
+            "sha256Full": "d04cfdf7a8e6fdf7f7f7084e263d47474dde1f3a414dfc569792f300e95fd0a1",
+            "retrievedAt": "2026-12-16T22:31:20.665050+00:00",
+            "checkedAt": "2026-12-16T22:31:20.665050+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_6.pdf": {
+            "sha256": "18adafc7642d0639",
+            "sha256Full": "18adafc7642d06393f4e725e32001e9fab0ee681a2e58989039329de62ff3c9d",
+            "retrievedAt": "2026-12-16T22:31:21.718161+00:00",
+            "checkedAt": "2026-12-16T22:31:21.718161+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_7.pdf": {
+            "sha256": "858c6fe7f8014da9",
+            "sha256Full": "858c6fe7f8014da9c9ac6d662be2050c929775e7ffc0533bde0c7b6818ef1cd5",
+            "retrievedAt": "2026-12-16T22:31:22.829438+00:00",
+            "checkedAt": "2026-12-16T22:31:22.829438+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_8.pdf": {
+            "sha256": "9032b3a15d1aad28",
+            "sha256Full": "9032b3a15d1aad28f1aa5b6713376c0cf0d09d968e40214b415188a6a5fbff90",
+            "retrievedAt": "2026-12-16T22:31:24.294126+00:00",
+            "checkedAt": "2026-12-16T22:31:24.294126+00:00"
+          },
+          "https://www.mext.go.jp/content/20260611-mxt_koutou01-000050360_9.pdf": {
+            "sha256": "9ce3485b968efa1a",
+            "sha256Full": "9ce3485b968efa1a2ad389139a2f4bf9da3d05376955b19aea1bd89efe7c3fd7",
+            "retrievedAt": "2026-12-16T22:31:25.894670+00:00",
+            "checkedAt": "2026-12-16T22:31:25.894670+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -14126,6 +14254,38 @@
         "minutes": {
           "etag": "\"1aeb-64dfcd4769889\"",
           "lastModified": "Fri, 27 Mar 2026 07:55:51 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260318-mxt_koutou01-000048001_1.pdf": {
+            "sha256": "aceded449cbf4516",
+            "sha256Full": "aceded449cbf4516bb4941888cba76e3baea12b424fbfaa91ea1d9eeb0b9bc46",
+            "retrievedAt": "2026-12-16T22:31:13.073868+00:00",
+            "checkedAt": "2026-12-16T22:31:13.073868+00:00"
+          },
+          "https://www.mext.go.jp/content/20260318-mxt_koutou01-000048001_2.pdf": {
+            "sha256": "5264ff898ed21579",
+            "sha256Full": "5264ff898ed21579dac3eef3f4b97c22316c4d9817e2ccbca534bc2131be044e",
+            "retrievedAt": "2026-12-16T22:31:14.173252+00:00",
+            "checkedAt": "2026-12-16T22:31:14.173252+00:00"
+          },
+          "https://www.mext.go.jp/content/20260318-mxt_koutou01-000048001_3.pdf": {
+            "sha256": "34860f3215f401a5",
+            "sha256Full": "34860f3215f401a5e0de91b47f552079fa346c21e1840bff64443b29d29a7d38",
+            "retrievedAt": "2026-12-16T22:31:15.191431+00:00",
+            "checkedAt": "2026-12-16T22:31:15.191431+00:00"
+          },
+          "https://www.mext.go.jp/content/20260318-mxt_koutou01-000048001_4.pdf": {
+            "sha256": "7d3e89479217c939",
+            "sha256Full": "7d3e89479217c939754a01b8a1c53975abeec5284a5b3ca19e5a367baa1f38c9",
+            "retrievedAt": "2026-12-16T22:31:16.205298+00:00",
+            "checkedAt": "2026-12-16T22:31:16.205298+00:00"
+          },
+          "https://www.mext.go.jp/content/20260318-mxt_koutou01-000048001_5.pdf": {
+            "sha256": "2fb380e71c1f4edf",
+            "sha256Full": "2fb380e71c1f4edf0386d23ba8da6da22f4f7b982522749e73c0f19ce9930211",
+            "retrievedAt": "2026-12-16T22:31:17.271560+00:00",
+            "checkedAt": "2026-12-16T22:31:17.271560+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -16664,6 +16824,80 @@
         "minutes": {
           "etag": "\"20fd7-64c93a2860bcf\"",
           "lastModified": "Mon, 09 Mar 2026 09:00:30 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_1.pdf": {
+            "sha256": "67183ab7038160a6",
+            "sha256Full": "67183ab7038160a620558ca217587d2f23cdac7ebf6940c500a51edfbac1e708",
+            "retrievedAt": "2026-12-16T22:31:00.007071+00:00",
+            "checkedAt": "2026-12-16T22:31:00.007071+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_10.pdf": {
+            "sha256": "36440ee75c8a8d45",
+            "sha256Full": "36440ee75c8a8d45861058c183dd066c54792626f36e51420e0aca4ca4eb4bf6",
+            "retrievedAt": "2026-12-16T22:31:01.162134+00:00",
+            "checkedAt": "2026-12-16T22:31:01.162134+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_11.pdf": {
+            "sha256": "1ef83e57b434c99d",
+            "sha256Full": "1ef83e57b434c99d29a1aa1f29d8da5387c0e79745bbef68e3ab5b803565d581",
+            "retrievedAt": "2026-12-16T22:31:02.388835+00:00",
+            "checkedAt": "2026-12-16T22:31:02.388835+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_12.pdf": {
+            "sha256": "2f68c60504bcf912",
+            "sha256Full": "2f68c60504bcf912a4e1fa9bad6e7a419387ee80ceb881e87fc44e4a802d342b",
+            "retrievedAt": "2026-12-16T22:31:03.787868+00:00",
+            "checkedAt": "2026-12-16T22:31:03.787868+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_18.pdf": {
+            "sha256": "08e8a85a72dbd751",
+            "sha256Full": "08e8a85a72dbd7516b474fd68db706cf7b665f613a61feead2d94cbed8f4a427",
+            "retrievedAt": "2026-12-16T22:31:04.938422+00:00",
+            "checkedAt": "2026-12-16T22:31:04.938422+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_2.pdf": {
+            "sha256": "61d3ac4fc9ba5322",
+            "sha256Full": "61d3ac4fc9ba5322c6eac66e36e4dd949c54cc1d3d91a9da107436f4dee13e28",
+            "retrievedAt": "2026-12-16T22:31:05.927797+00:00",
+            "checkedAt": "2026-12-16T22:31:05.927797+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_3.pdf": {
+            "sha256": "51c3a559d7cbf698",
+            "sha256Full": "51c3a559d7cbf698704b8277f8f5e5ff9960c90505e5ee1166fe7d71c53d80c0",
+            "retrievedAt": "2026-12-16T22:31:06.982344+00:00",
+            "checkedAt": "2026-12-16T22:31:06.982344+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_4.pdf": {
+            "sha256": "6aeac5772a827fa7",
+            "sha256Full": "6aeac5772a827fa7c7b8222275712895b7ac27f4c7b432de784533527737c5b9",
+            "retrievedAt": "2026-12-16T22:31:08.086270+00:00",
+            "checkedAt": "2026-12-16T22:31:08.086270+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_5.pdf": {
+            "sha256": "fc6f53d8ec8446e0",
+            "sha256Full": "fc6f53d8ec8446e00e55a043ce0baf2a9fa8cb55f7871fdd4bd1d8118fdfbbbb",
+            "retrievedAt": "2026-12-16T22:31:09.033662+00:00",
+            "checkedAt": "2026-12-16T22:31:09.033662+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_6.pdf": {
+            "sha256": "93e3f0425eb5a9bc",
+            "sha256Full": "93e3f0425eb5a9bcfd39c22a490fd8e701f0b410b16b1ac1445cb5e7918af624",
+            "retrievedAt": "2026-12-16T22:31:10.068326+00:00",
+            "checkedAt": "2026-12-16T22:31:10.068326+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_7.pdf": {
+            "sha256": "4fab5022739062db",
+            "sha256Full": "4fab5022739062db99e195b139f8c85a322eb0c3d9825093accfc364f17b6ff9",
+            "retrievedAt": "2026-12-16T22:31:11.006129+00:00",
+            "checkedAt": "2026-12-16T22:31:11.006129+00:00"
+          },
+          "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_8.pdf": {
+            "sha256": "316eb2d18551aa5a",
+            "sha256Full": "316eb2d18551aa5ab158cc13cc739f13a0ebf4c31beb1214b1a42a982a96060f",
+            "retrievedAt": "2026-12-16T22:31:12.158189+00:00",
+            "checkedAt": "2026-12-16T22:31:12.158189+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -18931,6 +19165,20 @@
         "minutes": {
           "etag": "\"268e-64bc730cec320\"",
           "lastModified": "Fri, 27 Feb 2026 05:05:49 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20260128-mxt_koutou01-000046938_1.pdf": {
+            "sha256": "721cc873adad5f69",
+            "sha256Full": "721cc873adad5f69698922ad920ebbf93a52dd21b41809c36ccd2b216e10ed66",
+            "retrievedAt": "2026-12-16T22:30:57.855763+00:00",
+            "checkedAt": "2026-12-16T22:30:57.855763+00:00"
+          },
+          "https://www.mext.go.jp/content/20260128-mxt_koutou01-000046938_2.pdf": {
+            "sha256": "ca20a83b2f0e0701",
+            "sha256Full": "ca20a83b2f0e0701fec8b6b499e1d56bc018d25149da34519974c6cdb73dde12",
+            "retrievedAt": "2026-12-16T22:30:59.047265+00:00",
+            "checkedAt": "2026-12-16T22:30:59.047265+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -19025,6 +19273,14 @@
         "minutes": {
           "etag": "\"5f1145c7883a69a31f6c588aa96ce1e2\"",
           "lastModified": "Wed, 09 Dec 2026 11:17:58 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20251212-mxtsigakugy-000046352_06.pdf": {
+            "sha256": "a83c1f15781214b2",
+            "sha256Full": "a83c1f15781214b2f8474ae2e49ce7a59f3c3937d9f049b567216010ac1a5c9e",
+            "retrievedAt": "2026-12-16T22:32:55.601526+00:00",
+            "checkedAt": "2026-12-16T22:32:55.601526+00:00"
+          }
         }
       },
       "sourceTextDigest": {
@@ -20230,6 +20486,14 @@
         "minutes": {
           "etag": "\"9e330656bd5a0ba98742bc126f7b237c\"",
           "lastModified": "Wed, 09 Dec 2026 11:17:58 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20251120-mxtsigakugy-000045998_06.pdf": {
+            "sha256": "449407f26eb813e7",
+            "sha256Full": "449407f26eb813e733272cad7fbab91aef9f722d6d3249582e8cfdad8ac50866",
+            "retrievedAt": "2026-12-16T22:32:54.582387+00:00",
+            "checkedAt": "2026-12-16T22:32:54.582387+00:00"
+          }
         }
       },
       "sourceTextDigest": {
@@ -20538,6 +20802,92 @@
         "minutes": {
           "etag": "\"22f9f-64c93a1f8a4ad\"",
           "lastModified": "Mon, 09 Mar 2026 09:00:21 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_1.pdf": {
+            "sha256": "18ae708b66c29b99",
+            "sha256Full": "18ae708b66c29b990563ba5f4022db58425bf9b66e2b06a4c538a1b4b6cf2d44",
+            "retrievedAt": "2026-12-16T22:30:42.188245+00:00",
+            "checkedAt": "2026-12-16T22:30:42.188245+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_10.pdf": {
+            "sha256": "80da16f240d9a725",
+            "sha256Full": "80da16f240d9a7251aed53cfd85bd300a65418d3922a615749c8042a9192a6c4",
+            "retrievedAt": "2026-12-16T22:30:43.501127+00:00",
+            "checkedAt": "2026-12-16T22:30:43.501127+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_11.pdf": {
+            "sha256": "a11a89f73916d285",
+            "sha256Full": "a11a89f73916d2858b210c0828c3f3d8479ab95b68ef3a8dc998319f5c77a5e2",
+            "retrievedAt": "2026-12-16T22:30:44.915564+00:00",
+            "checkedAt": "2026-12-16T22:30:44.915564+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_12.pdf": {
+            "sha256": "cacb1e913d432e12",
+            "sha256Full": "cacb1e913d432e12bcc1023997bdf1db94ebc7c0bdf5ae9dfc3c8ab5f62c7c5e",
+            "retrievedAt": "2026-12-16T22:30:45.910915+00:00",
+            "checkedAt": "2026-12-16T22:30:45.910915+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_13.pdf": {
+            "sha256": "040228667116c159",
+            "sha256Full": "040228667116c1599b9720236d933a54f0956d4851541f0d079102c0e2746264",
+            "retrievedAt": "2026-12-16T22:30:47.259578+00:00",
+            "checkedAt": "2026-12-16T22:30:47.259578+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_14.pdf": {
+            "sha256": "d835e6b31d1732ac",
+            "sha256Full": "d835e6b31d1732ac7294733fe92efbfc50bae2ae4255939e5cdeabad009ab853",
+            "retrievedAt": "2026-12-16T22:30:48.237491+00:00",
+            "checkedAt": "2026-12-16T22:30:48.237491+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_2.pdf": {
+            "sha256": "daac211244689bb5",
+            "sha256Full": "daac211244689bb54490c82e4195b25388c43d19f409a4c0648d9051333a53f8",
+            "retrievedAt": "2026-12-16T22:30:49.150611+00:00",
+            "checkedAt": "2026-12-16T22:30:49.150611+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_3.pdf": {
+            "sha256": "dcfb7ac5d5b5c7d1",
+            "sha256Full": "dcfb7ac5d5b5c7d1121feb0bfc9f9ccb58fb15d1b63f578c8308676b6ffe9544",
+            "retrievedAt": "2026-12-16T22:30:50.174580+00:00",
+            "checkedAt": "2026-12-16T22:30:50.174580+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_4.pdf": {
+            "sha256": "191849ca6a1fd85d",
+            "sha256Full": "191849ca6a1fd85decece47bdaab3ab52b1a5a8886c6e24848c24ec0cefc9612",
+            "retrievedAt": "2026-12-16T22:30:51.284722+00:00",
+            "checkedAt": "2026-12-16T22:30:51.284722+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_5.pdf": {
+            "sha256": "a8ea28edbc69b65f",
+            "sha256Full": "a8ea28edbc69b65f43bd2a01c242a8b7ab71448f2a6ad084f463bc81585cf5c4",
+            "retrievedAt": "2026-12-16T22:30:52.310444+00:00",
+            "checkedAt": "2026-12-16T22:30:52.310444+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_6.pdf": {
+            "sha256": "7427608be51ff6d4",
+            "sha256Full": "7427608be51ff6d43a2e502b01557989128434001a13db892f84161f3ba7e0db",
+            "retrievedAt": "2026-12-16T22:30:53.403979+00:00",
+            "checkedAt": "2026-12-16T22:30:53.403979+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_7.pdf": {
+            "sha256": "afd03dca44ed8121",
+            "sha256Full": "afd03dca44ed812198df9b5ec3d85ec931bae8d4d9eddbc7d4e664b01ed0a1a5",
+            "retrievedAt": "2026-12-16T22:30:54.844547+00:00",
+            "checkedAt": "2026-12-16T22:30:54.844547+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_8.pdf": {
+            "sha256": "ccf6d856d66d0908",
+            "sha256Full": "ccf6d856d66d090896d0130885fd5e812c0c21a634fd929d14c69518a9542f35",
+            "retrievedAt": "2026-12-16T22:30:55.840801+00:00",
+            "checkedAt": "2026-12-16T22:30:55.840801+00:00"
+          },
+          "https://www.mext.go.jp/content/20251113-mxt_koutou01-000045878_9.pdf": {
+            "sha256": "7e60245109944cae",
+            "sha256Full": "7e60245109944cae289e7ea07d9fe299ac6554d9033fee19b66c6efe57ec0146",
+            "retrievedAt": "2026-12-16T22:30:56.899076+00:00",
+            "checkedAt": "2026-12-16T22:30:56.899076+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -22588,6 +22938,74 @@
         "minutes": {
           "etag": "\"b2b25a27aede43b6128abeb495c097d2\"",
           "lastModified": "Wed, 09 Dec 2026 11:17:58 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_05.pdf": {
+            "sha256": "003cd2f01636f152",
+            "sha256Full": "003cd2f01636f152b3ef73345f12c67bfe7d4fc62dddd3f1ab9424a8fee63423",
+            "retrievedAt": "2026-12-16T22:32:40.916220+00:00",
+            "checkedAt": "2026-12-16T22:32:40.916220+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_06.pdf": {
+            "sha256": "2535ca6ca228aba2",
+            "sha256Full": "2535ca6ca228aba29385ef02f4c2bbc1fdc776bf8443a4afef9e9aa47ad56bfc",
+            "retrievedAt": "2026-12-16T22:32:42.019667+00:00",
+            "checkedAt": "2026-12-16T22:32:42.019667+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_07.pdf": {
+            "sha256": "de8094d3f4980bfc",
+            "sha256Full": "de8094d3f4980bfca7da1820caf73ac679b19f9d0454978a570f5752a292f975",
+            "retrievedAt": "2026-12-16T22:32:43.622436+00:00",
+            "checkedAt": "2026-12-16T22:32:43.622436+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_08.pdf": {
+            "sha256": "965e1beaecd8c1fe",
+            "sha256Full": "965e1beaecd8c1fe3adb306a988206e59c0784d99db82a1f78466f4125215da5",
+            "retrievedAt": "2026-12-16T22:32:44.602422+00:00",
+            "checkedAt": "2026-12-16T22:32:44.602422+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_09.pdf": {
+            "sha256": "7c84066b815ce806",
+            "sha256Full": "7c84066b815ce806cd30b998f86140d5323c39b5c752766781c9a69f28414e31",
+            "retrievedAt": "2026-12-16T22:32:45.845829+00:00",
+            "checkedAt": "2026-12-16T22:32:45.845829+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_10.pdf": {
+            "sha256": "4e0be0b083b01ef2",
+            "sha256Full": "4e0be0b083b01ef20ffd3615ad76aa7d24ed93279d8998fab9fe739748c1f4cf",
+            "retrievedAt": "2026-12-16T22:32:46.892167+00:00",
+            "checkedAt": "2026-12-16T22:32:46.892167+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_11.pdf": {
+            "sha256": "932825e669b52633",
+            "sha256Full": "932825e669b52633e60c29b291eccac5cff5440e9d64efdb96aa6eed31d66721",
+            "retrievedAt": "2026-12-16T22:32:48.024314+00:00",
+            "checkedAt": "2026-12-16T22:32:48.024314+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_12.pdf": {
+            "sha256": "fd69d53724f7dacb",
+            "sha256Full": "fd69d53724f7dacbfabb3bd6905e0ce8bb2997c261bbc497594ea154a6c4c42c",
+            "retrievedAt": "2026-12-16T22:32:49.124911+00:00",
+            "checkedAt": "2026-12-16T22:32:49.124911+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_13.pdf": {
+            "sha256": "6bb4e4c06bdc1f94",
+            "sha256Full": "6bb4e4c06bdc1f94d5e08fad5ccfd2945b026f9be9236ed8b774fdc6261a18cd",
+            "retrievedAt": "2026-12-16T22:32:50.198040+00:00",
+            "checkedAt": "2026-12-16T22:32:50.198040+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_14.pdf": {
+            "sha256": "97902ea513ca2207",
+            "sha256Full": "97902ea513ca2207aaf70947ee4d2778d4c8530cef87cbdea67e38c41dea8761",
+            "retrievedAt": "2026-12-16T22:32:51.267716+00:00",
+            "checkedAt": "2026-12-16T22:32:51.267716+00:00"
+          },
+          "https://www.mext.go.jp/content/20250926-mxt-sigakugy-000045054_15.pdf": {
+            "sha256": "93d3463aaf0dda8a",
+            "sha256Full": "93d3463aaf0dda8ae43d4a67192b1bf848336a75d65626d97ee38c70b60d5fff",
+            "retrievedAt": "2026-12-16T22:32:52.917598+00:00",
+            "checkedAt": "2026-12-16T22:32:52.917598+00:00"
+          }
         }
       },
       "sourceTextDigest": {
@@ -23321,6 +23739,68 @@
         "minutes": {
           "etag": "\"23aca-642591f83cf02\"",
           "lastModified": "Thu, 30 Oct 2025 05:00:08 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_1.pdf": {
+            "sha256": "a8b31568a200b103",
+            "sha256Full": "a8b31568a200b1035558254911b5fab915539f93060bca0d83a95ba4d000839e",
+            "retrievedAt": "2026-12-16T22:30:30.783024+00:00",
+            "checkedAt": "2026-12-16T22:30:30.783024+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_10.pdf": {
+            "sha256": "4038e8591fea619b",
+            "sha256Full": "4038e8591fea619b454d54d940aaaf28d4bb890a0ca9c0cd64be9d527c967de4",
+            "retrievedAt": "2026-12-16T22:30:32.322550+00:00",
+            "checkedAt": "2026-12-16T22:30:32.322550+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_2.pdf": {
+            "sha256": "fc078debced52e8a",
+            "sha256Full": "fc078debced52e8a7984ef8dc0dcc31021772d937fcec2df11a72fc750867f0c",
+            "retrievedAt": "2026-12-16T22:30:33.822696+00:00",
+            "checkedAt": "2026-12-16T22:30:33.822696+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_3.pdf": {
+            "sha256": "e1b788f74c4b5a2c",
+            "sha256Full": "e1b788f74c4b5a2cbbd715e0eab9e881b61110b2bdeab61383b8fe9f11d7dc76",
+            "retrievedAt": "2026-12-16T22:30:34.833751+00:00",
+            "checkedAt": "2026-12-16T22:30:34.833751+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_4.pdf": {
+            "sha256": "a30a1c0230bb2eef",
+            "sha256Full": "a30a1c0230bb2eefcc7392e8e09cdcfe29b8cc35c61a5706d4f9e5157a44050c",
+            "retrievedAt": "2026-12-16T22:30:35.880837+00:00",
+            "checkedAt": "2026-12-16T22:30:35.880837+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_5.pdf": {
+            "sha256": "57f77816ecf2b68f",
+            "sha256Full": "57f77816ecf2b68f6dceeaf4bfdd05d498702c6027353567bb19aabaedbfffe6",
+            "retrievedAt": "2026-12-16T22:30:36.954454+00:00",
+            "checkedAt": "2026-12-16T22:30:36.954454+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_6.pdf": {
+            "sha256": "ae03a45ae35a44f9",
+            "sha256Full": "ae03a45ae35a44f9d39560e34170fc6f055e358b0724291c57ac74ef7f850ba8",
+            "retrievedAt": "2026-12-16T22:30:37.974304+00:00",
+            "checkedAt": "2026-12-16T22:30:37.974304+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_8.pdf": {
+            "sha256": "56428f7e1409a685",
+            "sha256Full": "56428f7e1409a685b1392224fbbee43f3c0857829f3c4b6745b30f56108a6c7c",
+            "retrievedAt": "2026-12-16T22:30:39.035469+00:00",
+            "checkedAt": "2026-12-16T22:30:39.035469+00:00"
+          },
+          "https://www.mext.go.jp/content/20250903-mxt_koutou02-000044523_9.pdf": {
+            "sha256": "a4e1abec9cdb869b",
+            "sha256Full": "a4e1abec9cdb869b4dcd93063a2349c8b7043103b441895420b7111239fb0b45",
+            "retrievedAt": "2026-12-16T22:30:40.051970+00:00",
+            "checkedAt": "2026-12-16T22:30:40.051970+00:00"
+          },
+          "https://www.mext.go.jp/content/20250904-mxt_koutou02-000044523_7.pdf": {
+            "sha256": "714ed53f03b11a2f",
+            "sha256Full": "714ed53f03b11a2fbfbfa1f8b8ef5386e40406ad9a4fb9b1923a6df8b498d960",
+            "retrievedAt": "2026-12-16T22:30:41.210302+00:00",
+            "checkedAt": "2026-12-16T22:30:41.210302+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -24790,6 +25270,62 @@
         "minutes": {
           "etag": "\"1e604-63f5ccd5d2c8e\"",
           "lastModified": "Mon, 22 Sep 2025 05:07:55 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_00.pdf": {
+            "sha256": "c4186fd9685268c9",
+            "sha256Full": "c4186fd9685268c962813ebe61007711ffe5e8b8566c3410952495617bc79b50",
+            "retrievedAt": "2026-12-16T22:32:30.346290+00:00",
+            "checkedAt": "2026-12-16T22:32:30.346290+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_01.pdf": {
+            "sha256": "d0325f88589b37f7",
+            "sha256Full": "d0325f88589b37f77de363e542e085dada79b7af1d9f5494f5bd563edff3805f",
+            "retrievedAt": "2026-12-16T22:32:31.409306+00:00",
+            "checkedAt": "2026-12-16T22:32:31.409306+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_02.pdf": {
+            "sha256": "d798fa8c4e061797",
+            "sha256Full": "d798fa8c4e06179734fd89719c770adc7d5fb0df070bda207a14c79136b049cd",
+            "retrievedAt": "2026-12-16T22:32:32.594554+00:00",
+            "checkedAt": "2026-12-16T22:32:32.594554+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_03.pdf": {
+            "sha256": "65718c7bfd597050",
+            "sha256Full": "65718c7bfd59705001ae01d623c6533b777452a4249b541e4da2c2c223e338cb",
+            "retrievedAt": "2026-12-16T22:32:33.599985+00:00",
+            "checkedAt": "2026-12-16T22:32:33.599985+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_04.pdf": {
+            "sha256": "a02749881aa4f0ed",
+            "sha256Full": "a02749881aa4f0edab588320f7276c829347b7757d4fddb2e2d028d0e62e1a4a",
+            "retrievedAt": "2026-12-16T22:32:34.676110+00:00",
+            "checkedAt": "2026-12-16T22:32:34.676110+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_05.pdf": {
+            "sha256": "56e062d27bae02db",
+            "sha256Full": "56e062d27bae02db0950017695868972a61d3bc71acfa59063d7413ea875357f",
+            "retrievedAt": "2026-12-16T22:32:36.141662+00:00",
+            "checkedAt": "2026-12-16T22:32:36.141662+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_066.pdf": {
+            "sha256": "c716aff923cc564c",
+            "sha256Full": "c716aff923cc564c8b79086d4ed7204fa1b12d323d5bd396dedfb3995641d4ef",
+            "retrievedAt": "2026-12-16T22:32:37.811147+00:00",
+            "checkedAt": "2026-12-16T22:32:37.811147+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_07.pdf": {
+            "sha256": "e4e9284794b2525f",
+            "sha256Full": "e4e9284794b2525f0e646308b2de849cdbb4157b1c754611146688589e701704",
+            "retrievedAt": "2026-12-16T22:32:38.754516+00:00",
+            "checkedAt": "2026-12-16T22:32:38.754516+00:00"
+          },
+          "https://www.mext.go.jp/content/20250728-mxt-sigakugy-000043581_088.pdf": {
+            "sha256": "10cdc80680619acf",
+            "sha256Full": "10cdc80680619acf2d0244f899a1aaa5352a5299c1b8bf936ba5f442cf3845cf",
+            "retrievedAt": "2026-12-16T22:32:39.733484+00:00",
+            "checkedAt": "2026-12-16T22:32:39.733484+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:25:10+09:00",
@@ -25284,6 +25820,104 @@
         "minutes": {
           "etag": "\"1fca6-6425921aacd71\"",
           "lastModified": "Thu, 30 Oct 2025 05:00:44 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_1.pdf": {
+            "sha256": "ccb3f895c4bf0d05",
+            "sha256Full": "ccb3f895c4bf0d05cacdbb83a0f616cce6d814b381470eab1acfc16ca5d6a923",
+            "retrievedAt": "2026-12-16T22:30:12.430301+00:00",
+            "checkedAt": "2026-12-16T22:30:12.430301+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_10.pdf": {
+            "sha256": "a6d7f95c6676cf62",
+            "sha256Full": "a6d7f95c6676cf623055050b99b6a60c003cd6355139e45d831b1ee35bb277dc",
+            "retrievedAt": "2026-12-16T22:30:13.518358+00:00",
+            "checkedAt": "2026-12-16T22:30:13.518358+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_11.pdf": {
+            "sha256": "84bddd70a6185cfb",
+            "sha256Full": "84bddd70a6185cfb9a6b23c8f2e9f827f5bbed4e7aefbf8d2ba4edafcda9d1e3",
+            "retrievedAt": "2026-12-16T22:30:14.552847+00:00",
+            "checkedAt": "2026-12-16T22:30:14.552847+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_12.pdf": {
+            "sha256": "6616cd8b5a90a1af",
+            "sha256Full": "6616cd8b5a90a1af43dbd60b1dd2d1dad211aaa68ab22638a4dda57b2dd28392",
+            "retrievedAt": "2026-12-16T22:30:16.220788+00:00",
+            "checkedAt": "2026-12-16T22:30:16.220788+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_13.pdf": {
+            "sha256": "f79a9e699dcf101a",
+            "sha256Full": "f79a9e699dcf101a336ef7f3237d4d7db5cd3f3e89f6a690da553ee04ecdaf05",
+            "retrievedAt": "2026-12-16T22:30:18.288910+00:00",
+            "checkedAt": "2026-12-16T22:30:18.288910+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_14.pdf": {
+            "sha256": "1a36caf69d173520",
+            "sha256Full": "1a36caf69d1735203584b45fcfc7d9740496df09ecdfe4802d73d5507821a5c7",
+            "retrievedAt": "2026-12-16T22:30:19.264451+00:00",
+            "checkedAt": "2026-12-16T22:30:19.264451+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_15.pdf": {
+            "sha256": "3612e43f09cc3247",
+            "sha256Full": "3612e43f09cc3247e89583c11930367f0337278ee6f35eb97e4c430ee044ce2b",
+            "retrievedAt": "2026-12-16T22:30:20.338055+00:00",
+            "checkedAt": "2026-12-16T22:30:20.338055+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_16.pdf": {
+            "sha256": "d8a87e789fd79564",
+            "sha256Full": "d8a87e789fd795647752a0826e0b298a1d22147031068abc723ce647e11bc88e",
+            "retrievedAt": "2026-12-16T22:30:21.426192+00:00",
+            "checkedAt": "2026-12-16T22:30:21.426192+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_2.pdf": {
+            "sha256": "5f402a56c8352977",
+            "sha256Full": "5f402a56c8352977b9bf2f3f8891c825acb0713e7f3f41581ac6a5b15cb2df47",
+            "retrievedAt": "2026-12-16T22:30:22.438745+00:00",
+            "checkedAt": "2026-12-16T22:30:22.438745+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_3.pdf": {
+            "sha256": "26124f5c56c7a8d0",
+            "sha256Full": "26124f5c56c7a8d00f2136ceb36556ba989cada3762b049038b9a5d5a876f5a6",
+            "retrievedAt": "2026-12-16T22:30:23.475133+00:00",
+            "checkedAt": "2026-12-16T22:30:23.475133+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_4.pdf": {
+            "sha256": "8a800c3ca142f614",
+            "sha256Full": "8a800c3ca142f6148a4a2af79553e0ef41cdca6e876a9c2b16e8b821383c16e1",
+            "retrievedAt": "2026-12-16T22:30:24.464208+00:00",
+            "checkedAt": "2026-12-16T22:30:24.464208+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_5.pdf": {
+            "sha256": "b804767dba5dc849",
+            "sha256Full": "b804767dba5dc8490486eb0997cb3d4811ebf519208b370b6e239407718c3790",
+            "retrievedAt": "2026-12-16T22:30:25.540224+00:00",
+            "checkedAt": "2026-12-16T22:30:25.540224+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_6.pdf": {
+            "sha256": "6e0fde45f006982b",
+            "sha256Full": "6e0fde45f006982b3b10f0c6e0367405748f827e213675b67d07cc1569f36727",
+            "retrievedAt": "2026-12-16T22:30:26.647069+00:00",
+            "checkedAt": "2026-12-16T22:30:26.647069+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_8.pdf": {
+            "sha256": "041824a1be8bcbaf",
+            "sha256Full": "041824a1be8bcbaf1ae226438c48a9817f11b927c9a12ddfc420ddb281fb10fd",
+            "retrievedAt": "2026-12-16T22:30:27.826087+00:00",
+            "checkedAt": "2026-12-16T22:30:27.826087+00:00"
+          },
+          "https://www.mext.go.jp/content/20250704-mxt_koutou02-000043567_9.pdf": {
+            "sha256": "7eeb39f27e875d54",
+            "sha256Full": "7eeb39f27e875d547717c9dd1d3c0075d847d01de1499457f2ca7dda841972d2",
+            "retrievedAt": "2026-12-16T22:30:28.779424+00:00",
+            "checkedAt": "2026-12-16T22:30:28.779424+00:00"
+          },
+          "https://www.mext.go.jp/content/20250715-mxt_koutou02-000043567_7.pdf": {
+            "sha256": "d458b4a80984d98a",
+            "sha256Full": "d458b4a80984d98a387be276d499ffeb708f916b8f8da49b3c85edde272728b0",
+            "retrievedAt": "2026-12-16T22:30:29.814855+00:00",
+            "checkedAt": "2026-12-16T22:30:29.814855+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -26124,6 +26758,80 @@
         "minutes": {
           "etag": "\"23764-63a94f3afce4b\"",
           "lastModified": "Wed, 23 Jul 2025 09:01:18 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_00.pdf": {
+            "sha256": "55f1b4a98765d067",
+            "sha256Full": "55f1b4a98765d0678b4b2a49cdc3f52b5e3ea36aa8cc476565be41c81301bf73",
+            "retrievedAt": "2026-12-16T22:32:16.196619+00:00",
+            "checkedAt": "2026-12-16T22:32:16.196619+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_01.pdf": {
+            "sha256": "d05c35781e6b6889",
+            "sha256Full": "d05c35781e6b6889ac9807b8eaf06a8f88e140b5c6195fc329877a9542ae76ad",
+            "retrievedAt": "2026-12-16T22:32:17.641428+00:00",
+            "checkedAt": "2026-12-16T22:32:17.641428+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_02.pdf": {
+            "sha256": "2e711b8a54389d81",
+            "sha256Full": "2e711b8a54389d81c2e05a861e90c1f516b2f8f3229d47e2b7470a07d480574a",
+            "retrievedAt": "2026-12-16T22:32:18.688899+00:00",
+            "checkedAt": "2026-12-16T22:32:18.688899+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_03.pdf": {
+            "sha256": "948cd55712fdf1ff",
+            "sha256Full": "948cd55712fdf1ff2d631d054958fe801c00a1465d72a97506d0a5f4b6570ffb",
+            "retrievedAt": "2026-12-16T22:32:19.724061+00:00",
+            "checkedAt": "2026-12-16T22:32:19.724061+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_04.pdf": {
+            "sha256": "2566fca6e13f31cf",
+            "sha256Full": "2566fca6e13f31cfc7641e996287909e1f7837009f43e45e6fa2a907606ce145",
+            "retrievedAt": "2026-12-16T22:32:20.742447+00:00",
+            "checkedAt": "2026-12-16T22:32:20.742447+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_05.pdf": {
+            "sha256": "182e0f053a502d55",
+            "sha256Full": "182e0f053a502d550193fb411050d2e761f646e0c72b1a2332a14dcccd7bfb5a",
+            "retrievedAt": "2026-12-16T22:32:21.782074+00:00",
+            "checkedAt": "2026-12-16T22:32:21.782074+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_06.pdf": {
+            "sha256": "e0c30164302bd394",
+            "sha256Full": "e0c30164302bd3943b0dc87ad7d0287ca5ea4dc0b391ec39bb1b18e376665314",
+            "retrievedAt": "2026-12-16T22:32:22.815366+00:00",
+            "checkedAt": "2026-12-16T22:32:22.815366+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_07.pdf": {
+            "sha256": "9f2910f0724fb73f",
+            "sha256Full": "9f2910f0724fb73f95b292c29c1598275ce48bd5808bf903f4001ab74150801b",
+            "retrievedAt": "2026-12-16T22:32:23.927621+00:00",
+            "checkedAt": "2026-12-16T22:32:23.927621+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_08.pdf": {
+            "sha256": "01566781cd6ecd2e",
+            "sha256Full": "01566781cd6ecd2e1834ffe48f22f9026c34bc2d4519b9c4769cf53ea5a05085",
+            "retrievedAt": "2026-12-16T22:32:25.022744+00:00",
+            "checkedAt": "2026-12-16T22:32:25.022744+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_09.pdf": {
+            "sha256": "ad29f01ef8647a85",
+            "sha256Full": "ad29f01ef8647a8514fa08c087fde6e3f5ef0919dccc720ade8618eda331a72b",
+            "retrievedAt": "2026-12-16T22:32:26.447420+00:00",
+            "checkedAt": "2026-12-16T22:32:26.447420+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_10.pdf": {
+            "sha256": "39a3b8432dae3994",
+            "sha256Full": "39a3b8432dae3994e0c60025baa312eb4b37514e96bc50df80564a6334875206",
+            "retrievedAt": "2026-12-16T22:32:28.064567+00:00",
+            "checkedAt": "2026-12-16T22:32:28.064567+00:00"
+          },
+          "https://www.mext.go.jp/content/20250618-mxt-sigakugy-000042937_11.pdf": {
+            "sha256": "ad9abdab7eccd579",
+            "sha256Full": "ad9abdab7eccd5790cbcb672d9b9667c55a7fd1623068e250362d6b149e834a6",
+            "retrievedAt": "2026-12-16T22:32:29.263631+00:00",
+            "checkedAt": "2026-12-16T22:32:29.263631+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:25:10+09:00",
@@ -29114,6 +29822,80 @@
         "minutes": {
           "etag": "\"2814d-63a94f313ebe6\"",
           "lastModified": "Wed, 23 Jul 2025 09:01:08 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_00.pdf": {
+            "sha256": "e40bb8737b2a5f7c",
+            "sha256Full": "e40bb8737b2a5f7c795cffac03dfa7ebf9da6694574ae3519a6061b2d46a8fc9",
+            "retrievedAt": "2026-12-16T22:32:02.344909+00:00",
+            "checkedAt": "2026-12-16T22:32:02.344909+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_01.pdf": {
+            "sha256": "409429211709fc81",
+            "sha256Full": "409429211709fc812692904a4e162ee6b90deb9dde89f314b241f2bb695e32e7",
+            "retrievedAt": "2026-12-16T22:32:03.947507+00:00",
+            "checkedAt": "2026-12-16T22:32:03.947507+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_02.pdf": {
+            "sha256": "db758c3134d9ddc5",
+            "sha256Full": "db758c3134d9ddc5d355b729dc4aee9c50ad8e6ecf850f11e572c50350555204",
+            "retrievedAt": "2026-12-16T22:32:05.235815+00:00",
+            "checkedAt": "2026-12-16T22:32:05.235815+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_03.pdf": {
+            "sha256": "9f1df2fa773c38c9",
+            "sha256Full": "9f1df2fa773c38c9d10eb41abd5792fb7bee61970a3405bab0e074fa5cd77f8d",
+            "retrievedAt": "2026-12-16T22:32:06.336282+00:00",
+            "checkedAt": "2026-12-16T22:32:06.336282+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_04.pdf": {
+            "sha256": "172eb6a2dfdfe9df",
+            "sha256Full": "172eb6a2dfdfe9df898ab304302c349f031980c6ce2bb45c7608dae139d7323f",
+            "retrievedAt": "2026-12-16T22:32:07.478623+00:00",
+            "checkedAt": "2026-12-16T22:32:07.478623+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_05.pdf": {
+            "sha256": "ca0363432b653750",
+            "sha256Full": "ca0363432b653750fb518ad0676d1991a7bb6b8a83268f5680a851dc0601b074",
+            "retrievedAt": "2026-12-16T22:32:08.430512+00:00",
+            "checkedAt": "2026-12-16T22:32:08.430512+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_06.pdf": {
+            "sha256": "a01881c24ba85e33",
+            "sha256Full": "a01881c24ba85e33ec01e72083b41a90a3671cd97403fd2fd0a0268471af4256",
+            "retrievedAt": "2026-12-16T22:32:09.422525+00:00",
+            "checkedAt": "2026-12-16T22:32:09.422525+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_07.pdf": {
+            "sha256": "b274351adcae94b4",
+            "sha256Full": "b274351adcae94b4c5fbf013ca3be4b2287aa5b9799b961a670ff6feb74beeb9",
+            "retrievedAt": "2026-12-16T22:32:10.423929+00:00",
+            "checkedAt": "2026-12-16T22:32:10.423929+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_08.pdf": {
+            "sha256": "a73e1339d7de5aa4",
+            "sha256Full": "a73e1339d7de5aa44db0021c81434d93ca9f9589b3c7e1d7f073905bba900717",
+            "retrievedAt": "2026-12-16T22:32:11.512723+00:00",
+            "checkedAt": "2026-12-16T22:32:11.512723+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_09.pdf": {
+            "sha256": "bd104b38caaf059f",
+            "sha256Full": "bd104b38caaf059f3528eb1698bde207d3e8b7c17aaa0df815ae58e8f2428169",
+            "retrievedAt": "2026-12-16T22:32:13.100979+00:00",
+            "checkedAt": "2026-12-16T22:32:13.100979+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_10.pdf": {
+            "sha256": "08b895ae4837bebe",
+            "sha256Full": "08b895ae4837bebeb4226013459b5dc0d64e5fb736dcb5c42bef6ae482799b2a",
+            "retrievedAt": "2026-12-16T22:32:14.119551+00:00",
+            "checkedAt": "2026-12-16T22:32:14.119551+00:00"
+          },
+          "https://www.mext.go.jp/content/20250424-mxt-sigakugy-000041754_11.pdf": {
+            "sha256": "3c3d8b4ec7ddb204",
+            "sha256Full": "3c3d8b4ec7ddb204e62182e1400af11d1c9dcd0348167f3c4ef16fe2e8c9a904",
+            "retrievedAt": "2026-12-16T22:32:15.171975+00:00",
+            "checkedAt": "2026-12-16T22:32:15.171975+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:25:10+09:00",
@@ -29308,6 +30090,68 @@
         "minutes": {
           "etag": "\"1ef05-638741c558011\"",
           "lastModified": "Thu, 26 Jun 2025 07:00:02 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_1.pdf": {
+            "sha256": "bac635ddabcd9c5d",
+            "sha256Full": "bac635ddabcd9c5dede05d335a6236eebe13ecbc1355be8dc00da3edaf6b6469",
+            "retrievedAt": "2026-12-16T22:30:00.933345+00:00",
+            "checkedAt": "2026-12-16T22:30:00.933345+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_10.pdf": {
+            "sha256": "f1f6bf644475d97d",
+            "sha256Full": "f1f6bf644475d97df0a5e9a541d5cdfbc8142de801e7b1d212ff3fc65cd87eb4",
+            "retrievedAt": "2026-12-16T22:30:02.680931+00:00",
+            "checkedAt": "2026-12-16T22:30:02.680931+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_2.pdf": {
+            "sha256": "cb71e48817e55f77",
+            "sha256Full": "cb71e48817e55f77282db7e8ee652317b0b16e9fcdc87ad3528c5737adea0416",
+            "retrievedAt": "2026-12-16T22:30:03.645376+00:00",
+            "checkedAt": "2026-12-16T22:30:03.645376+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_3.pdf": {
+            "sha256": "04ce96376b56b0f5",
+            "sha256Full": "04ce96376b56b0f5ebe160b8af8974a852d1f2bb7e028f1fc4e83d04cc327446",
+            "retrievedAt": "2026-12-16T22:30:04.565968+00:00",
+            "checkedAt": "2026-12-16T22:30:04.565968+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_4.pdf": {
+            "sha256": "2b1df2373495e9a8",
+            "sha256Full": "2b1df2373495e9a8fa0f736e48bb8f9a161ea06306e0c70c266df4f014e7f335",
+            "retrievedAt": "2026-12-16T22:30:06.305290+00:00",
+            "checkedAt": "2026-12-16T22:30:06.305290+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_5.pdf": {
+            "sha256": "6a30c8c2df49ff51",
+            "sha256Full": "6a30c8c2df49ff51ddebd85351567718d858246384421fcf2a9462a9a5d702b0",
+            "retrievedAt": "2026-12-16T22:30:07.213825+00:00",
+            "checkedAt": "2026-12-16T22:30:07.213825+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_6.pdf": {
+            "sha256": "f96ba85de1d45828",
+            "sha256Full": "f96ba85de1d458282de691aec38669b211c1b62f1bbdebed716c1061b5aefbb5",
+            "retrievedAt": "2026-12-16T22:30:08.367049+00:00",
+            "checkedAt": "2026-12-16T22:30:08.367049+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_7.pdf": {
+            "sha256": "7bf78218e864d73a",
+            "sha256Full": "7bf78218e864d73a2f2345445e742a43c514c79cb486d74c482bf297470fd0b2",
+            "retrievedAt": "2026-12-16T22:30:09.326404+00:00",
+            "checkedAt": "2026-12-16T22:30:09.326404+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_8.pdf": {
+            "sha256": "8e9e37477d54b769",
+            "sha256Full": "8e9e37477d54b7694af1a6a1963ac9f227dcb4063a90b3b6287fef935c5cb30e",
+            "retrievedAt": "2026-12-16T22:30:10.465913+00:00",
+            "checkedAt": "2026-12-16T22:30:10.465913+00:00"
+          },
+          "https://www.mext.go.jp/content/20250423-mxt_koutou02-000041994_9.pdf": {
+            "sha256": "317ab70b4754a2c6",
+            "sha256Full": "317ab70b4754a2c649db9f50244d94caa9a1474bb772f06809e4c7e2808982f3",
+            "retrievedAt": "2026-12-16T22:30:11.403893+00:00",
+            "checkedAt": "2026-12-16T22:30:11.403893+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -30863,6 +31707,110 @@
         "minutes": {
           "etag": "\"1fd75-63a94f27b4208\"",
           "lastModified": "Wed, 23 Jul 2025 09:00:57 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_10.pdf": {
+            "sha256": "29a12fcf21872816",
+            "sha256Full": "29a12fcf21872816ec5dece022a9d85c62e37ca417562b1e319663f163832cdb",
+            "retrievedAt": "2026-12-16T22:31:42.745290+00:00",
+            "checkedAt": "2026-12-16T22:31:42.745290+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_11.pdf": {
+            "sha256": "f357cd94d4d87e4b",
+            "sha256Full": "f357cd94d4d87e4bfcd0d5d1571e6cdab0e2b64b8c04222c82d061e2f59df4ce",
+            "retrievedAt": "2026-12-16T22:31:43.816422+00:00",
+            "checkedAt": "2026-12-16T22:31:43.816422+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_12.pdf": {
+            "sha256": "62334616c41953de",
+            "sha256Full": "62334616c41953def4d166e7c27614d35107d7018640efc642bdb2adb1a2250c",
+            "retrievedAt": "2026-12-16T22:31:44.842449+00:00",
+            "checkedAt": "2026-12-16T22:31:44.842449+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_13.pdf": {
+            "sha256": "3e6668044f21593e",
+            "sha256Full": "3e6668044f21593e7dfbda3e5ac886870e3672ae7f7d343220430cbea3a10b25",
+            "retrievedAt": "2026-12-16T22:31:45.828404+00:00",
+            "checkedAt": "2026-12-16T22:31:45.828404+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_14.pdf": {
+            "sha256": "eab3f36be506694f",
+            "sha256Full": "eab3f36be506694f8fc0b6d770b7d4f841e05b5abaffd4ef75251b3399ca8a60",
+            "retrievedAt": "2026-12-16T22:31:46.803071+00:00",
+            "checkedAt": "2026-12-16T22:31:46.803071+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_15.pdf": {
+            "sha256": "36b141b0f1e8d9d0",
+            "sha256Full": "36b141b0f1e8d9d097787a564ed089f2c6eee8b9b5b18d9f905b7c30ac3687b6",
+            "retrievedAt": "2026-12-16T22:31:47.807034+00:00",
+            "checkedAt": "2026-12-16T22:31:47.807034+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_16.pdf": {
+            "sha256": "c75ef14aefa5b1a0",
+            "sha256Full": "c75ef14aefa5b1a0d2fe8fdd62115c249f13d2569b00607705c4f91f46fbe737",
+            "retrievedAt": "2026-12-16T22:31:49.223471+00:00",
+            "checkedAt": "2026-12-16T22:31:49.223471+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_17.pdf": {
+            "sha256": "6430cdd97b5b769c",
+            "sha256Full": "6430cdd97b5b769ce9e4add612fa0a360d0afd7d9ef99b0c69f82cf6e0132ae1",
+            "retrievedAt": "2026-12-16T22:31:50.485307+00:00",
+            "checkedAt": "2026-12-16T22:31:50.485307+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_3.pdf": {
+            "sha256": "2b159f9e5e610a49",
+            "sha256Full": "2b159f9e5e610a49f7283a423a00738d43c6ece71b3f02e9b7a5a5a702409736",
+            "retrievedAt": "2026-12-16T22:31:51.481611+00:00",
+            "checkedAt": "2026-12-16T22:31:51.481611+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_4.pdf": {
+            "sha256": "cd562831bd4f0fad",
+            "sha256Full": "cd562831bd4f0fadfb16b07f8359f3c15dbcbbed3995b8e17f54a181e59e9232",
+            "retrievedAt": "2026-12-16T22:31:52.564429+00:00",
+            "checkedAt": "2026-12-16T22:31:52.564429+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_5.pdf": {
+            "sha256": "12aa6ed69f2ec43a",
+            "sha256Full": "12aa6ed69f2ec43a7284583c2e10fcdc6a98fadca1ff815294ac37004c2cfcb0",
+            "retrievedAt": "2026-12-16T22:31:53.662830+00:00",
+            "checkedAt": "2026-12-16T22:31:53.662830+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_6.pdf": {
+            "sha256": "b3ec86c81745cb13",
+            "sha256Full": "b3ec86c81745cb134a7867fcecc49fe1b13e0d2741040d2c4397a1e3a468f257",
+            "retrievedAt": "2026-12-16T22:31:55.204960+00:00",
+            "checkedAt": "2026-12-16T22:31:55.204960+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_7.pdf": {
+            "sha256": "185ebfcd8f57969d",
+            "sha256Full": "185ebfcd8f57969d0701005aa117a51fe49d6d2af49627f64628704c5a78df57",
+            "retrievedAt": "2026-12-16T22:31:56.719955+00:00",
+            "checkedAt": "2026-12-16T22:31:56.719955+00:00"
+          },
+          "https://www.mext.go.jp/content/20250310-mxt_sigakugy-000040820_8.pdf": {
+            "sha256": "8331971862cf62d2",
+            "sha256Full": "8331971862cf62d2649319c9e2755ed67be3da77cbf41b11e3abc4b10b266daf",
+            "retrievedAt": "2026-12-16T22:31:58.206121+00:00",
+            "checkedAt": "2026-12-16T22:31:58.206121+00:00"
+          },
+          "https://www.mext.go.jp/content/20250311-mxt_sigakugy-000040820_18.pdf": {
+            "sha256": "475d0483553a5ff3",
+            "sha256Full": "475d0483553a5ff3489cd4750c8c7372c2edbd11741d70d1e347064d4f6b9c40",
+            "retrievedAt": "2026-12-16T22:31:59.208308+00:00",
+            "checkedAt": "2026-12-16T22:31:59.208308+00:00"
+          },
+          "https://www.mext.go.jp/content/20250311-mxt_sigakugy-000040820_19.pdf": {
+            "sha256": "2868754019f82e39",
+            "sha256Full": "2868754019f82e3904bab4b48cb5cffab461df23f6670f5695b2748b3f501b37",
+            "retrievedAt": "2026-12-16T22:32:00.274041+00:00",
+            "checkedAt": "2026-12-16T22:32:00.274041+00:00"
+          },
+          "https://www.mext.go.jp/content/20250311-mxt_sigakugy-000040820_20.pdf": {
+            "sha256": "450b77b074089a2e",
+            "sha256Full": "450b77b074089a2eae6ffe10d37a829866683a193e2f729d8537baa24fe17352",
+            "retrievedAt": "2026-12-16T22:32:01.397436+00:00",
+            "checkedAt": "2026-12-16T22:32:01.397436+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:25:10+09:00",
@@ -30920,6 +31868,26 @@
         "minutes": {
           "etag": "\"18a1-645a61095860a\"",
           "lastModified": "Thu, 11 Dec 2025 05:03:25 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250306-mxt_koutou02-000040857_1.pdf": {
+            "sha256": "3a12d0c55f8e7450",
+            "sha256Full": "3a12d0c55f8e745061afd2768d3d230d722712117d8d1906c8d9d8fd800b56de",
+            "retrievedAt": "2026-12-16T22:29:57.765774+00:00",
+            "checkedAt": "2026-12-16T22:29:57.765774+00:00"
+          },
+          "https://www.mext.go.jp/content/20250306-mxt_koutou02-000040857_2.pdf": {
+            "sha256": "4a5a0d7049a720a3",
+            "sha256Full": "4a5a0d7049a720a3589e622f96c2f0ce10887dfce5c6f44fa54a22fa307f34ae",
+            "retrievedAt": "2026-12-16T22:29:58.836376+00:00",
+            "checkedAt": "2026-12-16T22:29:58.836376+00:00"
+          },
+          "https://www.mext.go.jp/content/20250306-mxt_koutou02-000040857_3.pdf": {
+            "sha256": "9b5ea20197ff64c3",
+            "sha256Full": "9b5ea20197ff64c3d65594b6d6abc935ad53be557f39aea24193b164d585473b",
+            "retrievedAt": "2026-12-16T22:29:59.907389+00:00",
+            "checkedAt": "2026-12-16T22:29:59.907389+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
@@ -32133,6 +33101,128 @@
         "minutes": {
           "etag": "\"1e11f-62f93c79e5691\"",
           "lastModified": "Wed, 05 Mar 2025 08:00:16 GMT"
+        },
+        "pdfVersions": {
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_1.pdf": {
+            "sha256": "7d8de1ec170bf2f2",
+            "sha256Full": "7d8de1ec170bf2f28797de5a3c29a7bb1c827b6e623b06789ca871500260f589",
+            "retrievedAt": "2026-12-16T22:29:30.159370+00:00",
+            "checkedAt": "2026-12-16T22:29:30.159370+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_10.pdf": {
+            "sha256": "9180982e522b9ed7",
+            "sha256Full": "9180982e522b9ed70fc53a991c9fadcce6c501937007a3073dde6fd064f79803",
+            "retrievedAt": "2026-12-16T22:29:34.748830+00:00",
+            "checkedAt": "2026-12-16T22:29:34.748830+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_11.pdf": {
+            "sha256": "0c83b59931e6b6d9",
+            "sha256Full": "0c83b59931e6b6d98ab533c3c878143d139a9996bad51ee3c9f63b0939f2158e",
+            "retrievedAt": "2026-12-16T22:29:36.437069+00:00",
+            "checkedAt": "2026-12-16T22:29:36.437069+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_12.pdf": {
+            "sha256": "2df5b88b76b19612",
+            "sha256Full": "2df5b88b76b19612e55ef83b409bfa40d0abd43f68530f71473bb178dc19261f",
+            "retrievedAt": "2026-12-16T22:29:37.844365+00:00",
+            "checkedAt": "2026-12-16T22:29:37.844365+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_13.pdf": {
+            "sha256": "b0c5c79d7920a6fd",
+            "sha256Full": "b0c5c79d7920a6fd1c3acd5135c8467a163cdc998a656489f990ed071118b89e",
+            "retrievedAt": "2026-12-16T22:29:38.872560+00:00",
+            "checkedAt": "2026-12-16T22:29:38.872560+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_14.pdf": {
+            "sha256": "ccd6a72ce581813b",
+            "sha256Full": "ccd6a72ce581813bd17c451779cc46de1b07a6fd815c020172c968442cfa3ff9",
+            "retrievedAt": "2026-12-16T22:29:40.647233+00:00",
+            "checkedAt": "2026-12-16T22:29:40.647233+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_15.pdf": {
+            "sha256": "027ab24e0baccab6",
+            "sha256Full": "027ab24e0baccab6a7e11fb6b7a6300ac5b575ef3e2740f43aaf989ed3d7371c",
+            "retrievedAt": "2026-12-16T22:29:42.241172+00:00",
+            "checkedAt": "2026-12-16T22:29:42.241172+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_16.pdf": {
+            "sha256": "1c9ac5650896520d",
+            "sha256Full": "1c9ac5650896520d54ed25a8d746a2c5c780fbc7ccf70cb036c0b4b2e4d6454e",
+            "retrievedAt": "2026-12-16T22:29:43.647867+00:00",
+            "checkedAt": "2026-12-16T22:29:43.647867+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_17.pdf": {
+            "sha256": "8e8fbf9108705125",
+            "sha256Full": "8e8fbf9108705125d10657013373ad1070553d3cbf27d2abd0df8f97b23b628b",
+            "retrievedAt": "2026-12-16T22:29:45.220857+00:00",
+            "checkedAt": "2026-12-16T22:29:45.220857+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_18.pdf": {
+            "sha256": "4013a47e03dd62a5",
+            "sha256Full": "4013a47e03dd62a539e7e366910cffdc9b3aef5eb54cc4135453cfa429ab8c9a",
+            "retrievedAt": "2026-12-16T22:29:46.416599+00:00",
+            "checkedAt": "2026-12-16T22:29:46.416599+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_19.pdf": {
+            "sha256": "e311f6fbdc2e9df1",
+            "sha256Full": "e311f6fbdc2e9df13dff747a82af16970526fb083ffea9b12b02fb5f9b4d2122",
+            "retrievedAt": "2026-12-16T22:29:47.347198+00:00",
+            "checkedAt": "2026-12-16T22:29:47.347198+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_2.pdf": {
+            "sha256": "d6f722f40cbeaddc",
+            "sha256Full": "d6f722f40cbeaddcbb46a2c50a863d8347643abfc62725ccdf0976706cece88a",
+            "retrievedAt": "2026-12-16T22:29:48.475255+00:00",
+            "checkedAt": "2026-12-16T22:29:48.475255+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_20.pdf": {
+            "sha256": "bfbe925c76309cba",
+            "sha256Full": "bfbe925c76309cba322b20739b100194d7ee416403efb93ff514cf92b2fa58e5",
+            "retrievedAt": "2026-12-16T22:29:49.377535+00:00",
+            "checkedAt": "2026-12-16T22:29:49.377535+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_3.pdf": {
+            "sha256": "16bf9ad086ec60b5",
+            "sha256Full": "16bf9ad086ec60b5b3e064c6526d6578203cad8ba9959ab0e9d48a4b700e711c",
+            "retrievedAt": "2026-12-16T22:29:50.454394+00:00",
+            "checkedAt": "2026-12-16T22:29:50.454394+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_4.pdf": {
+            "sha256": "cfe401ee84180344",
+            "sha256Full": "cfe401ee841803445ada21e7a7ae51caa81f74baa8dca0de37e5903a8476829a",
+            "retrievedAt": "2026-12-16T22:29:51.579697+00:00",
+            "checkedAt": "2026-12-16T22:29:51.579697+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_5.pdf": {
+            "sha256": "915f49e60cb6c3f1",
+            "sha256Full": "915f49e60cb6c3f1c3a254bb23cd1a8a4fd79fe23a97ecd2301d3bcd9cbd88b5",
+            "retrievedAt": "2026-12-16T22:29:52.656174+00:00",
+            "checkedAt": "2026-12-16T22:29:52.656174+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_6.pdf": {
+            "sha256": "ad89274d73c6e90a",
+            "sha256Full": "ad89274d73c6e90aba2fcb3ac9c733b411a18206e48017bdcbdd553b223540e0",
+            "retrievedAt": "2026-12-16T22:29:53.639993+00:00",
+            "checkedAt": "2026-12-16T22:29:53.639993+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_7.pdf": {
+            "sha256": "ba8ee3efdaaadacb",
+            "sha256Full": "ba8ee3efdaaadacb4cf05cf117eddbf96ec911d573c93609a4b78e0a2ffc7eb0",
+            "retrievedAt": "2026-12-16T22:29:54.665497+00:00",
+            "checkedAt": "2026-12-16T22:29:54.665497+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_8.pdf": {
+            "sha256": "0c8f25c1efd6e41d",
+            "sha256Full": "0c8f25c1efd6e41dba711a39f21a845a44c8392112c54f83a89fa5c556315954",
+            "retrievedAt": "2026-12-16T22:29:55.679533+00:00",
+            "checkedAt": "2026-12-16T22:29:55.679533+00:00"
+          },
+          "https://www.mext.go.jp/content/20250128-mxt_koutou02-000039883_9.pdf": {
+            "sha256": "6e52240a995342dd",
+            "sha256Full": "6e52240a995342dd2d415f66e71add634358e41b54242f35f437a9802cace508",
+            "retrievedAt": "2026-12-16T22:29:56.746919+00:00",
+            "checkedAt": "2026-12-16T22:29:56.746919+00:00"
+          }
         }
       },
       "lastCheckedAt": "2026-12-15T02:17:46+09:00",
