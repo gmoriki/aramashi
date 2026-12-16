@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-16T02:46:53+09:00",
+  "collectedAt": "2026-12-17T02:41:25+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -18,9 +18,9 @@
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 15,
-      "resultFeedCount": 12,
-      "newMatched": 2,
+      "openFeedCount": 19,
+      "resultFeedCount": 17,
+      "newMatched": 0,
       "prunedByFilter": 0,
       "errors": []
     },
@@ -37,7 +37,7 @@
       "deadlineAt": "2027-01-13T23:59:00+09:00",
       "publishedAt": "2026-12-14T15:00:Z",
       "firstSeenAt": "2026-12-16T02:46:49+09:00",
-      "lastSeenAt": "2026-12-16T02:46:49+09:00",
+      "lastSeenAt": "2026-12-17T02:41:21+09:00",
       "matchedKeywords": [
         "学校教育法施行規則"
       ],
@@ -55,7 +55,7 @@
       "deadlineAt": "2027-01-12T23:59:00+09:00",
       "publishedAt": "2026-12-13T15:00:Z",
       "firstSeenAt": "2026-12-16T02:46:49+09:00",
-      "lastSeenAt": "2026-12-16T02:46:49+09:00",
+      "lastSeenAt": "2026-12-17T02:41:21+09:00",
       "matchedKeywords": [
         "大学",
         "学術"

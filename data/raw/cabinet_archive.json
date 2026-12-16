@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-16T02:45:42+09:00",
+  "collectedAt": "2026-12-17T02:40:18+09:00",
   "source": "cabinet-cao-cas-digital-mof",
   "count": 134,
   "span": "2019-04-18..2026-12-10",
@@ -257,9 +257,9 @@
       "sourceArchive": null,
       "noticeUrl": null,
       "materialsUrl": "https://www.digital.go.jp/councils/ai_digital/030f4a66-ed3d-44f6-88db-4108b394e5cd",
-      "minutesUrl": null,
-      "minutesType": null,
-      "minutesStatus": "pending"
+      "minutesUrl": "https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/030f4a66-ed3d-44f6-88db-4108b394e5cd/93c0fa19/20261207_meeting_ai-digital_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
     },
     {
       "id": "kisei-kaikaku-20261204-261204",
@@ -596,9 +596,9 @@
       "sourceArchive": null,
       "noticeUrl": null,
       "materialsUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/material/20261022zaiseia.html",
-      "minutesUrl": null,
-      "minutesType": null,
-      "minutesStatus": "pending"
+      "minutesUrl": "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/outline/20261022zaiseia.html",
+      "minutesType": "議事要旨",
+      "minutesStatus": "published"
     },
     {
       "id": "ai-digital-kaikaku-1",
