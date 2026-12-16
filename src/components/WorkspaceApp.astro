@@ -2062,6 +2062,7 @@ const payload = {
       tooltipApi.hide();
       renderArchive();
     } else if (isVisuals) {
+      viewHints = viewPages(null, [], render);
       tooltipApi.hide();
       ensureVisualsMounted();
     }

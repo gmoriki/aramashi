@@ -358,7 +358,7 @@ export class AramashiEngine {
       const extraItems = extraPayload?.items || {};
       let hints = {};
       pageSearch = { ...extraPayload?.coverage, status:'unavailable',
-        note:'資料の重要語から推定した候補です。全文検索ではありません。内容は公式PDFで確認してください。' };
+        note:'資料の重要語から推定した候補です。全文検索ではありません。全資料の差し替えを毎日確認していません。ページや内容は公式PDFで確認してください。' };
       if (extraPayload?.pageIndex && this.loader.loadPageShard && extraPayload.coverage?.documents !== 0) {
         pageSearch.status = 'filtered_out';
         if (items.length) {

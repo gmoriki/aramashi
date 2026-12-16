@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
 from council_keywords import SNAPSHOT, attach
+from collector_versions import collector_versions
 
 
 class CouncilKeywords(unittest.TestCase):
@@ -21,6 +22,24 @@ class CouncilKeywords(unittest.TestCase):
                 self.assertLessEqual(len(terms), 32)
                 for term in terms:
                     self.assertRegex(term, r"^[一-鿿々〇ァ-ヺーa-zA-Z0-9]{2,16}$")
+
+    def test_collector_versions(self):
+        mid,url,digest,_ = json.loads(SNAPSHOT.read_bytes())[0]
+        key = (mid,url)
+        short = dict(sha256=digest[:16])
+        full = dict(**short, sha256Full=digest)
+        http = dict(pdfVersions={url:full}, pdfs={url:short})
+        meeting = dict(id=mid, documents=[dict(url=url)], httpMeta=http)
+        raw = dict(meetings=[meeting])
+        self.assertEqual(collector_versions(raw), {key:digest})
+        for bad in (dict(sha256="0"*16), dict(**short, failed=True),
+                    dict(**short, versionMismatch=True), dict(**short, sha256Full="0"*64)):
+            http["pdfs"][url] = bad
+            self.assertEqual(collector_versions(raw), {})
+        http["pdfs"].clear()
+        self.assertEqual(collector_versions(raw), {key:digest})
+        meeting["documents"].clear()
+        self.assertEqual(collector_versions(raw), {})
 
     def test_filter_versions(self):
         mid,url,digest,sets = json.loads(SNAPSHOT.read_bytes())[0]

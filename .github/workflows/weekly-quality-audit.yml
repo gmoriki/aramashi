@@ -48,6 +48,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Setup Node.js for PDF keyword exports
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Generate static AI exports for audit (llms.txt / api / md)
         run: python3 pipeline/build_ai_exports.py
 

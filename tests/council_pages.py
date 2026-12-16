@@ -108,6 +108,13 @@ def check(browser, shards, mobile, query, mid, filename):
         if not mobile:
             search = page.locator("#archive-search")
             note = page.locator("#view-coverage")
+            expect(note).to_contain_text("差し替え")
+            page.evaluate("window.dispatchEvent(new CustomEvent('open-visuals-plate'))")
+            expect(page.locator("#panel-visuals")).not_to_have_class("hidden")
+            expect(note).to_be_hidden()
+            page.evaluate("location.hash = 'archive'")
+            expect(search).to_be_visible()
+            expect(note).to_contain_text("全文検索ではありません")
             search.fill("該当なしテスト92471")
             expect(page.locator("#panel-archive tr[data-open-meeting]")).to_have_count(0)
             expect(note).to_contain_text("全文検索ではありません")

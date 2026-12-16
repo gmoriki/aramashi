@@ -141,7 +141,7 @@ export function pageLookup(statusId?: string) {
           if (current === key) {
             rows = result;
             const counts = c ? `（${c.asOf}時点の${c.totalDocuments}資料中${c.documents}資料、${c.totalPages}ページ中${c.pages}ページ）` : '';
-            show(`PDFの重要語検索は2025年以降の大学分科会・私立大学の在り方検討会議の一部${counts}が対象です。全文検索ではありません。候補ページは公式PDFでご確認ください。`);
+            show(`PDFの重要語検索は2025年以降の大学分科会・私立大学の在り方検討会議の一部${counts}が対象です。全文検索ではありません。資料の差し替えでページが変わることがあります。公式PDFでご確認ください。`);
             ready();
           }
         } catch {
