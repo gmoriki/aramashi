@@ -255,6 +255,8 @@ def render_theme_markdown(theme: dict, meetings: list[dict], site_origin: str, b
             url = primary_official_url(m)
             md_url = abs_url(site_origin, base_path, f"md/meetings/{m['id']}.md")
             lines.append(f"### {m.get('date') or '日付未記載'} | {m['councilName']} {session_label(m)} — {m.get('headline', '')}")
+            if m.get("summaryStale"):
+                lines.append(f"- 編集要約の有無: {summary_status_label_ja(m)}")
             for s in m.get("summary", []):
                 lines.append(f"- {s}")
             diff = m.get("diffFromPrevious") or {}
@@ -438,6 +440,8 @@ def render_llms_full_txt(dataset: dict, site_origin: str, base_path: str) -> str
         lines.append(f"- 状態: {status_label_ja(m)} / 局面: {m.get('phase') or '-'} / 部署: {', '.join(m.get('departments', [])) or '-'}")
         lines.append(f"- 詳細Markdown: {md_url}")
         lines.append(f"- 公式URL（出典確認用）: {url}")
+        if m.get("summaryStale"):
+            lines.append(f"- 編集要約の有無: {summary_status_label_ja(m)}")
         if m.get("summary"):
             lines.append("- 要点:")
             for s in m["summary"]:

@@ -7,6 +7,7 @@ export interface RoadmapMeetingItem {
   date: string;
   headline: string;
   hasDetailedSummary?: boolean;
+  summaryStale?: boolean;
   enrichedAt?: string | null;
   phase: string;
   agenda?: string[];
@@ -761,14 +762,13 @@ interface ScrubSegment {
   t1: number;
 }
 
-function ratioToDateLabel(
+export function ratioToDateLabel(
   ratio: number,
   scale: { startTs: number; endTs: number; padLeftRatio: number; usableRatio: number; segments?: ScrubSegment[] | null }
 ): string {
   if (scale.segments && scale.segments.length > 0) {
-    const seg =
-      scale.segments.find((s) => ratio >= s.r0 && ratio <= s.r1) ||
-      (ratio < scale.segments[0].r0 ? scale.segments[0] : scale.segments[scale.segments.length - 1]);
+    // Clamp the padding between years to the start of the following year.
+    const seg = scale.segments.find((s) => ratio <= s.r1) ?? scale.segments[scale.segments.length - 1];
     const local = Math.max(0, Math.min(1, (ratio - seg.r0) / Math.max(0.0001, seg.r1 - seg.r0)));
     const ts = seg.t0 + local * (seg.t1 - seg.t0);
     const d = new Date(ts);
@@ -1381,6 +1381,7 @@ export function renderFeedMarkup(opts: FeedRenderOptions): string {
 
             <span class="xfeed-headline">${escHtml(m.headline)}</span>
 
+            ${m.summaryStale ? '<span class="xfeed-meta-item is-pending">要約：要再確認（資料更新）</span>' : ''}
             ${summaryText ? `<span class="xfeed-summary">${escHtml(summaryText)}</span>` : ''}
 
             ${

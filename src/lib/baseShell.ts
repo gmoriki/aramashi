@@ -9,6 +9,7 @@ const LEGACY_PREF_KEY = 'mitooshi:prefs:v1';
 const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
 const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
+import { lockModalBackground, restoreFocusAfterModal, trapModalTab, unlockModalBackground } from './modalFocus';
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
 import {
   extraEntryHaystack,
@@ -79,97 +80,12 @@ export function initBaseShell(): void {
     );
   }
 
-  const MODAL_INERT_EXEMPT_IDS = new Set(['global-hud', 'key-hud']);
-
-  function getModalFocusables(containerEl: HTMLElement): HTMLElement[] {
-    const sel =
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    return Array.from(containerEl.querySelectorAll<HTMLElement>(sel)).filter((el) => {
-      if (el.closest('[inert], [aria-hidden="true"], .hidden')) return false;
-      const st = getComputedStyle(el);
-      if (st.display === 'none' || st.visibility === 'hidden') return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    });
-  }
-
-  function trapModalTab(e: KeyboardEvent, containerEl: HTMLElement): void {
-    const focusables = getModalFocusables(containerEl);
-    if (!focusables.length) {
-      e.preventDefault();
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const cur = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    let dest: HTMLElement | null = null;
-    if (!cur || !containerEl.contains(cur)) {
-      dest = e.shiftKey ? last : first;
-    } else if (e.shiftKey && cur === first) {
-      dest = last;
-    } else if (!e.shiftKey && cur === last) {
-      dest = first;
-    }
-    if (dest) {
-      e.preventDefault();
-      dest.focus({ preventScroll: true });
-      dest.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
-  }
-
-  function lockModalBackground(modalEl: HTMLElement, store: Set<HTMLElement>): void {
-    store.forEach((el) => {
-      el.inert = false;
-    });
-    store.clear();
-    let cur: HTMLElement | null = modalEl;
-    while (cur && cur !== document.body) {
-      const parent = cur.parentElement;
-      if (!parent) break;
-      for (const sib of Array.from(parent.children)) {
-        if (sib === cur || !(sib instanceof HTMLElement)) continue;
-        if (MODAL_INERT_EXEMPT_IDS.has(sib.id)) continue;
-        if (sib.inert) continue;
-        sib.inert = true;
-        store.add(sib);
-      }
-      cur = parent;
-    }
-  }
-
-  function unlockModalBackground(store: Set<HTMLElement>): void {
-    store.forEach((el) => {
-      el.inert = false;
-    });
-    store.clear();
-  }
-
-  function restoreFocusAfterModal(toFocus: HTMLElement | null): void {
-    let restored = false;
-    if (
-      toFocus &&
-      toFocus !== document.body &&
-      toFocus !== document.documentElement &&
-      document.contains(toFocus) &&
-      !toFocus.closest('[inert], [aria-hidden="true"]')
-    ) {
-      try {
-        toFocus.focus({ preventScroll: true });
-        restored = document.activeElement === toFocus;
-      } catch {}
-    }
-    if (!restored && document.documentElement.hasAttribute('data-vg-fullscreen')) {
-      document
-        .querySelector<HTMLElement>('.vg-section.vg-is-fullscreen [data-vg-fs-close]')
-        ?.focus({ preventScroll: true });
-    }
-  }
-
   const settingsInertEls = new Set<HTMLElement>();
   let closeGlobalCmdRef: (() => void) | null = null;
 
   function openSettings(): void {
-    if (!settingsBackdrop) return;
+    if (!settingsBackdrop || getComputedStyle(settingsBackdrop).display === 'none') return;
+    if (document.querySelector('#cmd-backdrop[data-open="true"], #sheet-backdrop[data-open="true"]')) return;
     if (document.getElementById('global-cmd-backdrop')?.getAttribute('data-open') === 'true') {
       closeGlobalCmdRef?.();
     }
@@ -180,7 +96,7 @@ export function initBaseShell(): void {
     settingsBackdrop.setAttribute('data-open', 'true');
     settingsBackdrop.setAttribute('aria-hidden', 'false');
     lockModalBackground(settingsBackdrop, settingsInertEls);
-    window.setTimeout(() => settingsClose?.focus({ preventScroll: true }), 20);
+    settingsClose?.focus({ preventScroll: true });
   }
 
   function closeSettings(): void {
@@ -564,7 +480,9 @@ export function initBaseShell(): void {
           (active instanceof HTMLElement && active.isContentEditable));
       if (!isTyping && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
         e.preventDefault();
-        setSidebarOpen(!isSidebarOpen(), true);
+        if (!document.querySelector('.cmd-backdrop[data-open="true"], .sheet-backdrop[data-open="true"]')) {
+          setSidebarOpen(!isSidebarOpen(), true);
+        }
         return;
       }
       if (e.key === 'Escape' && drawerMq.matches && isSidebarOpen()) {
@@ -706,7 +624,7 @@ export function initBaseShell(): void {
         .replace(/"/g, '&quot;');
 
     const staticPages = [
-      { group: '移動', label: '年表（線表・フィード・一覧表）', sub: '/timeline/', href: joinPath('/timeline/') },
+      { group: '移動', label: '年表（フィード・一覧表・線表）', sub: '/timeline/', href: joinPath('/timeline/') },
       { group: '移動', label: '図解ギャラリー', sub: `全${VISUAL_PLATES.length}図 · /visuals/`, href: joinPath('/visuals/') },
       { group: '移動', label: 'テーマ一覧', sub: '/themes/', href: joinPath('/themes/') },
       { group: '移動', label: 'お知らせ', sub: '/updates/', href: joinPath('/updates/') },

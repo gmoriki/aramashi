@@ -1277,12 +1277,12 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   transition: opacity 140ms var(--ease);
 }
 
-.rm-row:hover .rm-left,
-.rm-row:hover .rm-status {
+.rm-frame .rm-row:hover .rm-left,
+.rm-frame .rm-row:hover .rm-status {
   background: color-mix(in srgb, var(--bg) 94%, var(--brand));
 }
 
-.rm-row:hover .rm-right {
+.rm-frame .rm-row:hover .rm-right {
   background: color-mix(in srgb, var(--future-bg) 92%, var(--brand));
 }
 
@@ -2190,8 +2190,8 @@ html[data-theme='dark'] .rm-legend-pill {
   transform: translateY(-50%);
   padding: 2px 6px;
   border-radius: 3px;
-  background: var(--brand);
-  color: #f4f7f5;
+  background: var(--now-bg);
+  color: var(--now-fg);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -4769,12 +4769,14 @@ html[data-theme='dark'] .sheet-dialog {
   justify-content: center;
   align-items: flex-start;
   padding: 9vh 16px 24px;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transition: opacity 130ms var(--ease);
 }
 
 .cmd-backdrop[data-open='true'] {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
 }
@@ -10557,7 +10559,6 @@ html[data-sidebar='open'] .app-topbar-divider {
   }
 
   /* Switch to compact mobile controls at <= 960px to prevent tablet overflow */
-  .app-topbar-controls #axis-segmented,
   .app-topbar-controls #period-trigger-desktop,
   .app-topbar-controls #rm-pan-group,
   .app-topbar-controls .ws-masthead-sep,
@@ -10577,6 +10578,10 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 
 @media (max-width: 767px) {
+  .app-topbar-controls #axis-segmented {
+    display: none;
+  }
+
   .app-topbar-inner {
     padding: 0 10px;
     gap: 6px;
