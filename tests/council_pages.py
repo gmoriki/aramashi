@@ -108,7 +108,12 @@ def check(browser, shards, mobile, query, mid, filename, ime=None):
                   el.value='だいがく';
                 }""")
                 page.keyboard.press("Escape")
-                expect(field).to_be_hidden()
+                if mobile:
+                    wrap = page.locator("#mob-sheet-wrap")
+                    expect(wrap).to_have_attribute("aria-hidden", "true")
+                    expect(wrap).to_have_css("pointer-events", "none")
+                else:
+                    expect(field).to_be_hidden()
                 field.evaluate("""el => {
                   el.value='大学';
                   el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:el.value}));
