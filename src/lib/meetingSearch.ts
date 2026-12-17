@@ -13,6 +13,20 @@ export interface SearchExtraEntry {
 
 export type SearchExtraMap = Record<string, SearchExtraEntry>;
 
+// Async metadata refreshes must also ignore an unfinished IME conversion.
+export function bindSearchInput(input: HTMLInputElement, render: (value: string) => void) {
+  let composing = false;
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => {
+    composing = false;
+    render(input.value);
+  });
+  input.addEventListener('input', event => {
+    if (!composing && !(event as InputEvent).isComposing) render(input.value);
+  });
+  return () => composing;
+}
+
 export function normSearchText(s: unknown): string {
   return String(s ?? '')
     .normalize('NFKC')
@@ -120,34 +134,47 @@ export function pageLookup(statusId?: string) {
     if (note.textContent !== message) note.textContent = message;
   };
   let current = '';
-  let timer: ReturnType<typeof setTimeout>;
+  let revision = 0;
+  let lastQuery = '';
+  let fetchAfter = 0;
   let rows: Record<string, SearchExtraEntry['p']> = {};
-  return (items: SearchExtraMap | null, tokens: string[], ready: () => void) => {
+  return (items: SearchExtraMap | null, tokens: string[], ready: () => void, inputAt?: number) => {
     const source = items && pageSources.get(items);
-    const key = source && tokens.length ? JSON.stringify([source.version, tokens]) : '';
+    // Only debounce network misses. Count metadata loading toward the idle time.
+    const query = JSON.stringify(tokens);
+    if (lastQuery !== query) {
+      lastQuery = query;
+      fetchAfter = (inputAt ?? performance.now()) + 150;
+    }
+    const key = source && tokens.length ? source.version + query : '';
     if (!tokens.length) show('');
     else if (!source) show('PDFの重要語はまだ検索できていません。会議の検索結果を表示します。');
     if (key !== current) {
       current = key;
-      clearTimeout(timer);
+      const request = ++revision;
       rows = {};
       if (source && key) show('PDFの重要語を検索中…');
-      if (source && key) timer = setTimeout(async () => {
+      if (source && key) void (async () => {
         try {
           const c = source.coverage;
           if (c?.documents === 0) throw new Error('No verified PDFs');
-          const result = await lookupPages(source.version, tokens, (name:string) =>
-            readPart(new URL(name, source.base).href), items, source.mask);
-          if (current === key) {
+          const result = await lookupPages(source.version, tokens, async (name:string) => {
+            const url = new URL(name, source.base).href;
+            const wait = fetchAfter - performance.now();
+            if (wait > 0 && !readPart.has(url)) await new Promise(resolve => setTimeout(resolve, wait));
+            if (request !== revision) return null;
+            return readPart(url);
+          }, items, source.mask);
+          if (request === revision) {
             rows = result;
             const counts = c ? `（${c.asOf}時点の${c.totalDocuments}資料中${c.documents}資料、${c.totalPages}ページ中${c.pages}ページ）` : '';
             show(`PDFの重要語検索は2025年以降の大学分科会・私立大学の在り方検討会議の一部${counts}が対象です。全文検索ではありません。資料の差し替えでページが変わることがあります。公式PDFでご確認ください。`);
             ready();
           }
         } catch {
-          if (current === key) show('PDFの重要語を検索できませんでした。会議の検索結果のみ表示しています。');
+          if (request === revision) show('PDFの重要語を検索できませんでした。会議の検索結果のみ表示しています。');
         }
-      }, 150);
+      })();
     }
     return rows;
   };

@@ -31,7 +31,7 @@ def show_link(link, mobile, title):
     expect(link).to_contain_text(title)
 
 
-def check(browser, shards, mobile, query, mid, filename):
+def check(browser, shards, mobile, query, mid, filename, ime=None):
     meeting = json.loads((DIST / "api/v1/meetings" / f"{mid}.json").read_bytes())["meeting"]
     url = "https://www.mext.go.jp/content/" + filename
     doc, = [d for d in meeting["documents"] if d["url"] == url]
@@ -76,6 +76,31 @@ def check(browser, shards, mobile, query, mid, filename):
             expect(note).to_contain_text("4141ページ")
             expect(note).to_contain_text("全文検索ではありません")
             assert note.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        if ime:
+            page.add_init_script("sessionStorage.setItem('aramashi:intro-seen-session:v1','1')")
+            page.goto("https://local.test/about/" if ime=="global" else base+("" if mobile else "#archive"))
+            if mobile:
+                page.locator("#mob-open-search").tap()
+            elif ime!="view":
+                page.keyboard.press("Control+k")
+            field = page.locator("#"+dict(view="archive-search",command="cmd-input",
+                                         mobile="mob-search-input",**{"global":"global-cmd-input"})[ime])
+            expect(field).to_be_visible()
+            field.evaluate("""el => {
+              el.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+              el.value='がくせい';
+              el.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));
+            }""")
+            page.wait_for_timeout(400)
+            assert not any(n.startswith("page-terms/") for n in requested), requested
+            field.evaluate("""(el,q) => {
+              el.value=q;
+              el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:q}));
+            }""", query)
+            check_scope("#"+ime+"-coverage")
+            assert any("/docs-" in n for n in requested) and not errors, (requested,errors)
+            print("PASS IME",ime)
+            return
         if mobile:
             page.goto(base)
             page.locator("#mob-open-search").tap()
@@ -148,6 +173,8 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         chrome = playwright.chromium.launch(channel="chrome")
         try:
+            for mode in ("view","command","global","mobile"):
+                check(chrome, folder, mode=="mobile", *CASES[0], ime=mode)
             for touch in (False, True):
                 for case in CASES:
                     check(chrome, folder, touch, *case)

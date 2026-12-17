@@ -76,3 +76,18 @@ test('single characters stay out of pair files, bad references fail closed', asy
   await assert.rejects(lookupPages(extra.pageIndex,['募集'],name =>
     name.includes('docs-') ? {...read(name),docs:[]} : read(name),extra.items),/Unknown page document/);
 });
+
+test('cache fast path respects expiry and eviction without triggering a read', async () => {
+  const {pageReader} = await import('../mcp/pageShards.mjs');
+  let calls = 0;
+  const part = pageReader(async name => { calls++; return {name}; });
+  assert.equal(part.has('0'), false);
+  assert.equal(calls, 0);
+  await part('0');
+  assert.equal(part.has('0'), true);
+  for (let i=1;i<=48;i++) await part(String(i));
+  assert.equal(part.has('0'), false);
+  const expired = pageReader(async () => ({}), 0);
+  await expired('x');
+  assert.equal(expired.has('x'), false);
+});

@@ -16,7 +16,7 @@ export const MEXT_CONTENT = 'https://www.mext.go.jp/content/';
 export function pageReader(load, ttl = 900000) {
   const cache = new Map();
   const pending = new Map();
-  return async name => {
+  const read = async name => {
     const entry = cache.get(name);
     if (entry) {
       cache.delete(name);
@@ -34,6 +34,8 @@ export function pageReader(load, ttl = 900000) {
     pending.set(name, task);
     return task;
   };
+  read.has = name => (cache.get(name)?.until ?? 0) > Date.now();
+  return read;
 }
 
 export async function lookupPages(version, tokens, read, items, mask) {

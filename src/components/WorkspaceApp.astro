@@ -404,6 +404,7 @@ const payload = {
     unmarkMeetingRead,
   } from '../lib/meetingReadState';
   import {
+    bindSearchInput,
     pageLookup,
     pageMatches,
     extraEntryHaystack,
@@ -952,6 +953,7 @@ const payload = {
     }
   }
 
+  let archiveInputAt: number | undefined;
   const viewPages = pageLookup('view-coverage');
   const commandPages = pageLookup('command-coverage');
   const sheetPages = pageLookup();
@@ -985,7 +987,11 @@ const payload = {
 
   function getScopedMeetings(ignoreYear = false): any[] {
     const qTokens = tokenizeQuery(state.query);
-    viewHints = viewPages(searchExtraMap, qTokens, render);
+    viewHints = viewPages(searchExtraMap, qTokens, () => {
+      if (state.view === 'archive') renderArchive();
+      else render();
+    }, state.view === 'archive' ? archiveInputAt : undefined);
+    archiveInputAt = undefined;
     if (qTokens.length && !searchExtraMap) {
       ensureSearchExtraLoaded(() => render());
     }
@@ -2298,6 +2304,7 @@ const payload = {
   }
 
   function renderCmdList(rawQ: string) {
+    if (composingCommand()) return;
     const qTokens = tokenizeQuery(rawQ);
     const hints = commandPages(searchExtraMap, qTokens, () => {
       if (cmdBackdrop.getAttribute('data-open') === 'true') renderCmdList(cmdInput.value);
@@ -2913,12 +2920,7 @@ const payload = {
   function applyArchiveSearchQuery() {
     state.query = archiveSearch.value;
     state.archiveLimit = ARCHIVE_PAGE_SIZE;
-    if (state.query.trim()) {
-      ensureSearchExtraLoaded(() => {
-        renderArchive();
-        renderActiveFilterChips();
-      });
-    }
+    // getScopedMeetings already requests metadata and refreshes the active view.
     renderArchive();
     renderActiveFilterChips();
     if (urlSyncDebounce !== null) window.clearTimeout(urlSyncDebounce);
@@ -2927,15 +2929,22 @@ const payload = {
 
   archiveSearch.addEventListener('compositionstart', () => {
     isComposing = true;
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
   });
   archiveSearch.addEventListener('compositionend', () => {
     isComposing = false;
+    archiveInputAt = performance.now();
     applyArchiveSearchQuery();
   });
   archiveSearch.addEventListener('input', () => {
     if (isComposing) return;
     if (searchDebounce !== null) window.clearTimeout(searchDebounce);
-    searchDebounce = window.setTimeout(applyArchiveSearchQuery, 120);
+    if (archiveSearch.value === state.query) return;
+    const inputAt = performance.now();
+    searchDebounce = window.setTimeout(() => {
+      archiveInputAt = inputAt;
+      applyArchiveSearchQuery();
+    }, 32);
   });
 
   function resetArchiveFilters(query: string) {
@@ -3159,7 +3168,7 @@ const payload = {
   cmdBackdrop.addEventListener('click', (e) => {
     if (e.target === cmdBackdrop) closeCmd();
   });
-  cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+  const composingCommand = bindSearchInput(cmdInput, renderCmdList);
   cmdList.addEventListener('focusin', (e) => {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-cmd-idx]');
     if (!btn) return;

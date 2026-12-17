@@ -80,3 +80,35 @@ test('middle dots in katakana work in both directions', () => {
     }
   }
 });
+
+test('cancelled requests cannot replace newer results or repaint a cleared query', async (t) => {
+  const {pageLookup, fetchSearchExtra} = await import('../src/lib/meetingSearch.ts');
+  const {splitPages} = await import('../pipeline/build_page_shards.mjs');
+  const {extra,files} = splitPages({items:{m:{p:[{...first,sha256:'a'.repeat(64)}]}}});
+  const oldDocument = globalThis.document;
+  globalThis.document = {baseURI:'https://local.test/'};
+  t.after(()=>{if (oldDocument) globalThis.document=oldDocument; else delete globalThis.document;});
+  let release, started;
+  const gate = new Promise(resolve=>{release=resolve;});
+  const read = new Promise(resolve=>{started=resolve;});
+  const requests=[];
+  t.mock.method(globalThis, 'fetch', async url=>{
+    if (url === 'race.json') return Response.json(extra);
+    const path = new URL(url).pathname.slice(1);
+    requests.push(path);
+    started();
+    await gate;
+    return new Response(files.get(path));
+  });
+  const items = await fetchSearchExtra('race.json');
+  const search = pageLookup();
+  let paints=0;
+  search(items,['学生募集停止'],()=>paints++);
+  await read;
+  search(items,['ai'],()=>paints++);
+  search(items,[],()=>paints++);
+  release();
+  await new Promise(resolve=>setTimeout(resolve,180));
+  assert.equal(paints,0);
+  assert.equal(requests.length,1);
+});

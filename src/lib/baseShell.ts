@@ -11,6 +11,7 @@ const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
 import {
+  bindSearchInput,
   pageLookup,
   pageMatches,
   extraEntryHaystack,
@@ -804,6 +805,7 @@ export function initBaseShell(): void {
 
     const globalPages = pageLookup('global-coverage');
     function renderGlobalCmd(rawQ: string): void {
+      if (composingGlobal()) return;
       const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
       const hints = globalPages(gSearchExtra, tokens, () => renderGlobalCmd(gCmdInput!.value));
       const matches = (hay: string) => {
@@ -962,7 +964,7 @@ export function initBaseShell(): void {
     closeGlobalCmdRef = closeGlobalCmd;
 
     gDockSearchBtn?.addEventListener('click', openGlobalCmd);
-    gCmdInput.addEventListener('input', () => renderGlobalCmd(gCmdInput.value));
+    const composingGlobal = bindSearchInput(gCmdInput, renderGlobalCmd);
     gCmdList.addEventListener('focusin', (e) => {
       const btn = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-gcmd-idx]') : null;
       if (!btn) return;

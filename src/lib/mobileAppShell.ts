@@ -6,6 +6,7 @@ import {
   type MobileFlowSkin,
 } from './mobileFlowCanvas';
 import {
+  bindSearchInput,
   pageLookup,
   pageMatches,
   extraEntryHaystack,
@@ -797,7 +798,7 @@ export function bootMobileAppShell(): void {
 
     const mobilePages = pageLookup('mobile-coverage');
     function renderSearch(qRaw: string): void {
-      if (!resultsEl) return;
+      if (!resultsEl || composingMobile()) return;
       const tokens = tokenizeSearchQuery(qRaw);
       const hints = mobilePages(mobSearchExtra, tokens, () => renderSearch(input?.value || ''));
       if (!tokens.length) {
@@ -870,8 +871,8 @@ export function bootMobileAppShell(): void {
       if (m) openDetailSheet(m);
     });
 
+    const composingMobile = input ? bindSearchInput(input, renderSearch) : () => false;
     renderSearch('');
-    input?.addEventListener('input', () => renderSearch(input.value));
     input?.focus();
     ensureArchiveLoaded().then(() => {
       if (input && input.value.trim()) renderSearch(input.value);
