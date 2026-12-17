@@ -1,0 +1,55 @@
+{
+  "headline": "第3回部会で2040年以降の社会像を引き続き検討予定",
+  "summary": [
+    "中央教育審議会教育振興基本計画部会の第3回が2026年12月24日に開催予定です。前回に引き続き「2040年以降の社会像について」と「その他」が議題です。",
+    "第5期計画の検討に向けた議論の一環で、前回までAI時代の人材育成や学校制度の接続等が挙がっています。大学や高専の中長期計画の前提に関わる検討です。",
+    "今回の配付資料および議事録は現時点で未公開です。開催後に公開される資料や議事録で、2040年以降の社会像に関する具体的な議論の進展を確認する必要があります。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "教務",
+    "IR・評価"
+  ],
+  "themes": [
+    "chi-no-sowa"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "chukyo-kihonkeikaku-2"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "第3回開催後に公開される配付資料を確認し、第5期計画の方向性を把握する",
+      "deadline": "開催後随時"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "前回までの議論を踏まえ、2040年以降の社会像と自大学の中長期計画の接点を整理する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "教務",
+      "action": "学校段階間の接続やAI時代の人材育成に関する今後の審議動向を注視する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "chukyo-kihonkeikaku-3",
+  "contentHash": "fb5d91fa9d74",
+  "enrichedAt": "2026-12-18T02:43:40+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
