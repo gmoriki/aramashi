@@ -1154,7 +1154,7 @@ html[data-theme='dark'] .period-popover {
   border-bottom: 1px solid var(--line);
   background: var(--rm-row-bg);
   overflow-y: clip;
-  transition: background-color 130ms var(--ease), opacity 140ms var(--ease);
+  transition: background-color 130ms var(--ease);
 }
 
 .rm-row[data-row-alt='true'] {
@@ -1195,7 +1195,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   padding: 10px 12px 10px 14px;
   background: var(--surface);
   border-right: 1px solid var(--line);
-  transition: background-color 130ms var(--ease), opacity 140ms var(--ease);
+  transition: background-color 130ms var(--ease);
 }
 
 .rm-status {
@@ -1207,7 +1207,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   padding: 12px 10px;
   background: var(--surface);
   border-right: 1px solid var(--line);
-  transition: background-color 130ms var(--ease), opacity 140ms var(--ease);
+  transition: background-color 130ms var(--ease);
 }
 
 .rm-status-pill {
@@ -1227,7 +1227,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
-  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
+  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease), opacity 140ms var(--ease);
 }
 
 .rm-status-pill:hover {
@@ -1274,14 +1274,15 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   color: var(--ink-3);
   padding-left: 2px;
   user-select: none;
+  transition: opacity 140ms var(--ease);
 }
 
-.rm-row:hover .rm-left,
-.rm-row:hover .rm-status {
+.rm-frame .rm-row:hover .rm-left,
+.rm-frame .rm-row:hover .rm-status {
   background: color-mix(in srgb, var(--bg) 94%, var(--brand));
 }
 
-.rm-row:hover .rm-right {
+.rm-frame .rm-row:hover .rm-right {
   background: color-mix(in srgb, var(--future-bg) 92%, var(--brand));
 }
 
@@ -1305,7 +1306,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   letter-spacing: -0.01em;
   line-height: 1.38;
   color: var(--ink-1);
-  transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease);
+  transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease), opacity 140ms var(--ease);
 }
 
 .rm-title:hover {
@@ -1428,7 +1429,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   padding: 16px 14px 16px 20px;
   background: var(--future-bg);
   border-inline-start: 1.5px solid color-mix(in srgb, var(--brand) 48%, transparent);
-  transition: background-color 130ms var(--ease), opacity 140ms var(--ease);
+  transition: background-color 130ms var(--ease);
 }
 
 .rm-frame[data-sticky-right='false'] .rm-h-right,
@@ -1459,6 +1460,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   font-weight: 700;
   color: var(--accent);
   letter-spacing: -0.01em;
+  transition: opacity 140ms var(--ease);
 }
 
 .rm-future-label {
@@ -1468,6 +1470,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   text-wrap: pretty;
   word-break: auto-phrase;
   overflow-wrap: break-word;
+  transition: opacity 140ms var(--ease);
 }
 
 /* Central Track */
@@ -1505,6 +1508,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   height: 1px;
   background: color-mix(in srgb, var(--line) 80%, transparent);
   pointer-events: none;
+  transition: opacity 140ms var(--ease);
 }
 
 .rm-rail-ribbon {
@@ -1516,7 +1520,7 @@ html[data-theme='dark'] .rm-row[data-row-alt='true'] {
   transform: translateY(-50%);
   pointer-events: none;
   z-index: 1;
-  transition: height 140ms var(--ease), background-color 140ms var(--ease);
+  transition: height 140ms var(--ease), background-color 140ms var(--ease), opacity 140ms var(--ease);
 }
 
 html[data-theme='dark'] .rm-rail-ribbon {
@@ -1544,6 +1548,7 @@ html[data-theme='dark'] .rm-rail-ribbon {
   font-size: 12.5px;
   color: var(--ink-3);
   z-index: 2;
+  transition: opacity 140ms var(--ease);
 }
 
 /* Precision Horology Tick + Borderless Two-Tier Editorial Label (Plan A: Boxless + Gestalt Proximity) */
@@ -1701,8 +1706,15 @@ html[data-theme='dark'] .rm-node[data-fresh='true'][data-read='false']:not(:hove
   background: var(--bg);
 }
 
-/* Two-Stage Focus + Context Spotlight (Row hover dims siblings; Node hover reveals cross-theme matches) */
-.rm-frame.has-row-hover .rm-row:not(.is-row-active) {
+/* Two-Stage Focus + Context Spotlight (Row hover dims siblings; Node hover reveals cross-theme matches)
+   Dim cell contents rather than sticky cells (.rm-left/.rm-status/.rm-right) so opaque backgrounds never bleed through scrolled nodes. */
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-left > *,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-status > *,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-right > *,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-rail-base,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-rail-ribbon,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-empty-track,
+.rm-frame.has-row-hover .rm-row:not(.is-row-active) .rm-node {
   opacity: 0.44;
 }
 
@@ -1726,17 +1738,13 @@ html[data-theme='dark'] .rm-node[data-fresh='true'][data-read='false']:not(:hove
   background: color-mix(in srgb, var(--brand) 46%, transparent);
 }
 
-.rm-frame.has-node-hover .rm-row {
-  opacity: 1;
-}
-
 .rm-frame.has-node-hover .rm-node:not(.is-node-active):not(.is-same-meeting):not(.is-same-council) {
   opacity: 0.24;
 }
 
-.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-left,
-.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-status,
-.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-right {
+.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-left > *,
+.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-status > *,
+.rm-frame.has-node-hover .rm-row:not(.is-row-related) .rm-right > * {
   opacity: 0.44;
 }
 
@@ -2182,8 +2190,8 @@ html[data-theme='dark'] .rm-legend-pill {
   transform: translateY(-50%);
   padding: 2px 6px;
   border-radius: 3px;
-  background: var(--brand);
-  color: #f4f7f5;
+  background: var(--now-bg);
+  color: var(--now-fg);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -4279,7 +4287,7 @@ html[data-theme='dark'] .sheet-dialog {
   color: var(--ink-2);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
+  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease), opacity 140ms var(--ease);
 }
 
 .sheet-action:hover {
@@ -4436,7 +4444,7 @@ html[data-theme='dark'] .sheet-dialog {
   font-weight: 500;
   line-height: 1.5;
   text-decoration: none;
-  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
+  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease), opacity 140ms var(--ease);
 }
 
 .meta-tag.is-theme {
@@ -4789,12 +4797,14 @@ html[data-theme='dark'] .sheet-dialog {
   justify-content: center;
   align-items: flex-start;
   padding: 9vh 16px 24px;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transition: opacity 130ms var(--ease);
 }
 
 .cmd-backdrop[data-open='true'] {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
 }
@@ -6639,7 +6649,7 @@ html[data-theme='dark'] .footer-creator-wordmark--dark {
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
+  transition: background-color 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease), opacity 140ms var(--ease);
 }
 
 .rm-year-jump-btn:hover {
@@ -10577,7 +10587,6 @@ html[data-sidebar='open'] .app-topbar-divider {
   }
 
   /* Switch to compact mobile controls at <= 960px to prevent tablet overflow */
-  .app-topbar-controls #axis-segmented,
   .app-topbar-controls #period-trigger-desktop,
   .app-topbar-controls #rm-pan-group,
   .app-topbar-controls .ws-masthead-sep,
@@ -10597,6 +10606,10 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 
 @media (max-width: 767px) {
+  .app-topbar-controls #axis-segmented {
+    display: none;
+  }
+
   .app-topbar-inner {
     padding: 0 10px;
     gap: 6px;

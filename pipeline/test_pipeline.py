@@ -224,6 +224,30 @@ class PipelineRegressionTests(unittest.TestCase):
         self.assertIn("要再確認", label)
         self.assertNotIn("一次資料照合済", label)
 
+    def test_stale_summary_is_flagged_in_theme_and_llms_full(self) -> None:
+        meeting = {
+            "id": "sample-1", "councilName": "部会", "councilFullName": "試験部会",
+            "sessionNumber": 1, "hasDetailedSummary": True, "summaryStale": True,
+            "summary": ["確認対象の要約"],
+        }
+        theme = {"slug": "sample", "title": "試験テーマ"}
+        dataset = {
+            "stats": {"councilCount": 1, "meetingCount": 1, "detailedCount": 1},
+            "site": {"title": "試験"}, "themes": [theme], "meetings": [meeting],
+        }
+        label = build_ai_exports.summary_status_label_ja(meeting)
+        self.assertIn("要再確認", label)
+        for stale in (True, False):
+            meeting["summaryStale"] = stale
+            for output in (
+                build_ai_exports.render_theme_markdown(theme, [meeting], "https://example.test", "/"),
+                build_ai_exports.render_llms_full_txt(dataset, "https://example.test", "/"),
+            ):
+                self.assertIn("確認対象の要約", output)
+                self.assertEqual(output.count(label), int(stale))
+                if stale:
+                    self.assertLess(output.index(label), output.index("確認対象の要約"))
+
     def test_regulatory_status_transitions_and_markdown_labels(self) -> None:
         empty_rss = '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"></rdf:RDF>'
         with mock.patch.object(collect_regulatory, "fetch_text", return_value=empty_rss):

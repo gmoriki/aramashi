@@ -1,3 +1,4 @@
+import { councilAgencyLabels } from './councilAgency';
 import { escHtml, fmtDateDot, sessionText, statusGlyphSvg } from './roadmap';
 
 export interface DetailMeeting {
@@ -674,17 +675,7 @@ export function renderMeetingBodyMarkup(opts: {
 
   const sourceAgency = isWarp
     ? '国立国会図書館 WARP 収録'
-    : m.councilId === 'diet-mext'
-      ? '国会会議録・公式審議記録'
-      : m.councilId === 'csti-plenary'
-        ? '内閣府 公開資料'
-        : m.councilId === 'ai-digital-kaikaku'
-          ? 'デジタル庁 公開資料'
-          : m.councilId === 'kyouiku-mirai' || m.councilId === 'digital-gyozai'
-            ? '内閣官房 公開資料'
-            : m.councilId === 'zaisei-shingi'
-              ? '財務省 公開資料'
-              : '文部科学省 公開資料';
+    : councilAgencyLabels(c).source;
 
   const titleClass = headingTag === 'h1' ? 'detail-h1' : 'sheet-title';
   const sessStr = sessionText(m);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-17T02:41:25+09:00",
+  "collectedAt": "2026-12-18T02:43:07+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -18,11 +18,14 @@
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 19,
-      "resultFeedCount": 17,
+      "openFeedCount": 0,
+      "resultFeedCount": 0,
       "newMatched": 0,
       "prunedByFilter": 0,
-      "errors": []
+      "errors": [
+        "open RSS fetch failed: HTTP Error 403: Forbidden",
+        "result RSS fetch failed: HTTP Error 403: Forbidden"
+      ]
     },
     "lawErrors": []
   },

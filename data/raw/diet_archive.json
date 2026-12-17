@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-17T02:40:56+09:00",
+  "collectedAt": "2026-12-18T02:42:39+09:00",
   "source": "ndl-kokkai-api",
   "count": 927,
   "span": "2001-02-23..2026-12-04",
@@ -252,7 +252,13 @@
         "美延映夫",
         "山本大地"
       ],
-      "documents": [],
+      "documents": [
+        {
+          "title": "第222回国会 参議院文教科学委員会 第1号 会議録PDF",
+          "url": "https://kokkai.ndl.go.jp/img/122215104X00120261022",
+          "size": "PDF"
+        }
+      ],
       "sourceIndexUrl": "https://kokkai.ndl.go.jp/",
       "sourceArchive": "ndl-kokkai",
       "noticeUrl": null,

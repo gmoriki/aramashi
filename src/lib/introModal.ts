@@ -334,7 +334,7 @@ export function mountIntroModal(params: IntroModalParams): { openModal: () => vo
       {
         stepCode: '03',
         title: '画面で探すだけでなく手元のAIからも参照できる',
-        sub: '画面下の操作バーでフィード・線表・一覧表の切替や検索（⌘K）ができます。ClaudeやChatGPTなどのAI連携にも対応しています。',
+        sub: '画面下の操作バーでフィード・一覧表・線表の切替や検索（⌘K）ができます。ClaudeやChatGPTなどのAI連携にも対応しています。',
         duration: 5.4,
         primitives: buildScene3Primitives(),
         staticActT: 0.74,
