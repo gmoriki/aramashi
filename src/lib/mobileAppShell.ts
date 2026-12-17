@@ -597,10 +597,14 @@ export function bootMobileAppShell(): void {
     );
   }
 
+  let cancelSearch: (() => void) | undefined;
+
   function closeSheet(): void {
     if (!sheetWrap?.classList.contains('is-open')) return;
     activeDetailId = null;
     sheetWrap.classList.remove('is-open');
+    cancelSearch?.();
+    cancelSearch = undefined;
     sheetWrap.setAttribute('aria-hidden', 'true');
     sheetWrap.inert = true;
     setSheetBackgroundInert(false);
@@ -618,6 +622,8 @@ export function bootMobileAppShell(): void {
       lastSheetTrigger =
         active instanceof HTMLElement && !sheetWrap.contains(active) ? active : null;
     }
+    cancelSearch?.();
+    cancelSearch = undefined;
     sheetContent.setAttribute('tabindex', '-1');
     sheetContent.innerHTML = `<div class="mob-sheet-handle" aria-hidden="true"></div>` + innerHtml;
     setSheetBackgroundInert(true);
@@ -797,8 +803,10 @@ export function bootMobileAppShell(): void {
     });
 
     const mobilePages = pageLookup('mobile-coverage');
+    const cancel = () => mobilePages(null, [], () => {});
+    cancelSearch = cancel;
     function renderSearch(qRaw: string): void {
-      if (!resultsEl || composingMobile()) return;
+      if (cancelSearch !== cancel || !resultsEl || composingMobile()) return;
       const tokens = tokenizeSearchQuery(qRaw);
       const hints = mobilePages(mobSearchExtra, tokens, () => renderSearch(input?.value || ''));
       if (!tokens.length) {

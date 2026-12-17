@@ -2289,7 +2289,7 @@ const payload = {
   }
 
   function renderCmdList(rawQ: string) {
-    if (composingCommand()) return;
+    if (cmdBackdrop.dataset.open !== 'true' || composingCommand()) return;
     const qTokens = tokenizeQuery(rawQ);
     const hints = commandPages(searchExtraMap, qTokens, () => {
       if (cmdBackdrop.getAttribute('data-open') === 'true') renderCmdList(cmdInput.value);
@@ -2933,6 +2933,9 @@ const payload = {
   });
 
   function resetArchiveFilters(query: string) {
+    // Closing the command palette can restore focus before the archive redraws.
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    archiveSearch.value = query;
     state.group = 'all';
     state.council = '';
     state.query = query;

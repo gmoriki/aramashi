@@ -723,7 +723,7 @@ export function initBaseShell(): void {
 
     const globalPages = pageLookup('global-coverage');
     function renderGlobalCmd(rawQ: string): void {
-      if (composingGlobal()) return;
+      if (gCmdBackdrop!.dataset.open !== 'true' || composingGlobal()) return;
       const tokens = norm(rawQ).trim().split(/\s+/).filter(Boolean);
       const hints = globalPages(gSearchExtra, tokens, () => renderGlobalCmd(gCmdInput!.value));
       const matches = (hay: string) => {
@@ -867,11 +867,11 @@ export function initBaseShell(): void {
     }
 
     function closeGlobalCmd(): void {
+      gCmdBackdrop!.setAttribute('data-open', 'false');
       globalPages(null, [], () => {});
       if (document.activeElement instanceof HTMLElement && gCmdBackdrop!.contains(document.activeElement)) {
         document.activeElement.blur();
       }
-      gCmdBackdrop!.setAttribute('data-open', 'false');
       gCmdBackdrop!.setAttribute('aria-hidden', 'true');
       gCmdBackdrop!.inert = true;
       unlockModalBackground(gCmdInertEls);

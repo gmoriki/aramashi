@@ -6,7 +6,7 @@ Small preflight fixture: python3 tests/council_pages.py --shards .local/sharded
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -99,6 +99,22 @@ def check(browser, shards, mobile, query, mid, filename, ime=None):
             }""", query)
             check_scope("#"+ime+"-coverage")
             assert any("/docs-" in n for n in requested) and not errors, (requested,errors)
+            if ime != "view":
+                before = requested.copy()
+                field.evaluate("""el => {
+                  el.value='教員養成';
+                  el.dispatchEvent(new InputEvent('input',{bubbles:true}));
+                  el.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+                  el.value='だいがく';
+                }""")
+                page.keyboard.press("Escape")
+                expect(field).to_be_hidden()
+                field.evaluate("""el => {
+                  el.value='大学';
+                  el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:el.value}));
+                }""")
+                page.wait_for_timeout(250)
+                assert before == requested and not errors, (requested-before,errors)
             print("PASS IME",ime)
             return
         if mobile:
@@ -134,6 +150,14 @@ def check(browser, shards, mobile, query, mid, filename, ime=None):
             search = page.locator("#archive-search")
             note = page.locator("#view-coverage")
             expect(note).to_contain_text("差し替え")
+            search.focus()
+            page.keyboard.press("Control+k")
+            new_query = "資金ショート" if query == "学生募集停止" else "学生募集停止"
+            page.locator("#cmd-input").fill(new_query)
+            page.locator("#cmd-list").get_by_text("候補ページをすべて見る", exact=True).click()
+            expect(search).to_have_value(new_query)
+            assert parse_qs(urlparse(page.url).query)["q"] == [new_query]
+            expect(page.locator("#panel-archive .keyword-pages").first).to_be_visible()
             page.evaluate("window.dispatchEvent(new CustomEvent('open-visuals-plate'))")
             expect(page.locator("#panel-visuals")).not_to_have_class("hidden")
             expect(note).to_be_hidden()
