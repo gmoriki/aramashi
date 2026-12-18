@@ -1,0 +1,56 @@
+{
+  "headline": "大学病院の経営基盤・教育研究環境強化と処遇改善を議論予定",
+  "summary": [
+    "第3回検討会（2026年12月25日開催予定）では、大学病院の経営基盤・教育研究環境の強化と地域貢献の促進、医療従事者の処遇改善など魅力向上策が議題とされている。",
+    "大学病院の経営基盤や教育研究環境、医療従事者の処遇に関する議論であり、医学部・大学病院を持つ大学の法人・経営、研究支援、教務等の実務に関わる。",
+    "本回は開催予定段階で配付資料・議事録は未公開である。前回議題の役割・エフォートや組織形態に続き、経営・処遇面の具体的な検討内容を資料公開後に確認する必要がある。"
+  ],
+  "phase": "論点整理・検討",
+  "departments": [
+    "法人・経営",
+    "研究支援",
+    "教務"
+  ],
+  "themes": [
+    "university-finance",
+    "faculty-staff-sd"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "daigaku-byoin-2"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [
+    "医学部あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "法人・経営",
+      "action": "第3回配付資料の公開を確認し、経営基盤や処遇改善の論点を把握する",
+      "deadline": "2026.12公開時"
+    },
+    {
+      "dept": "研究支援",
+      "action": "大学病院の教育研究環境強化に関する検討動向を注視し課題を整理する",
+      "deadline": "随時"
+    },
+    {
+      "dept": "教務",
+      "action": "臨床教育環境や地域貢献に関する議題の資料公開を確認する",
+      "deadline": "2026.12公開時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "daigaku-byoin-3",
+  "contentHash": "da73c1669577",
+  "enrichedAt": "2026-12-19T02:45:12+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

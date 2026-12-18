@@ -1,0 +1,58 @@
+{
+  "headline": "生成AIガイドライン改定素案と新教科書・次期ICT環境を審議",
+  "summary": [
+    "初等中等教育での生成AIガイドライン改定素案や教育分野特化AIのヒアリング、デジタルを含む新たな教科書の動向、次期ICT環境整備WGの審議状況が議題となった。",
+    "高校卒業までのAI活用指針やデジタル教科書の導入動向は、今後の新入生のICT前提や教職課程での指導内容、大学のAI教育方針の検討に直結する参考情報となる。",
+    "本回は配付資料本文および議事録が未取得の段階であるため、ガイドライン改定素案やWG審議状況の具体的な内容は、今後の公式資料・議事録の公開後に確認が必要である。"
+  ],
+  "phase": "中間まとめ・素案",
+  "departments": [
+    "情報・AI",
+    "教務",
+    "FD・SD"
+  ],
+  "themes": [
+    "ax-generative-ai",
+    "faculty-staff-sd"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "digital-kiban-11"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学",
+    "短期大学",
+    "高等専門学校"
+  ],
+  "targetAttrs": [
+    "教職課程あり"
+  ],
+  "actionItems": [
+    {
+      "dept": "情報・AI",
+      "action": "生成AIガイドライン改定素案の公開後、自大学の生成AI利用指針との整合を確認",
+      "deadline": "資料公開後"
+    },
+    {
+      "dept": "教務",
+      "action": "教職課程のシラバスで扱うAI活用や新たな教科書に関する最新動向の反映を検討",
+      "deadline": "次年度準備"
+    },
+    {
+      "dept": "FD・SD",
+      "action": "初等中等教育の生成AI・ICT環境動向を踏まえた教職員向け研修テーマを整理",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "digital-kiban-12",
+  "contentHash": "a1003aa5e2c3",
+  "enrichedAt": "2026-12-19T02:46:20+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-18T02:43:07+09:00",
+  "collectedAt": "2026-12-19T02:44:55+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -11,21 +11,18 @@
   },
   "stats": {
     "publicCommentCount": 3,
-    "openPublicCommentCount": 2,
+    "openPublicCommentCount": 0,
     "resultPublicCommentCount": 1,
     "lawCount": 6,
     "totalRevisionsCaptured": 45
   },
   "collectMeta": {
     "publicComments": {
-      "openFeedCount": 0,
-      "resultFeedCount": 0,
+      "openFeedCount": 14,
+      "resultFeedCount": 15,
       "newMatched": 0,
       "prunedByFilter": 0,
-      "errors": [
-        "open RSS fetch failed: HTTP Error 403: Forbidden",
-        "result RSS fetch failed: HTTP Error 403: Forbidden"
-      ]
+      "errors": []
     },
     "lawErrors": []
   },
@@ -36,7 +33,7 @@
       "title": "学校教育法施行規則及び高等学校通信教育規程の一部を改正する省令案並びに高等学校の通信教育の適正な実施及び運営の確保のための基本的な指針案に関するパブリック・コメント(意見公募手続)の実施について",
       "description": "案の公示日:2026/12/15<br/>受付締切日時:2027/01/13 23:59<br/>カテゴリー:教育<br/>問合せ先(所管省庁・部局名等):文部科学省初等中等教育局高等学校振興課(03-5253-4111(内線3705))<br/>",
       "creator": "",
-      "status": "open",
+      "status": "status_unconfirmed",
       "deadlineAt": "2027-01-13T23:59:00+09:00",
       "publishedAt": "2026-12-14T15:00:Z",
       "firstSeenAt": "2026-12-16T02:46:49+09:00",
@@ -54,7 +51,7 @@
       "title": "産業競争力・研究力中核大学群に関するワーキンググループとりまとめ(案)に対する意見公募",
       "description": "案の公示日:2026/12/14<br/>受付締切日時:2027/01/12 23:59<br/>カテゴリー:産業一般<br/>問合せ先(所管省庁・部局名等):経済産業省イノベーション・環境局イノベーション政策課大学連携推進室 \n文部科学省科学技術・学術政策局産業連携・地域振興課<br/>",
       "creator": "",
-      "status": "open",
+      "status": "status_unconfirmed",
       "deadlineAt": "2027-01-12T23:59:00+09:00",
       "publishedAt": "2026-12-13T15:00:Z",
       "firstSeenAt": "2026-12-16T02:46:49+09:00",

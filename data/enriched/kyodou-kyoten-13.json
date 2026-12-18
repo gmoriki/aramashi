@@ -1,0 +1,54 @@
+{
+  "headline": "第5期に向けた国立大拠点の期末評価と公私立大評価結果",
+  "summary": [
+    "2026年12月23日開催予定の第13回作業部会では、第5期中期目標期間開始に向けた国立大学の共同利用・共同研究拠点等の期末評価等が議題となっています。",
+    "また、公私立大学の共同利用・共同研究拠点等の中間・期末評価結果が非公開議題として予定されており、拠点設置大学の評価対応や研究支援に関わります。",
+    "今回の配付資料および議事録は未公開のため、国立大学の期末評価等の具体的な検討内容や公私立大学の評価結果は、開催後の公開資料で確認する必要があります。"
+  ],
+  "phase": "進捗フォロー・審査",
+  "departments": [
+    "研究支援",
+    "IR・評価",
+    "法人・経営"
+  ],
+  "themes": [
+    "quality-assurance",
+    "university-finance"
+  ],
+  "diffFromPrevious": {
+    "hasDiff": false,
+    "previousRef": "",
+    "points": [],
+    "previousMeetingId": "kyodou-kyoten-12"
+  },
+  "targetInstitutions": [
+    "国立大学",
+    "公立大学",
+    "私立大学"
+  ],
+  "targetAttrs": [],
+  "actionItems": [
+    {
+      "dept": "研究支援",
+      "action": "開催後に公開される第13回配付資料で国立大拠点の期末評価等の詳細を確認する",
+      "deadline": "2026.12.23以降"
+    },
+    {
+      "dept": "IR・評価",
+      "action": "第12回の期末評価用調書の修正案を踏まえ、自拠点の評価準備状況を確認する",
+      "deadline": "第5期開始前"
+    },
+    {
+      "dept": "法人・経営",
+      "action": "公私立大の拠点設置校は、中間・期末評価結果の公表・通知動向を確認する",
+      "deadline": "随時"
+    }
+  ],
+  "documentNotes": [],
+  "minutesHighlights": [],
+  "id": "kyodou-kyoten-13",
+  "contentHash": "9f76496b762e",
+  "enrichedAt": "2026-12-19T02:45:50+09:00",
+  "model": "gemini-4-neon",
+  "backend": "gemini-api"
+}
