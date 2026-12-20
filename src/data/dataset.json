@@ -4,7 +4,7 @@
     "subtitle": "大学関係者のための高等教育政策ログ",
     "disclaimer": "文部科学省・内閣府・内閣官房・デジタル庁・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-20T17:27:28+09:00",
+  "generatedAt": "2026-12-20T21:13:28+09:00",
   "collectedAt": "2026-12-20T02:42:20+09:00",
   "recentUpdates": {
     "collectedAt": "2026-12-20T02:42:20+09:00",
@@ -629,15 +629,15 @@
     ]
   },
   "stats": {
-    "meetingCount": 2780,
+    "meetingCount": 2805,
     "detailedCount": 184,
     "pendingMinutesCount": 35,
-    "materialsOnlyCount": 74,
+    "materialsOnlyCount": 99,
     "publishedMinutesCount": 2663,
     "scheduledCount": 8,
     "councilCount": 72,
-    "documentCount": 15178,
-    "minDate": "1954-11-15",
+    "documentCount": 15203,
+    "minDate": "1953-07-25",
     "maxDate": "2026-12-25",
     "years": [
       "2026",
@@ -671,14 +671,24 @@
       "1998",
       "1997",
       "1996",
+      "1991",
+      "1990",
+      "1983",
+      "1981",
+      "1979",
       "1978",
+      "1974",
       "1971",
       "1969",
+      "1966",
       "1963",
       "1959",
       "1958",
+      "1957",
       "1956",
-      "1954"
+      "1955",
+      "1954",
+      "1953"
     ]
   },
   "councilGroups": [
@@ -2010,11 +2020,11 @@
       "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
       "gijiListUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
       "category": "歴史答申",
-      "summary": "大学入学者選考、教員養成、四六答申、接続答申など、1954〜2000年の主要答申・報告等",
-      "meetingCount": 11,
+      "summary": "第1回答申（1953年）から四六答申・接続答申・教養教育まとめ（2000年）まで、WARPに現存する旧中教審の全答申・報告等",
+      "meetingCount": 36,
       "pendingCount": 0,
       "latestDate": "2000-12-01",
-      "earliestDate": "1954-11-15",
+      "earliestDate": "1953-07-25",
       "latestSession": 0
     },
     {
@@ -3497,24 +3507,49 @@
         "old-daigaku-1315952",
         "old-daigaku-1315948",
         "old-daigaku-1315932",
+        "old-chukyo-1309708",
+        "old-chukyo-1309687",
         "old-daigaku-1315873",
         "old-daigaku-1315878",
         "old-daigaku-1315880",
+        "old-chukyo-1309655",
         "old-daigaku-1315841",
         "old-daigaku-1315825",
         "old-daigaku-1315780",
+        "old-chukyo-1309579",
+        "old-chukyo-1309574",
+        "old-chukyo-1309571",
+        "old-chukyo-1309558",
+        "old-chukyo-1309550",
+        "old-chukyo-1309548",
         "old-chukyo-1309536",
+        "old-chukyo-1309532",
         "old-chukyo-1309492",
         "old-chukyo-1309491",
+        "old-chukyo-1309489",
         "old-chukyo-1309479",
+        "old-chukyo-1309471",
         "old-chukyo-1309469",
         "old-chukyo-1309468",
+        "old-chukyo-1309465",
+        "old-chukyo-1309464",
         "old-chukyo-1309463",
-        "old-chukyo-1309426"
+        "old-chukyo-1309461",
+        "old-chukyo-1309460",
+        "old-chukyo-1309459",
+        "old-chukyo-1309458",
+        "old-chukyo-1309429",
+        "old-chukyo-1309428",
+        "old-chukyo-1309426",
+        "old-chukyo-1309425",
+        "old-chukyo-1309422",
+        "old-chukyo-1309420",
+        "old-chukyo-1309416",
+        "old-chukyo-1309413"
       ],
-      "meetingCount": 513,
+      "meetingCount": 538,
       "latestDate": "2026-12-24",
-      "earliestDate": "1954-11-15"
+      "earliestDate": "1953-07-25"
     },
     {
       "slug": "ax-generative-ai",
@@ -4953,9 +4988,10 @@
         "chukyo-soukai-5",
         "old-daigaku-1315825",
         "old-chukyo-1309536",
+        "old-chukyo-1309471",
         "old-chukyo-1309468"
       ],
-      "meetingCount": 360,
+      "meetingCount": 361,
       "latestDate": "2026-12-25",
       "earliestDate": "1958-07-28"
     }
@@ -235229,6 +235265,116 @@
       "minutesHighlights": []
     },
     {
+      "id": "old-chukyo-1309708",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1998-09-01",
+      "heading": "今後の地方教育行政の在り方について",
+      "headline": "今後の地方教育行政の在り方について",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "教育行政における国、都道府県及び市町村の役割分担の在り方について",
+        "教育委員会制度の在り方について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309708.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "今後の地方教育行政の在り方について",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309708.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309687",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1998-06-30",
+      "heading": "「新しい時代を拓く心を育てるために」 －次世代を育てる心を失う危機－",
+      "headline": "「新しい時代を拓く心を育てるために」 －次世代を育てる心を失う危機－",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "未来に向けてもう一度我々の足元を見直そう",
+        "もう一度家庭を見直そう"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309687.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "「新しい時代を拓く心を育てるために」 －次世代を育てる心を失う危機－",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309687.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
       "id": "old-daigaku-1315873",
       "councilId": "old-daigaku",
       "councilName": "旧・大学審議会",
@@ -235394,6 +235540,62 @@
         {
           "title": "通信制の大学院について（答申）",
           "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315880.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309655",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1997-06-01",
+      "heading": "21世紀を展望した我が国の教育の在り方について（第二次答申）",
+      "headline": "21世紀を展望した我が国の教育の在り方について（第二次答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学・高等学校の入学者選抜の改善",
+        "過度の受験競争の状況",
+        "大学入学者選抜の改善の基本方向"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309655.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "21世紀を展望した我が国の教育の在り方について（第二次答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309655.htm",
           "size": "HTML",
           "note": ""
         }
@@ -235574,6 +235776,345 @@
       "minutesHighlights": []
     },
     {
+      "id": "old-chukyo-1309579",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1996-07-19",
+      "heading": "21世紀を展望した我が国の教育の在り方について（第一次答申）",
+      "headline": "21世紀を展望した我が国の教育の在り方について（第一次答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "今後における教育の在り方",
+        "学校・家庭・地域社会の役割と連携の在り方",
+        "国際化、情報化、科学技術の発展等社会の変化に対応する教育の在り方"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309579.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "21世紀を展望した我が国の教育の在り方について（第一次答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309579.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309574",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 29,
+      "termLabel": "第29回答申",
+      "date": "1991-04-19",
+      "heading": "新しい時代に対応する教育の諸制度の改革について（答申）",
+      "headline": "新しい時代に対応する教育の諸制度の改革について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "改革の背景と視点",
+        "後期中等教育の改革とこれに関連する高等教育の課題",
+        "生涯学習社会への対応",
+        "改革の実現のために"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309574.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "新しい時代に対応する教育の諸制度の改革について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309574.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309571",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 28,
+      "termLabel": "第28回答申",
+      "date": "1990-01-30",
+      "heading": "生涯学習の基盤整備について（答申）",
+      "headline": "生涯学習の基盤整備について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "生涯学習の基盤整備の必要性",
+        "生涯学習の基盤整備のための施策"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309571.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "生涯学習の基盤整備について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309571.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309558",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 27,
+      "termLabel": "第27回答申",
+      "date": "1983-06-30",
+      "heading": "教科書の在り方について（答申）",
+      "headline": "教科書の在り方について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "教科書の著作・編集",
+        "教科書の検定",
+        "教科書の採択",
+        "教科書の研究・評価",
+        "義務教育教科書の無償給与"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309558.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教科書の在り方について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309558.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309550",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 26,
+      "termLabel": "第26回答申",
+      "date": "1981-06-11",
+      "heading": "生涯教育について（答申）",
+      "headline": "生涯教育について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "我が国における生涯教育の意義",
+        "我が国の生涯教育に関する状況と今後の課題",
+        "成人するまでの教育",
+        "成人期の教育",
+        "高齢期の教育"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309550.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "生涯教育について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309550.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309548",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 25,
+      "termLabel": "第25回答申",
+      "date": "1979-06-08",
+      "heading": "地域社会と文化について（答申）",
+      "headline": "地域社会と文化について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "基本的な考え方",
+        "文化行政の視点及び施策"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309548.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "地域社会と文化について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309548.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
       "id": "old-chukyo-1309536",
       "councilId": "old-chukyo",
       "councilName": "旧・中央教育審議会",
@@ -235623,6 +236164,62 @@
         {
           "title": "教員の資質能力の向上について（答申）",
           "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309536.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309532",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 23,
+      "termLabel": "第23回答申",
+      "date": "1974-05-27",
+      "heading": "教育・学術・文化における国際交流について（答申）",
+      "headline": "教育・学術・文化における国際交流について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "教育・学術・文化における国際交流の目標及び基本的考え方",
+        "教育・学術・文化における国際交流振興のための重点施策",
+        "教育の国際交流"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309532.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教育・学術・文化における国際交流について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309532.htm",
           "size": "HTML",
           "note": ""
         }
@@ -235754,6 +236351,63 @@
       "minutesHighlights": []
     },
     {
+      "id": "old-chukyo-1309489",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 20,
+      "termLabel": "第20回答申",
+      "date": "1966-10-31",
+      "heading": "後期中等教育の拡充整備について",
+      "headline": "後期中等教育の拡充整備について",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "後期中等教育の理念",
+        "後期中等教育のあり方",
+        "後期中等教育の拡充整備に伴う諸問題",
+        "期待される人間像"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309489.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "後期中等教育の拡充整備について",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309489.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
       "id": "old-chukyo-1309479",
       "councilId": "old-chukyo",
       "councilName": "旧・中央教育審議会",
@@ -235808,6 +236462,64 @@
         {
           "title": "大学教育の改善について（答申）",
           "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309479.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309471",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 18,
+      "termLabel": "第18回答申",
+      "date": "1959-12-07",
+      "heading": "特殊教育の充実振興についての答申",
+      "headline": "特殊教育の充実振興についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "faculty-staff-sd"
+      ],
+      "agenda": [
+        "養護学校、特殊学級の設置について",
+        "就学の奨励について",
+        "教職員の養成について",
+        "教員の待遇改善について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309471.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "特殊教育の充実振興についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309471.htm",
           "size": "HTML",
           "note": ""
         }
@@ -235932,6 +236644,118 @@
       "minutesHighlights": []
     },
     {
+      "id": "old-chukyo-1309465",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 15,
+      "termLabel": "第15回答申",
+      "date": "1958-04-28",
+      "heading": "勤労青少年教育の振興方策について（答申）",
+      "headline": "勤労青少年教育の振興方策について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "各種勤労青少年教育機関の改善",
+        "各種勤労青少年教育機関相互の関連",
+        "勤労青少年教育に対する社会の協力理解"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309465.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "勤労青少年教育の振興方策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309465.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309464",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 14,
+      "termLabel": "第14回答申",
+      "date": "1957-11-11",
+      "heading": "科学技術教育の振興方策について（答申）",
+      "headline": "科学技術教育の振興方策について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学の学部、大学院および附置研究所における科学技術教育について",
+        "科学技術者養成の計画について",
+        "教育・研究の施設・設備および経費について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309464.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "科学技術教育の振興方策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309464.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
       "id": "old-chukyo-1309463",
       "councilId": "old-chukyo",
       "councilName": "旧・中央教育審議会",
@@ -235991,6 +236815,341 @@
       "minutesHighlights": []
     },
     {
+      "id": "old-chukyo-1309461",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 12,
+      "termLabel": "第12回答申",
+      "date": "1956-11-05",
+      "heading": "公立小・中学校の統合方策についての答申",
+      "headline": "公立小・中学校の統合方策についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "学校統合の基本方針について",
+        "学校統合の基準について",
+        "学校統合に対する助成について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309461.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "公立小・中学校の統合方策についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309461.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309460",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 11,
+      "termLabel": "第11回答申",
+      "date": "1956-07-09",
+      "heading": "教育・学術・文化に関する国際交流の促進についての答申",
+      "headline": "教育・学術・文化に関する国際交流の促進についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "留学生の受入れおよび派遣",
+        "研究者の受入れおよび派遣",
+        "学術文献・資料等の交流",
+        "東南アジア地域における教育・学術・文化に対する協力",
+        "人物交流等のための中央機関の設置"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309460.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教育・学術・文化に関する国際交流の促進についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309460.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309459",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 10,
+      "termLabel": "第10回答申",
+      "date": "1955-12-05",
+      "heading": "教科書制度の改善に関する答申",
+      "headline": "教科書制度の改善に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "検定について",
+        "採択について",
+        "発行・供給について",
+        "価格について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309459.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教科書制度の改善に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309459.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309458",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 9,
+      "termLabel": "第9回答申",
+      "date": "1955-09-12",
+      "heading": "私立学校教育の振興についての答申",
+      "headline": "私立学校教育の振興についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "財政に関するもの",
+        "行政に関するもの"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309458.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "私立学校教育の振興についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309458.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309429",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 8,
+      "termLabel": "第8回答申",
+      "date": "1954-12-20",
+      "heading": "かなの教え方についての答申",
+      "headline": "かなの教え方についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "小学校児童に、ひらがなから教えること"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309429.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "かなの教え方についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309429.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309428",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 7,
+      "termLabel": "第7回答申",
+      "date": "1954-12-06",
+      "heading": "特殊教育ならびにへき地教育振興に関する答申",
+      "headline": "特殊教育ならびにへき地教育振興に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "特殊教育",
+        "へき地教育"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309428.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "特殊教育ならびにへき地教育振興に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309428.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
       "id": "old-chukyo-1309426",
       "councilId": "old-chukyo",
       "councilName": "旧・中央教育審議会",
@@ -236042,6 +237201,283 @@
         {
           "title": "大学入学者選考およびこれに関連する事項についての答申",
           "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309426.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309425",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 5,
+      "termLabel": "第5回答申",
+      "date": "1954-08-23",
+      "heading": "義務教育学校教員給与に関する答申",
+      "headline": "義務教育学校教員給与に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "教員の給与問題",
+        "第2特別委員会主査報告"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309425.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "義務教育学校教員給与に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309425.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309422",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 4,
+      "termLabel": "第4回答申",
+      "date": "1954-02-08",
+      "heading": "医学および歯学の教育に関する答申",
+      "headline": "医学および歯学の教育に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "進学課程2年",
+        "専門課程4年",
+        "医学および歯学の教育"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309422.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "医学および歯学の教育に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309422.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309420",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 3,
+      "termLabel": "第3回答申",
+      "date": "1954-01-18",
+      "heading": "教員の政治的中立性維持に関する答申",
+      "headline": "教員の政治的中立性維持に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "教員の政治的中立性維持",
+        "国家公務員法または地方公務員法"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309420.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教員の政治的中立性維持に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309420.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309416",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 2,
+      "termLabel": "第2回答申",
+      "date": "1953-08-08",
+      "heading": "社会教育の改善に関する答申",
+      "headline": "社会教育の改善に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "社会科の改善に関する答申",
+        "基本的人権の尊重を中心とする民主的道徳"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309416.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "社会教育の改善に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309416.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309413",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 1,
+      "termLabel": "第1回答申",
+      "date": "1953-07-25",
+      "heading": "義務教育に関する答申",
+      "headline": "義務教育に関する答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "学校制度",
+        "教育委員会制度",
+        "教員"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309413.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "義務教育に関する答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309413.htm",
           "size": "HTML",
           "note": ""
         }

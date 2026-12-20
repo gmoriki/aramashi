@@ -131,7 +131,7 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.ok(ov.attribution.licenseBasis.includes('内閣府'));
     assert.ok('sourceArchive' in ov.recentMeetings[0]);
 
-    assert.equal(ov.stats.minDate, '1954-11-15');
+    assert.equal(ov.stats.minDate, '1953-07-25');
     assert.equal(ov.councils.filter(c => c.groupId === 'historical').length, 2);
     for (const [query, id, date] of [
       ['四六答申', 'old-chukyo-1309492', '1971-06-11'],

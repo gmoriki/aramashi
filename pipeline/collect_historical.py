@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""旧中教審・大学審議会の主要答申等を手動で再取得する。日次収集では実行しない。"""
+"""旧中教審・大学審議会の全答申・報告等を手動で再取得する。日次収集では実行しない。"""
 
 from __future__ import annotations
 
 import html
 import json
 import re
+import sys
 import time
+import urllib.error
 import urllib.parse
 from datetime import date
 from pathlib import Path
@@ -18,20 +20,48 @@ BASE = f"https://warp.ndl.go.jp/info:ndljp/pid/{PID}/www.mext.go.jp/b_menu/shing
 INDEX = BASE + "toushin.htm"
 OUT = Path(__file__).resolve().parents[1] / "data/raw/historical_archive.json"
 
-# 同名の要旨・中間報告・諮問を混ぜないよう、一覧の文書IDで選定。
+# 同名の要旨・中間報告・諮問・談話・参考資料を混ぜないよう、一覧の文書IDで全答申・報告を選定。
+# 旧中教審36件（1953〜2000年）＋旧大学審議会13件（1996〜2000年）＝WARP現存の全49件。
 # 旧HTMLには見出しタグのない目次や諮問の併載もある。本文中の小見出し・語句を照合して抜粋する。
 SECTIONS = {
+    # 旧・中央教育審議会（第1回〜第29回答申・1996〜2000年答申／報告／審議のまとめ：計36件）
+    "1309413": ["学校制度", "教育委員会制度", "教員"],
+    "1309416": ["社会科の改善に関する答申", "基本的人権の尊重を中心とする民主的道徳"],
+    "1309420": ["教員の政治的中立性維持", "国家公務員法または地方公務員法"],
+    "1309422": ["進学課程2年", "専門課程4年", "医学および歯学の教育"],
+    "1309425": ["教員の給与問題", "第2特別委員会主査報告"],
     "1309426": ["大学入学試験の方法", "大学入学者選抜の基本方針", "短期大学の制度"],
+    "1309428": ["特殊教育", "へき地教育"],
+    "1309429": ["小学校児童に、ひらがなから教えること"],
+    "1309458": ["財政に関するもの", "行政に関するもの"],
+    "1309459": ["検定について", "採択について", "発行・供給について", "価格について"],
+    "1309460": ["留学生の受入れおよび派遣", "研究者の受入れおよび派遣", "学術文献・資料等の交流", "東南アジア地域における教育・学術・文化に対する協力", "人物交流等のための中央機関の設置"],
+    "1309461": ["学校統合の基本方針について", "学校統合の基準について", "学校統合に対する助成について"],
     "1309463": ["趣旨", "目的", "名称", "修業年限", "教育内容", "4年制大学等との関連"],
+    "1309464": ["大学の学部、大学院および附置研究所における科学技術教育について", "科学技術者養成の計画について", "教育・研究の施設・設備および経費について"],
+    "1309465": ["各種勤労青少年教育機関の改善", "各種勤労青少年教育機関相互の関連", "勤労青少年教育に対する社会の協力理解"],
     "1309468": ["教員養成の基本方針", "教員養成を目的とする大学における養成", "一般の大学における養成", "教員資格の付与", "現職教育"],
     "1309469": ["事業の目標および方法", "事業の内容", "事業の実施体制"],
+    "1309471": ["養護学校、特殊学級の設置について", "就学の奨励について", "教職員の養成について", "教員の待遇改善について"],
     "1309479": ["大学の目的・性格について", "大学の設置および組織編成について", "大学の管理運営について", "学生の厚生補導について", "大学の入学試験について", "大学の財政について"],
+    "1309489": ["後期中等教育の理念", "後期中等教育のあり方", "後期中等教育の拡充整備に伴う諸問題", "期待される人間像"],
     "1309491": ["大学紛争の要因とこの答申の課題", "大学問題の解決について関係者に期待するもの", "大学における意思決定とその執行", "大学における学生の地位と役割", "当面する大学紛争の終結に関する大学と政府の責任"],
     "1309492": ["学校教育の改革に関する基本構想", "初等・中等教育の改革に関する基本構想", "高等教育の改革に関する基本構想", "高等教育の多様化", "教育組織と研究組織の機能的な分離", "長期教育計画の策定と推進の必要性"],
+    "1309532": ["教育・学術・文化における国際交流の目標及び基本的考え方", "教育・学術・文化における国際交流振興のための重点施策", "教育の国際交流"],
     "1309536": ["教員の養成", "教育実習", "教員の採用、研修"],
+    "1309548": ["基本的な考え方", "文化行政の視点及び施策"],
+    "1309550": ["我が国における生涯教育の意義", "我が国の生涯教育に関する状況と今後の課題", "成人するまでの教育", "成人期の教育", "高齢期の教育"],
+    "1309558": ["教科書の著作・編集", "教科書の検定", "教科書の採択", "教科書の研究・評価", "義務教育教科書の無償給与"],
+    "1309571": ["生涯学習の基盤整備の必要性", "生涯学習の基盤整備のための施策"],
+    "1309574": ["改革の背景と視点", "後期中等教育の改革とこれに関連する高等教育の課題", "生涯学習社会への対応", "改革の実現のために"],
+    "1309579": ["今後における教育の在り方", "学校・家庭・地域社会の役割と連携の在り方", "国際化、情報化、科学技術の発展等社会の変化に対応する教育の在り方"],
+    "1309655": ["大学・高等学校の入学者選抜の改善", "過度の受験競争の状況", "大学入学者選抜の改善の基本方向"],
+    "1309687": ["未来に向けてもう一度我々の足元を見直そう", "もう一度家庭を見直そう"],
+    "1309708": ["教育行政における国、都道府県及び市町村の役割分担の在り方について", "教育委員会制度の在り方について"],
     "1309737": ["検討の視点", "初等中等教育の役割", "高等教育の役割", "初等中等教育と高等教育との接続の改善のための連携の在り方", "初等中等教育と高等教育との接続を重視した入学者選抜の改善", "学校教育と職業生活との接続"],
     "1309769": ["少子化の現状と要因", "少子化が教育に及ぼす影響", "少子化に対応するための政策的視点", "教育に伴う経済的負担の軽減"],
     "1309780": ["今なぜ「教養」なのか", "新しい時代に求められる教養とは何か", "高等教育段階における教養教育"],
+    # 旧・大学審議会（1996〜2000年の全答申・報告：計13件）
     "1315780": ["なぜ大学院改革が必要か", "これまでの改革の進展状況", "現状の問題点", "問題への対応方策"],
     "1315825": ["大学における教育研究の活性化と教員の流動性", "大学教員の任期制", "関連施策の推進"],
     "1315841": ["今後における高等教育の発展の方向", "高等教育の規模に関する考え方", "大学等の地域配置についての考え方", "臨時的定員の取扱い"],
@@ -93,19 +123,42 @@ def extract_links(page: str, inner: str) -> dict[str, str]:
     return links
 
 
+def normalize_heading(title: str) -> str:
+    # 1309579 のように外枠が「文部省 審議会答申等 （...）」になっている表題を正規化。
+    wrapped = re.fullmatch(r"文部省\s+審議会答申等\s*（(.+)）", title)
+    if wrapped:
+        return wrapped.group(1).strip()
+    if "中央教育審議会第二次答申" in title:
+        base = re.split(r"\s*（中央教育審議会第二次答申", title)[0].strip()
+        return f"{base}（第二次答申）"
+    heading = re.split(
+        r"\s*（(?:第\d+回答申|（?平成\d+年|大学審議会 平成|中央教育審議会(?:\s*答申|（答申）))",
+        title,
+    )[0].strip()
+    return heading
+
+
+def extract_report_date(title: str, stamp: str) -> str:
+    # 1309458/1309459/1309460 のように右上の日付が諮問日になっている旧ページがあるため、
+    # 表題に明記された答申日があればそれを優先する。
+    title_date = re.search(r"((?:昭和|平成)\d+年\d+月\d+日)", title)
+    raw_stamp = title_date.group(1) if title_date else stamp
+    raw_stamp = re.sub(r"昭和(\d+)年", lambda m: f"{1925 + int(m[1])}年", raw_stamp)
+    return date.fromisoformat(parse_japanese_date(raw_stamp) or "").isoformat()
+
+
 def parse_record(key: str, url: str, inner: str, page: str) -> dict:
-    # タイトルに日付がない答申もある。諮問日や登録日を拾わないよう表題直下のみ読む。
+    # タイトルに日付がない答申もある。本文中の諮問日や登録日を拾わないよう表題と直下のみ読む。
     header = re.search(r'<h1>(.*?)</h1>\s*<p class="right">(.*?)</p>', page, re.S)
     if not header:
         raise ValueError(f"{url}: missing title/date")
     title, stamp = map(plain, header.groups())
-    stamp = re.sub(r"昭和(\d+)年", lambda m: f"{1925 + int(m[1])}年", stamp)
-    iso = date.fromisoformat(parse_japanese_date(stamp) or "").isoformat()
-    heading = re.split(r"\s*（(?:第\d+回答申|（?平成\d+年|大学審議会 平成)", title)[0].strip()
-    if not "1954-01-01" <= iso <= "2000-12-31" or re.search("要旨|中間|諮問|審議の概要", heading):
+    iso = extract_report_date(title, stamp)
+    heading = normalize_heading(title)
+    if not "1953-01-01" <= iso <= "2000-12-31" or re.search("要旨|中間|諮問|審議の概要", heading):
         raise ValueError(title)
     number = re.search(r"第(\d+)回答申", title)
-    kind = "答申" if "答申" in heading else "報告" if "報告" in heading else "審議のまとめ"
+    kind = "答申" if ("答申" in heading or "答申" in title) else "報告" if "報告" in heading else "審議のまとめ"
     cid = "old-daigaku" if "/old_daigaku_index/" in url else "old-chukyo"
     body = plain(page[header.end():].split('<h2 class="contact">')[0])
     agenda = SECTIONS[key]
@@ -136,22 +189,48 @@ def parse_record(key: str, url: str, inner: str, page: str) -> dict:
     }
 
 
+def fetch_with_retry(url: str, attempts: int = 3) -> tuple[str, str, str]:
+    for attempt in range(attempts):
+        try:
+            return fetch_warp_inner(url)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 429, 503) and attempt + 1 < attempts:
+                wait = 5.0 * (attempt + 1)
+                print(f"  [retry] HTTP {exc.code} on {url}, waiting {wait:.0f}s...", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise
+    raise RuntimeError(f"unreachable retry failure for {url}")
+
+
 def main() -> None:
-    _, inner, page = fetch_warp_inner(INDEX)
+    missing_only = "--missing-only" in sys.argv
+    existing_by_key: dict[str, dict] = {}
+    if missing_only and OUT.exists():
+        for rec in json.loads(OUT.read_text(encoding="utf-8")).get("meetings", []):
+            key = str(rec.get("id", "")).rsplit("-", 1)[-1]
+            if key in SECTIONS:
+                existing_by_key[key] = rec
+
+    _, inner, page = fetch_with_retry(INDEX)
     links = extract_links(page, inner)
     meetings = []
     for key in SECTIONS:
-        time.sleep(0.5)
+        if missing_only and key in existing_by_key:
+            meetings.append(existing_by_key[key])
+            continue
+        time.sleep(0.9)
         url = links[key]
-        _, inner, page = fetch_warp_inner(url)
-        record = parse_record(key, url, inner, page)
+        _, p_inner, p_html = fetch_with_retry(url)
+        record = parse_record(key, url, p_inner, p_html)
         meetings.append(record)
-        print(record["date"], record["heading"])
+        print(record["date"], record["termLabel"], record["heading"])
     meetings.sort(key=lambda m: (m["date"], m["id"]))
     # 全件の照合が済むまで既存ファイルには触れない。
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps({"meetings": meetings}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(OUT)
+    print(f"[historical] Saved {len(meetings)} records -> {OUT}")
 
 
 if __name__ == "__main__":

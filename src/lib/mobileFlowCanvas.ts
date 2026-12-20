@@ -331,6 +331,7 @@ export function initMobileFlowCanvas(
   canvas: HTMLCanvasElement,
   initialMode: MobileFlowMode = 'pc',
   initialSkin: MobileFlowSkin = 'evergreen',
+  councilCount = 72,
 ): MobileFlowController {
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -594,7 +595,7 @@ export function initMobileFlowCanvas(
     // Anchored backbone labels (stay rock-steady across PC <-> AI switch)
     drawLabel(46, 16, '一次資料', 0, 0.88, 10, true, 700);
     drawLabel(180, 16, 'あ ら ま し', 1, 0.98, 10.5, true, 700);
-    drawLabel(46, 98, '72会議体', 3, 0.84, 8.8, true, 500);
+    drawLabel(46, 98, `${councilCount}会議体`, 3, 0.84, 8.8, true, 500);
 
     // Left -> Center arrow + continuous live packet
     drawArrowHead(119, 65, 'right', 1, 0.9);

@@ -2,52 +2,168 @@
 import { withBase } from '../lib/data';
 
 const categories = [
-  ['error', '情報の', '誤り・不足', 'どの記載が、公式資料のどの箇所と違っていましたか？'],
-  ['request', '会議体・', 'テーマ要望', '取り上げてほしい会議体やテーマを教えてください。'],
-  ['ux', '使い勝手・', 'その他', '操作で困ったことや、改善してほしい点を教えてください。'],
+  {
+    value: 'error',
+    label: '誤り・不足',
+    example: 'どの記載が、公式資料のどの箇所と違っていましたか？',
+  },
+  {
+    value: 'request',
+    label: '会議・テーマ要望',
+    example: '取り上げてほしい会議体やテーマを教えてください。',
+  },
+  {
+    value: 'ux',
+    label: '使い勝手・その他',
+    example: '操作で困ったことや、改善してほしい点を教えてください。',
+  },
 ];
 ---
-<dialog id="feedback-sheet" class="sheet-dialog" aria-labelledby="feedback-title"
-  data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()}>
-  <header>
-    <h2 id="feedback-title">ご意見・誤り報告</h2>
-    <button type="button" id="feedback-close">閉じる</button>
-  </header>
-  <div class="feedback-content">
-    <form method="post" action="/api/feedback" autocomplete="off">
-      <div class="choices" role="radiogroup" aria-label="ご意見の種類">
-        {categories.map(([value, first, second, example], i) => (
-          <label>
-            <input type="radio" name="category" value={value} data-example={example} checked={i === 0} />
-            <span>{first}<br />{second}</span>
-          </label>
-        ))}
-      </div>
-      <button type="button" id="feedback-context" hidden>
-        <span></span> <b aria-hidden="true">×</b>
-      </button>
-      <div>
-        <div class="message-label">
-          <label for="feedback-message">内容（必須）</label>
-          <span class="tabular" id="feedback-count">0 / 1,000文字</span>
+<dialog
+  id="feedback-sheet"
+  class="fb-dialog"
+  aria-labelledby="feedback-title"
+  data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()}
+>
+  <div class="fb-shell">
+    <header class="fb-head">
+      <div class="fb-head-copy">
+        <div class="fb-title-row">
+          <span class="fb-mark" aria-hidden="true"></span>
+          <h2 id="feedback-title" class="fb-title">ご意見・誤り報告</h2>
         </div>
-        <p id="feedback-notice">内容は運営者のみが確認する非公開窓口に届きます。<strong>氏名・電話番号・学内の非公開情報などは書かないでください。</strong></p>
-        <textarea id="feedback-message" rows="5" maxlength="1000" required
-          aria-describedby="feedback-notice feedback-count" placeholder={categories[0][3]}></textarea>
+        <p class="fb-sub">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span>運営者のみが確認する非公開窓口に届きます</span>
+        </p>
       </div>
-      <details>
-        <summary>返信先メールアドレス（任意）</summary>
-        <input type="email" id="feedback-email" aria-label="返信先メールアドレス" maxlength="254" autocomplete="email" placeholder="name@example.com" disabled />
-      </details>
-      <div id="feedback-check"></div>
-      <p role="alert" id="feedback-error"></p>
-      <div class="send-row">
-        <a href={withBase('/terms/#feedback')} target="_blank" rel="noopener noreferrer">投稿内容の取り扱い</a>
-        <button type="submit" disabled>送信する</button>
+      <button type="button" id="feedback-close" class="fb-close" aria-label="閉じる" title="閉じる">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <form method="post" action="/api/feedback" autocomplete="off" class="fb-form">
+      <div class="fb-body">
+        <div class="fb-choices" role="radiogroup" aria-label="ご意見の種類">
+          {categories.map((cat, i) => (
+            <label class="fb-choice">
+              <input
+                type="radio"
+                name="category"
+                value={cat.value}
+                data-example={cat.example}
+                checked={i === 0}
+              />
+              <span class="fb-choice-face">
+                {cat.value === 'error' && (
+                  <svg class="fb-choice-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M11.2 2.5l2.3 2.3-7.6 7.6-2.9.6.6-2.9 7.6-7.6z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" />
+                  </svg>
+                )}
+                {cat.value === 'request' && (
+                  <svg class="fb-choice-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2" stroke="currentColor" stroke-width="1.45" />
+                    <path d="M8 5.2v5.6M5.2 8h5.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                  </svg>
+                )}
+                {cat.value === 'ux' && (
+                  <svg class="fb-choice-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2.5 5h11M2.5 11h11" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                    <circle cx="6" cy="5" r="1.7" class="fb-knob" stroke="currentColor" stroke-width="1.45" />
+                    <circle cx="10.5" cy="11" r="1.7" class="fb-knob" stroke="currentColor" stroke-width="1.45" />
+                  </svg>
+                )}
+                <span class="fb-choice-label">{cat.label}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+
+        <button type="button" id="feedback-context" class="fb-context" hidden>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 2.5h5.5L12.5 5.5v8H4v-11z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M9.5 2.5v3h3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          <span></span>
+          <b class="fb-context-x" aria-hidden="true">×</b>
+        </button>
+
+        <div class="fb-field">
+          <div class="fb-label-row">
+            <label for="feedback-message" class="fb-label">
+              <span>内容</span>
+              <span class="fb-req">必須</span>
+            </label>
+            <span class="tabular fb-count" id="feedback-count">0 / 1,000文字</span>
+          </div>
+          <textarea
+            id="feedback-message"
+            class="fb-textarea"
+            rows="5"
+            maxlength="1000"
+            required
+            aria-describedby="feedback-notice feedback-count"
+            placeholder={categories[0].example}
+          ></textarea>
+          <p id="feedback-notice" class="fb-notice">
+            氏名・電話番号・学内の非公開情報などは書かないでください。
+          </p>
+        </div>
+
+        <details class="fb-details">
+          <summary class="fb-summary">
+            <span class="fb-summary-left">
+              <svg class="fb-chev" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>返信先メールアドレス</span>
+            </span>
+            <span class="fb-opt">任意</span>
+          </summary>
+          <div class="fb-details-body">
+            <input
+              type="email"
+              id="feedback-email"
+              class="fb-input"
+              aria-label="返信先メールアドレス"
+              maxlength="254"
+              autocomplete="email"
+              placeholder="name@example.com"
+              disabled
+            />
+            <p class="fb-email-hint">確認や回答が必要な場合のみご記入ください。</p>
+          </div>
+        </details>
+
+        <div id="feedback-check" class="fb-check"></div>
+        <p role="alert" id="feedback-error" class="fb-error"></p>
       </div>
+
+      <footer class="fb-foot">
+        <div class="fb-foot-meta">
+          <a href={withBase('/terms/#feedback')} target="_blank" rel="noopener noreferrer">投稿内容の取り扱い</a>
+          <span class="fb-dot" aria-hidden="true">·</span>
+          <a href="mailto:info@gmoriki.com">info@gmoriki.com</a>
+        </div>
+        <button type="submit" class="fb-submit" disabled>送信する</button>
+      </footer>
     </form>
-    <p id="feedback-done" role="status" tabindex="-1" hidden>ご意見を受け付けました。ありがとうございます。</p>
-    <p class="contact">メールでのご連絡は <a href="mailto:info@gmoriki.com">info@gmoriki.com</a> へ</p>
+
+    <div id="feedback-done" class="fb-done" role="status" tabindex="-1" hidden>
+      <div class="fb-done-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M4.5 10.5l3.6 3.6 7.4-7.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <p class="fb-done-title">ご意見を受け付けました</p>
+      <p class="fb-done-note">確認のうえ、データの更新や改善に役立てます。</p>
+      <button type="button" id="feedback-done-close" class="fb-done-btn">元の画面に戻る</button>
+    </div>
   </div>
 </dialog>
 
@@ -57,58 +173,627 @@ const categories = [
 </script>
 
 <style>
-  :global(html:has(#feedback-sheet[open])) { overflow: hidden; }
-  #feedback-sheet:not([open]), [hidden] { display: none; }
-  #feedback-sheet {
-    width: min(560px, 100% - 24px);
+  :global(html:has(#feedback-sheet[open])) {
+    overflow: hidden;
+  }
+
+  #feedback-sheet:not([open]),
+  #feedback-sheet [hidden] {
+    display: none;
+  }
+
+  .fb-dialog {
+    width: min(540px, calc(100% - 24px));
     max-width: none;
     height: fit-content;
-    max-height: 92dvh;
+    max-height: calc(100dvh - 32px);
     padding: 0;
     margin: auto;
     background: var(--bg);
     color: var(--ink-1);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    overflow: auto;
-    overscroll-behavior: contain;
-    font: var(--text-meta)/1.6 var(--font-sans);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    box-shadow: 0 24px 64px rgba(15, 24, 19, 0.2);
+    overflow: hidden;
+    font: var(--text-meta)/1.55 var(--font-sans);
   }
-  #feedback-sheet::backdrop { background: rgba(11, 22, 17, 0.56); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  header, .message-label, .send-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  header { padding: 10px 16px; border-bottom: 1px solid var(--line); }
-  h2 { font-size: 17px; margin: 0; }
-  .feedback-content { padding: var(--space-4); }
-  form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  button, summary, .choices label { cursor: pointer; }
-  button { background: var(--bg); color: var(--ink-2); border: 1px solid var(--line); padding: 5px 12px; border-radius: var(--r-xs); }
-  button:hover { background: var(--surface); }
-  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--surface); border-radius: var(--r-sm); }
-  .choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .choices span { display: block; height: 100%; text-align: center; padding: 8px 2px; border-radius: var(--r-xs); color: var(--ink-2); line-height: 1.45; font-size: 13px; }
-  .choices input:checked + span, button[type=submit] { background: var(--now-bg); color: var(--now-fg); border-color: transparent; font-weight: 600; }
-  .choices input:focus-visible + span, textarea:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-  #feedback-context { justify-self: start; max-width: 100%; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand); border-color: transparent; }
-  #feedback-context b { padding-left: 8px; }
-  .message-label label { font-weight: 600; }
-  p { margin: 0; }
-  #feedback-count, .contact { color: var(--ink-3); font-size: var(--text-micro); }
-  #feedback-notice { color: var(--ink-2); margin: 4px 0 8px; }
-  textarea, input[type=email] { display: block; width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-xs); background: var(--bg); color: var(--ink-1); font: 16px/1.55 var(--font-sans); padding: 10px; resize: vertical; }
-  input[type=email] { margin-top: 8px; }
-  textarea::placeholder, input::placeholder { color: var(--ink-3); }
-  a, summary { color: var(--brand); }
-  a:hover { text-decoration: underline; }
-  button[type=submit] { min-height: 44px; padding: 8px 24px; }
-  button[type=submit]:disabled, button:disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
-  #feedback-error { color: var(--signal); }
-  #feedback-check:empty, #feedback-error:empty { display: none; }
-  #feedback-done { padding: 24px 0; font-weight: 600; }
-  .contact { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
-  @media (min-width: 470px) { .choices br { display: none; } }
-  @media (max-width: 420px) {
-    .feedback-content { padding: 12px; }
-    .choices span { padding: 6px 1px; }
-    button[type=submit] { padding-inline: 16px; }
+
+  .fb-dialog[open] {
+    animation: fb-enter 180ms var(--ease) both;
+  }
+
+  :global(html[data-theme='dark']) .fb-dialog {
+    background: #0b1611;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58);
+  }
+
+  .fb-dialog::backdrop {
+    background: rgba(11, 22, 17, 0.52);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  :global(html[data-theme='dark']) .fb-dialog::backdrop {
+    background: rgba(5, 13, 10, 0.72);
+  }
+
+  @keyframes fb-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .fb-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .fb-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fb-head-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fb-title-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .fb-mark {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--brand);
+    flex-shrink: 0;
+  }
+
+  .fb-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    line-height: 1.3;
+    color: var(--ink-1);
+  }
+
+  .fb-sub {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  .fb-sub svg {
+    color: var(--brand);
+    flex-shrink: 0;
+  }
+
+  .fb-close {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .fb-close:hover {
+    background: var(--surface);
+    color: var(--ink-1);
+    border-color: var(--line-strong);
+  }
+
+  .fb-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fb-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 18px 20px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Concentric segmented control: 10px outer / 4px pad / 6px inner */
+  .fb-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+  }
+
+  .fb-choice {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .fb-choice input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .fb-choice-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 54px;
+    padding: 8px 6px;
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+  }
+
+  .fb-choice:hover .fb-choice-face {
+    color: var(--ink-1);
+    background: rgba(22, 89, 64, 0.045);
+  }
+
+  :global(html[data-theme='dark']) .fb-choice:hover .fb-choice-face {
+    background: rgba(92, 196, 152, 0.08);
+  }
+
+  .fb-choice-ico {
+    color: var(--ink-3);
+    transition: color 140ms var(--ease), transform 140ms var(--ease);
+  }
+
+  .fb-choice-ico .fb-knob {
+    fill: var(--surface);
+  }
+
+  .fb-choice input:checked + .fb-choice-face .fb-choice-ico .fb-knob {
+    fill: var(--bg);
+  }
+
+  :global(html[data-theme='dark']) .fb-choice input:checked + .fb-choice-face .fb-choice-ico .fb-knob {
+    fill: #14231c;
+  }
+
+  .fb-choice input:checked + .fb-choice-face {
+    background: var(--bg);
+    color: var(--ink-1);
+    font-weight: 600;
+    border-color: var(--brand-border);
+    box-shadow: 0 1px 2px rgba(15, 24, 19, 0.08);
+  }
+
+  :global(html[data-theme='dark']) .fb-choice input:checked + .fb-choice-face {
+    background: #14231c;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  }
+
+  .fb-choice input:checked + .fb-choice-face .fb-choice-ico {
+    color: var(--brand);
+    transform: translateY(-0.5px);
+  }
+
+  .fb-choice input:focus-visible + .fb-choice-face,
+  .fb-textarea:focus-visible,
+  .fb-input:focus-visible,
+  .fb-close:focus-visible,
+  .fb-context:focus-visible,
+  .fb-summary:focus-visible,
+  .fb-submit:focus-visible,
+  .fb-done-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .fb-context {
+    align-self: flex-start;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--r-sm);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease);
+  }
+
+  .fb-context:hover {
+    background: var(--surface-2);
+  }
+
+  .fb-context-x {
+    font-weight: 600;
+    padding-left: 4px;
+    opacity: 0.75;
+  }
+
+  .fb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .fb-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .fb-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-meta);
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .fb-req {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .fb-count {
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-textarea,
+  .fb-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--ink-1);
+    font: 15.5px/1.6 var(--font-sans);
+    transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+  }
+
+  :global(html[data-theme='dark']) .fb-textarea,
+  :global(html[data-theme='dark']) .fb-input {
+    background: #101b16;
+  }
+
+  .fb-textarea {
+    min-height: 124px;
+    padding: 11px 13px;
+    resize: vertical;
+  }
+
+  .fb-input {
+    padding: 9px 12px;
+  }
+
+  .fb-textarea:hover,
+  .fb-input:hover {
+    border-color: var(--brand-border);
+  }
+
+  .fb-textarea::placeholder,
+  .fb-input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .fb-notice {
+    margin: 0;
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+
+  .fb-details {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+  }
+
+  :global(html[data-theme='dark']) .fb-details {
+    background: #111d17;
+  }
+
+  .fb-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 10px 12px;
+    font-size: var(--text-meta);
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    border-radius: var(--r-sm);
+  }
+
+  .fb-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fb-summary:hover {
+    color: var(--ink-1);
+  }
+
+  .fb-summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .fb-chev {
+    color: var(--ink-3);
+    transition: transform 160ms var(--ease);
+  }
+
+  .fb-details[open] .fb-chev {
+    transform: rotate(90deg);
+    color: var(--brand);
+  }
+
+  .fb-opt {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .fb-details-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 12px 12px;
+  }
+
+  .fb-email-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .fb-check:empty,
+  .fb-error:empty {
+    display: none;
+  }
+
+  .fb-error {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--signal-bg);
+    border: 1px solid var(--signal-border);
+    color: var(--signal);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+  }
+
+  .fb-foot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 14px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  :global(html[data-theme='dark']) .fb-foot {
+    background: #101b16;
+  }
+
+  .fb-foot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-micro);
+    color: var(--ink-3);
+  }
+
+  .fb-foot-meta a {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .fb-foot-meta a:hover {
+    color: var(--brand);
+    border-bottom-color: var(--brand);
+  }
+
+  .fb-dot {
+    opacity: 0.5;
+  }
+
+  .fb-submit {
+    appearance: none;
+    min-height: 44px;
+    padding: 10px 26px;
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    background: var(--now-bg);
+    color: var(--now-fg);
+    font: 600 var(--text-meta)/1 var(--font-sans);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+
+  .fb-submit:hover:not(:disabled) {
+    background: var(--brand-deep);
+  }
+
+  :global(html[data-theme='dark']) .fb-submit:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .fb-submit:disabled,
+  button[type=submit]:disabled {
+    background: var(--surface-2);
+    color: var(--ink-3);
+    border-color: var(--line);
+    cursor: not-allowed;
+  }
+
+  /* Inline completion state */
+  .fb-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 36px 24px 32px;
+  }
+
+  .fb-done-emblem {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    color: var(--brand);
+    margin-bottom: 4px;
+  }
+
+  .fb-done-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--ink-1);
+  }
+
+  .fb-done-note {
+    margin: 0;
+    font-size: var(--text-meta);
+    color: var(--ink-2);
+  }
+
+  .fb-done-btn {
+    margin-top: 8px;
+    min-height: 40px;
+    padding: 8px 20px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink-1);
+    font: 600 var(--text-meta)/1 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .fb-done-btn:hover {
+    background: var(--surface);
+    border-color: var(--brand-border);
+  }
+
+  @media (max-width: 480px) {
+    .fb-head {
+      padding: 16px 16px 12px;
+    }
+
+    .fb-body {
+      padding: 14px 16px 16px;
+      gap: var(--space-3);
+    }
+
+    .fb-choice-face {
+      min-height: 52px;
+      padding: 7px 4px;
+      font-size: 0.78rem;
+    }
+
+    .fb-textarea,
+    .fb-input {
+      font-size: 16px;
+    }
+
+    .fb-foot {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      padding: 12px 16px 16px;
+      gap: 10px;
+    }
+
+    .fb-submit {
+      width: 100%;
+    }
+
+    .fb-foot-meta {
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fb-dialog[open] {
+      animation: none;
+    }
+    .fb-close,
+    .fb-choice-face,
+    .fb-choice-ico,
+    .fb-chev,
+    .fb-submit,
+    .fb-done-btn {
+      transition: none;
+    }
   }
 </style>

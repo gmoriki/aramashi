@@ -77,8 +77,8 @@ test('history shows the entire range and brings old councils to the top', () => 
     phases: dataset.phases, todayIso, axis: 'council', windowMode: 'history', leftHeaderLabel: '会議体',
   });
   const segments = JSON.parse(markup.match(/data-segments="([^"]+)"/)[1].replaceAll('&quot;', '"'));
-  assert.equal(new Date(segments[0].t0).getUTCFullYear(), 1954);
-  assert.equal(segments.length, Number(todayIso.slice(0, 4)) - 1954 + 1);
+  assert.equal(new Date(segments[0].t0).getUTCFullYear(), 1953);
+  assert.equal(segments.length, Number(todayIso.slice(0, 4)) - 1953 + 1);
   assert.ok(markup.indexOf('旧中教審') < markup.indexOf('現行'));
   assert.match(markup, /data-meeting-id="old-chukyo-1309492"/);
   assert.doesNotMatch(markup, /第0回/);
@@ -95,5 +95,5 @@ test('mobile history opens on the first available report and its theme', () => {
     windowMode: 'history', latestMeeting,
   });
   assert.ok(markup.indexOf('将来像') < markup.indexOf('現行のみ'));
-  assert.match(markup, /data-peek-meeting-id="old-chukyo-1309426"/);
+  assert.match(markup, /data-peek-meeting-id="old-chukyo-1309413"/);
 });

@@ -1457,7 +1457,7 @@ const payload = {
           <span class="period-opt-count tabular">${archiveLoaded ? `${allCount}回` : '読込中…'}</span>
         </button>
         <button type="button" class="period-opt" data-rm-window="history" aria-pressed="${nw === 'history'}">
-          <span>通史（1954〜）</span>
+          <span>通史（${years.length ? Math.min(...years.map(Number)) : 1953}〜）</span>
           <span class="period-opt-count tabular">${archiveLoaded ? `${historyCount}回` : '読込中…'}</span>
         </button>
       </div>

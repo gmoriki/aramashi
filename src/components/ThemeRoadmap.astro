@@ -118,7 +118,7 @@ const clientPayload = {
       <button type="button" class="rm-period-tab" data-theme-window="recent6m" aria-pressed={initialWindow === 'recent6m'}>直近半年</button>
       <button type="button" class="rm-period-tab" data-theme-window="all" aria-pressed="false">全期間（2001〜）</button>
       {years.some((y) => y < '2001') && (
-        <button type="button" class="rm-period-tab" data-theme-window="history" aria-pressed="false">通史（1954〜）</button>
+        <button type="button" class="rm-period-tab" data-theme-window="history" aria-pressed="false">通史（{Math.min(...years.map(Number))}〜）</button>
       )}
       {years.length > 0 && (
         <select id="theme-rm-year-select" class="archive-select rm-period-year-select tabular" aria-label="開催年を選択">

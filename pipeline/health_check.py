@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
+ENRICHED_SCHEMA_PATH = ROOT / "pipeline" / "enriched_schema.json"
 DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
 COLLECT_REPORT_PATH = ROOT / "data" / "raw" / "collect_report.json"
 SUMMARIZE_REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
@@ -41,6 +42,78 @@ MIN_DETAILED = 35
 MIN_DOCUMENTS = 7000
 STALE_COLLECT_DAYS = 7
 STALE_LATEST_MEETING_DAYS = 45
+STALE_UNIVERSE_DAYS = 10
+
+
+def check_sources_schema_consistency(sources: dict, schema: dict) -> list[str]:
+    """sources.json の会議体・グループ・部署・テーマ定義と enriched_schema.json の整合を検証する。"""
+    errs: list[str] = []
+    councils = sources.get("councils") or []
+    groups = sources.get("councilGroups") or []
+    themes = sources.get("themes") or []
+    depts = sources.get("departments") or []
+
+    council_map: dict[str, dict] = {}
+    for c in councils:
+        cid = c.get("id")
+        if not cid:
+            errs.append("sources.json に id が空の会議体があります")
+            continue
+        if cid in council_map:
+            errs.append(f"sources.json の councils に重複IDがあります: {cid}")
+        council_map[cid] = c
+
+    group_map: dict[str, dict] = {}
+    membership: dict[str, list[str]] = {}
+    for g in groups:
+        gid = g.get("id")
+        if not gid:
+            errs.append("sources.json の councilGroups に id が空の要素があります")
+            continue
+        if gid in group_map:
+            errs.append(f"sources.json の councilGroups に重複IDがあります: {gid}")
+        group_map[gid] = g
+        seen_in_group: set[str] = set()
+        for cid in g.get("councilIds") or []:
+            if cid in seen_in_group:
+                errs.append(f"councilGroups[{gid}].councilIds に重複があります: {cid}")
+            seen_in_group.add(cid)
+            membership.setdefault(cid, []).append(gid)
+            if cid not in council_map:
+                errs.append(f"councilGroups[{gid}].councilIds に未定義の会議体IDがあります: {cid}")
+
+    theme_slugs = [t.get("slug") for t in themes if t.get("slug")]
+    theme_slug_set = set(theme_slugs)
+
+    for cid, c in council_map.items():
+        gid = c.get("groupId")
+        if gid not in group_map:
+            errs.append(f"会議体 {cid} の groupId ({gid}) が councilGroups に存在しません")
+        assigned = membership.get(cid, [])
+        if not assigned:
+            errs.append(f"会議体 {cid} がどの councilGroups[].councilIds にも属していません")
+        elif len(assigned) > 1:
+            errs.append(f"会議体 {cid} が複数の councilGroups に重複登録されています: {', '.join(assigned)}")
+        elif gid and assigned[0] != gid:
+            errs.append(f"会議体 {cid} の groupId ({gid}) と councilGroups 所属 ({assigned[0]}) が不一致です")
+        if gid == "historical" and c.get("limit") != 0:
+            errs.append(f"歴史答申会議体 {cid} は日次収集除外のため limit=0 である必要があります (現在: {c.get('limit')})")
+        for dt in c.get("defaultThemes") or []:
+            if dt not in theme_slug_set:
+                errs.append(f"会議体 {cid} の defaultThemes に未定義のテーマがあります: {dt}")
+
+    props = schema.get("properties") or {}
+    schema_depts = (((props.get("departments") or {}).get("items") or {}).get("enum")) or []
+    schema_themes = (((props.get("themes") or {}).get("items") or {}).get("enum")) or []
+    if depts != schema_depts:
+        errs.append(
+            f"sources.json の departments ({depts}) と enriched_schema.json ({schema_depts}) が不一致です"
+        )
+    if theme_slugs != schema_themes:
+        errs.append(
+            f"sources.json の themes ({theme_slugs}) と enriched_schema.json ({schema_themes}) が不一致です"
+        )
+    return errs
 
 
 def is_valid_http_url(url: object) -> bool:
@@ -154,6 +227,15 @@ def main() -> None:
     dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
     stats = dataset.get("stats", {})
     meetings = dataset.get("meetings", [])
+
+    # 0. sources.json ↔ councilGroups ↔ enriched_schema.json 整合チェック
+    if not ENRICHED_SCHEMA_PATH.exists():
+        errors.append(f"enriched_schema.json が見つかりません: {ENRICHED_SCHEMA_PATH}")
+    else:
+        schema = json.loads(ENRICHED_SCHEMA_PATH.read_text(encoding="utf-8"))
+        schema_errs = check_sources_schema_consistency(sources, schema)
+        errors.extend(schema_errs)
+        checks["sourcesSchemaConsistencyErrors"] = len(schema_errs)
 
     # 1. 規模チェック
     m_count = stats.get("meetingCount", 0)
@@ -310,6 +392,16 @@ def main() -> None:
         if ur.get("fetchErrors"):
             pids = [f"{x.get('parentId')}({x.get('error')})" for x in ur["fetchErrors"]]
             warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(pids)}")
+        checked_at = ur.get("checkedAt")
+        if checked_at:
+            try:
+                u_dt = datetime.fromisoformat(checked_at)
+                u_age = (datetime.now(JST) - u_dt).days
+                checks["universeReport"]["ageDays"] = u_age
+                if u_age > STALE_UNIVERSE_DAYS:
+                    warnings.append(f"母集団チェック (universe_report.json) が {u_age} 日間更新されていません（{checked_at}）")
+            except ValueError:
+                warnings.append(f"universe_report.json の checkedAt 形式が不正です: {checked_at}")
 
     # 5. 静的AI配信層（ルート4）の整合性確認
     required_exports = [

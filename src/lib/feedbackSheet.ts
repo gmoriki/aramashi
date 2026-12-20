@@ -125,6 +125,10 @@ export function initFeedbackSheet() {
   // 親の検索・会議シートのショートカットやフォーカス制御を発火させない。
   sheet.addEventListener('keydown', event => event.stopPropagation());
   sheet.querySelector('#feedback-close')!.addEventListener('click', () => sheet.close());
+  sheet.querySelector('#feedback-done-close')?.addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet) sheet.close();
+  });
   sheet.addEventListener('close', () => {
     removeWidget();
     form.reset();

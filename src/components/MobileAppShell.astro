@@ -92,6 +92,7 @@ const initialFocus = horizonData[defaultHorizonIdx] || horizonData[0];
 const mobilePayload = {
   base: withBase('/'),
   archiveUrl: withBase('/api/v1/archive-slim.json'),
+  councilCount: dataset.councils.length,
   defaultIdx: defaultHorizonIdx,
   horizon: horizonData,
   links: {

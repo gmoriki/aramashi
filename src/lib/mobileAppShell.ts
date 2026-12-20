@@ -57,6 +57,7 @@ interface MobSearchExtra {
 interface SlimMobPayload {
   base: string;
   archiveUrl: string;
+  councilCount?: number;
   defaultIdx: number;
   horizon: MobMeeting[];
   links: {
@@ -330,7 +331,8 @@ export function bootMobileAppShell(): void {
   function ensureFlowCanvas(): void {
     const skin: MobileFlowSkin = shell!.getAttribute('data-mobile-skin') === 'paper' ? 'paper' : 'evergreen';
     if (!flowCtrl && flowCanvas) {
-      flowCtrl = initMobileFlowCanvas(flowCanvas, curBridgeMode, skin);
+      const count = payload.councilCount || payload.councils.length || 72;
+      flowCtrl = initMobileFlowCanvas(flowCanvas, curBridgeMode, skin, count);
     } else {
       flowCtrl?.setSkin(skin);
       flowCtrl?.setMode(curBridgeMode);

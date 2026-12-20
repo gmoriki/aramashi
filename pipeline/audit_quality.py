@@ -19,12 +19,14 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 
+import health_check as hc  # noqa: E402
 import self_improve_common as sic  # noqa: E402
 
 ENRICHED_DIR = ROOT / "data" / "enriched"
@@ -33,8 +35,10 @@ UNIVERSE_REPORT_PATH = ROOT / "data" / "raw" / "universe_report.json"
 SUMMARIZE_REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
 DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
+ENRICHED_SCHEMA_PATH = ROOT / "pipeline" / "enriched_schema.json"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 SUMMARIZE_MIN_DATE = os.environ.get("SUMMARIZE_MIN_DATE", "2026-01-01")
+UNIVERSE_STALE_DAYS = hc.STALE_UNIVERSE_DAYS
 
 AREA_PRIORITY: dict[str, int] = {
     "area:data-quality": 1,
@@ -236,6 +240,29 @@ def inspect_data_quality(
     if uni_corrupt:
         corrupt_inputs.append(uni_corrupt)
     if universe is not None:
+        if ur_checked_at := universe.get("checkedAt"):
+            try:
+                u_dt = datetime.fromisoformat(str(ur_checked_at))
+                u_age = (sic.now_jst() - u_dt).days
+                if u_age > UNIVERSE_STALE_DAYS:
+                    findings.append(
+                        {
+                            "area": "area:data-quality",
+                            "severity": "medium",
+                            "fingerprint": "audit:data-quality:stale-universe-report",
+                            "title": f"母集団監視レポート（universe_report.json）が {u_age} 日間更新されていない",
+                            "body": (
+                                "## 検知した問題\n"
+                                f"`data/raw/universe_report.json` の `checkedAt` が `{ur_checked_at}` のまま **{u_age} 日間** 経過しています。\n"
+                                "母集団チェックが定期実行されていないと、新設会議体や除外会議体の再開を検知できません。\n\n"
+                                "## 確認ポイント\n"
+                                "- `.github/workflows/daily-update.yml` の `check_universe.py` 実行ステップや直近ログを確認してください。"
+                            ),
+                        }
+                    )
+            except ValueError:
+                pass
+
         unclassified = universe.get("unclassified") or []
         launched_pending = universe.get("launchedPending") or []
         reactivated_excluded = universe.get("reactivatedExcluded") or []
@@ -400,6 +427,7 @@ def inspect_pipeline_maintainability(
     workflows_dir: Path = WORKFLOWS_DIR,
     dataset_path: Path = DATASET_PATH,
     sources_path: Path = SOURCES_PATH,
+    enriched_schema_path: Path = ENRICHED_SCHEMA_PATH,
     checks_skipped: list[dict[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     """③ パイプライン保守性の決定論的監査。"""
@@ -490,6 +518,37 @@ def inspect_pipeline_maintainability(
                     ),
                 }
             )
+
+        schema_obj, schema_skip, schema_corrupt = _load_json_object(enriched_schema_path)
+        if schema_skip:
+            skipped.append({"check": "enriched_schema_json", "reason": schema_skip})
+        elif schema_corrupt:
+            findings.append(
+                {
+                    "area": "area:pipeline",
+                    "severity": "high",
+                    "fingerprint": "audit:pipeline:corrupt-enriched-schema-json",
+                    "title": "pipeline/enriched_schema.json が破損している",
+                    "body": f"## 検知した問題\n{schema_corrupt}",
+                }
+            )
+        elif schema_obj is not None and (sources.get("councilGroups") or sources.get("departments")):
+            consistency_errors = hc.check_sources_schema_consistency(sources, schema_obj)
+            if consistency_errors:
+                findings.append(
+                    {
+                        "area": "area:pipeline",
+                        "severity": "high",
+                        "fingerprint": "audit:pipeline:sources-schema-drift",
+                        "title": f"sources.json と councilGroups・enriched_schema.json に {len(consistency_errors)} 件の不整合がある",
+                        "body": (
+                            "## 検知した問題\n"
+                            "`pipeline/sources.json` の会議体・グループ・部署・テーマ定義と `pipeline/enriched_schema.json` の間にズレがあります。\n\n"
+                            "## 検出詳細\n"
+                            + "\n".join(f"- {err}" for err in consistency_errors[:10])
+                        ),
+                    }
+                )
 
     return findings
 

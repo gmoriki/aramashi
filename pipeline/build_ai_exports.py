@@ -346,7 +346,13 @@ def render_regulatory_markdown(reg: dict, site_origin: str, base_path: str) -> s
     return "\n".join(lines)
 
 
-def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulatory: bool = False) -> str:
+def render_llms_txt(
+    dataset: dict,
+    site_origin: str,
+    base_path: str,
+    has_regulatory: bool = False,
+    law_count: int = 8,
+) -> str:
     stats = dataset["stats"]
     site = dataset["site"]
     group_count = len(dataset.get("councilGroups", []))
@@ -375,7 +381,7 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
     if has_regulatory:
         lines.append(
             f"- [法令改正・パブコメ (JSON / Markdown)]({abs_url(site_origin, base_path, 'api/v1/regulatory.json')}): "
-            f"e-Gov パブコメ日次蓄積・主要8法令改正履歴（Markdown版: {abs_url(site_origin, base_path, 'md/regulatory.md')}）"
+            f"e-Gov パブコメ日次蓄積・主要{law_count}法令改正履歴（Markdown版: {abs_url(site_origin, base_path, 'md/regulatory.md')}）"
         )
     lines.extend([
         f"- [直近まとめ全文 (llms-full.txt)]({abs_url(site_origin, base_path, 'llms-full.txt')}): 全テーマと詳細整理付き{stats['detailedCount']}会議を1本に凝縮",
@@ -393,7 +399,9 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
 
     historical = [m for m in dataset["meetings"] if m["councilId"] in HISTORICAL_COUNCILS]
     if historical:
-        lines.extend(["", "## 歴史答申・報告等（1954〜2000年、国立国会図書館 WARP）"])
+        hist_years = sorted({str(m.get("date") or "")[:4] for m in historical if m.get("date")})
+        hist_span = f"{hist_years[0]}〜{hist_years[-1]}年" if hist_years else "〜2000年"
+        lines.extend(["", f"## 歴史答申・報告等（{hist_span}、国立国会図書館 WARP）"])
         for m in historical:
             path = f"md/meetings/{m['id']}.md"
             lines.append(f"- [{m['date']} {m['headline']}]({abs_url(site_origin, base_path, path)})")
@@ -933,7 +941,14 @@ def main() -> None:
         )
 
     # 6. llms.txt & llms-full.txt & feed.xml & sitemap.xml
-    llms_txt = render_llms_txt(dataset, site_origin, base_path, has_regulatory=regulatory_data is not None)
+    law_count = len((regulatory_data or {}).get("laws") or []) or 8
+    llms_txt = render_llms_txt(
+        dataset,
+        site_origin,
+        base_path,
+        has_regulatory=regulatory_data is not None,
+        law_count=law_count,
+    )
     llms_full_txt = render_llms_full_txt(dataset, site_origin, base_path)
     atom_xml = render_atom_feed(dataset, site_origin, base_path)
     (PUBLIC_DIR / "llms.txt").write_text(llms_txt, encoding="utf-8")

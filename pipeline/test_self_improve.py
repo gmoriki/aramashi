@@ -747,6 +747,78 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
                 findings_zero,
             )
 
+    def test_audit_quality_detects_stale_universe_report_and_schema_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            enriched_dir = base / "enriched"
+            enriched_dir.mkdir()
+            raw_path = base / "meetings_raw.json"
+            uni_path = base / "universe_report.json"
+            sum_path = base / "summarize_report.json"
+            sources_path = base / "sources.json"
+            schema_path = base / "enriched_schema.json"
+            dataset_path = base / "dataset.json"
+
+            raw_path.write_text(json.dumps({"meetings": []}), encoding="utf-8")
+            sum_path.write_text(json.dumps({"failed": [], "deferredCount": 0, "backend": "none"}), encoding="utf-8")
+            uni_path.write_text(
+                json.dumps(
+                    {
+                        "checkedAt": "2026-01-01T00:00:00+09:00",
+                        "unclassified": [],
+                        "launchedPending": [],
+                        "reactivatedExcluded": [],
+                        "zeroChildParents": [],
+                        "fetchErrors": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            findings = audit_quality.inspect_data_quality(
+                enriched_dir=enriched_dir,
+                raw_meetings_path=raw_path,
+                universe_report_path=uni_path,
+                summarize_report_path=sum_path,
+            )
+            self.assertTrue(
+                any(f["fingerprint"] == "audit:data-quality:stale-universe-report" for f in findings),
+                findings,
+            )
+
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "councils": [{"id": "c1", "groupId": "g1", "defaultThemes": ["t1"]}],
+                        "councilGroups": [{"id": "g1", "councilIds": []}],
+                        "themes": [{"slug": "t1"}],
+                        "departments": ["教務", "学生支援"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            schema_path.write_text(
+                json.dumps(
+                    {
+                        "properties": {
+                            "departments": {"items": {"enum": ["教務"]}},
+                            "themes": {"items": {"enum": ["t1"]}},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            dataset_path.write_text(json.dumps({"meetings": []}), encoding="utf-8")
+            pipe_findings = audit_quality.inspect_pipeline_maintainability(
+                workflows_dir=base,
+                dataset_path=dataset_path,
+                sources_path=sources_path,
+                enriched_schema_path=schema_path,
+            )
+            self.assertTrue(
+                any(f["fingerprint"] == "audit:pipeline:sources-schema-drift" for f in pipe_findings),
+                pipe_findings,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

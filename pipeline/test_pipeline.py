@@ -36,9 +36,9 @@ class HistoricalArchiveTests(unittest.TestCase):
                 build_dataset.main()
             dataset = json.loads(out.read_text(encoding="utf-8"))
         historical = {m["id"]: m for m in dataset["meetings"] if m["date"] and m["date"] < "2001"}
-        self.assertEqual(len(records), 24)
+        self.assertEqual(len(records), 49)
         self.assertEqual(set(historical), {m["id"] for m in records})
-        self.assertEqual(dataset["stats"]["minDate"], "1954-11-15")
+        self.assertEqual(dataset["stats"]["minDate"], "1953-07-25")
         self.assertEqual(sum(m["hasDetailedSummary"] for m in historical.values()), 7)
         for raw in records:
             m = historical[raw["id"]]
@@ -80,6 +80,21 @@ class HistoricalArchiveTests(unittest.TestCase):
         record = collect_historical.parse_record("1309463", url, url, header + " ".join(collect_historical.SECTIONS["1309463"]))
         self.assertEqual(record["date"], "1956-12-10")
         self.assertEqual(record["termLabel"], "第13回答申")
+
+        # 右上日付が諮問日になっている旧ページ（第9回）は表題の答申日を優先し、外枠表題（第一次答申）も正規化する
+        url9 = collect_historical.BASE + "old_chukyo/old_chukyo_index/toushin/1309458.htm"
+        page9 = (
+            '<h1>私立学校教育の振興についての答申 （第9回答申（昭和30年9月12日））</h1>'
+            '<p class="right">昭和30年2月21日 生涯学習政策局政策課</p>'
+            + " ".join(collect_historical.SECTIONS["1309458"])
+        )
+        rec9 = collect_historical.parse_record("1309458", url9, url9, page9)
+        self.assertEqual(rec9["date"], "1955-09-12")
+        self.assertEqual(rec9["termLabel"], "第9回答申")
+        self.assertEqual(
+            collect_historical.normalize_heading("文部省 審議会答申等 （21世紀を展望した我が国の教育の在り方について（第一次答申））"),
+            "21世紀を展望した我が国の教育の在り方について（第一次答申）",
+        )
 
     def test_collect_skips_frozen_councils(self) -> None:
         sources = json.loads(collect.SOURCES_PATH.read_text(encoding="utf-8"))
@@ -1830,6 +1845,46 @@ class NetworkEvidenceTest(unittest.TestCase):
                         ])
                         used.add(mid)
         self.assertEqual(used, set(labels))
+
+
+class SourcesSchemaGuardrailTest(unittest.TestCase):
+    def test_real_sources_and_enriched_schema_are_consistent(self) -> None:
+        import health_check
+
+        sources = json.loads(health_check.SOURCES_PATH.read_text(encoding="utf-8"))
+        schema = json.loads(health_check.ENRICHED_SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(health_check.check_sources_schema_consistency(sources, schema), [])
+
+    def test_detects_missing_council_group_and_schema_drift(self) -> None:
+        import health_check
+
+        sources = {
+            "councils": [
+                {"id": "c1", "groupId": "g1", "defaultThemes": ["t1"]},
+                {"id": "c2", "groupId": "g1", "defaultThemes": ["unknown-theme"]},
+                {"id": "h1", "groupId": "historical", "limit": None, "defaultThemes": ["t1"]},
+            ],
+            "councilGroups": [
+                {"id": "g1", "councilIds": ["c1", "dangling"]},
+                {"id": "historical", "councilIds": ["h1"]},
+            ],
+            "themes": [{"slug": "t1"}],
+            "departments": ["教務", "学生支援"],
+        }
+        schema = {
+            "properties": {
+                "departments": {"items": {"enum": ["教務"]}},
+                "themes": {"items": {"enum": ["t1", "t2"]}},
+            }
+        }
+        errs = health_check.check_sources_schema_consistency(sources, schema)
+        joined = "\n".join(errs)
+        self.assertIn("c2", joined)
+        self.assertIn("dangling", joined)
+        self.assertIn("limit=0", joined)
+        self.assertIn("unknown-theme", joined)
+        self.assertIn("departments", joined)
+        self.assertIn("themes", joined)
 
 
 if __name__ == "__main__":
