@@ -21,7 +21,84 @@ import collect_cabinet  # noqa: E402
 import collect_diet  # noqa: E402
 import collect_regulatory  # noqa: E402
 import collect_warp  # noqa: E402
+import collect_historical  # noqa: E402
 import summarize  # noqa: E402
+
+
+class HistoricalArchiveTests(unittest.TestCase):
+    def test_frozen_archive_matches_dataset_and_primary_links(self) -> None:
+        import build_dataset
+
+        records = json.loads(collect_historical.OUT.read_text(encoding="utf-8"))["meetings"]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "dataset.json"
+            with mock.patch.object(build_dataset, "OUT_PATH", out):
+                build_dataset.main()
+            dataset = json.loads(out.read_text(encoding="utf-8"))
+        historical = {m["id"]: m for m in dataset["meetings"] if m["date"] and m["date"] < "2001"}
+        self.assertEqual(len(records), 24)
+        self.assertEqual(set(historical), {m["id"] for m in records})
+        self.assertEqual(dataset["stats"]["minDate"], "1954-11-15")
+        self.assertEqual(sum(m["hasDetailedSummary"] for m in historical.values()), 7)
+        for raw in records:
+            m = historical[raw["id"]]
+            self.assertEqual(m["date"], datetime.strptime(raw["date"], "%Y-%m-%d").date().isoformat())
+            self.assertEqual(m["sourceArchive"], "ndl-warp")
+            self.assertEqual(m["sourceIndexUrl"], collect_historical.INDEX)
+            self.assertTrue(m["materialsUrl"].startswith(collect_historical.BASE + "old_chukyo/"))
+            self.assertTrue(m["materialsUrl"].endswith("/" + m["id"].split("-")[-1] + ".htm"))
+            self.assertEqual([d["url"] for d in m["documents"]], [m["materialsUrl"]])
+            self.assertEqual(m["documents"][0]["title"], m["heading"])
+            self.assertTrue(m["agenda"])
+            self.assertIn("chi-no-sowa", m["themes"])
+            self.assertNotRegex(m["heading"], "要旨|中間|諮問|審議の概要")
+            self.assertEqual(m["summary"], raw["summary"])
+            self.assertEqual(m["hasDetailedSummary"], bool(m["summary"]))
+            self.assertEqual(m["minutesStatus"], "materials_only")
+            self.assertNotIn("第0回", build_ai_exports.session_label(m))
+        for mid, expected in {
+            "old-chukyo-1309479": "1963-01-28", "old-chukyo-1309491": "1969-04-30",
+            "old-chukyo-1309492": "1971-06-11", "old-daigaku-1315932": "1998-10-26",
+            "old-chukyo-1309737": "1999-12-16", "old-daigaku-1315960": "2000-11-22",
+        }.items():
+            self.assertEqual(historical[mid]["date"], expected)
+            self.assertEqual(len(historical[mid]["summary"]), 2)
+        self.assertIn("四六答申", historical["old-chukyo-1309492"]["headline"])
+        self.assertIn("quality-assurance", historical["old-daigaku-1315932"]["themes"])
+        self.assertIn("graduate-kosen", historical["old-daigaku-1315952"]["themes"])
+        self.assertIn("faculty-staff-sd", historical["old-chukyo-1309468"]["themes"])
+
+    def test_historical_collector_reads_header_not_consultation_date(self) -> None:
+        page = ('<a href="/20190611/20190601020547/http://www.mext.go.jp/b_menu/shingi/'
+                'old_chukyo/old_chukyo_index/toushin/1309463.htm">短期大学制度の改善についての答申</a>')
+        url = collect_historical.extract_links(page, collect_historical.INDEX)["1309463"]
+        self.assertTrue(url.startswith(collect_historical.BASE))
+        header = ('<h1>短期大学制度の改善についての答申 （第13回答申（昭和31年12月10日））</h1>'
+                  '<p class="right">昭和31年12月10日</p><p>（諮問）昭和30年10月17日</p>')
+        with self.assertRaises(ValueError):
+            collect_historical.parse_record("1309463", url, url, header)
+        record = collect_historical.parse_record("1309463", url, url, header + " ".join(collect_historical.SECTIONS["1309463"]))
+        self.assertEqual(record["date"], "1956-12-10")
+        self.assertEqual(record["termLabel"], "第13回答申")
+
+    def test_collect_skips_frozen_councils(self) -> None:
+        sources = json.loads(collect.SOURCES_PATH.read_text(encoding="utf-8"))
+        selected = [c for c in sources["councils"] if c["groupId"] == "historical"]
+        self.assertEqual({c["id"] for c in selected}, {"old-chukyo", "old-daigaku"})
+        self.assertTrue(all(c["limit"] == 0 for c in selected))
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            config = root / "sources.json"
+            config.write_text(json.dumps({"councils": selected}), encoding="utf-8")
+            with (
+                mock.patch.object(collect, "SOURCES_PATH", config),
+                mock.patch.object(collect, "OUTPUT_PATH", root / "raw.json"),
+                mock.patch.object(collect, "EXCERPTS_PATH", root / "excerpts.json"),
+                mock.patch.object(collect, "REPORT_PATH", root / "report.json"),
+                mock.patch.object(collect, "parse_council_index") as parse,
+            ):
+                collect.main()
+                parse.assert_not_called()
 
 
 class PipelineRegressionTests(unittest.TestCase):
@@ -1708,7 +1785,10 @@ class CssHealthCheckTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+            historical_path = root / "historical.json"
+            historical_path.write_text('{"meetings":[]}', encoding="utf-8")
             with (
+                mock.patch.object(build_dataset, "HISTORICAL_PATH", historical_path),
                 mock.patch.object(build_dataset, "ROOT", root),
                 mock.patch.object(build_dataset, "SOURCES_PATH", sources_path),
                 mock.patch.object(build_dataset, "RAW_PATH", raw_path),

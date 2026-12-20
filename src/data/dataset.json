@@ -4,7 +4,7 @@
     "subtitle": "大学関係者のための高等教育政策ログ",
     "disclaimer": "文部科学省・内閣府・内閣官房・デジタル庁・財務省および国会（国立国会図書館）の公開情報をもとに整理した非公式の道具です。判断や引用の際は必ず公式の配付資料・議事録をご確認ください。"
   },
-  "generatedAt": "2026-12-20T16:46:23+09:00",
+  "generatedAt": "2026-12-20T17:27:28+09:00",
   "collectedAt": "2026-12-20T02:42:20+09:00",
   "recentUpdates": {
     "collectedAt": "2026-12-20T02:42:20+09:00",
@@ -629,15 +629,15 @@
     ]
   },
   "stats": {
-    "meetingCount": 2756,
-    "detailedCount": 177,
+    "meetingCount": 2780,
+    "detailedCount": 184,
     "pendingMinutesCount": 35,
-    "materialsOnlyCount": 50,
+    "materialsOnlyCount": 74,
     "publishedMinutesCount": 2663,
     "scheduledCount": 8,
-    "councilCount": 70,
-    "documentCount": 15154,
-    "minDate": "2001-02-01",
+    "councilCount": 72,
+    "documentCount": 15178,
+    "minDate": "1954-11-15",
     "maxDate": "2026-12-25",
     "years": [
       "2026",
@@ -665,7 +665,20 @@
       "2004",
       "2003",
       "2002",
-      "2001"
+      "2001",
+      "2000",
+      "1999",
+      "1998",
+      "1997",
+      "1996",
+      "1978",
+      "1971",
+      "1969",
+      "1963",
+      "1959",
+      "1958",
+      "1956",
+      "1954"
     ]
   },
   "councilGroups": [
@@ -782,6 +795,17 @@
       "officialUrl": "https://kokkai.ndl.go.jp/",
       "councilIds": [
         "diet-mext"
+      ]
+    },
+    {
+      "id": "historical",
+      "parent": "文部省",
+      "name": "歴史答申（〜2000）",
+      "description": "旧・中央教育審議会と旧・大学審議会の高等教育に関わる主要答申・報告等。国立国会図書館WARPに保存された文部科学省の公開資料を参照。",
+      "officialUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "councilIds": [
+        "old-chukyo",
+        "old-daigaku"
       ]
     }
   ],
@@ -1975,6 +1999,40 @@
       "latestDate": "2026-12-08",
       "earliestDate": "2025-11-10",
       "latestSession": 11
+    },
+    {
+      "id": "old-chukyo",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧・中央教育審議会",
+      "name": "旧・中央教育審議会",
+      "fullName": "旧・中央教育審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "gijiListUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "category": "歴史答申",
+      "summary": "大学入学者選考、教員養成、四六答申、接続答申など、1954〜2000年の主要答申・報告等",
+      "meetingCount": 11,
+      "pendingCount": 0,
+      "latestDate": "2000-12-01",
+      "earliestDate": "1954-11-15",
+      "latestSession": 0
+    },
+    {
+      "id": "old-daigaku",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧・大学審議会",
+      "name": "旧・大学審議会",
+      "fullName": "旧・大学審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "gijiListUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "category": "歴史答申",
+      "summary": "大学院教育、21世紀の大学像、大学設置基準、大学入試など、1996〜2000年の主要答申・報告",
+      "meetingCount": 13,
+      "pendingCount": 0,
+      "latestDate": "2000-11-22",
+      "earliestDate": "1996-10-01",
+      "latestSession": 0
     }
   ],
   "phases": [
@@ -2375,11 +2433,18 @@
         "daigaku-bunkakai-7",
         "gakujutsu-bunkakai-4",
         "daigaku-bunkakai-6",
-        "chukyo-soukai-12"
+        "chukyo-soukai-12",
+        "old-daigaku-1315962",
+        "old-daigaku-1315954",
+        "old-daigaku-1315948",
+        "old-daigaku-1315932",
+        "old-daigaku-1315873",
+        "old-daigaku-1315878",
+        "old-daigaku-1315880"
       ],
-      "meetingCount": 365,
+      "meetingCount": 372,
       "latestDate": "2026-12-23",
-      "earliestDate": "2001-12-20"
+      "earliestDate": "1997-12-18"
     },
     {
       "slug": "university-finance",
@@ -2908,11 +2973,13 @@
         "kokuritsu-bunkakai-2",
         "kokuritsu-hyoka-1",
         "kokuritsu-bunkakai-1",
-        "gakujutsu-bunkakai-11"
+        "gakujutsu-bunkakai-11",
+        "old-chukyo-1309769",
+        "old-chukyo-1309469"
       ],
-      "meetingCount": 512,
+      "meetingCount": 514,
       "latestDate": "2026-12-25",
-      "earliestDate": "2003-10-02"
+      "earliestDate": "1959-03-02"
     },
     {
       "slug": "chi-no-sowa",
@@ -3419,11 +3486,35 @@
         "daigaku-bunkakai-3",
         "daigaku-bunkakai-2",
         "chukyo-soukai-6",
-        "daigaku-bunkakai-1"
+        "daigaku-bunkakai-1",
+        "old-chukyo-1309780",
+        "old-daigaku-1315960",
+        "old-daigaku-1315961",
+        "old-daigaku-1315962",
+        "old-chukyo-1309769",
+        "old-chukyo-1309737",
+        "old-daigaku-1315954",
+        "old-daigaku-1315952",
+        "old-daigaku-1315948",
+        "old-daigaku-1315932",
+        "old-daigaku-1315873",
+        "old-daigaku-1315878",
+        "old-daigaku-1315880",
+        "old-daigaku-1315841",
+        "old-daigaku-1315825",
+        "old-daigaku-1315780",
+        "old-chukyo-1309536",
+        "old-chukyo-1309492",
+        "old-chukyo-1309491",
+        "old-chukyo-1309479",
+        "old-chukyo-1309469",
+        "old-chukyo-1309468",
+        "old-chukyo-1309463",
+        "old-chukyo-1309426"
       ],
-      "meetingCount": 489,
+      "meetingCount": 513,
       "latestDate": "2026-12-24",
-      "earliestDate": "2001-05-15"
+      "earliestDate": "1954-11-15"
     },
     {
       "slug": "ax-generative-ai",
@@ -4473,11 +4564,18 @@
         "daigakuin-1",
         "gakujutsu-bunkakai-3",
         "gakujutsu-bunkakai-2",
-        "gakujutsu-bunkakai-1"
+        "gakujutsu-bunkakai-1",
+        "old-daigaku-1315962",
+        "old-daigaku-1315954",
+        "old-daigaku-1315952",
+        "old-daigaku-1315948",
+        "old-daigaku-1315932",
+        "old-daigaku-1315880",
+        "old-daigaku-1315780"
       ],
-      "meetingCount": 879,
+      "meetingCount": 886,
       "latestDate": "2026-12-23",
-      "earliestDate": "2001-03-07"
+      "earliestDate": "1996-10-01"
     },
     {
       "slug": "faculty-staff-sd",
@@ -4852,11 +4950,14 @@
         "kyoin-yosei-3",
         "kyoin-yosei-2",
         "kyoin-yosei-1",
-        "chukyo-soukai-5"
+        "chukyo-soukai-5",
+        "old-daigaku-1315825",
+        "old-chukyo-1309536",
+        "old-chukyo-1309468"
       ],
-      "meetingCount": 357,
+      "meetingCount": 360,
       "latestDate": "2026-12-25",
-      "earliestDate": "2001-05-09"
+      "earliestDate": "1958-07-28"
     }
   ],
   "coverage": {
@@ -234530,6 +234631,1417 @@
         {
           "title": "資料8 旧審議会の答申等の一覧",
           "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/chukyo/chukyo0/gijiroku/attach/1343455.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309780",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "審議のまとめ",
+      "date": "2000-12-01",
+      "heading": "新しい時代における教養教育の在り方について（審議のまとめ）",
+      "headline": "新しい時代における教養教育の在り方について（審議のまとめ）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "今なぜ「教養」なのか",
+        "新しい時代に求められる教養とは何か",
+        "高等教育段階における教養教育"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309780.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "新しい時代における教養教育の在り方について（審議のまとめ）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309780.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315960",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "2000-11-22",
+      "heading": "グローバル化時代に求められる高等教育の在り方について （答申）",
+      "headline": "グローバル化答申｜グローバル化時代に求められる高等教育の在り方",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "各大学に対し、学生が外国語で討論や発表をできるよう授業の内容や方法を工夫することを求めた。",
+        "学生が早くから異文化を経験できるよう、短期留学への支援や海外でのインターンシップの拡充を提案した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "グローバル化時代において高等教育が目指すべき改革の方向",
+        "情報通信技術の活用",
+        "学生、教員等の国際的流動性の向上"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315960.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "グローバル化時代に求められる高等教育の在り方について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315960.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315961",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "2000-11-22",
+      "heading": "大学入試の改善について （答申）",
+      "headline": "大学入試の改善について （答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学入学者選抜の改善のための基本的な視点",
+        "大学入試センター試験の改善",
+        "各大学における入学者選抜の改善"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315961.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学入試の改善について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315961.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315962",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "2000-11-22",
+      "heading": "大学設置基準等の改正について （答申）",
+      "headline": "大学設置基準等の改正について （答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "教員の資格に関する事項",
+        "授業の方法に関する事項",
+        "卒業の要件に関する事項",
+        "大学通信教育設置基準改正要綱",
+        "高等専門学校設置基準改正要綱"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315962.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学設置基準等の改正について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315962.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309769",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "報告",
+      "date": "2000-04-01",
+      "heading": "少子化と教育について（中央教育審議会報告）",
+      "headline": "少子化と教育について（中央教育審議会報告）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "university-finance"
+      ],
+      "agenda": [
+        "少子化の現状と要因",
+        "少子化が教育に及ぼす影響",
+        "少子化に対応するための政策的視点",
+        "教育に伴う経済的負担の軽減"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309769.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "少子化と教育について（中央教育審議会報告）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309769.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309737",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1999-12-16",
+      "heading": "初等中等教育と高等教育との接続の改善について （答申）",
+      "headline": "接続答申｜初等中等教育と高等教育との接続の改善",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "大学が科目等履修生制度を活用し、高校生が大学の授業を受けられる機会を広げるよう求めた。",
+        "各大学・学部・学科が教育の目的や特色に応じて入学者の受入方針を定め、その方針に沿って選抜方法を設計するよう求めた。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "検討の視点",
+        "初等中等教育の役割",
+        "高等教育の役割",
+        "初等中等教育と高等教育との接続の改善のための連携の在り方",
+        "初等中等教育と高等教育との接続を重視した入学者選抜の改善",
+        "学校教育と職業生活との接続"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309737.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "初等中等教育と高等教育との接続の改善について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309737.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315954",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1999-09-06",
+      "heading": "大学院設置基準等の改正について （答申）",
+      "headline": "大学院設置基準等の改正について （答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "自己評価等に関する事項",
+        "大学院設置基準改正要綱",
+        "修士課程の標準修業年限に関する事項",
+        "専門大学院の評価"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315954.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学院設置基準等の改正について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315954.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315952",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1999-08-09",
+      "heading": "大学院入学者選抜の改善について （答申）",
+      "headline": "大学院入学者選抜の改善について （答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "大学院入学者選抜改善の基本方向",
+        "大学院入学資格の弾力化",
+        "大学院の入学者選抜実施方法等の在り方",
+        "大学院入学者選抜についての評価の実施"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315952.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学院入学者選抜の改善について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315952.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315948",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1999-03-09",
+      "heading": "大学設置基準等の改正について （答申）",
+      "headline": "大学設置基準等の改正について （答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "単位互換及び大学以外の教育施設等における学修の単位認定に関する事項",
+        "大学院設置基準改正要綱",
+        "短期大学設置基準改正要綱"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315948.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学設置基準等の改正について （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315948.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315932",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1998-10-26",
+      "heading": "21世紀の大学像と今後の改革方策について ―競争的環境の中で個性が輝く大学― （答申）",
+      "headline": "21世紀の大学像と今後の改革方策",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "学生が自ら課題を探求する力を育てるため、学部教育の見直しを求めた。",
+        "各大学の自己点検・評価に第三者評価を加え、結果を教育研究の改善に生かす仕組みを提案した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "21世紀初頭の社会状況と大学像",
+        "大学の個性化を目指す改革方策",
+        "課題探求能力の育成",
+        "大学院の教育研究の高度化・多様化",
+        "自己点検・評価の充実",
+        "第三者評価システムの導入"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315932.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "21世紀の大学像と今後の改革方策について ―競争的環境の中で個性が輝く大学― （答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315932.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315873",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1997-12-18",
+      "heading": "高等教育の一層の改善について（答申）",
+      "headline": "高等教育の一層の改善について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance"
+      ],
+      "agenda": [
+        "高等教育を取り巻く状況の変化",
+        "現状の問題点",
+        "一層の改善のための方策",
+        "大学設置基準等の改正について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315873.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "高等教育の一層の改善について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315873.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315878",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1997-12-18",
+      "heading": "「遠隔授業」の大学設置基準における取扱い等について（答申）",
+      "headline": "「遠隔授業」の大学設置基準における取扱い等について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance"
+      ],
+      "agenda": [
+        "高等教育におけるマルチメディア活用の展望と課題",
+        "設置基準上の位置付け",
+        "大学設置基準等の改正について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315878.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "「遠隔授業」の大学設置基準における取扱い等について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315878.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315880",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1997-12-18",
+      "heading": "通信制の大学院について（答申）",
+      "headline": "通信制の大学院について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "quality-assurance",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "通信制の大学院の制度創設について",
+        "通信教育を行う大学院の課程",
+        "大学院設置基準の改正について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315880.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "通信制の大学院について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315880.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315841",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1997-01-29",
+      "heading": "平成12年度以降の高等教育の将来構想について （大学審議会・答申）",
+      "headline": "平成12年度以降の高等教育の将来構想について （大学審議会・答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "今後における高等教育の発展の方向",
+        "高等教育の規模に関する考え方",
+        "大学等の地域配置についての考え方",
+        "臨時的定員の取扱い"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315841.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "平成12年度以降の高等教育の将来構想について （大学審議会・答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315841.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315825",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "答申",
+      "date": "1996-10-29",
+      "heading": "大学教員の任期制について（大学審議会・答申） －大学における教育研究の活性化のために－",
+      "headline": "大学教員の任期制について（大学審議会・答申） －大学における教育研究の活性化のために－",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "faculty-staff-sd"
+      ],
+      "agenda": [
+        "大学における教育研究の活性化と教員の流動性",
+        "大学教員の任期制",
+        "関連施策の推進"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315825.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学教員の任期制について（大学審議会・答申） －大学における教育研究の活性化のために－",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315825.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-daigaku-1315780",
+      "councilId": "old-daigaku",
+      "councilName": "旧・大学審議会",
+      "councilFullName": "旧・大学審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 0,
+      "termLabel": "報告",
+      "date": "1996-10-01",
+      "heading": "大学院の教育研究の質的向上に関する審議のまとめ （大学審議会・報告）",
+      "headline": "大学院の教育研究の質的向上に関する審議のまとめ （大学審議会・報告）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "graduate-kosen"
+      ],
+      "agenda": [
+        "なぜ大学院改革が必要か",
+        "これまでの改革の進展状況",
+        "現状の問題点",
+        "問題への対応方策"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315780.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学院の教育研究の質的向上に関する審議のまとめ （大学審議会・報告）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_daigaku_index/toushin/1315780.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309536",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 24,
+      "termLabel": "第24回答申",
+      "date": "1978-06-16",
+      "heading": "教員の資質能力の向上について（答申）",
+      "headline": "教員の資質能力の向上について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "faculty-staff-sd"
+      ],
+      "agenda": [
+        "教員の養成",
+        "教育実習",
+        "教員の採用、研修"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309536.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教員の資質能力の向上について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309536.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309492",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 22,
+      "termLabel": "第22回答申",
+      "date": "1971-06-11",
+      "heading": "今後における学校教育の総合的な拡充整備のための基本的施策について（答申）",
+      "headline": "四六答申｜学校教育の総合的な拡充整備と高等教育改革",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "入学資格と標準的な履修年数に応じて高等教育機関を分け、学生が異なる種類の学校や課程の間を移りやすくするよう提案した。",
+        "「大学院」と「研究院」では、教育と研究を担う組織を区別し、複数の大学と学生の受け入れや教員の交流で協力する構想を示した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "学校教育の改革に関する基本構想",
+        "初等・中等教育の改革に関する基本構想",
+        "高等教育の改革に関する基本構想",
+        "高等教育の多様化",
+        "教育組織と研究組織の機能的な分離",
+        "長期教育計画の策定と推進の必要性"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309492.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "今後における学校教育の総合的な拡充整備のための基本的施策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309492.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309491",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 21,
+      "termLabel": "第21回答申",
+      "date": "1969-04-30",
+      "heading": "当面する大学教育の課題に対応するための方策について（答申）",
+      "headline": "当面する大学教育の課題と大学紛争への対応",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "評議会や教授会が基本方針を定め、その範囲内で学長や学部長が個別の案件を決める役割分担を示した。",
+        "学生の意見を取り入れる範囲を、議題に応じて学生に期待できる知識や経験、責任能力から判断するよう提案した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学紛争の要因とこの答申の課題",
+        "大学問題の解決について関係者に期待するもの",
+        "大学における意思決定とその執行",
+        "大学における学生の地位と役割",
+        "当面する大学紛争の終結に関する大学と政府の責任"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309491.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "当面する大学教育の課題に対応するための方策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309491.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309479",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 19,
+      "termLabel": "第19回答申",
+      "date": "1963-01-28",
+      "heading": "大学教育の改善について（答申）",
+      "headline": "大学教育の改善と入学試験",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "高等教育機関の種類や教育目的に応じて、各校の特色を生かせる履修基準を設けるよう求めた。",
+        "入学者選抜では、高校での学習到達度と進学適性を判定し、活用する制度を提案した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学の目的・性格について",
+        "大学の設置および組織編成について",
+        "大学の管理運営について",
+        "学生の厚生補導について",
+        "大学の入学試験について",
+        "大学の財政について"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309479.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学教育の改善について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309479.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309469",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 17,
+      "termLabel": "第17回答申",
+      "date": "1959-03-02",
+      "heading": "育英奨学および援護に関する事業の振興方策について（答申）",
+      "headline": "育英奨学および援護に関する事業の振興方策について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "university-finance"
+      ],
+      "agenda": [
+        "事業の目標および方法",
+        "事業の内容",
+        "事業の実施体制"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309469.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "育英奨学および援護に関する事業の振興方策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309469.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309468",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 16,
+      "termLabel": "第16回答申",
+      "date": "1958-07-28",
+      "heading": "教員養成制度の改善方策について（答申）",
+      "headline": "教員養成制度の改善方策について（答申）",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa",
+        "faculty-staff-sd"
+      ],
+      "agenda": [
+        "教員養成の基本方針",
+        "教員養成を目的とする大学における養成",
+        "一般の大学における養成",
+        "教員資格の付与",
+        "現職教育"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309468.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "教員養成制度の改善方策について（答申）",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309468.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309463",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 13,
+      "termLabel": "第13回答申",
+      "date": "1956-12-10",
+      "heading": "短期大学制度の改善についての答申",
+      "headline": "短期大学制度の改善についての答申",
+      "hasDetailedSummary": false,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "趣旨",
+        "目的",
+        "名称",
+        "修業年限",
+        "教育内容",
+        "4年制大学等との関連"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309463.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "短期大学制度の改善についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309463.htm",
+          "size": "HTML",
+          "note": ""
+        }
+      ],
+      "referenceLinks": [],
+      "minutesHighlights": []
+    },
+    {
+      "id": "old-chukyo-1309426",
+      "councilId": "old-chukyo",
+      "councilName": "旧・中央教育審議会",
+      "councilFullName": "旧・中央教育審議会",
+      "councilCategory": "歴史答申",
+      "sessionNumber": 6,
+      "termLabel": "第6回答申",
+      "date": "1954-11-15",
+      "heading": "大学入学者選考およびこれに関連する事項についての答申",
+      "headline": "大学入学者選考と高校教育",
+      "hasDetailedSummary": true,
+      "enrichedAt": null,
+      "summaryStale": false,
+      "latestUpdate": null,
+      "sourceContentHash": null,
+      "enrichedContentHash": null,
+      "primarySourceVerification": null,
+      "lastCheckedAt": null,
+      "lastAttemptedAt": null,
+      "summary": [
+        "大学入学者の選考では、学力検査の成績に加え、高校での学習記録や本人の資質も考慮するよう求めた。",
+        "国が全国一斉に学力検査を行い、合格者が各大学に出願する方式の調査研究を提案した。"
+      ],
+      "phase": "",
+      "departments": [],
+      "themes": [
+        "chi-no-sowa"
+      ],
+      "agenda": [
+        "大学入学試験の方法",
+        "大学入学者選抜の基本方針",
+        "短期大学の制度"
+      ],
+      "minutesStatus": "materials_only",
+      "minutesDetectedAt": null,
+      "minutesType": null,
+      "noticeUrl": null,
+      "materialsUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309426.htm",
+      "minutesUrl": null,
+      "sourceIndexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "sourceArchive": "ndl-warp",
+      "diffFromPrevious": {
+        "hasDiff": false,
+        "previousRef": "",
+        "points": []
+      },
+      "actionItems": [],
+      "documents": [
+        {
+          "title": "大学入学者選考およびこれに関連する事項についての答申",
+          "url": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/old_chukyo/old_chukyo_index/toushin/1309426.htm",
           "size": "HTML",
           "note": ""
         }

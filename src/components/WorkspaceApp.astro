@@ -6,7 +6,7 @@ const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
 const updatedDate = formatDateShort(todayIso);
 
 // 2-tier static split: embed ONLY recent 2 years (>= 2025-01-01) inline for instant first paint (~25KB gzip);
-// historical 2001–2024 records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
+// historical 1954–2024 records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
 const ARCHIVE_CUTOFF = '2025-01-01';
 const slimCouncils = dataset.councils.map((c) => ({
   id: c.id,
@@ -141,7 +141,7 @@ const payload = {
     <div id="timeline-empty" class="empty-state hidden"></div>
   </section>
 
-  <!-- View 2: Normalized, Column-Filterable Meeting Table (2001–2026) -->
+  <!-- View 2: Normalized, Column-Filterable Meeting Table (1954–2026) -->
   <section id="panel-archive" class="hidden" aria-label="会議一覧テーブル">
     <div class="archive-bar">
       <div class="archive-search-wrap">
@@ -383,6 +383,7 @@ const payload = {
     renderRoadmapMarkup,
     statusGlyphSvg,
     windowModeLabel,
+    sessionText,
     type RoadmapRowInput,
     type RoadmapScrollApi,
     type RoadmapWindow,
@@ -509,6 +510,8 @@ const payload = {
     const primary = normText(
       [
         m.headline,
+        m.heading,
+        m.termLabel,
         m.councilName,
         m.councilFullName,
         m.date,
@@ -543,7 +546,7 @@ const payload = {
     DATA.meetings.filter((m: any) => Boolean(getMeetingNewKind(m))).map((m: any) => m.id)
   );
 
-  // On-demand historical archive loader (2001–2024 records loaded once on demand)
+  // On-demand historical archive loader (1954–2024 records loaded once on demand)
   let archiveLoaded = !DATA.archiveUrl;
   let archivePromise: Promise<void> | null = null;
 
@@ -580,12 +583,19 @@ const payload = {
     return archivePromise;
   }
 
+  // 旧会議体では直近・現行の期間指定が空になるため、対象年を指定した場合以外は通史を開く。
+  function currentWindow(): RoadmapWindow {
+    const mode = normalizeWindowMode(state.rmWindow);
+    if (state.group === 'historical' && !(/^\d{4}$/.test(mode) && mode < '2001')) return 'history';
+    return mode;
+  }
+
   function needsHistoricalArchive(): boolean {
     if (archiveLoaded) return false;
     if (state.view === 'archive') return true;
     if (state.query.trim()) return true;
-    const nw = normalizeWindowMode(state.rmWindow);
-    if (nw === 'all') return true;
+    const nw = currentWindow();
+    if (nw === 'history' || nw === 'all') return true;
     if (/^\d{4}$/.test(nw) && nw < (DATA.archiveCutoff || '2025-01-01').slice(0, 4)) return true;
     if (state.council) {
       const c = councilById.get(state.council);
@@ -622,13 +632,6 @@ const payload = {
     if (!iso) return '日付未記載';
     const [y, m, d] = iso.split('-');
     return y && m && d ? `${y}.${m}.${d}` : iso;
-  }
-
-  function sessionText(m: any): string {
-    if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
-    if (m.councilId === 'zaisei-shingi') return '分科会';
-    if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
-    return `第${m.sessionNumber}回`;
   }
 
   function joinBase(path: string): string {
@@ -949,8 +952,8 @@ const payload = {
     if (lBtn) lBtn.disabled = !st.canLeft;
     if (rBtn) rBtn.disabled = !st.canRight;
     if (tBtn) {
-      const nw = normalizeWindowMode(state.rmWindow);
-      const isCurrentWindow = nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
+      const nw = currentWindow();
+      const isCurrentWindow = nw === 'recent3m' || nw === 'recent6m' || nw === 'history' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
       tBtn.classList.toggle('hidden', !isCurrentWindow);
       tBtn.disabled = !st.canRight;
     }
@@ -1270,11 +1273,11 @@ const payload = {
     if (state.status) params.set('status', state.status);
     if (state.query) params.set('q', state.query);
     if (state.view === 'timeline') {
-      const nw = normalizeWindowMode(state.rmWindow);
+      const nw = currentWindow();
       if (state.council || nw !== 'recent3m') params.set('period', nw);
       if (state.axis !== 'theme') params.set('axis', state.axis);
     } else if (state.view === 'feed') {
-      const nw = normalizeWindowMode(state.rmWindow);
+      const nw = currentWindow();
       if (state.council || nw !== 'recent3m') params.set('period', nw);
     } else if (state.view === 'archive') {
       if (state.year) params.set('year', state.year);
@@ -1390,10 +1393,10 @@ const payload = {
           };
         })
         .filter((row: RoadmapRowInput) => {
-          const nw = normalizeWindowMode(state.rmWindow);
-          const isCurrent = nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
+          const nw = currentWindow();
+          const isCurrent = nw === 'recent3m' || nw === 'recent6m' || nw === 'history' || nw === 'all' || nw === DATA.todayIso.slice(0, 4);
           if (state.group === 'all' && !hasActiveFilters() && isCurrent) return true;
-          return filterMeetingsByWindow(row.items, state.rmWindow, DATA.todayIso).length > 0;
+          return filterMeetingsByWindow(row.items, currentWindow(), DATA.todayIso).length > 0;
         });
     }
 
@@ -1406,7 +1409,7 @@ const payload = {
         const items = scopedMeetings
           .filter((m: any) => m.councilId === c.id)
           .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
-        const windowItems = filterMeetingsByWindow(items, state.rmWindow, DATA.todayIso);
+        const windowItems = filterMeetingsByWindow(items, currentWindow(), DATA.todayIso);
         const latestDetailed = [...windowItems].reverse().find((m: any) => m.phase);
         const phase = latestDetailed?.phase || '';
         const firstTheme = items[items.length - 1]?.themes?.[0];
@@ -1426,14 +1429,15 @@ const payload = {
       })
       .filter((row: RoadmapRowInput) => {
         if (state.council) return true;
-        return filterMeetingsByWindow(row.items, state.rmWindow, DATA.todayIso).length > 0;
+        return filterMeetingsByWindow(row.items, currentWindow(), DATA.todayIso).length > 0;
       });
   }
 
   function renderPeriodPopover(scoped: any[]) {
-    const nw = normalizeWindowMode(state.rmWindow);
+    const nw = currentWindow();
     const recent3Count = filterMeetingsByWindow(scoped, 'recent3m', DATA.todayIso).length;
     const recent6Count = filterMeetingsByWindow(scoped, 'recent6m', DATA.todayIso).length;
+    const historyCount = filterMeetingsByWindow(scoped, 'history', DATA.todayIso).length;
     const allCount = filterMeetingsByWindow(scoped, 'all', DATA.todayIso).length;
     const years: string[] = DATA.stats?.years || [];
     const cutoffYear = Number((DATA.archiveCutoff || '2025-01-01').slice(0, 4));
@@ -1449,8 +1453,12 @@ const payload = {
           <span class="period-opt-count tabular">${recent6Count}回</span>
         </button>
         <button type="button" class="period-opt" data-rm-window="all" aria-pressed="${nw === 'all'}">
-          <span>全期間</span>
+          <span>全期間（2001〜）</span>
           <span class="period-opt-count tabular">${archiveLoaded ? `${allCount}回` : '読込中…'}</span>
+        </button>
+        <button type="button" class="period-opt" data-rm-window="history" aria-pressed="${nw === 'history'}">
+          <span>通史（1954〜）</span>
+          <span class="period-opt-count tabular">${archiveLoaded ? `${historyCount}回` : '読込中…'}</span>
         </button>
       </div>
     `;
@@ -1481,6 +1489,9 @@ const payload = {
     `;
 
     periodPopList.innerHTML = recentHtml + yearsHtml;
+    if (state.group === 'historical') {
+      periodPopList.querySelectorAll('.period-opt:not([data-rm-window="history"]), [data-empty="true"]').forEach((el) => el.remove());
+    }
   }
 
   function closePeriodPopover() {
@@ -1523,7 +1534,7 @@ const payload = {
     periodLabelEls.forEach((el) => {
       el.textContent = periodLabel;
     });
-    if (state.council && nw === 'all') {
+    if (state.council && (nw === 'all' || nw === 'history')) {
       const c = councilById.get(state.council);
       const span =
         c?.earliestDate && c?.latestDate
@@ -1541,7 +1552,7 @@ const payload = {
   }
 
   function renderFeed() {
-    const nw = normalizeWindowMode(state.rmWindow);
+    const nw = currentWindow();
     const scoped = getScopedMeetings(true);
     const inPeriod = filterMeetingsByWindow(scoped, nw, DATA.todayIso);
     renderPageHints(panelFeed, inPeriod);
@@ -1595,7 +1606,7 @@ const payload = {
       mobileScrollApi = null;
     }
 
-    const nw = normalizeWindowMode(state.rmWindow);
+    const nw = currentWindow();
     const effectiveAxis = state.council ? 'council' : state.axis;
     axisBtns.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-axis') === effectiveAxis));
@@ -1644,7 +1655,7 @@ const payload = {
     const estStatusW = estHasStatus ? Math.max(156, Math.min(184, Math.round(vw * 0.1))) : 0;
     const estHasRight =
       effectiveAxis === 'theme' &&
-      (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === DATA.todayIso.slice(0, 4));
+      (nw === 'recent3m' || nw === 'recent6m' || nw === 'history' || nw === 'all' || nw === DATA.todayIso.slice(0, 4));
     const estRightW = estHasRight ? Math.max(216, Math.min(328, Math.round(vw * 0.155))) : 0;
     const availableTrackWidth = Math.max(0, hostW - estLeftW - estStatusW - estRightW - 2);
 
@@ -2007,8 +2018,8 @@ const payload = {
       wsTitle.textContent = '会議の一覧表・検索';
     } else if (state.view === 'visuals') {
       wsTitle.textContent = '議論の広がりと時代の推移（図解）';
-    } else if (/^\d{4}$/.test(normalizeWindowMode(state.rmWindow))) {
-      wsTitle.textContent = `${normalizeWindowMode(state.rmWindow)}年の時系列`;
+    } else if (/^\d{4}$/.test(currentWindow())) {
+      wsTitle.textContent = `${currentWindow()}年の時系列`;
     } else {
       wsTitle.textContent = 'いま動いている議論';
     }
@@ -2446,7 +2457,7 @@ const payload = {
       const c = councilById.get(councilId);
       if (c?.groupId) state.group = c.groupId;
       if (state.view === 'timeline' || state.view === 'feed') {
-        const nw = normalizeWindowMode(state.rmWindow);
+        const nw = currentWindow();
         if (nw === 'recent3m' || nw === 'recent6m') {
           state.rmWindow = 'all';
           autoAllForCouncil = true;

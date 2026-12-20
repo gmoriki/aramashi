@@ -80,7 +80,12 @@ def primary_official_url(m: dict) -> str:
     return m.get("materialsUrl") or m.get("minutesUrl") or m.get("noticeUrl") or m.get("sourceIndexUrl") or ""
 
 
+HISTORICAL_COUNCILS = {"old-chukyo", "old-daigaku"}
+
+
 def session_label(m: dict) -> str:
+    if m.get("councilId") in HISTORICAL_COUNCILS:
+        return m["termLabel"]
     if m.get("councilId") == "diet-mext":
         return f"第{m.get('sessionNumber', 222)}回国会"
     if m.get("councilId") == "zaisei-shingi":
@@ -109,6 +114,8 @@ def write_json(path: Path, payload: dict) -> None:
 
 def summary_status_label_ja(m: dict) -> str:
     if not m.get("hasDetailedSummary"):
+        if m.get("councilId") in HISTORICAL_COUNCILS:
+            return "なし（主な構成と原資料リンクのみ）"
         return "なし（公式議題と配付資料リンクのみ）"
     verification = m.get("primarySourceVerification")
     has_verification = isinstance(verification, dict) and verification.get("verified") is True and bool(verification.get("verifiedAt"))
@@ -125,6 +132,7 @@ def summary_status_label_ja(m: dict) -> str:
 
 
 def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin: str, base_path: str) -> str:
+    historical = m.get("councilId") in HISTORICAL_COUNCILS
     is_detailed = bool(m.get("hasDetailedSummary"))
     theme_titles = [theme_by_slug[s]["title"] for s in m.get("themes", []) if s in theme_by_slug]
     lines: list[str] = [
@@ -135,7 +143,7 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
         "## 基本情報（公式メタデータ）",
         f"- 会議ID: `{m['id']}`",
         f"- 会議体: {m['councilFullName']}（`{m['councilId']}`）",
-        f"- 開催日: {m.get('date') or '日付未記載'}",
+        f"- {'資料の日付' if historical else '開催日'}: {m.get('date') or '日付未記載'}",
         f"- 公開状態: {status_label_ja(m)}",
         f"- 出典アーカイブ: {source_archive_label_ja(m.get('sourceArchive'))}",
         f"- 政策テーマ: {' / '.join(theme_titles) if theme_titles else '未分類'}",
@@ -151,16 +159,16 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
         "## 公式リンク（一次資料・出典確認用）",
     ])
     if m.get("materialsUrl"):
-        lines.append(f"- 配付資料ページ: {m['materialsUrl']}")
+        lines.append(f"- {'原資料' if historical else '配付資料ページ'}: {m['materialsUrl']}")
     if m.get("minutesUrl"):
         lines.append(f"- {m.get('minutesType') or '議事録'}ページ: {m['minutesUrl']}")
     if m.get("noticeUrl"):
         lines.append(f"- 開催案内ページ: {m['noticeUrl']}")
     if m.get("sourceIndexUrl"):
-        lines.append(f"- 会議体一覧ページ: {m['sourceIndexUrl']}")
+        lines.append(f"- {'答申等一覧' if historical else '会議体一覧ページ'}: {m['sourceIndexUrl']}")
 
     if m.get("agenda"):
-        lines.extend(["", "## 公式議題"])
+        lines.extend(["", "## 主な構成" if historical else "## 公式議題"])
         for a in m["agenda"]:
             lines.append(f"- {a}")
 
@@ -212,7 +220,7 @@ def render_meeting_markdown(m: dict, theme_by_slug: dict[str, dict], site_origin
             lines.append(f"- [{dept} / 目安: {deadline}] {action}")
 
     if m.get("documents"):
-        lines.extend(["", f"## 公式配付資料一覧（{len(m['documents'])}件・原本直リンク）"])
+        lines.extend(["", f"## {'原資料' if historical else '公式配付資料一覧'}（{len(m['documents'])}件・原本直リンク）"])
         for d in m["documents"]:
             size_part = f" ({d['size']})" if d.get("size") else ""
             note_part = f" — 編集メモ: {d['note']}" if d.get("note") else ""
@@ -382,6 +390,13 @@ def render_llms_txt(dataset: dict, site_origin: str, base_path: str, has_regulat
             f"- [{t['title']}]({abs_url(site_origin, base_path, f'md/themes/{slug}.md')}): "
             f"{t.get('meetingCount', 0)}回、最新 {t.get('latestDate', '')}{nm_txt}"
         )
+
+    historical = [m for m in dataset["meetings"] if m["councilId"] in HISTORICAL_COUNCILS]
+    if historical:
+        lines.extend(["", "## 歴史答申・報告等（1954〜2000年、国立国会図書館 WARP）"])
+        for m in historical:
+            path = f"md/meetings/{m['id']}.md"
+            lines.append(f"- [{m['date']} {m['headline']}]({abs_url(site_origin, base_path, path)})")
 
     lines.extend(["", "## 直近の主要会議（最新15回）"])
     for m in dataset["meetings"][:15]:
@@ -845,6 +860,7 @@ def main() -> None:
                 "termLabel": m.get("termLabel") or None,
                 "date": m["date"],
                 "headline": m["headline"],
+                **({"heading": m["heading"]} if m["councilId"] in HISTORICAL_COUNCILS else {}),
                 "hasDetailedSummary": bool(m.get("hasDetailedSummary")),
                 "summaryStale": bool(m.get("summaryStale")),
                 "phase": m.get("phase") or "",

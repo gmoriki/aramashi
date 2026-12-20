@@ -1,4 +1,5 @@
 ---
+import { sessionText as sessLabel } from '../../lib/roadmap';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   dataset,
@@ -30,13 +31,6 @@ const sameCouncil = dataset.meetings
 const idx = sameCouncil.findIndex((m) => m.id === meeting.id);
 const prevMeeting = idx > 0 ? sameCouncil[idx - 1] : null;
 const nextMeeting = idx >= 0 && idx < sameCouncil.length - 1 ? sameCouncil[idx + 1] : null;
-
-function sessLabel(m: Meeting): string {
-  if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
-  if (m.councilId === 'zaisei-shingi') return '分科会';
-  if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
-  return `第${m.sessionNumber}回`;
-}
 
 const scrubberHtml = renderSessionScrubberMarkup({
   siblings: sameCouncil,

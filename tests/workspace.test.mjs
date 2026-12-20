@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import dataset from '../src/data/dataset.json' with { type: 'json' };
 import { councilAgencyLabels } from '../src/lib/councilAgency.ts';
-import { ratioToDateLabel, renderFeedMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
+import { ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
 
 test('all council labels agree with both official URLs', () => {
   const agencies = new Map([
@@ -13,6 +13,7 @@ test('all council labels agree with both official URLs', () => {
     ['www.chisou.go.jp', ['内閣官房 公開資料', '内閣官房公式']],
     ['www.digital.go.jp', ['デジタル庁 公開資料', 'デジタル庁公式']],
     ['www.mof.go.jp', ['財務省 公開資料', '財務省公式']],
+    ['warp.ndl.go.jp', ['国立国会図書館 WARP 収録', 'WARP 答申等一覧']],
     ['kokkai.ndl.go.jp', ['国会会議録・公式審議記録', '国会会議録']],
   ]);
   assert.ok(dataset.councils.length >= 70);
@@ -42,11 +43,13 @@ test('scrubbing across every adjacent year stays monotonic, including both pads'
   const todayIso = dataset.collectedAt.slice(0, 10);
   const items = dataset.meetings.filter(m => m.minutesStatus !== 'scheduled' && m.date);
   const markup = renderRoadmapMarkup({
-    rows: [{ title: '全期間', items: [items.at(-1), items[0]], href: '/', phase: '', sub: '', stageIdx: 0 }],
+    rows: [{ title: '全期間', items: [items.at(-1), items.findLast(m => m.date >= '2001'), items[0]], href: '/', phase: '', sub: '', stageIdx: 0 }],
     phases: dataset.phases, todayIso, axis: 'theme', windowMode: 'all', leftHeaderLabel: 'テーマ',
   });
   const segments = JSON.parse(markup.match(/data-segments="([^"]+)"/)[1].replaceAll('&quot;', '"'));
-  assert.ok(segments.length > 2);
+  assert.equal(new Date(segments[0].t0).getUTCFullYear(), 2001);
+  assert.equal(segments.length, Number(todayIso.slice(0, 4)) - 2001 + 1);
+  assert.doesNotMatch(markup, /data-meeting-id="old-/);
   const at = ratio => {
     const label = ratioToDateLabel(ratio, { segments });
     const [year, month, day] = label.split(/[./]/).map(Number);
@@ -61,4 +64,36 @@ test('scrubbing across every adjacent year stays monotonic, including both pads'
     assert.equal(dates.at(-1), next.t0);
     assert.deepEqual(dates, [...dates].sort((a, b) => a - b));
   }
+});
+
+test('history shows the entire range and brings old councils to the top', () => {
+  const todayIso = dataset.collectedAt.slice(0, 10);
+  const items = dataset.meetings.filter(m => m.councilId === 'old-chukyo');
+  const markup = renderRoadmapMarkup({
+    rows: [
+      { id: 'modern', title: '現行', items: [dataset.meetings.find(m => m.minutesStatus === 'published')] },
+      { id: 'old-chukyo', title: '旧中教審', items },
+    ],
+    phases: dataset.phases, todayIso, axis: 'council', windowMode: 'history', leftHeaderLabel: '会議体',
+  });
+  const segments = JSON.parse(markup.match(/data-segments="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+  assert.equal(new Date(segments[0].t0).getUTCFullYear(), 1954);
+  assert.equal(segments.length, Number(todayIso.slice(0, 4)) - 1954 + 1);
+  assert.ok(markup.indexOf('旧中教審') < markup.indexOf('現行'));
+  assert.match(markup, /data-meeting-id="old-chukyo-1309492"/);
+  assert.doesNotMatch(markup, /第0回/);
+});
+
+test('mobile history opens on the first available report and its theme', () => {
+  const latestMeeting = dataset.meetings.find(m => m.minutesStatus === 'published');
+  const markup = renderMobileTimelineMarkup({
+    rows: [
+      { title: '現行のみ', items: [latestMeeting] },
+      { title: '将来像', items: dataset.meetings.filter(m => m.councilId === 'old-chukyo') },
+    ],
+    phases: dataset.phases, todayIso: dataset.collectedAt.slice(0, 10), axis: 'theme',
+    windowMode: 'history', latestMeeting,
+  });
+  assert.ok(markup.indexOf('将来像') < markup.indexOf('現行のみ'));
+  assert.match(markup, /data-peek-meeting-id="old-chukyo-1309426"/);
 });

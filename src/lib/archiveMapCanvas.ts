@@ -124,7 +124,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
 
   const W = 960;
   const H = 420;
-  const YEAR_MIN = DATA.minYear;
+  const YEAR_MIN = Math.max(2000, DATA.minYear);
   const YEAR_MAX = DATA.maxYear;
   const YEAR_N = Math.max(1, YEAR_MAX - YEAR_MIN + 1);
   const AXIS_Y = 390;
@@ -169,7 +169,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
 
   const LAYER_NAMES = [
     '議事録前（配付資料速報）',
-    '直近の要点・変化あり',
+    '要点あり',
     '省庁の現行公式ページ',
     '国会会議録（国立国会図書館）',
     '国立国会図書館 WARP',
@@ -178,7 +178,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
   const VIEW_SUMMARIES: Record<string, { tag: string; text: string; href: string; linkText: string }> = {
     years: {
       tag: '年別推移',
-      text: `${YEAR_MIN}年から${YEAR_MAX}年までの全${fmt(DATA.stats.meetings)}回を年ごとに並べています。各点をクリックすると会議名と詳細ページへのリンクを表示します。`,
+      text: `${DATA.minYear}〜2000年の歴史答申等は左端の「〜2000」にまとめ、2001〜${YEAR_MAX}年は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。`,
       href: DATA.urls.console,
       linkText: '年表を見る',
     },
@@ -196,7 +196,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
     },
     layers: {
       tag: '出典と鮮度 · 5層',
-      text: `省庁の現行公式ページ（${fmt(DATA.stats.current)}回）と国会会議録（${fmt(DATA.stats.kokkai)}回）に加え、消えた過去記録${fmt(DATA.stats.warp)}回を WARP から補完し、直近${fmt(DATA.stats.detailed)}回に要点と実務確認を添えています。`,
+      text: `省庁の現行公式ページ（${fmt(DATA.stats.current)}回）と国会会議録（${fmt(DATA.stats.kokkai)}回）に加え、過去の資料を国立国会図書館 WARP から収録しています。要点を付けた記録は全体で${fmt(DATA.stats.detailed)}件です。`,
       href: DATA.urls.console,
       linkText: '年表を見る',
     },
@@ -364,7 +364,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
     const heights = allocateBandHeights(maxPerLayer, 358, gap, 38);
     const layerDefs = [
       { label: '議事録前・速報', sub: `${fmt(DATA.stats.pending)}回（配付資料先出し）`, accent: 'pending' },
-      { label: '直近の要点付き', sub: `${fmt(DATA.stats.detailedPub)}回（速報含め計${fmt(DATA.stats.detailed)}回）`, accent: 'detail' },
+      { label: '要点付き', sub: `${fmt(DATA.stats.detailedPub)}回（速報含め計${fmt(DATA.stats.detailed)}回）`, accent: 'detail' },
       { label: '省庁の現行公式', sub: `${fmt(DATA.stats.current)}回（文科省・内閣府等）`, accent: 'current' },
       { label: '国会会議録', sub: `${fmt(DATA.stats.kokkai)}回（国立国会図書館）`, accent: 'kokkai' },
       { label: '国会図書館 WARP', sub: `${fmt(DATA.stats.warp)}回（過去資料補完）`, accent: 'warp' },
@@ -638,7 +638,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
     ctx!.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx!.textAlign = 'center';
     for (let yr = YEAR_MIN; yr <= YEAR_MAX; yr++) {
-      const isMajor = yr === YEAR_MIN || yr % 5 === 0;
+      const isMajor = yr === YEAR_MIN || yr === 2001 || yr % 5 === 0;
       const xStart = plotL + (yr - YEAR_MIN) * colW;
       const xCenter = xStart + colW * 0.45;
       if (isMajor) {
@@ -650,7 +650,10 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
         ctx!.stroke();
 
         ctx!.fillStyle = pal.sub;
-        ctx!.fillText(String(yr), xCenter, AXIS_Y + 18);
+        const historical = yr === 2000;
+        if (historical) ctx!.textAlign = 'right';
+        ctx!.fillText(historical ? '〜2000' : String(yr), historical ? xStart + colW - 4 : xCenter, AXIS_Y + 18);
+        ctx!.textAlign = 'center';
       }
     }
     ctx!.strokeStyle = pal.axis;

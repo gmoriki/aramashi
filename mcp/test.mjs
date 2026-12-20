@@ -131,6 +131,32 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.ok(ov.attribution.licenseBasis.includes('内閣府'));
     assert.ok('sourceArchive' in ov.recentMeetings[0]);
 
+    assert.equal(ov.stats.minDate, '1954-11-15');
+    assert.equal(ov.councils.filter(c => c.groupId === 'historical').length, 2);
+    for (const [query, id, date] of [
+      ['四六答申', 'old-chukyo-1309492', '1971-06-11'],
+      ['21世紀の大学像', 'old-daigaku-1315932', '1998-10-26'],
+    ]) {
+      const result = await client.request('tools/call', {
+        name: 'search_meetings', arguments: { query, sourceArchive: 'ndl-warp', yearTo: '2000' },
+      });
+      const hit = JSON.parse(result.result.content[0].text).meetings[0];
+      assert.equal(hit.id, id);
+      assert.equal(hit.date, date);
+      assert.ok(hit.officialUrl.startsWith('https://warp.ndl.go.jp/info:ndljp/pid/11293659/'));
+      const response = await client.request('tools/call', {
+        name: 'get_meeting_detail', arguments: { meetingId: id },
+      });
+      const item = JSON.parse(response.result.content[0].text);
+      assert.equal(item.meeting.documents[0].url, hit.officialUrl);
+      assert.equal(item.meeting.summary.length, 2);
+    }
+    const historyRes = await client.request('tools/call', {
+      name: 'get_theme_timeline', arguments: { themeSlug: 'chi-no-sowa', yearFrom: '1971', yearTo: '1971' },
+    });
+    const history = JSON.parse(historyRes.result.content[0].text);
+    assert.deepEqual(history.timeline.map(m => m.id), ['old-chukyo-1309492']);
+
     // 2. search_meetings (keyword + sourceArchive + year range + materials_only)
     const searchRes = await client.request('tools/call', {
       name: 'search_meetings',

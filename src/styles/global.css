@@ -3251,6 +3251,26 @@ html[data-theme='dark'] .rm-tooltip {
   text-overflow: ellipsis;
 }
 
+/* Keep long report titles readable even with the sidebar open. */
+@media (min-width: 768px) {
+  .norm-table:has([data-open-meeting^="old-"]) {
+    min-width: 940px;
+  }
+
+  .norm-table:has([data-open-meeting^="old-"]) th.col-phase {
+    width: 96px;
+  }
+
+  .norm-table:has([data-open-meeting^="old-"]) th.col-theme {
+    width: 136px;
+  }
+
+  .norm-tr[data-open-meeting^="old-"] .norm-td-title {
+    white-space: normal;
+    line-height: 1.5;
+  }
+}
+
 .norm-td-title:has(.keyword-pages) {
   display: table-cell;
   white-space: normal;

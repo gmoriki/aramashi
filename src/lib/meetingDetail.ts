@@ -1,5 +1,5 @@
 import { councilAgencyLabels } from './councilAgency';
-import { escHtml, fmtDateDot, sessionText, statusGlyphSvg } from './roadmap';
+import { escHtml, fmtDateDot, isHistoricalCouncil, sessionText, statusGlyphSvg } from './roadmap';
 
 export interface DetailMeeting {
   id: string;
@@ -85,7 +85,7 @@ function fmtYearMonth(iso: string): string {
  * - Blends real proportional time gaps with minimum separation so every node has a clear
  *   clickable hit target and crisp session number label.
  * - Provides Prev/Next steppers + a "全○回 ▾" popover with quick year chips for 2-click jumps
- *   across 2001–2026.
+ *   across the full archive.
  */
 export function renderScrubberPopoverInner(opts: {
   sessionsDesc: ScrubberSessionItem[];
@@ -161,7 +161,8 @@ export function renderSessionScrubberMarkup(opts: {
   const next = curIdx < total - 1 ? sorted[curIdx + 1] : null;
 
   // Focused context window: max 9 nodes centered around curIdx
-  const WINDOW_SIZE = 9;
+  const historical = isHistoricalCouncil(current.councilId);
+  const WINDOW_SIZE = historical ? 5 : 9;
   let winStart = 0;
   let winEnd = total;
   if (total > WINDOW_SIZE) {
@@ -231,7 +232,7 @@ export function renderSessionScrubberMarkup(opts: {
       const hoverLabel = `${sessionText(s)}（${fmtCompactDate(s.date)}）`;
       const cls = `scrub-node${isCur ? ' is-current' : ''}${isPen ? ' is-pending' : ''}`;
       const inner = `
-        <span class="scrub-node-num tabular">${escHtml(isCur ? sessionText(s) : numLabel)}</span>
+        <span class="scrub-node-num tabular">${escHtml(historical ? s.date.slice(0, 4) : isCur ? sessionText(s) : numLabel)}</span>
         <span class="scrub-node-dot" aria-hidden="true"></span>
         <span class="scrub-node-date tabular">${escHtml(shortDate)}</span>
       `;
@@ -244,7 +245,8 @@ export function renderSessionScrubberMarkup(opts: {
 
   const renderStep = (target: ScrubberSessionItem | null, dir: 'prev' | 'next') => {
     const arrow = dir === 'prev' ? '‹' : '›';
-    const text = target ? (dir === 'prev' ? `${arrow} ${sessionText(target)}` : `${sessionText(target)} ${arrow}`) : dir === 'prev' ? '‹ 最初' : '最新 ›';
+    const label = target && historical ? target.date.slice(0, 4) + '年' : target ? sessionText(target) : '';
+    const text = target ? (dir === 'prev' ? `${arrow} ${label}` : `${label} ${arrow}`) : dir === 'prev' ? '‹ 最初' : '最新 ›';
     if (!target) {
       return `<span class="scrub-step is-disabled" aria-disabled="true">${escHtml(text)}</span>`;
     }
@@ -368,6 +370,7 @@ export function renderMeetingBodyMarkup(opts: {
   const zoneTag = headingTag === 'h1' ? 'h2' : 'h3';
   const subTag = headingTag === 'h1' ? 'h3' : 'h4';
 
+  const historical = isHistoricalCouncil(m.councilId);
   const isWarp =
     m.sourceArchive === 'ndl-warp' ||
     Boolean(
@@ -408,7 +411,7 @@ export function renderMeetingBodyMarkup(opts: {
   // Official direct links: 1 primary CTA + quiet inline links
   const officialLinks: { label: string; url: string }[] = [];
   if (m.materialsUrl) {
-    officialLinks.push({ label: '公式配付資料ページ', url: m.materialsUrl });
+    officialLinks.push({ label: historical ? '原資料を読む（WARP）' : '公式配付資料ページ', url: m.materialsUrl });
   }
   if (m.minutesUrl) {
     officialLinks.push({
@@ -422,7 +425,7 @@ export function renderMeetingBodyMarkup(opts: {
     officialLinks.push({ label: '開催案内', url: m.noticeUrl });
   }
   if (c?.indexUrl) {
-    const idxLabel = m.councilId === 'diet-mext' ? '国会会議録検索（公式）' : `${c.name} トップ`;
+    const idxLabel = historical ? '答申等一覧（WARP）' : m.councilId === 'diet-mext' ? '国会会議録検索（公式）' : `${c.name} トップ`;
     officialLinks.push({ label: idxLabel, url: c.indexUrl });
   }
 
@@ -437,7 +440,7 @@ export function renderMeetingBodyMarkup(opts: {
       : m.minutesStatus === 'scheduled'
         ? '開催予定のため資料・議事録は公開後に追記'
         : m.minutesStatus === 'materials_only'
-          ? '過去アーカイブから配付資料のみ収録'
+          ? historical ? '' : '過去アーカイブから配付資料のみ収録'
           : m.councilId === 'diet-mext'
             ? '国会会議録の公開前（審議中継アーカイブを参照）'
             : '議事録未公開のため配付資料を先行掲載';
@@ -474,7 +477,7 @@ export function renderMeetingBodyMarkup(opts: {
   const agendaHtml = (m.agenda || []).length
     ? `
       <div class="doc-block">
-        <${subTag} class="doc-subhead">議題</${subTag}>
+        <${subTag} class="doc-subhead">${historical ? '主な構成' : '議題'}</${subTag}>
         <ol class="agenda-list">
           ${(m.agenda || [])
             .map(
@@ -505,8 +508,9 @@ export function renderMeetingBodyMarkup(opts: {
       </a>
     `;
   };
-  const docsHeading =
-    m.councilId === 'diet-mext'
+  const docsHeading = historical
+    ? '原資料'
+    : m.councilId === 'diet-mext'
       ? `審議中継・記録<span class="doc-subhead-count tabular">${docs.length}件</span>`
       : `配付資料<span class="doc-subhead-count tabular">${docs.length}件</span>`;
   const docsHtml = docs.length
@@ -572,7 +576,7 @@ export function renderMeetingBodyMarkup(opts: {
           <div class="zone-heading-group">
             <${zoneTag} class="zone-title is-ai">議論のあらまし</${zoneTag}>
           </div>
-          <span class="zone-caption">公開資料・議事録をもとに自動整理（参考）</span>
+          <span class="zone-caption">${historical ? '原資料をもとにした要約（参考）' : '公開資料・議事録をもとに自動整理（参考）'}</span>
         </div>
         ${
           m.summaryStale
@@ -669,7 +673,7 @@ export function renderMeetingBodyMarkup(opts: {
           </div>
           <span class="zone-caption">${isWarp ? '国立国会図書館 WARP 過去アーカイブ収録' : '公式公開ページより自動収録'}</span>
         </div>
-        <p class="muted-note">この回次は公式の議題・配付資料・議事録リンクの一次情報のみを収録しています（自動整理は未生成）。</p>
+        <p class="muted-note">${historical ? '主な構成を抜粋しています。全文は上の原資料からご確認ください。' : 'この回次は公式の議題・配付資料・議事録リンクの一次情報のみを収録しています（自動整理は未生成）。'}</p>
       </section>
     `;
 
@@ -711,10 +715,10 @@ export function renderMeetingBodyMarkup(opts: {
       </div>
     </div>
 
-    <section class="detail-zone detail-zone-primary" aria-label="公式資料・議題">
+    <section class="detail-zone detail-zone-primary" aria-label="${historical ? '原資料と構成' : '公式資料・議題'}">
       <div class="zone-header">
         <div class="zone-heading-group">
-          <${zoneTag} class="zone-title">公式資料・議題</${zoneTag}>
+          <${zoneTag} class="zone-title">${historical ? '原資料と構成' : '公式資料・議題'}</${zoneTag}>
         </div>
         <span class="zone-caption">${escHtml(sourceAgency)}</span>
       </div>

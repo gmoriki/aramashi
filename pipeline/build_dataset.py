@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_PATH = ROOT / "data" / "raw" / "meetings_raw.json"
 WARP_PATH = ROOT / "data" / "raw" / "warp_archive.json"
+HISTORICAL_PATH = ROOT / "data" / "raw" / "historical_archive.json"
 CABINET_PATH = ROOT / "data" / "raw" / "cabinet_archive.json"
 DIET_PATH = ROOT / "data" / "raw" / "diet_archive.json"
 ENRICHED_DIR = ROOT / "data" / "enriched"
@@ -125,6 +126,13 @@ THEME_KEYWORDS: dict[str, list[str]] = {
         "教師",
         "私学共済",
     ],
+}
+
+# 現行会議のテーマ推定を変えず、旧答申の用語を補う。
+HISTORICAL_THEME_KEYWORDS = {
+    "graduate-kosen": ["大学院入学", "大学院設置基準"],
+    "faculty-staff-sd": ["教員の養成", "大学教員の任期制"],
+    "university-finance": ["育英奨学", "教育に伴う経済的負担"],
 }
 
 PROCEDURAL_AGENDA_PATTERNS = (
@@ -263,6 +271,8 @@ def infer_archive_themes(meeting: dict, council_cfg: dict, valid_themes: set[str
         if slug == "graduate-kosen" and meeting.get("councilId") == "kyoin-yosei":
             if not any(kw in text for kw in ("博士", "科研費", "高専", "高等専門学校", "学術研究")):
                 continue
+        if council_cfg.get("groupId") == "historical":
+            kws = kws + HISTORICAL_THEME_KEYWORDS.get(slug, [])
         if any(kw in text for kw in kws):
             result.append(slug)
 
@@ -282,6 +292,13 @@ def main() -> None:
             warp_meetings = json.loads(WARP_PATH.read_text(encoding="utf-8")).get("meetings", [])
         except Exception as exc:
             print(f"[warn] Could not read {WARP_PATH}: {exc}", file=sys.stderr)
+
+    if HISTORICAL_PATH.exists():
+        try:
+            historical = json.loads(HISTORICAL_PATH.read_text(encoding="utf-8")).get("meetings", [])
+            warp_meetings.extend(historical)
+        except Exception as exc:
+            print(f"[warn] Could not read {HISTORICAL_PATH}: {exc}", file=sys.stderr)
 
     cabinet_meetings: list[dict] = []
     if CABINET_PATH.exists():
@@ -355,7 +372,8 @@ def main() -> None:
             phase = ""
             themes = infer_archive_themes(m, council_cfg, valid_themes)
             headline = m.get("headline") or build_archive_headline(m)
-            summary = []
+            summary = m.get("summary", []) if council_cfg.get("groupId") == "historical" else []
+            has_detailed = bool(summary)
             departments = []
             diff_prev = {"hasDiff": False, "previousRef": "", "points": []}
             action_items = []

@@ -17,6 +17,9 @@ export function councilAgencyLabels(council?: { indexUrl?: string } | null) {
     // Missing or malformed metadata has no reliable attribution.
   }
 
+  if (host === 'warp.ndl.go.jp') {
+    return { source: '国立国会図書館 WARP 収録', link: 'WARP 答申等一覧' };
+  }
   if (host === 'kokkai.ndl.go.jp') {
     return { source: '国会会議録・公式審議記録', link: '国会会議録' };
   }

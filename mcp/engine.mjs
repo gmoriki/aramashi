@@ -457,7 +457,7 @@ export class AramashiEngine {
     };
   }
 
-  async getThemeTimeline({ themeSlug, limit = 15, detailedOnly = false } = {}) {
+  async getThemeTimeline({ themeSlug, limit = 15, detailedOnly = false, yearFrom, yearTo } = {}) {
     const bundle = await this._loadBundle();
     const theme = bundle.themes.find((t) => t.slug === themeSlug);
     if (!theme) {
@@ -470,6 +470,8 @@ export class AramashiEngine {
     }
     const maxItems = Math.max(1, Math.min(50, Number(limit) || 15));
     let items = bundle.meetings.filter((m) => (m.themes || []).includes(themeSlug));
+    if (yearFrom) items = items.filter((m) => m.date && m.date.slice(0, 4) >= yearFrom);
+    if (yearTo) items = items.filter((m) => m.date && m.date.slice(0, 4) <= yearTo);
     if (detailedOnly) {
       items = items.filter((m) => Boolean(m.hasDetailedSummary));
     }
@@ -952,7 +954,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '2001年以降の全会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
+      '1954〜2000年の主要答申・報告等と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1036,6 +1038,8 @@ export const TOOL_DEFINITIONS = [
     inputSchema: {
       type: 'object',
       properties: {
+        yearFrom: { type: 'string', pattern: '^[0-9]{4}$', description: '開始年（含む）' },
+        yearTo: { type: 'string', pattern: '^[0-9]{4}$', description: '終了年（含む）。歴史答申のみなら2000' },
         themeSlug: {
           type: 'string',
           description:

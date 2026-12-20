@@ -1327,7 +1327,11 @@ def main() -> None:
         sys.exit(1)
 
     ds = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+    # 語彙推移等は2001年以降の会議を比較する。歴史答申は見取り図で別に扱う。
+    ds["councils"] = [c for c in ds["councils"] if c["groupId"] != "historical"]
+    ds["councilGroups"] = [g for g in ds["councilGroups"] if g["id"] != "historical"]
     councils = {c["id"]: c for c in ds["councils"]}
+    ds["meetings"] = [m for m in ds["meetings"] if m["councilId"] in councils]
     groups = {g["id"]: g for g in ds["councilGroups"]}
     group_order = [g["id"] for g in ds["councilGroups"]]
     group_idx_map = {gid: i for i, gid in enumerate(group_order)}
@@ -1636,7 +1640,7 @@ def main() -> None:
         "collectedAt": collected_at_str,
         "latestEnrichedAt": ru.get("latestEnrichedAt", ""),
         "totalMeetings": len(ds["meetings"]),
-        "totalDetailed": ds["stats"].get("detailedCount", 0),
+        "totalDetailed": sum(bool(m.get("hasDetailedSummary")) for m in ds["meetings"]),
         "coverage": ru.get("coverage", {"year": latest_year_str, "total": 0, "detailed": 0, "pct": 0.0}),
         "weekly4": weekly_4,
         "groupCoverage": group_cov,

@@ -390,7 +390,7 @@ def main() -> None:
     summary_per_council: list[str] = []
 
     for c in sources["councils"]:
-        if c["id"] == "diet-mext":
+        if c["id"] == "diet-mext" or c.get("groupId") == "historical":
             continue
         try:
             warp_urls = extract_warp_links_from_live(c)

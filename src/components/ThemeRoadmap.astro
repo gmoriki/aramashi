@@ -51,7 +51,7 @@ const initialHtml = renderRoadmapMarkup({
 });
 
 // Embed ONLY recent records (>= 2025-01-01) as compact tuples for instant paint;
-// older 2001–2024 records lazy-load from shared /api/v1/archive-slim.json when user clicks 全期間 or a past year
+// older 1954–2024 records lazy-load from shared /api/v1/archive-slim.json when user clicks 全期間 or a past year
 const ARCHIVE_CUTOFF = '2025-01-01';
 const councilIdxById = new Map(councilOrder.map((c, i) => [c.id, i]));
 const phaseIdxByName = new Map(dataset.phases.map((p, i) => [p, i]));
@@ -116,7 +116,10 @@ const clientPayload = {
     <div id="theme-rm-windows" class="rm-period-tabs" role="tablist" aria-label="年表の表示期間">
       <button type="button" class="rm-period-tab" data-theme-window="recent3m" aria-pressed={initialWindow === 'recent3m'}>直近3ヶ月</button>
       <button type="button" class="rm-period-tab" data-theme-window="recent6m" aria-pressed={initialWindow === 'recent6m'}>直近半年</button>
-      <button type="button" class="rm-period-tab" data-theme-window="all" aria-pressed="false">全期間</button>
+      <button type="button" class="rm-period-tab" data-theme-window="all" aria-pressed="false">全期間（2001〜）</button>
+      {years.some((y) => y < '2001') && (
+        <button type="button" class="rm-period-tab" data-theme-window="history" aria-pressed="false">通史（1954〜）</button>
+      )}
       {years.length > 0 && (
         <select id="theme-rm-year-select" class="archive-select rm-period-year-select tabular" aria-label="開催年を選択">
           <option value="">年を指定…</option>
@@ -279,7 +282,7 @@ const clientPayload = {
         const isCurrent =
           currentWindow === 'recent3m' ||
           currentWindow === 'recent6m' ||
-          currentWindow === 'all' ||
+          currentWindow === 'all' || currentWindow === 'history' ||
           currentWindow === todayIso.slice(0, 4);
         tBtn.classList.toggle('hidden', !isCurrent);
         tBtn.disabled = !st.canRight;
@@ -294,7 +297,7 @@ const clientPayload = {
       currentWindow = win;
       const needsHist =
         !archiveLoaded &&
-        (win === 'all' || (/^\d{4}$/.test(win) && win < (payload.archiveCutoff || '2025-01-01').slice(0, 4)));
+        (win === 'all' || win === 'history' || (/^\d{4}$/.test(win) && win < (payload.archiveCutoff || '2025-01-01').slice(0, 4)));
       if (needsHist) {
         ensureThemeArchive(() => rerender(currentWindow));
       }

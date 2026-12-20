@@ -1,4 +1,5 @@
 ---
+import { sessionText as sessLabel } from '../../lib/roadmap';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ThemeRoadmap from '../../components/ThemeRoadmap.astro';
 import {
@@ -57,13 +58,6 @@ for (const m of meetings) {
   const y = m.date ? m.date.slice(0, 4) : '日付未記載';
   if (!byYear.has(y)) byYear.set(y, []);
   byYear.get(y)!.push(m);
-}
-
-function sessLabel(m: Meeting): string {
-  if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
-  if (m.councilId === 'zaisei-shingi') return '分科会';
-  if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
-  return `第${m.sessionNumber}回`;
 }
 
 const siteOrigin = Astro.site ?? new URL('https://aramashi.app');

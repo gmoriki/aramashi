@@ -140,6 +140,7 @@ const payload = {
 </style>
 
 <script>
+  import { sessionText } from '../lib/roadmap';
   import { mountVisualsGallery, type VisualsDockState, type VisualsGalleryApi, type VisualsPayload } from '../lib/visualsGallery';
   import { renderMeetingBodyMarkup, type DetailMeeting } from '../lib/meetingDetail';
   import { isMeetingRead, loadReadState, markMeetingRead, saveReadState, unmarkMeetingRead } from '../lib/meetingReadState';
@@ -167,13 +168,6 @@ const payload = {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-
-    const sessionText = (m: any) => {
-      if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
-      if (m.councilId === 'zaisei-shingi') return '分科会';
-      if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
-      return `第${m.sessionNumber}回`;
-    };
 
     const readState = loadReadState();
 

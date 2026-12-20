@@ -119,6 +119,17 @@
       "councilIds": [
         "diet-mext"
       ]
+    },
+    {
+      "id": "historical",
+      "parent": "文部省",
+      "name": "歴史答申（〜2000）",
+      "description": "旧・中央教育審議会と旧・大学審議会の高等教育に関わる主要答申・報告等。国立国会図書館WARPに保存された文部科学省の公開資料を参照。",
+      "officialUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "councilIds": [
+        "old-chukyo",
+        "old-daigaku"
+      ]
     }
   ],
   "councils": [
@@ -1311,6 +1322,36 @@
       ],
       "category": "内閣官房・成長戦略",
       "summary": "日本成長戦略実行計画における高等教育・研究力・人材育成施策に関わる関連回を収録"
+    },
+    {
+      "id": "old-chukyo",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧・中央教育審議会",
+      "name": "旧・中央教育審議会",
+      "fullName": "旧・中央教育審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "limit": 0,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "歴史答申",
+      "summary": "大学入学者選考、教員養成、四六答申、接続答申など、1954〜2000年の主要答申・報告等"
+    },
+    {
+      "id": "old-daigaku",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧・大学審議会",
+      "name": "旧・大学審議会",
+      "fullName": "旧・大学審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "limit": 0,
+      "defaultThemes": [
+        "chi-no-sowa"
+      ],
+      "category": "歴史答申",
+      "summary": "大学院教育、21世紀の大学像、大学設置基準、大学入試など、1996〜2000年の主要答申・報告"
     }
   ],
   "themes": [

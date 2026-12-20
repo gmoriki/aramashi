@@ -19,6 +19,10 @@ const DEFAULT_PUBLIC_MD_DIR = path.join(REPO_ROOT, 'public', 'md');
 const DEFAULT_DATASET_PATH = path.join(REPO_ROOT, 'src', 'data', 'dataset.json');
 const DEFAULT_REGULATORY_RAW_PATH = path.join(REPO_ROOT, 'data', 'raw', 'regulatory_raw.json');
 
+function sessionLabel(m) {
+  return ['old-chukyo', 'old-daigaku'].includes(m.councilId) ? m.termLabel : '第' + m.sessionNumber + '回';
+}
+
 export class AramashiStore extends AramashiEngine {
   constructor(options = {}) {
     const apiBase = (options.apiBase ?? (options.localSearchDir ? '' : process.env.ARAMASHI_API_BASE) ?? '').replace(/\/+$/, '');
@@ -293,7 +297,7 @@ export class AramashiStore extends AramashiEngine {
             const m = (ds.meetings || []).find((x) => x.id === meetingMatch[1]);
             if (!m) return null;
             const lines = [
-              `# ${m.councilFullName || m.councilName} 第${m.sessionNumber}回（${m.date || '日付未記載'}）`,
+              `# ${m.councilFullName || m.councilName} ${sessionLabel(m)}（${m.date || '日付未記載'}）`,
               '',
               `> 見出し: ${m.headline || ''}`,
               '',
@@ -350,7 +354,7 @@ export class AramashiStore extends AramashiEngine {
               const officialUrl = primaryOfficialUrl(m);
               lines.push(
                 '',
-                `### ${m.date || '日付未記載'}｜${m.councilFullName || m.councilName} 第${m.sessionNumber}回（\`${m.id}\`）`,
+                `### ${m.date || '日付未記載'}｜${m.councilFullName || m.councilName} ${sessionLabel(m)}（\`${m.id}\`）`,
                 `- 見出し: ${m.headline || ''}`,
               );
               if (officialUrl) lines.push(`- 公式URL: ${officialUrl}`);

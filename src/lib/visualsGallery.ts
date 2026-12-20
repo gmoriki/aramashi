@@ -613,7 +613,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             <span data-am-ro-tag>年別推移</span>
           </div>
           <div class="vg-ro-text" data-am-ro-text>
-            ${archiveMapData.minYear}年から${archiveMapData.maxYear}年までの全${fmt(archiveMapData.stats.meetings)}回を年ごとに並べています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
+            1954〜2000年の歴史答申等は左端の「〜2000」にまとめ、2001年以降は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
           </div>
           <div class="vg-ro-actions">
             <a class="am-ro-link" data-am-primary-link href="${escHtml(archiveMapData.urls.console)}">

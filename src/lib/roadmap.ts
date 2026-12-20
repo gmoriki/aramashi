@@ -39,8 +39,8 @@ export interface RoadmapRowInput {
   items: RoadmapMeetingItem[];
 }
 
-/** 'recent3m' (default, 1-screen fit), 'recent6m' ('recent' alias), 'all' (full span), or 4-digit year ('2026'..'2019') */
-export type RoadmapWindow = 'recent3m' | 'recent6m' | 'recent' | 'all' | string;
+/** 'recent3m' (default, 1-screen fit), 'recent6m' ('recent' alias), 'all' (2001 onward), 'history' (including historical reports), or 4-digit year */
+export type RoadmapWindow = 'recent3m' | 'recent6m' | 'recent' | 'all' | 'history' | string;
 
 export interface RoadmapRenderOptions {
   rows: RoadmapRowInput[];
@@ -64,6 +64,8 @@ export interface RoadmapRenderOptions {
 const DAY_MS = 86400000;
 
 const COUNCIL_SHORT_CUE: Record<string, string> = {
+  'old-chukyo': '旧中教審',
+  'old-daigaku': '旧大学審',
   'daigaku-bunkakai': '大学分科',
   'shitsu-hosho': '質保証',
   'arata-hyoka-wg': '評価WG',
@@ -151,9 +153,14 @@ export function fmtMonthDay(iso: string): string {
   return `${Number(m)}/${Number(d)}`;
 }
 
+export function isHistoricalCouncil(id: string): boolean {
+  return id === 'old-chukyo' || id === 'old-daigaku';
+}
+
 export function sessionText(
   m: Pick<RoadmapMeetingItem, 'councilId' | 'sessionNumber' | 'termLabel'>
 ): string {
+  if (isHistoricalCouncil(m.councilId)) return m.termLabel || '答申';
   if (m.councilId === 'diet-mext') return `第${m.sessionNumber}回国会`;
   if (m.councilId === 'zaisei-shingi') return '分科会';
   if (m.termLabel) return `${m.termLabel} 第${m.sessionNumber}回`;
@@ -161,8 +168,13 @@ export function sessionText(
 }
 
 export function sessionShortCue(
-  m: Pick<RoadmapMeetingItem, 'councilId' | 'sessionNumber' | 'termLabel'>
+  m: Pick<RoadmapMeetingItem, 'councilId' | 'sessionNumber' | 'termLabel' | 'headline'>
 ): string {
+  if (isHistoricalCouncil(m.councilId)) {
+    // 同日付の複数の答申も線表上で区別できるようにする。
+    const cue = m.headline.match(/四六答申|接続答申|遠隔授業|通信制|一層の改善|大学入試|大学設置基準|グローバル化|大学像/);
+    return cue?.[0] || sessionText(m);
+  }
   if (m.councilId === 'diet-mext') return '国会';
   if (m.councilId === 'zaisei-shingi') return '財政審';
   if (m.termLabel) {
@@ -175,7 +187,7 @@ export function sessionShortCue(
 export function normalizeWindowMode(w?: string | null): RoadmapWindow {
   if (!w) return 'recent3m';
   if (w === 'recent') return 'recent6m';
-  if (w === 'all' || w === 'recent3m' || w === 'recent6m' || /^\d{4}$/.test(w)) return w;
+  if (w === 'history' || w === 'all' || w === 'recent3m' || w === 'recent6m' || /^\d{4}$/.test(w)) return w;
   return 'recent3m';
 }
 
@@ -183,6 +195,7 @@ export function windowModeLabel(w: RoadmapWindow): string {
   const nw = normalizeWindowMode(w);
   if (nw === 'recent3m') return '直近3ヶ月';
   if (nw === 'recent6m') return '直近半年';
+  if (nw === 'history') return '通史';
   if (nw === 'all') return '全期間';
   return `${nw}年`;
 }
@@ -251,6 +264,10 @@ interface TimelineScale {
   yearSegments?: YearSegment[];
 }
 
+function isLongWindow(mode: RoadmapWindow): boolean {
+  return mode === 'all' || mode === 'history';
+}
+
 function parseWindowBounds(
   windowMode: RoadmapWindow,
   todayIso: string,
@@ -266,13 +283,13 @@ function parseWindowBounds(
   const todayDate = new Date(todayTs);
   const currentYear = todayDate.getUTCFullYear();
 
-  if (nw === 'all') {
+  if (isLongWindow(nw)) {
     const dated = (allItems || [])
-      .filter((m) => m.minutesStatus !== 'scheduled' && Boolean(m.date))
+      .filter((m) => m.minutesStatus !== 'scheduled' && Boolean(m.date) && (nw === 'history' || m.date! >= '2001-01-01'))
       .map((m) => m.date as string)
       .sort();
     const minIso = dated[0] || '2019-01-01';
-    const maxIso = dated[dated.length - 1] || todayIso;
+    const maxIso = nw === 'history' ? todayIso : dated[dated.length - 1] || todayIso;
     const minDate = new Date(Date.parse(`${minIso}T12:00:00Z`));
     const maxDate = new Date(Date.parse(`${maxIso}T12:00:00Z`));
     const spanMonths =
@@ -331,8 +348,8 @@ export function filterMeetingsByWindow<T extends { date: string; minutesStatus?:
   todayIso: string
 ): T[] {
   const nw = normalizeWindowMode(windowMode);
-  if (nw === 'all') {
-    return meetings.filter((m) => m.minutesStatus === 'scheduled' || Boolean(m.date));
+  if (isLongWindow(nw)) {
+    return meetings.filter((m) => m.minutesStatus === 'scheduled' || (m.date && (nw === 'history' || m.date >= '2001-01-01')));
   }
   const cacheKey = `${nw}|${todayIso}`;
   let bounds = isoBoundsCache.get(cacheKey);
@@ -373,16 +390,16 @@ function buildTimelineScale(
     (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 +
     (endDate.getUTCMonth() - startDate.getUTCMonth()) +
     1;
-  const useYearBands = nw === 'all' && spanMonths > 26;
+  const useYearBands = isLongWindow(nw) && spanMonths > 26;
   const viewportWidth =
     !compact && availableTrackWidth > 0 ? Math.min(2200, Math.round(availableTrackWidth)) : 0;
   const isWideViewport = viewportWidth >= 1200;
 
   const sameLaneGapPx = compact
-    ? nw === 'all'
+    ? isLongWindow(nw)
       ? 68
       : 60
-    : (nw === 'all'
+    : (isLongWindow(nw)
       ? 88
       : nw === 'recent3m'
         ? 80
@@ -514,7 +531,7 @@ function buildTimelineScale(
       baseWidth = 540;
     } else if (nw === 'recent6m') {
       baseWidth = 840;
-    } else if (nw === 'all') {
+    } else if (isLongWindow(nw)) {
       baseWidth = Math.max(540, Math.min(1300, spanMonths * 58));
     } else if (nw === todayIso.slice(0, 4)) {
       baseWidth = 1080;
@@ -527,7 +544,7 @@ function buildTimelineScale(
     baseWidth = showRightCol ? 680 : 880;
   } else if (nw === 'recent6m') {
     baseWidth = 1240;
-  } else if (nw === 'all') {
+  } else if (isLongWindow(nw)) {
     baseWidth = Math.max(showRightCol ? 780 : 940, Math.min(1800, spanMonths * 76));
   } else if (nw === todayIso.slice(0, 4)) {
     baseWidth = 1580;
@@ -734,7 +751,7 @@ function layoutRowNodes(items: RoadmapMeetingItem[], scale: TimelineScale): Posi
       // so 927-session councils stay crisp, clickable, and render in <15ms (zooming a year shows 100%)
       const spanPx = Math.max(24, rightLimit - leftLimit);
       const maxNodesForSeg = Math.max(4, Math.min(20, Math.floor(spanPx / Math.max(12, scale.minOverallGapPx * 1.4))));
-      const bucket = sampleDenseYearBucket(rawBucket, maxNodesForSeg);
+      const bucket = seg.year < 2001 ? rawBucket : sampleDenseYearBucket(rawBucket, maxNodesForSeg);
       const pts: PositionedNode[] = bucket.map((m) => ({
         m,
         x: dateToDesignX(m.date, scale),
@@ -780,9 +797,18 @@ export function ratioToDateLabel(
   return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
 }
 
+// 通史を開いた直後に、最初の年の答申を画面上部で読めるようにする。
+function orderedRows(opts: RoadmapRenderOptions): RoadmapRowInput[] {
+  if (opts.windowMode !== 'history') return opts.rows;
+  return opts.rows.map(row => ({
+    row,
+    first: row.items.reduce((first, m) => m.date && m.date < first ? m.date : first, '2001-01-01'),
+  })).sort((a, b) => a.first.localeCompare(b.first)).map(({ row }) => row);
+}
+
 export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
+  const rows = orderedRows(opts);
   const {
-    rows,
     phases,
     todayIso,
     leftHeaderLabel,
@@ -807,7 +833,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
     axis === 'council' &&
     rows.some((row) => filterMeetingsByWindow(row.items, nw, todayIso).some((m) => Boolean(m.phase)));
   const showRightCol =
-    showMilestoneColumn && (nw === 'recent3m' || nw === 'recent6m' || nw === 'all' || nw === todayIso.slice(0, 4));
+    showMilestoneColumn && (nw === 'recent3m' || nw === 'recent6m' || isLongWindow(nw) || nw === todayIso.slice(0, 4));
   const stickyRight = showRightCol && nw === 'recent3m';
   const scale = buildTimelineScale(todayIso, nw, showRightCol, rows, false, availableTrackWidth);
 
@@ -909,8 +935,8 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
           const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
           const isFresh = Boolean(scale.showToday && m.date && m.date >= freshCutoffIso && m.date <= todayIso);
           const leftPct = (x / scale.designWidth) * 100;
-          const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
-          const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
+          const dateLabel = isLongWindow(nw) && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
+          const cueLabel = axis === 'council' || isHistoricalCouncil(m.councilId) ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
 
           return `
             <button
@@ -1079,7 +1105,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
             <div class="rm-year-jumps tabular" role="navigation" aria-label="年代へ移動">
               <span class="rm-year-jump-label">年代ジャンプ</span>
               ${scale.yearSegments
-                .filter((_, idx, arr) => idx === 0 || idx === arr.length - 1 || arr[idx].year % 5 === 0 || arr[idx].year >= arr[arr.length - 1].year - 1)
+                .filter((_, idx, arr) => idx === 0 || idx === arr.length - 1 || (arr[idx].year < 2001 ? [1963, 1971, 1998, 2000].includes(arr[idx].year) : arr[idx].year % 5 === 0) || arr[idx].year >= arr[arr.length - 1].year - 1)
                 .map((seg) => {
                   const ratio = (seg.xStart / scale.designWidth).toFixed(4);
                   return `<button type="button" class="rm-year-jump-btn" data-jump-ratio="${ratio}">${seg.year}</button>`;
@@ -1108,6 +1134,7 @@ export function renderRoadmapMarkup(opts: RoadmapRenderOptions): string {
         class="rm-scroll"
         data-roadmap-scroll="true"
         data-show-today="${scale.showToday}"
+        data-start-at-oldest="${nw === 'history'}"
         data-max-ratio="${maxNodeRatio.toFixed(3)}"
       >
         <div class="rm-grid">
@@ -1314,7 +1341,7 @@ export function renderFeedMarkup(opts: FeedRenderOptions): string {
   }
 
   if (!allMeetings.length) {
-    const hasOutsidePeriod = nw !== 'all' && totalScopedCount > 0;
+    const hasOutsidePeriod = !isLongWindow(nw) && totalScopedCount > 0;
     return `
       <div class="xfeed-root">
         ${topBarHtml}
@@ -1453,8 +1480,8 @@ export function renderFeedMarkup(opts: FeedRenderOptions): string {
 export function renderMobileTimelineMarkup(
   opts: RoadmapRenderOptions & { selectedMeetingId?: string | null }
 ): string {
+  const rows = orderedRows(opts);
   const {
-    rows,
     todayIso,
     axis,
     windowMode = 'recent3m',
@@ -1474,6 +1501,7 @@ export function renderMobileTimelineMarkup(
     .filter((m) => m.minutesStatus !== 'scheduled');
   const activeMeeting =
     (selectedMeetingId ? allVisible.find((m) => m.id === selectedMeetingId) : null) ||
+    (nw === 'history' && allVisible.length ? allVisible.reduce((a, b) => b.date < a.date ? b : a) : null) ||
     latestMeeting ||
     [...allVisible].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] ||
     null;
@@ -1534,8 +1562,8 @@ export function renderMobileTimelineMarkup(
         const isRead = readIds ? readIds.has(m.id) : false;
         const isNew = newMeetingIds ? newMeetingIds.has(m.id) : false;
         const leftPct = (x / scale.designWidth) * 100;
-        const dateLabel = nw === 'all' && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
-        const cueLabel = axis === 'council' ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
+        const dateLabel = isLongWindow(nw) && scale.multiYear ? fmtYearMonthDayShort(m.date) : fmtMonthDay(m.date);
+        const cueLabel = axis === 'council' || isHistoricalCouncil(m.councilId) ? sessionShortCue(m) : councilShortCue(m.councilId, m.councilName);
 
         return `
           <button
@@ -1650,6 +1678,7 @@ export function renderMobileTimelineMarkup(
         class="rm-mob-scroll"
         data-roadmap-scroll="true"
         data-show-today="${scale.showToday}"
+        data-start-at-oldest="${nw === 'history'}"
         data-max-ratio="${maxNodeRatio.toFixed(3)}"
       >
         <div class="rm-mob-canvas" style="width:${scale.designWidth}px;">
@@ -1735,7 +1764,9 @@ export function initRoadmapViewport(
       return;
     }
     const showToday = scroller.getAttribute('data-show-today') === 'true';
-    if (showToday) {
+    if (scroller.dataset.startAtOldest === 'true') {
+      scroller.scrollLeft = 0;
+    } else if (showToday) {
       scroller.scrollLeft = getTodayScrollLeft();
     } else {
       const maxRatio = Number(scroller.getAttribute('data-max-ratio') || '0.5');
@@ -1801,7 +1832,8 @@ export function initRoadmapViewport(
     if (!btn) return;
     const ratio = Number(btn.getAttribute('data-jump-ratio') || '0');
     const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    scroller.scrollTo({ left: Math.max(0, Math.min(maxScroll, Math.round(scroller.scrollWidth * ratio - 40))), behavior: 'smooth' });
+    const trackWidth = scroller.querySelector<HTMLElement>('.rm-months')?.offsetWidth || scroller.scrollWidth;
+    scroller.scrollTo({ left: Math.max(0, Math.min(maxScroll, Math.round(trackWidth * ratio - 40))), behavior: 'smooth' });
   };
 
   container.addEventListener('click', onJumpClick);

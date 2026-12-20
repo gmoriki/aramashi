@@ -58,7 +58,8 @@ export function buildArchiveMapData() {
 
   const packedMeetings = sortedMeetings.map((m) => {
     const dt = m.date || `${maxYear}-01-01`;
-    const year = Math.min(maxYear, Math.max(minYear, Number(dt.slice(0, 4)) || maxYear));
+    // 先頭列は「〜2000」。詳細・ツールチップには原資料の日付 dt を保持する。
+    const year = Math.min(maxYear, Math.max(2000, Number(dt.slice(0, 4)) || maxYear));
     yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
 
     const cInfo = councilById.get(m.councilId);
@@ -91,7 +92,7 @@ export function buildArchiveMapData() {
 
     const hasDetail = m.hasDetailedSummary ? 1 : 0;
     const cIdx = councilIdxMap.get(m.councilId) ?? 0;
-    const rawTitle = (m.heading || m.headline || '').trim();
+    const rawTitle = (cInfo?.groupId === 'historical' ? m.headline : m.heading || m.headline || '').trim();
     const title = rawTitle.length > 42 ? `${rawTitle.slice(0, 41)}…` : rawTitle;
 
     return [year, dt, gIdx, tIdx, tMask, lIdx, hasDetail, cIdx, title, m.id];
