@@ -39,10 +39,8 @@ function loadTurnstile() {
 export function initFeedbackSheet() {
   const sheet = document.querySelector<HTMLDialogElement>('#feedback-sheet')!;
   const form = sheet.querySelector('form')!;
-  const body = sheet.querySelector<HTMLElement>('.fb-body')!;
   const message = sheet.querySelector('textarea')!;
   const email = sheet.querySelector<HTMLInputElement>('#feedback-email')!;
-  const details = sheet.querySelector('details')!;
   const chip = sheet.querySelector<HTMLButtonElement>('#feedback-context')!;
   const check = sheet.querySelector<HTMLElement>('#feedback-check')!;
   const error = sheet.querySelector<HTMLElement>('#feedback-error')!;
@@ -57,7 +55,7 @@ export function initFeedbackSheet() {
   let backdropPressed = false;
 
   function refresh() {
-    sheet.querySelector('#feedback-count')!.textContent = `${message.value.length} / 1,000文字`;
+    sheet.querySelector('#feedback-count')!.textContent = `${message.value.length} / 1,000`;
     send.disabled = sending || !token || !message.value.trim();
   }
 
@@ -74,7 +72,7 @@ export function initFeedbackSheet() {
     context = feedbackMeeting ? { meetingId: feedbackMeeting } : feedbackTheme ? { themeSlug: feedbackTheme } : {};
     chip.hidden = !feedbackMeeting && !feedbackTheme;
     if (!chip.hidden) {
-      const label = feedbackMeeting ? `会議ID：${feedbackMeeting}` : `テーマ：${feedbackTheme}`;
+      const label = `対象：${feedbackMeeting || feedbackTheme}`;
       chip.querySelector('span')!.textContent = label;
       chip.setAttribute('aria-label', `${label} を添付から外す`);
     }
@@ -88,11 +86,11 @@ export function initFeedbackSheet() {
     sending = false;
     refresh();
     sheet.showModal();
-    body.scrollTop = 0;
+    form.scrollTop = 0;
 
     const sitekey = sheet.dataset.sitekey;
     if (!sitekey) {
-      error.textContent = '現在フォームは準備中です。下記のメール窓口をご利用ください。';
+      error.textContent = '現在フォームは準備中です。メール窓口をご利用ください。';
       return;
     }
     const checkError = '不正送信防止の確認ができません。フォームを開き直すか、メールをご利用ください。';
@@ -106,7 +104,7 @@ export function initFeedbackSheet() {
       const api = await loadTurnstile();
       if (current !== generation || !sheet.open) return;
       const id = api.render(check, {
-        sitekey, action: 'feedback', size: form.clientWidth < 300 ? 'compact' : 'flexible',
+        sitekey, action: 'feedback', size: check.clientWidth < 300 ? 'compact' : 'flexible',
         callback: (value) => {
           if (current !== generation) return;
           token = value;
@@ -140,8 +138,6 @@ export function initFeedbackSheet() {
   sheet.addEventListener('close', () => {
     removeWidget();
     form.reset();
-    details.open = false;
-    email.disabled = true;
     backdropPressed = false;
     send.textContent = '送信する';
   });
@@ -156,11 +152,6 @@ export function initFeedbackSheet() {
     }
   });
   message.addEventListener('input', refresh);
-  // 自動入力された返信先を閉じたまま送信しない。
-  details.addEventListener('toggle', () => {
-    email.disabled = !details.open;
-    if (details.open) details.scrollIntoView({ block: 'nearest' });
-  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -178,7 +169,7 @@ export function initFeedbackSheet() {
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           category: selected().value, message: message.value.trim(), ...context,
-          email: details.open ? email.value.trim() || undefined : undefined,
+          email: email.value.trim() || undefined,
           turnstileToken: token,
         }),
       });

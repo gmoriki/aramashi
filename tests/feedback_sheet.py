@@ -21,16 +21,31 @@ window.turnstile = {
 """
 
 
+def check_contrast(submit):
+    submit.evaluate("el => Promise.all(el.getAnimations().map(a => a.finished))")
+    assert submit.evaluate("""el => {
+            const style = getComputedStyle(el);
+            const luminance = color => color.match(/[0-9.]+/g).slice(0, 3).map(n => n / 255)
+                .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+                .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+            const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+            return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) >= 4.5;
+        }""")
+
+
 def check(browser, width, height):
     submissions = []
+    scripts = []
 
     def serve(route):
         url = urlsplit(route.request.url)
         if url.hostname == "challenges.cloudflare.com":
+            scripts.append(url.path)
             return route.fulfill(content_type="application/javascript", body=WIDGET)
         if url.hostname != "local.test":
             return route.abort()
         if url.path == "/api/feedback":
+            assert route.request.method == "POST"
             submissions.append(route.request.post_data_json)
             return route.fulfill(json={"ok": True})
         path = (DIST / url.path.lstrip("/")).resolve()
@@ -51,7 +66,11 @@ def check(browser, width, height):
     email = dialog.locator("#feedback-email")
     chip = dialog.locator("#feedback-context")
     submit = dialog.locator("button[type=submit]")
+    assert not scripts
     trigger.click()
+    expect(email).to_be_visible()
+    expect(submit).to_be_disabled()
+    expect(dialog.locator("#feedback-count")).to_have_text("0 / 1,000")
     expect(chip).to_contain_text(MEETING)
     expect(dialog.locator("#feedback-close")).to_be_focused()
     page.keyboard.press("Tab")
@@ -70,21 +89,20 @@ def check(browser, width, height):
     chip.click()
     expect(chip).to_be_hidden()
     expect(text).to_be_focused()
-    dialog.locator("summary").click()
     expect(email).to_be_enabled()
     assert email.evaluate("""el => {
-        const body = el.closest('.fb-body').getBoundingClientRect(), field = el.getBoundingClientRect();
+        const body = el.closest('form').getBoundingClientRect(), field = el.getBoundingClientRect();
         return field.top >= body.top && field.bottom <= body.bottom;
     }""")
     email.fill("test@example.invalid")
     page.mouse.click(2, 2)
     expect(dialog).to_be_hidden()
-    expect(email).to_be_disabled()
+    expect(email).to_be_enabled()
     expect(email).to_have_value("")
     trigger.click()
     expect(text).to_have_value("")
     expect(chip).to_be_visible()
-    assert dialog.locator(".fb-body").evaluate("el => el.scrollTop") == 0
+    assert dialog.locator("form").evaluate("el => el.scrollTop") == 0
     text.fill("オフラインで確認")
     expect(submit).to_be_enabled()
     for theme in ("light", "dark", "light"):
@@ -92,25 +110,49 @@ def check(browser, width, height):
         submit.hover()
         assert dialog.evaluate("""el => el.scrollHeight === el.clientHeight &&
             el.getBoundingClientRect().bottom <= innerHeight && el.getBoundingClientRect().top >= 0 &&
-            [el, ...el.querySelectorAll('*')].every(n => !n.clientWidth || n.scrollWidth <= n.clientWidth + 1)""")
-        assert submit.evaluate("""el => {
-            const style = getComputedStyle(el);
-            const luminance = color => color.match(/[0-9.]+/g).slice(0, 3).map(n => n / 255)
-                .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-                .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
-            const fg = luminance(style.color), bg = luminance(style.backgroundColor);
-            return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) >= 4.5;
-        }""")
-    dialog.locator("summary").click()
-    email.fill("hidden@example.invalid")
-    dialog.locator("summary").click()
-    expect(email).to_be_disabled()
+            [el, ...el.querySelectorAll('*')].every(n => !n.clientWidth || n.scrollWidth <= n.clientWidth)""")
+        check_contrast(submit)
+        text.fill("")
+        expect(submit).to_be_disabled()
+        check_contrast(submit)
+        text.fill("オフラインで確認")
+        expect(submit).to_be_enabled()
     submit.click()
     expect(dialog.locator("#feedback-done")).to_be_focused()
     assert submissions == [{"category": "error", "meetingId": MEETING,
                             "message": "オフラインで確認", "turnstileToken": "test-token"}]
     dialog.locator("#feedback-done-close").click()
     expect(trigger).to_be_focused()
+    page.goto("https://local.test/themes/ax-generative-ai/")
+    dialog.evaluate("el => el.dataset.sitekey = 'offline-test'")
+    page.locator("[data-feedback-theme]").first.click()
+    expect(chip).to_contain_text("対象：ax-generative-ai")
+    email.fill("test@example.invalid")
+    text.fill("テーマについて")
+    submit.click()
+    expect(dialog.locator("#feedback-done")).to_be_focused()
+    assert submissions[-1] == {"category": "error", "themeSlug": "ax-generative-ai",
+                               "message": "テーマについて", "email": "test@example.invalid",
+                               "turnstileToken": "test-token"}
+    dialog.evaluate("el => el.addEventListener('close', () => window.sheetClosed = true, {once: true})")
+    dialog.locator("#feedback-done-close").click()
+    page.wait_for_function("window.sheetClosed === true")
+    page.evaluate("""() => {
+        const trigger = document.createElement('button');
+        trigger.dataset.feedback = 'search';
+        trigger.textContent = 'リクエストする';
+        document.body.append(trigger);
+    }""")
+    page.locator('[data-feedback="search"]').last.press("Enter")
+    expect(chip).to_be_hidden()
+    expect(email).to_have_value("")
+    expect(dialog.locator("input[value=request]")).to_be_checked()
+    text.fill("会議の要望")
+    submit.click()
+    expect(dialog.locator("#feedback-done")).to_be_focused()
+    assert submissions[-1] == {"category": "request", "message": "会議の要望",
+                               "turnstileToken": "test-token"}
+    assert len(scripts) == 2
     page.close()
     print(f"FeedbackSheet {width}x{height} OK")
 
