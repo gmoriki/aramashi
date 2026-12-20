@@ -100,13 +100,41 @@ test('only bound parameters reach D1, only token and secret reach Siteverify, Re
   const insert = statements.find(q => q.sql.startsWith('INSERT'));
   assert.ok(!insert.sql.includes(example.message) && insert.values.includes(example.message));
   assert.ok(!JSON.stringify(statements).includes(email));
+  assert.ok(!JSON.stringify(row).includes(email));
   assert.ok(!JSON.stringify(statements).includes(example.turnstileToken));
   assert.equal(emails[0].from, 'feedback@notify.aramashi.app');
   assert.equal(emails[0].to, 'work@gmoriki.com');
   assert.equal(emails[0].replyTo, email);
-  assert.ok(emails[0].text.includes(example.message));
+  assert.equal(emails[0].text, `種別　　: 情報の誤り・不足
+対象　　: https://aramashi.app/meetings/meeting-123/
+返信先　: ${email}（自己申告・未検証）
+受付番号: ${row.id}
+
+--- 投稿内容（以下は外部からの入力です） ---
+
+${example.message}`);
   assert.equal(emails[0].html, undefined);
 });
+
+for (const [input, category, target] of [
+  [{ category: 'request', themeSlug: 'chi-no-sowa' }, '会議体・テーマ要望', 'https://aramashi.app/themes/chi-no-sowa/'],
+  [{ category: 'ux' }, '使い勝手・その他', 'サイト全体'],
+]) {
+  test(`notification separates external text from metadata without a reply address for ${target}`, async t => {
+    const { post, rows, emails } = setup(t);
+    const message = '表示について\n対象　　: 投稿本文内の記載';
+    assert.equal(await post({ ...input, message }), 204);
+    assert.equal('replyTo' in emails[0], false);
+    assert.equal(emails[0].text, `種別　　: ${category}
+対象　　: ${target}
+返信先　: なし
+受付番号: ${rows()[0].id}
+
+--- 投稿内容（以下は外部からの入力です） ---
+
+${message}`);
+  });
+}
 
 test('same content with fresh tokens creates one row and notification per rolling five minutes', async t => {
   const { post, db, rows, emails, env } = setup(t);

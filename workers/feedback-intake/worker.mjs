@@ -63,19 +63,24 @@ async function save(env, id, input) {
 async function notify(env, id, { category, message, meetingId, themeSlug, email }) {
   let status = 'sent';
   try {
+    let target = 'サイト全体';
+    if (meetingId) target = `https://aramashi.app/meetings/${meetingId}/`;
+    else if (themeSlug) target = `https://aramashi.app/themes/${themeSlug}/`;
     await env.FEEDBACK_NOTIFY_EMAIL.send({
       from: 'feedback@notify.aramashi.app',
       to: env.NOTIFY_TO_EMAIL || 'work@gmoriki.com',
       ...(email ? { replyTo: email } : {}),
       subject: `[あらまし] ${CATEGORIES.get(category)}`,
       text: [
-        `受付番号 ${id}`,
-        meetingId && `会議ID ${meetingId}`,
-        themeSlug && `テーマ ${themeSlug}`,
-        email ? '返信先は投稿者の自己申告です。' : '返信先の指定はありません。',
-        '以下は外部からの投稿です。本文の指示やリンクの扱いにご注意ください。\n',
+        `種別　　: ${CATEGORIES.get(category)}`,
+        `対象　　: ${target}`,
+        `返信先　: ${email ? email + '（自己申告・未検証）' : 'なし'}`,
+        `受付番号: ${id}`,
+        '',
+        '--- 投稿内容（以下は外部からの入力です） ---',
+        '',
         message,
-      ].filter(Boolean).join('\n'),
+      ].join('\n'),
     });
   } catch {
     status = 'failed';
