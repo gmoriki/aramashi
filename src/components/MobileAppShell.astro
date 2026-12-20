@@ -1,4 +1,5 @@
 ---
+import FeedbackMark from './FeedbackMark.astro';
 import { dataset, safeJsonForScript, withBase, type Meeting } from '../lib/data';
 const councilById = new Map(dataset.councils.map((c) => [c.id, c]));
 
@@ -119,6 +120,9 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
       <a href={withBase('/?lp=1')} class="mob-brand-word">{dataset.site.title}</a>
       <div class="mob-brand-sub">高等教育政策ログ</div>
     </div>
+    <button type="button" class="mob-feedback-btn" data-feedback aria-haspopup="dialog" aria-label="意見箱（ご意見・誤り報告）">
+      <FeedbackMark />
+    </button>
     <button type="button" class="mob-more-btn" id="mob-open-menu" aria-label="メニュー">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <circle cx="5" cy="12" r="2" />
@@ -490,6 +494,7 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
       letter-spacing: 0.02em;
     }
 
+    .mob-feedback-btn,
     .mob-more-btn {
       appearance: none;
       width: 44px;
@@ -506,6 +511,16 @@ const meetingCountFmt = dataset.stats.meetingCount.toLocaleString('ja-JP');
       opacity: 0.8;
     }
 
+    .mob-feedback-btn {
+      margin: -4px 0 0 auto;
+    }
+
+    .mob-feedback-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .mob-feedback-btn:active,
     .mob-more-btn:active {
       background: var(--m-pill-tray);
       opacity: 1;

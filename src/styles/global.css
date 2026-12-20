@@ -9883,6 +9883,7 @@ html[data-theme='dark'] .sb-info-ai-gh:hover {
 }
 
 .app-topbar-inner {
+  container-type: inline-size;
   height: 100%;
   width: 100%;
   max-width: 1380px;
@@ -10002,6 +10003,7 @@ html[data-theme='dark'] .app-topbar .seg-quiet-btn[aria-pressed='true'] {
 }
 
 .app-topbar .updates-trigger-btn {
+  white-space: nowrap;
   height: 32px;
   padding: 0 9px;
   border: none;
@@ -10011,6 +10013,27 @@ html[data-theme='dark'] .app-topbar .seg-quiet-btn[aria-pressed='true'] {
   font-size: 0.8125rem;
   font-weight: 500;
 }
+@container (max-width: 860px) {
+  .app-topbar .updates-trigger-label,
+  #ws-official-link {
+    display: none;
+  }
+}
+
+/* A widened sidebar can leave less room than a tablet viewport. */
+@container (max-width: 690px) {
+  .app-topbar-controls #rm-pan-group,
+  #ws-meta-inline {
+    display: none;
+  }
+}
+
+@container (max-width: 330px) {
+  .app-topbar-brand .brand-mark-sm {
+    display: none;
+  }
+}
+
 .app-topbar .updates-trigger-btn:hover,
 .app-topbar .updates-trigger-btn[aria-expanded='true'] {
   background: var(--surface);
@@ -10156,6 +10179,7 @@ html[data-sidebar='open'] .app-topbar-divider {
   background: var(--brand-soft);
 }
 .tb-scope-trigger {
+  min-width: 0;
   height: 30px;
   padding: 0 8px;
   border: none;

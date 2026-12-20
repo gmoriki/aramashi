@@ -1,4 +1,5 @@
 ---
+import FeedbackMark from '../components/FeedbackMark.astro';
 import FeedbackSheet from '../components/FeedbackSheet.astro';
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
@@ -38,6 +39,8 @@ const latestUpdateKey = updatesFeed.latestUpdateKey;
 const lastCollectedLabel = updatesFeed.collectedLabel || formatDateTimeShort(recentUpdates?.collectedAt || dataset.collectedAt || '');
 const quickSummaryItems = updatesFeed.quickItems.filter((i) => i.kind === 'summary').slice(0, 3);
 const quickOfficialItems = updatesFeed.quickItems.filter((i) => i.kind !== 'summary').slice(0, 3);
+const feedbackMeeting = currentPath.match(/^\/meetings\/([^/]+)\/?$/)?.[1];
+const feedbackTheme = currentPath.match(/^\/themes\/([^/]+)\/?$/)?.[1];
 const canonicalUrl = new URL(withBase(currentPath), siteOrigin).toString();
 const ogImageUrl = new URL(withBase('/og.png?v=2'), siteOrigin).toString();
 const ogImageAlt = `${dataset.site.title} — ${dataset.site.subtitle}（aramashi.app）`;
@@ -607,9 +610,7 @@ const siteJsonLd = {
               </button>
 
               <button type="button" class="sb-nav-item sb-settings-btn" data-feedback aria-haspopup="dialog">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 2.5h12v9H7L3 14v-2.5H2zM5 6h6M5 8.5h4" />
-                </svg>
+                <FeedbackMark />
                 <span class="sb-item-text">ご意見・誤り報告</span>
               </button>
 
@@ -756,6 +757,20 @@ const siteJsonLd = {
                     <span class="ws-masthead-sep" aria-hidden="true"></span>
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  class="updates-trigger-btn"
+                  data-feedback
+                  data-feedback-meeting={feedbackMeeting}
+                  data-feedback-theme={feedbackTheme}
+                  aria-haspopup="dialog"
+                  aria-label="意見箱（ご意見・誤り報告）"
+                  title="意見箱（ご意見・誤り報告）"
+                >
+                  <FeedbackMark />
+                  <span class="updates-trigger-label">意見箱</span>
+                </button>
 
                 <!-- Alert / Updates Bell: Always pinned at top-right -->
                 <div class="updates-trigger-wrap">
