@@ -19,7 +19,6 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -240,28 +239,31 @@ def inspect_data_quality(
     if uni_corrupt:
         corrupt_inputs.append(uni_corrupt)
     if universe is not None:
-        if ur_checked_at := universe.get("checkedAt"):
-            try:
-                u_dt = datetime.fromisoformat(str(ur_checked_at))
-                u_age = (sic.now_jst() - u_dt).days
-                if u_age > UNIVERSE_STALE_DAYS:
-                    findings.append(
-                        {
-                            "area": "area:data-quality",
-                            "severity": "medium",
-                            "fingerprint": "audit:data-quality:stale-universe-report",
-                            "title": f"母集団監視レポート（universe_report.json）が {u_age} 日間更新されていない",
-                            "body": (
-                                "## 検知した問題\n"
-                                f"`data/raw/universe_report.json` の `checkedAt` が `{ur_checked_at}` のまま **{u_age} 日間** 経過しています。\n"
-                                "母集団チェックが定期実行されていないと、新設会議体や除外会議体の再開を検知できません。\n\n"
-                                "## 確認ポイント\n"
-                                "- `.github/workflows/daily-update.yml` の `check_universe.py` 実行ステップや直近ログを確認してください。"
-                            ),
-                        }
-                    )
-            except ValueError:
-                pass
+        ur_checked_at = universe.get("checkedAt")
+        try:
+            u_age = hc.report_age_days(ur_checked_at, sic.now_jst())
+        except (ValueError, TypeError):
+            skipped.append({
+                "check": "universe_report_freshness",
+                "reason": "universe_report.json の checkedAt が未設定または形式不正です",
+            })
+        else:
+            if u_age > UNIVERSE_STALE_DAYS:
+                findings.append(
+                    {
+                        "area": "area:data-quality",
+                        "severity": "medium",
+                        "fingerprint": "audit:data-quality:stale-universe-report",
+                        "title": f"母集団監視レポート（universe_report.json）が {u_age} 日間更新されていない",
+                        "body": (
+                            "## 検知した問題\n"
+                            f"`data/raw/universe_report.json` の `checkedAt` が `{ur_checked_at}` のまま **{u_age} 日間** 経過しています。\n"
+                            "母集団チェックが定期実行されていないと、新設会議体や除外会議体の再開を検知できません。\n\n"
+                            "## 確認ポイント\n"
+                            "- `.github/workflows/daily-update.yml` の `check_universe.py` 実行ステップや直近ログを確認してください。"
+                        ),
+                    }
+                )
 
         unclassified = universe.get("unclassified") or []
         launched_pending = universe.get("launchedPending") or []
@@ -732,6 +734,7 @@ def build_audit_manifest(
     workflows_dir: Path = WORKFLOWS_DIR,
     dataset_path: Path = DATASET_PATH,
     sources_path: Path = SOURCES_PATH,
+    enriched_schema_path: Path = ENRICHED_SCHEMA_PATH,
     public_dir: Path = ROOT / "public",
 ) -> dict[str, Any]:
     hard_cap = sic.LANE_RULES["audit"]["max_issues"]
@@ -754,6 +757,7 @@ def build_audit_manifest(
             workflows_dir=workflows_dir,
             dataset_path=dataset_path,
             sources_path=sources_path,
+            enriched_schema_path=enriched_schema_path,
             checks_skipped=checks_skipped,
         )
     )

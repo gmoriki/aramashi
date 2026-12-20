@@ -39,6 +39,7 @@ function loadTurnstile() {
 export function initFeedbackSheet() {
   const sheet = document.querySelector<HTMLDialogElement>('#feedback-sheet')!;
   const form = sheet.querySelector('form')!;
+  const body = sheet.querySelector<HTMLElement>('.fb-body')!;
   const message = sheet.querySelector('textarea')!;
   const email = sheet.querySelector<HTMLInputElement>('#feedback-email')!;
   const details = sheet.querySelector('details')!;
@@ -53,6 +54,7 @@ export function initFeedbackSheet() {
   let widget: { api: Turnstile; id: string } | undefined;
   let generation = 0;
   let sending = false;
+  let backdropPressed = false;
 
   function refresh() {
     sheet.querySelector('#feedback-count')!.textContent = `${message.value.length} / 1,000文字`;
@@ -86,7 +88,7 @@ export function initFeedbackSheet() {
     sending = false;
     refresh();
     sheet.showModal();
-    sheet.scrollTop = 0;
+    body.scrollTop = 0;
 
     const sitekey = sheet.dataset.sitekey;
     if (!sitekey) {
@@ -126,13 +128,21 @@ export function initFeedbackSheet() {
   sheet.addEventListener('keydown', event => event.stopPropagation());
   sheet.querySelector('#feedback-close')!.addEventListener('click', () => sheet.close());
   sheet.querySelector('#feedback-done-close')?.addEventListener('click', () => sheet.close());
+  // 文字選択を背景で終えると、共通の祖先である dialog に click が届く。
+  sheet.addEventListener('pointerdown', event => {
+    backdropPressed = event.target === sheet;
+  });
+  sheet.addEventListener('pointercancel', () => { backdropPressed = false; });
   sheet.addEventListener('click', event => {
-    if (event.target === sheet) sheet.close();
+    if (backdropPressed && event.target === sheet) sheet.close();
+    backdropPressed = false;
   });
   sheet.addEventListener('close', () => {
     removeWidget();
     form.reset();
     details.open = false;
+    email.disabled = true;
+    backdropPressed = false;
     send.textContent = '送信する';
   });
   chip.addEventListener('click', () => {
@@ -147,7 +157,10 @@ export function initFeedbackSheet() {
   });
   message.addEventListener('input', refresh);
   // 自動入力された返信先を閉じたまま送信しない。
-  details.addEventListener('toggle', () => { email.disabled = !details.open; });
+  details.addEventListener('toggle', () => {
+    email.disabled = !details.open;
+    if (details.open) details.scrollIntoView({ block: 'nearest' });
+  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();

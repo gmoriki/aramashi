@@ -954,7 +954,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '1954〜2000年の主要答申・報告等と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
+      '2000年までの歴史答申・報告等と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1116,7 +1116,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_regulatory_updates',
     description:
-      '疎結合の制度化データ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則・修学支援法施行規則など主要8法令のe-Gov法令API v2改正履歴）を返します。',
+      '疎結合の制度化データ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則・修学支援法施行規則など主要法令のe-Gov法令API v2改正履歴）を返します。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1164,13 +1164,13 @@ export const RESOURCE_DEFINITIONS = [
   {
     uri: 'aramashi://regulatory.json',
     name: '法令改正・パブコメ一覧 (JSON)',
-    description: 'e-Govパブコメ日次蓄積と大学関連主要8法令の改正履歴JSON',
+    description: 'e-Govパブコメ日次蓄積と大学関連主要法令の改正履歴JSON',
     mimeType: 'application/json',
   },
   {
     uri: 'aramashi://regulatory.md',
     name: '法令改正・パブコメ一覧 (Markdown)',
-    description: 'e-Govパブコメ日次蓄積と大学関連主要8法令の改正履歴Markdown',
+    description: 'e-Govパブコメ日次蓄積と大学関連主要法令の改正履歴Markdown',
     mimeType: 'text/markdown',
   },
 ];

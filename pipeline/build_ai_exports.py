@@ -351,7 +351,7 @@ def render_llms_txt(
     site_origin: str,
     base_path: str,
     has_regulatory: bool = False,
-    law_count: int = 8,
+    law_count: int = 0,
 ) -> str:
     stats = dataset["stats"]
     site = dataset["site"]
@@ -381,7 +381,7 @@ def render_llms_txt(
     if has_regulatory:
         lines.append(
             f"- [法令改正・パブコメ (JSON / Markdown)]({abs_url(site_origin, base_path, 'api/v1/regulatory.json')}): "
-            f"e-Gov パブコメ日次蓄積・主要{law_count}法令改正履歴（Markdown版: {abs_url(site_origin, base_path, 'md/regulatory.md')}）"
+            f"e-Gov パブコメ日次蓄積・主要{law_count or ''}法令の改正履歴（Markdown版: {abs_url(site_origin, base_path, 'md/regulatory.md')}）"
         )
     lines.extend([
         f"- [直近まとめ全文 (llms-full.txt)]({abs_url(site_origin, base_path, 'llms-full.txt')}): 全テーマと詳細整理付き{stats['detailedCount']}会議を1本に凝縮",
@@ -941,7 +941,7 @@ def main() -> None:
         )
 
     # 6. llms.txt & llms-full.txt & feed.xml & sitemap.xml
-    law_count = len((regulatory_data or {}).get("laws") or []) or 8
+    law_count = len((regulatory_data or {}).get("laws") or [])
     llms_txt = render_llms_txt(
         dataset,
         site_origin,

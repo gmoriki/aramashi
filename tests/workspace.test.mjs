@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import dataset from '../src/data/dataset.json' with { type: 'json' };
+import { findVisualPlate, withVisualStats } from '../src/lib/visualsCatalog.ts';
 import { councilAgencyLabels } from '../src/lib/councilAgency.ts';
 import { ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
+
+test('vocabulary labels use the plotted years and topics, excluding historical reports', () => {
+  const plate = findVisualPlate('vocabulary-shift');
+  const data = { years: [2025, 2026, 2027], matrixRows: [{}, {}] };
+  const { desc, seoDescription } = withVisualStats(plate, data);
+  assert.match(desc, /主要2論点の3年間/);
+  assert.match(seoDescription, /2025年から2027年までの3年間/);
+  assert.equal(withVisualStats(plate, { ...data, years: [] }), plate);
+});
 
 test('all council labels agree with both official URLs', () => {
   const agencies = new Map([

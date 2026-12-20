@@ -2,12 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VisualsWorkspace from '../../components/VisualsWorkspace.astro';
 import { withBase } from '../../lib/data';
-import { VISUAL_PLATES, type VisualPlateDef } from '../../lib/visualsCatalog';
+import visuals from '../../data/visuals.json';
+import { VISUAL_PLATES, withVisualStats, type VisualPlateDef } from '../../lib/visualsCatalog';
 
 export function getStaticPaths() {
   return VISUAL_PLATES.map((plate) => ({
     params: { slug: plate.slug },
-    props: { plate },
+    props: { plate: withVisualStats(plate, visuals) },
   }));
 }
 

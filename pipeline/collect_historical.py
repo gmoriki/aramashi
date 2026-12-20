@@ -154,7 +154,11 @@ def parse_record(key: str, url: str, inner: str, page: str) -> dict:
         raise ValueError(f"{url}: missing title/date")
     title, stamp = map(plain, header.groups())
     iso = extract_report_date(title, stamp)
-    heading = normalize_heading(title)
+    document_title = normalize_heading(title)
+    # 第2回答申の h1 では「科」が脱落。資料リンクは原表記を保ち、検索用の見出しは本文に合わせる。
+    heading = document_title
+    if key == "1309416" and document_title == "社会教育の改善に関する答申":
+        heading = "社会科教育の改善に関する答申"
     if not "1953-01-01" <= iso <= "2000-12-31" or re.search("要旨|中間|諮問|審議の概要", heading):
         raise ValueError(title)
     number = re.search(r"第(\d+)回答申", title)
@@ -185,7 +189,7 @@ def parse_record(key: str, url: str, inner: str, page: str) -> dict:
         "date": iso, "heading": heading, "headline": headline,
         "agenda": agenda, "summary": [note for _, note in notes],
         "sourceArchive": "ndl-warp", "sourceIndexUrl": INDEX, "minutesStatus": "materials_only",
-        "materialsUrl": url, "documents": [{"title": heading, "url": url, "size": "HTML"}],
+        "materialsUrl": url, "documents": [{"title": document_title, "url": url, "size": "HTML"}],
     }
 
 

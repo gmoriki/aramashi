@@ -151,6 +151,12 @@ async function runSuite(label, envOverrides, expectedMode) {
       assert.equal(item.meeting.documents[0].url, hit.officialUrl);
       assert.equal(item.meeting.summary.length, 2);
     }
+    const secondReport = await client.request('tools/call', {
+      name: 'search_meetings', arguments: { query: '社会科教育の改善', year: '1953' },
+    });
+    const secondHit = JSON.parse(secondReport.result.content[0].text).meetings[0];
+    assert.equal(secondHit.id, 'old-chukyo-1309416');
+    assert.equal(secondHit.headline, '社会科教育の改善に関する答申');
     const historyRes = await client.request('tools/call', {
       name: 'get_theme_timeline', arguments: { themeSlug: 'chi-no-sowa', yearFrom: '1971', yearTo: '1971' },
     });

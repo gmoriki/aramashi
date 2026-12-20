@@ -4,8 +4,8 @@
  * 7つの図版を静かな図録（ギャラリー）として描画・制御する:
  *   01. 最近の動きと更新履歴（直近4週の開催ペース・所管別ボリューム・解説ログ）
  *   02. 直近の論点ネットワーク（直近3ヶ月／半年の概念共起 × 会議体ブリッジ × 急上昇Log-Odds）
- *   03. 収録データの見取り図（2001年〜全収録会議の4視点分布）
- *   04. 語彙の時代推移（12論点 × 26年 実測出現率ボクセル年表）
+ *   03. 収録データの見取り図（全収録会議の4視点分布）
+ *   04. 語彙の時代推移（論点ごとの実測出現率ボクセル年表）
  *   05. 議論の配置図（45次元文書ベクトル → 2次元配置、年代単色階調＋琥珀、所管連動）
  *   06. 語り口の変化（理念・制度 / データ・実装 / AI・デジタル の実測％推移：全審議会 & 常設5会議体）
  *   07. 所管横断の近接関係と会議構成（異なる所管間のコサイン類似度上位ペア ＆ 時代別構成比）
@@ -24,6 +24,7 @@ import {
   DEFAULT_VISUAL_SLUG,
   findVisualPlate,
   getActiveVisualPlates,
+  withVisualStats,
   visualPlateUrl,
   type VisualPlateDef,
 } from './visualsCatalog';
@@ -439,7 +440,9 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
   const groupById = new Map(data.groups.map((g, i) => [g.id, { ...g, idx: i }]));
   const councilIdToIdx = new Map(data.councils.map((c, i) => [c[0], i]));
   const hasArchiveMap = Boolean(archiveMapData);
-  const shelfItems: VisualPlateDef[] = getActiveVisualPlates(hasArchiveMap);
+  const shelfItems = getActiveVisualPlates(hasArchiveMap).map((plate) => withVisualStats(plate, data));
+  const yearRange = `${M.minYear}年から${M.maxYear}年まで`;
+  const latestEra = `2024–${String(M.maxYear).slice(-2)}`;
   const plateBySlug = new Map(shelfItems.map((p) => [p.slug, p]));
   const plateById = new Map(shelfItems.map((p) => [p.plateId, p]));
   const totalPlates = shelfItems.length;
@@ -764,7 +767,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               <span class="vg-sec-num tabular">${escHtml(pMatrix.num)}</span>
               <h3 class="vg-sec-title" id="vg-h-matrix">${escHtml(pMatrix.title)}</h3>
             </div>
-            <p class="vg-sec-sub">12の主要論点を平均出現年が古い順に並べています。左上から右下への移動で、26年間の入れ替わりを確認できます。</p>
+            <p class="vg-sec-sub">${data.matrixRows.length}の主要論点を平均出現年が古い順に並べています。色の濃さから、${data.years.length}年間で各論点の出現率がどう変わったかを読み取れます。</p>
           </div>
           <div class="vg-sec-head-tools">
             ${renderPlateActions(pMatrix)}
@@ -781,7 +784,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             <div class="vg-unit tabular">1マス＝年ごとの出現割合（%）· 古い順</div>
           </div>
           <div class="vg-scroll">
-            <canvas class="vg-canvas" id="vgMatrixCanvas" width="960" height="410" role="img" aria-label="2001年から2026年までの12主要論点の年次出現率推移"></canvas>
+            <canvas class="vg-canvas" id="vgMatrixCanvas" width="960" height="410" role="img" aria-label="${yearRange}、${data.matrixRows.length}の主要論点が会議に登場した割合の年次推移"></canvas>
           </div>
         </div>
         <div class="vg-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
@@ -817,7 +820,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               <button type="button" class="vg-leg-btn" data-vg-era="1" aria-pressed="false"><span class="vg-sq is-v1" aria-hidden="true"></span>2009–15</button>
               <button type="button" class="vg-leg-btn" data-vg-era="2" aria-pressed="false"><span class="vg-sq is-v2" aria-hidden="true"></span>2016–20</button>
               <button type="button" class="vg-leg-btn" data-vg-era="3" aria-pressed="false"><span class="vg-sq is-v3" aria-hidden="true"></span>2021–23</button>
-              <button type="button" class="vg-leg-btn" data-vg-era="4" aria-pressed="false"><span class="vg-sq is-v4" aria-hidden="true"></span>2024–26</button>
+              <button type="button" class="vg-leg-btn" data-vg-era="4" aria-pressed="false"><span class="vg-sq is-v4" aria-hidden="true"></span>${latestEra}</button>
             </div>
             <div class="vg-unit tabular">1点＝1会議 · 全${fmt(M.vectorizedMeetings)}回（内容が近いほど隣接）</div>
           </div>
@@ -865,7 +868,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             </div>
           </div>
           <div class="vg-scroll">
-            <canvas class="vg-canvas" id="vgToneCanvas" width="960" height="360" role="img" aria-label="2001年から2026年までの理念・制度、データ・実装、AI・デジタル語彙の出現率推移"></canvas>
+            <canvas class="vg-canvas" id="vgToneCanvas" width="960" height="360" role="img" aria-label="${yearRange}の理念・制度、データ・実装、AI・デジタル語彙の出現率推移"></canvas>
           </div>
         </div>
         <div class="vg-scroll-hint">← 左右にスクロールして全体を確認できます →</div>
@@ -909,7 +912,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
               <span class="vg-leg-static"><span class="vg-sq is-v3" aria-hidden="true"></span>その他常設・評価委</span>
               <span class="vg-leg-static"><span class="vg-sq is-v4" aria-hidden="true"></span>特命検討会・内閣/財務</span>
             </div>
-            <canvas class="vg-canvas vg-canvas-compact" id="vgCompCanvas" width="440" height="270" role="img" aria-label="2001年から2026年までの常設5会議体と特命検討会・内閣の割合推移"></canvas>
+            <canvas class="vg-canvas vg-canvas-compact" id="vgCompCanvas" width="440" height="270" role="img" aria-label="${yearRange}の常設5会議体と特命検討会・内閣の割合推移"></canvas>
           </div>
         </div>
         <div class="vg-readout">
@@ -2109,7 +2112,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
       pCouncilBtn.dataset.councilId = f.councilId;
       pClearBtn.classList.toggle('hidden', !mapPinned);
     } else {
-      const eraNames = ['2001–08年', '2009–15年', '2016–20年', '2021–23年', '2024–26年'];
+      const eraNames = ['2001–08年', '2009–15年', '2016–20年', '2021–23年', `${latestEra}年`];
       pTagWrap.className = 'vg-ro-badge' + (activeEraFilter === 4 ? ' is-amber' : '');
       pTag.textContent = activeEraFilter !== null ? eraNames[activeEraFilter] : '議論の配置図';
       pText.textContent =

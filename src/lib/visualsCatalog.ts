@@ -51,7 +51,7 @@ export const VISUAL_PLATES: readonly VisualPlateDef[] = [
     title: '収録データの見取り図',
     desc: '年別・所管別・テーマ別・出典',
     seoDescription:
-      '1953〜2000年の歴史答申等と2001年以降の会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せるデータ見取り図。',
+      '2000年までの歴史答申等と2001年以降の会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せるデータ見取り図。',
     requiresArchiveMap: true,
   },
   {
@@ -61,9 +61,9 @@ export const VISUAL_PLATES: readonly VisualPlateDef[] = [
     legacyPlateId: 'vg-plate-1',
     thumb: 'matrix',
     title: '語彙の時代推移',
-    desc: '26年間の12主要論点',
+    desc: '主要論点の年次推移',
     seoDescription:
-      '2001年から最新年まで26年間の高等教育政策における12主要論点の出現率推移を、古い順のボクセル年表で可視化した図解。',
+      '高等教育政策の主要論点が各年の会議でどのくらい取り上げられたかを示す年表。',
   },
   {
     num: '05',
@@ -99,6 +99,20 @@ export const VISUAL_PLATES: readonly VisualPlateDef[] = [
       '所管が異なるにもかかわらず議論内容が近い会議体のペアと、常設会議体・特命検討会・内閣等の時代別構成比を並べて確認する図解。',
   },
 ] as const;
+
+// ブラウザーでは取得後の図解データを使い、カタログだけを使う画面に全図版の JSON を含めない。
+export function withVisualStats(
+  plate: VisualPlateDef,
+  data: { years: readonly number[]; matrixRows: readonly unknown[] },
+): VisualPlateDef {
+  if (plate.slug !== 'vocabulary-shift' || !data.years.length) return plate;
+  const topics = data.matrixRows.length;
+  return {
+    ...plate,
+    desc: `主要${topics}論点の${data.years.length}年間の推移`,
+    seoDescription: `${data.years[0]}年から${data.years.at(-1)}年までの${data.years.length}年間にわたり、高等教育政策の${topics}の主要論点が会議で取り上げられた割合を年ごとに示します。`,
+  };
+}
 
 export const DEFAULT_VISUAL_SLUG = VISUAL_PLATES[0].slug;
 

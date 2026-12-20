@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -404,7 +405,7 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            uni_path.write_text(json.dumps({"unclassified": [], "launchedPending": [], "fetchErrors": []}), encoding="utf-8")
+            uni_path.write_text(json.dumps({"checkedAt": sic.now_jst().isoformat(), "unclassified": [], "launchedPending": [], "fetchErrors": []}), encoding="utf-8")
             sum_path.write_text(json.dumps({"failed": [], "deferredCount": 0, "backend": "gemini-api"}), encoding="utf-8")
             src_path.write_text(json.dumps({"councils": [{"id": "c1"}]}), encoding="utf-8")
             ds_path.write_text(json.dumps({"meetings": [{"id": "m-1", "councilId": "c1"}]}), encoding="utf-8")
@@ -747,6 +748,30 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
                 findings_zero,
             )
 
+    def test_universe_report_freshness_uses_jst_and_records_invalid_timestamps(self) -> None:
+        now = datetime(2026, 1, 12, 1, tzinfo=sic.JST)
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(sic, "now_jst", return_value=now):
+            path = Path(td) / "universe_report.json"
+            for stamp, age in (
+                ("2026-01-01T01:00:00", 11),
+                ("2026-01-01T01:00:00+00:00", 10),
+                ("invalid", None), ("", None), (None, None), (20260101, None),
+            ):
+                with self.subTest(stamp=stamp):
+                    path.write_text(json.dumps({"checkedAt": stamp, "zeroChildParents": [{"parentId": "test"}]}))
+                    skipped = []
+                    findings = audit_quality.inspect_data_quality(
+                        enriched_dir=Path(td) / "enriched", raw_meetings_path=Path(td) / "raw.json",
+                        universe_report_path=path, summarize_report_path=Path(td) / "summary.json",
+                        checks_skipped=skipped,
+                    )
+                    fingerprints = {f["fingerprint"] for f in findings}
+                    self.assertIn("audit:data-quality:universe-unclassified-or-launched", fingerprints)
+                    self.assertEqual("universe_report_freshness" in {x["check"] for x in skipped}, age is None)
+                    self.assertEqual("audit:data-quality:stale-universe-report" in fingerprints, age == 11)
+                    if age is not None:
+                        self.assertEqual(audit_quality.hc.report_age_days(stamp, now), age)
+
     def test_audit_quality_detects_stale_universe_report_and_schema_drift(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
@@ -818,6 +843,14 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
                 any(f["fingerprint"] == "audit:pipeline:sources-schema-drift" for f in pipe_findings),
                 pipe_findings,
             )
+
+            manifest = audit_quality.build_audit_manifest(
+                backend_requested="none", enriched_dir=enriched_dir, raw_meetings_path=raw_path,
+                universe_report_path=uni_path, summarize_report_path=sum_path, workflows_dir=base,
+                dataset_path=dataset_path, sources_path=sources_path, public_dir=base,
+                enriched_schema_path=base / "missing-schema.json",
+            )
+            self.assertIn("enriched_schema_json", {entry["check"] for entry in manifest["checksSkipped"]})
 
 
 if __name__ == "__main__":

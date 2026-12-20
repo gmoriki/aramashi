@@ -37,6 +37,10 @@ class HistoricalArchiveTests(unittest.TestCase):
             dataset = json.loads(out.read_text(encoding="utf-8"))
         historical = {m["id"]: m for m in dataset["meetings"] if m["date"] and m["date"] < "2001"}
         self.assertEqual(len(records), 49)
+        self.assertEqual({r["id"].split("-")[-1] for r in records}, set(collect_historical.SECTIONS))
+        self.assertEqual([r["sessionNumber"] for r in records if r["sessionNumber"]], list(range(1, 30)))
+        self.assertEqual(sum(r["councilId"] == "old-chukyo" for r in records), 36)
+        self.assertEqual(sum(r["councilId"] == "old-daigaku" for r in records), 13)
         self.assertEqual(set(historical), {m["id"] for m in records})
         self.assertEqual(dataset["stats"]["minDate"], "1953-07-25")
         self.assertEqual(sum(m["hasDetailedSummary"] for m in historical.values()), 7)
@@ -48,7 +52,15 @@ class HistoricalArchiveTests(unittest.TestCase):
             self.assertTrue(m["materialsUrl"].startswith(collect_historical.BASE + "old_chukyo/"))
             self.assertTrue(m["materialsUrl"].endswith("/" + m["id"].split("-")[-1] + ".htm"))
             self.assertEqual([d["url"] for d in m["documents"]], [m["materialsUrl"]])
-            self.assertEqual(m["documents"][0]["title"], m["heading"])
+            key = m["id"].split("-")[-1]
+            self.assertEqual(m["agenda"], collect_historical.SECTIONS[key])
+            self.assertTrue(m["heading"].strip() and m["headline"].strip())
+            self.assertEqual(m["headline"], collect_historical.NOTES.get(key, (m["heading"], []))[0])
+            if key == "1309416":
+                self.assertEqual(m["heading"], "社会科教育の改善に関する答申")
+                self.assertEqual(m["documents"][0]["title"], "社会教育の改善に関する答申")
+            else:
+                self.assertEqual(m["documents"][0]["title"], m["heading"])
             self.assertTrue(m["agenda"])
             self.assertIn("chi-no-sowa", m["themes"])
             self.assertNotRegex(m["heading"], "要旨|中間|諮問|審議の概要")
@@ -67,6 +79,18 @@ class HistoricalArchiveTests(unittest.TestCase):
         self.assertIn("quality-assurance", historical["old-daigaku-1315932"]["themes"])
         self.assertIn("graduate-kosen", historical["old-daigaku-1315952"]["themes"])
         self.assertIn("faculty-staff-sd", historical["old-chukyo-1309468"]["themes"])
+
+    def test_second_report_preserves_link_title_and_corrects_search_heading(self) -> None:
+        url = collect_historical.BASE + "old_chukyo/old_chukyo_index/toushin/1309416.htm"
+        page = (
+            '<h1>社会教育の改善に関する答申 （第2回答申（昭和28年8月8日））</h1>'
+            '<p class="right">昭和28年8月8日</p><h2>社会科教育の改善に関する答申</h2>'
+            '社会科の改善に関する答申 基本的人権の尊重を中心とする民主的道徳'
+        )
+        record = collect_historical.parse_record("1309416", url, url, page)
+        self.assertEqual(record["documents"][0]["title"], "社会教育の改善に関する答申")
+        self.assertEqual(record["heading"], "社会科教育の改善に関する答申")
+        self.assertEqual(record["headline"], record["heading"])
 
     def test_historical_collector_reads_header_not_consultation_date(self) -> None:
         page = ('<a href="/20190611/20190601020547/http://www.mext.go.jp/b_menu/shingi/'
@@ -455,6 +479,9 @@ class PipelineRegressionTests(unittest.TestCase):
         }
         llms_txt = build_ai_exports.render_llms_txt(sample_dataset, "https://aramashi.app", "/")
         self.assertNotIn("mext.go.jp", llms_txt)
+        for law_count, label in [(0, "主要法令"), (3, "主要3法令")]:
+            text = build_ai_exports.render_llms_txt(sample_dataset, "https://aramashi.app", "/", True, law_count)
+            self.assertIn(label, text)
         self.assertIn("https://aramashi.app/api/v1/councils/shitsu-hosho/sessions.json", llms_txt)
 
         llms_full = build_ai_exports.render_llms_full_txt(sample_dataset, "https://aramashi.app", "/")

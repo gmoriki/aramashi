@@ -45,6 +45,14 @@ STALE_LATEST_MEETING_DAYS = 45
 STALE_UNIVERSE_DAYS = 10
 
 
+def report_age_days(timestamp: str, now: datetime) -> int:
+    """収集時刻にオフセットがなければ、日本時間として経過日数を計算する。"""
+    dt = datetime.fromisoformat(timestamp)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=JST)
+    return (now - dt).days
+
+
 def check_sources_schema_consistency(sources: dict, schema: dict) -> list[str]:
     """sources.json の会議体・グループ・部署・テーマ定義と enriched_schema.json の整合を検証する。"""
     errs: list[str] = []
@@ -393,15 +401,14 @@ def main() -> None:
             pids = [f"{x.get('parentId')}({x.get('error')})" for x in ur["fetchErrors"]]
             warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(pids)}")
         checked_at = ur.get("checkedAt")
-        if checked_at:
-            try:
-                u_dt = datetime.fromisoformat(checked_at)
-                u_age = (datetime.now(JST) - u_dt).days
-                checks["universeReport"]["ageDays"] = u_age
-                if u_age > STALE_UNIVERSE_DAYS:
-                    warnings.append(f"母集団チェック (universe_report.json) が {u_age} 日間更新されていません（{checked_at}）")
-            except ValueError:
-                warnings.append(f"universe_report.json の checkedAt 形式が不正です: {checked_at}")
+        try:
+            u_age = report_age_days(checked_at, datetime.now(JST))
+        except (ValueError, TypeError):
+            warnings.append(f"universe_report.json の checkedAt が未設定または形式不正です: {checked_at}")
+        else:
+            checks["universeReport"]["ageDays"] = u_age
+            if u_age > STALE_UNIVERSE_DAYS:
+                warnings.append(f"母集団チェック (universe_report.json) が {u_age} 日間更新されていません（{checked_at}）")
 
     # 5. 静的AI配信層（ルート4）の整合性確認
     required_exports = [
@@ -650,12 +657,11 @@ def main() -> None:
     collected_at = dataset.get("collectedAt", "")
     if collected_at:
         try:
-            dt = datetime.fromisoformat(collected_at)
-            age_days = (now - dt).days
+            age_days = report_age_days(collected_at, now)
             checks["collectAgeDays"] = age_days
             if age_days > STALE_COLLECT_DAYS:
                 warnings.append(f"最終収集日時から {age_days} 日経過しています（{collected_at}）")
-        except ValueError:
+        except (ValueError, TypeError):
             warnings.append(f"collectedAt の形式が不正です: {collected_at}")
     max_date = stats.get("maxDate", "")
     if max_date:

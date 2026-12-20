@@ -329,9 +329,12 @@ function parsePcmMeta(desc: string): {
 
 let cachedRegulatory: { publicComments: PublicCommentItem[]; laws: TrackedLawItem[] } | null = null;
 
-function loadRegulatoryData(): { publicComments: PublicCommentItem[]; laws: TrackedLawItem[] } {
+export function loadRegulatoryData(): { publicComments: PublicCommentItem[]; laws: TrackedLawItem[] } {
   if (cachedRegulatory) return cachedRegulatory;
   const candidates = [
+    // Astro の静的ビルドでは import.meta.url が出力先のチャンクを指す。
+    `${process.cwd()}/public/api/v1/regulatory.json`,
+    `${process.cwd()}/data/raw/regulatory_raw.json`,
     new URL('../../public/api/v1/regulatory.json', import.meta.url),
     new URL('../../data/raw/regulatory_raw.json', import.meta.url),
   ];

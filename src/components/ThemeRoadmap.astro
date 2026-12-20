@@ -51,7 +51,7 @@ const initialHtml = renderRoadmapMarkup({
 });
 
 // Embed ONLY recent records (>= 2025-01-01) as compact tuples for instant paint;
-// older 1954–2024 records lazy-load from shared /api/v1/archive-slim.json when user clicks 全期間 or a past year
+// older records lazy-load from shared /api/v1/archive-slim.json when user clicks 全期間 or a past year
 const ARCHIVE_CUTOFF = '2025-01-01';
 const councilIdxById = new Map(councilOrder.map((c, i) => [c.id, i]));
 const phaseIdxByName = new Map(dataset.phases.map((p, i) => [p, i]));

@@ -6,7 +6,7 @@ const todayIso = dataset.collectedAt?.slice(0, 10) || '2026-12-05';
 const updatedDate = formatDateShort(todayIso);
 
 // 2-tier static split: embed ONLY recent 2 years (>= 2025-01-01) inline for instant first paint (~25KB gzip);
-// historical 1954–2024 records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
+// older records lazy-load once from /api/v1/archive-slim.json when opening 全期間/過去年/一覧/検索
 const ARCHIVE_CUTOFF = '2025-01-01';
 const slimCouncils = dataset.councils.map((c) => ({
   id: c.id,
@@ -141,7 +141,7 @@ const payload = {
     <div id="timeline-empty" class="empty-state hidden"></div>
   </section>
 
-  <!-- View 2: Normalized, Column-Filterable Meeting Table (1954–2026) -->
+  <!-- View 2: Normalized, Column-Filterable Meeting Table -->
   <section id="panel-archive" class="hidden" aria-label="会議一覧テーブル">
     <div class="archive-bar">
       <div class="archive-search-wrap">
@@ -546,7 +546,7 @@ const payload = {
     DATA.meetings.filter((m: any) => Boolean(getMeetingNewKind(m))).map((m: any) => m.id)
   );
 
-  // On-demand historical archive loader (1954–2024 records loaded once on demand)
+  // On-demand historical archive loader
   let archiveLoaded = !DATA.archiveUrl;
   let archivePromise: Promise<void> | null = null;
 
@@ -1440,6 +1440,8 @@ const payload = {
     const historyCount = filterMeetingsByWindow(scoped, 'history', DATA.todayIso).length;
     const allCount = filterMeetingsByWindow(scoped, 'all', DATA.todayIso).length;
     const years: string[] = DATA.stats?.years || [];
+    // 全件の統計は初期ペイロードに含まれる。遅延取得前の会議一覧からは算出しない。
+    const firstYear = DATA.stats?.minDate?.slice(0, 4) || (years.length ? Math.min(...years.map(Number)) : '');
     const cutoffYear = Number((DATA.archiveCutoff || '2025-01-01').slice(0, 4));
 
     const recentHtml = `
@@ -1457,7 +1459,7 @@ const payload = {
           <span class="period-opt-count tabular">${archiveLoaded ? `${allCount}回` : '読込中…'}</span>
         </button>
         <button type="button" class="period-opt" data-rm-window="history" aria-pressed="${nw === 'history'}">
-          <span>通史（${years.length ? Math.min(...years.map(Number)) : 1953}〜）</span>
+          <span>通史${firstYear ? `（${firstYear}〜）` : ''}</span>
           <span class="period-opt-count tabular">${archiveLoaded ? `${historyCount}回` : '読込中…'}</span>
         </button>
       </div>
