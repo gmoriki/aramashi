@@ -51,43 +51,63 @@
         "job-intern",
         "takuetsu-daigaku",
         "ai-for-science",
+        "ai-for-science-infra",
         "digital-library",
         "kagaku-saiko",
+        "kosei-kenkyu",
         "kokuritsu-shisetu",
         "senshu-shitsu",
-        "jinzai-ikusei"
+        "jinzai-ikusei",
+        "daigaku-keiei-kenkyukai",
+        "eigo-hyoka-wg"
       ]
     },
     {
       "id": "statutory",
       "parent": "科学技術・学術審議会 / 国立大学法人評価委員会",
       "name": "科技審・評価委",
-      "description": "中教審とは別系統の法定審議会・独立評価機関（国立大学法人評価委員会・各分科会/WG、科学技術・学術審議会 学術分科会・研究費部会・研究環境基盤部会・人文学社会科学特別委員会）。",
+      "description": "中教審とは別系統の法定審議会・独立評価機関（国立大学法人評価委員会・各分科会/WG、科学技術・学術審議会 学術分科会・研究費部会・研究環境基盤部会・人文学社会科学特別委員会・大学研究力強化部会・情報委員会・人材委員会・研究開発基盤部会等）。",
       "officialUrl": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/index.htm",
       "councilIds": [
         "kokuritsu-hyoka",
         "kokuritsu-5ki-wg",
         "kokuritsu-soshiki-wg",
         "kokuritsu-bunkakai",
+        "shitei-kokuritsu",
         "gakujutsu-bunkakai",
         "kenkyuhi",
         "kenkyu-kankyo",
         "kyodou-kyoten",
-        "jinbun-shakai"
+        "jinbun-shakai",
+        "daigaku-kenkyuryoku",
+        "sangyo-renkei",
+        "chuka-daigaku-wg",
+        "joho-iinkai",
+        "kenkyu-data-wg",
+        "jinzai-iinkai",
+        "jisedai-jinzai-wg",
+        "kenkyu-kiban-bukai",
+        "sentan-kiban-iinkai"
       ]
     },
     {
       "id": "cabinet",
       "parent": "内閣府・内閣官房・デジタル庁・財務省",
       "name": "他府省・内閣",
-      "description": "文部科学省の外側で大学の予算・研究ファンド・教育DX・AX人材育成を動かす上位会議（内閣府CSTI本会議、内閣官房 教育未来創造会議・旧デジタル行財政改革会議、デジタル庁 AI・デジタル改革推進会議、財務省 財政制度等審議会 財政制度分科会）。",
+      "description": "文部科学省の外側で大学の予算・研究ファンド・規制改革・教育DX・AX人材育成を動かす上位会議（内閣府CSTI本会議・有識者議員会合・規制改革推進会議・経済財政諮問会議、内閣官房 教育未来創造会議・地方大学法有識者会議・日本成長戦略会議・旧デジタル行財政改革会議、デジタル庁 AI・デジタル改革推進会議、財務省 財政制度等審議会 財政制度分科会）。",
       "officialUrl": "https://www8.cao.go.jp/cstp/giji.html",
       "councilIds": [
         "csti-plenary",
+        "csti-yusikisha",
         "kyouiku-mirai",
         "ai-digital-kaikaku",
         "digital-gyozai",
-        "zaisei-shingi"
+        "zaisei-shingi",
+        "kisei-kaikaku",
+        "chiiki-daigakuhou",
+        "keizai-shimon",
+        "keizai-shimon-wg7",
+        "nippon-seicho"
       ]
     },
     {
@@ -1404,6 +1424,7 @@
   ],
   "departments": [
     "教務",
+    "学生支援",
     "入試",
     "IR・評価",
     "FD・SD",
@@ -1412,7 +1433,7 @@
     "法人・経営"
   ],
   "universeMonitor": {
-    "policySummary": "文部科学省の高等教育・大学研究・法人経営に関わる公式親一覧（10系統）を日次照合して大学横断の現役会議を収録し、加えて内閣府CSTI・内閣官房・デジタル庁・財務省財政審の主要5会議、国会会議録検索システムAPI（2001年〜）、および国立国会図書館WARP過去アーカイブを統合しています。特定専門職・非公開審査・初等中等／大型物理施設案件は理由付き除外リストで明示管理し、未分類の新設会議が出た場合は自動警告します。",
+    "policySummary": "2001年1月の中央省庁再編（文部科学省発足・中教審再編）以降の現行体制を対象に、文部科学省の高等教育・大学研究・法人経営に関わる公式親一覧（18系統）を日次照合して大学横断の現役会議を収録し、加えて内閣府・内閣官房・デジタル庁・財務省の関連11会議、国会会議録検索システムAPI（2001年〜）、および国立国会図書館WARP過去アーカイブを統合しています。特定専門職・非公開審査・初等中等／大型物理施設案件・終了済み過去期会議は理由付き除外リストで明示管理し、未分類の新設会議や除外会議の活動再開が出た場合は自動警告します。",
     "parentIndexes": [
       {
         "id": "chukyo0",

@@ -267,7 +267,8 @@ async function runSuite(label, envOverrides, expectedMode) {
     });
     const reg = JSON.parse(regRes.result.content[0].text);
     assert.equal(reg.available, true);
-    assert.equal(reg.laws.length, 6);
+    assert.equal(reg.laws.length, 8);
+    assert.ok(reg.laws.some((l) => l.lawId === '501M60000080006'));
 
     // 7. Unknown meeting returns graceful found=false
     const missRes = await client.request('tools/call', {

@@ -10,7 +10,7 @@
      - 結果公示  : https://public-comment.e-gov.go.jp/rss/pcm_result.xml
      ※ RSSは直近数日分のみ配信されるため、既存の regulatory_raw.json へ重複排除して日次蓄積する。
   2. e-Gov 法令API v2（https://laws.e-gov.go.jp/api/2/）
-     - 大学運営に直結する主要6法令の改正履歴・施行日・改正省令名・公式URLを取得する。
+     - 大学運営に直結する主要8法令の改正履歴・施行日・改正省令名・公式URLを取得する。
 """
 
 from __future__ import annotations
@@ -58,6 +58,9 @@ HIGHER_ED_KEYWORDS = (
     "学術",
     "高等教育",
     "修学支援",
+    "学生支援",
+    "奨学金",
+    "日本学生支援機構",
 )
 
 WATCHED_LAWS = [
@@ -97,11 +100,23 @@ WATCHED_LAWS = [
         "category": "施行規則",
         "themes": ["university-finance"],
     },
+    {
+        "lawId": "501M60000080006",
+        "title": "大学等における修学の支援に関する法律施行規則",
+        "category": "学生支援",
+        "themes": ["university-finance", "chi-no-sowa"],
+    },
+    {
+        "lawId": "416M60000080023",
+        "title": "独立行政法人日本学生支援機構に関する省令",
+        "category": "学生支援",
+        "themes": ["university-finance"],
+    },
 ]
 
 THEME_MATCH_RULES: dict[str, tuple[str, ...]] = {
     "quality-assurance": ("認証評価", "設置基準", "質保証", "自己点検", "学位", "学校教育法施行規則"),
-    "university-finance": ("私立学校", "国立大学法人", "運営費交付金", "修学支援", "大学病院"),
+    "university-finance": ("私立学校", "国立大学法人", "運営費交付金", "修学支援", "学生支援", "奨学金", "日本学生支援機構", "大学病院"),
     "chi-no-sowa": ("大学設置", "規模", "特例", "高等教育", "教育振興"),
     "ax-generative-ai": ("生成AI", "デジタル", "AI", "情報活用", "DX"),
     "graduate-kosen": ("大学院", "博士", "高等専門学校", "高専", "科研費", "科学研究費", "学術"),
@@ -339,7 +354,7 @@ def main() -> None:
     print("[regulatory] Collecting e-Gov public comment RSS (open & result)...")
     pcm_items, pcm_meta = collect_public_comments(existing.get("publicComments", []))
 
-    print("[regulatory] Collecting e-Gov Laws API v2 revisions (6 core university laws)...")
+    print(f"[regulatory] Collecting e-Gov Laws API v2 revisions ({len(WATCHED_LAWS)} core university laws)...")
     laws, law_errors = collect_law_revisions(existing.get("laws", []))
 
     now_iso = datetime.now(JST).isoformat(timespec="seconds")

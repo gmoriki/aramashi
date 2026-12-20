@@ -229,7 +229,7 @@ def inspect_data_quality(
             }
         )
 
-    # 2. 母集団監視（universe_report.json）の未分類・立ち上げ済み保留・取得エラー
+    # 2. 母集団監視（universe_report.json）の未分類・立ち上げ済み保留・除外会議の活動再開・親一覧0件・取得エラー
     universe, uni_skip, uni_corrupt = _load_json_object(universe_report_path)
     if uni_skip:
         skipped.append({"check": "universe_report", "reason": uni_skip})
@@ -238,8 +238,10 @@ def inspect_data_quality(
     if universe is not None:
         unclassified = universe.get("unclassified") or []
         launched_pending = universe.get("launchedPending") or []
+        reactivated_excluded = universe.get("reactivatedExcluded") or []
+        zero_child_parents = universe.get("zeroChildParents") or []
         fetch_errors = universe.get("fetchErrors") or []
-        if unclassified or launched_pending or fetch_errors:
+        if unclassified or launched_pending or reactivated_excluded or zero_child_parents or fetch_errors:
             lines: list[str] = []
             if unclassified:
                 lines.append(f"- 未分類会議体: **{len(unclassified)} 件**")
@@ -251,6 +253,16 @@ def inspect_data_quality(
                 for item in launched_pending[:5]:
                     if isinstance(item, dict):
                         lines.append(f"  - {item.get('name', '不明')} ({item.get('url', '')})")
+            if reactivated_excluded:
+                lines.append(f"- 活動再開を検知した除外会議体: **{len(reactivated_excluded)} 件**")
+                for item in reactivated_excluded[:5]:
+                    if isinstance(item, dict):
+                        lines.append(f"  - {item.get('name', '不明')} ({item.get('path', item.get('url', ''))})")
+            if zero_child_parents:
+                lines.append(f"- 子会議体0件となった親一覧（HTML構造変更・取得不全の疑い）: **{len(zero_child_parents)} 件**")
+                for item in zero_child_parents[:5]:
+                    if isinstance(item, dict):
+                        lines.append(f"  - `{item.get('parentId', '不明')}`")
             if fetch_errors:
                 lines.append(f"- 親一覧の取得エラー: **{len(fetch_errors)} 件**")
             findings.append(
@@ -258,14 +270,14 @@ def inspect_data_quality(
                     "area": "area:data-quality",
                     "severity": "high",
                     "fingerprint": "audit:data-quality:universe-unclassified-or-launched",
-                    "title": "母集団監視（universe_report）で未分類・新規開始会議体または取得エラーを検知",
+                    "title": "母集団監視（universe_report）で未分類・新規開始・再開会議体または親一覧異常を検知",
                     "body": (
                         "## 検知した問題\n"
-                        "`data/raw/universe_report.json` に収集対象の漏れ・変化候補が報告されています。\n\n"
+                        "`data/raw/universe_report.json` に収集対象の漏れ・変化候補・親一覧の異常が報告されています。\n\n"
                         "## 内訳\n"
                         + "\n".join(lines)
                         + "\n\n## 確認ポイント\n"
-                        "- `pipeline/sources.json` および `pipeline/check_universe.py` の収録・除外定義を確認し、収録すべき会議体を取り込んでください。"
+                        "- `pipeline/sources.json` および `pipeline/check_universe.py` の収録・除外定義と親一覧パーサを確認し、必要な会議体を取り込んでください。"
                     ),
                 }
             )

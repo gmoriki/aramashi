@@ -1112,7 +1112,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_regulatory_updates',
     description:
-      '疎結合の制度化データ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則など主要6法令のe-Gov法令API v2改正履歴）を返します。',
+      '疎結合の制度化データ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則・修学支援法施行規則など主要8法令のe-Gov法令API v2改正履歴）を返します。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1160,13 +1160,13 @@ export const RESOURCE_DEFINITIONS = [
   {
     uri: 'aramashi://regulatory.json',
     name: '法令改正・パブコメ一覧 (JSON)',
-    description: 'e-Govパブコメ日次蓄積と大学関連主要6法令の改正履歴JSON',
+    description: 'e-Govパブコメ日次蓄積と大学関連主要8法令の改正履歴JSON',
     mimeType: 'application/json',
   },
   {
     uri: 'aramashi://regulatory.md',
     name: '法令改正・パブコメ一覧 (Markdown)',
-    description: 'e-Govパブコメ日次蓄積と大学関連主要6法令の改正履歴Markdown',
+    description: 'e-Govパブコメ日次蓄積と大学関連主要8法令の改正履歴Markdown',
     mimeType: 'text/markdown',
   },
 ];

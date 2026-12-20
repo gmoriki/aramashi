@@ -118,7 +118,7 @@ const mcpTools = [
   { name: 'get_theme_timeline', role: '政策テーマ別の審議経緯と前回変化の連鎖を時系列で取得' },
   { name: 'list_action_items', role: '大学部署（教務・IR・情報・法人経営等）ごとの確認実務と対応目安を横断抽出' },
   { name: 'compare_sessions', role: '同一会議体の2回次（未指定なら最新回と直前回）を並べて差分比較' },
-  { name: 'get_regulatory_updates', role: 'e-Gov パブコメ日次蓄積と大学関連主要6法令の改正履歴を取得' },
+  { name: 'get_regulatory_updates', role: 'e-Gov パブコメ日次蓄積と大学関連主要8法令（設置基準・施行規則・修学支援省令等）の改正履歴を取得' },
 ];
 
 const aiEndpoints = [
@@ -257,7 +257,7 @@ const aiEndpoints = [
                 <h3>会議体とテーマの2軸で見比べる</h3>
               </div>
               <p>
-                文部科学省や国会などの公式単位（{dataset.councils.length}会議体）で第1回から経緯をたどることも、省庁をまたぐ{dataset.themes.length}つの横断テーマと今後の予定を1本で見渡すこともできます。左サイドバーから担当部署や未確認の会議だけに絞れます。
+                文部科学省や国会などの公式単位（{dataset.councils.length}会議体）で開催経緯を時系列にたどることも、省庁をまたぐ{dataset.themes.length}つの横断テーマと今後の予定を1本で見渡すこともできます。左サイドバーから担当部署や未確認の会議だけに絞れます。
               </p>
             </li>
 
@@ -283,11 +283,11 @@ const aiEndpoints = [
                   </div>
                   <div class="human-scene">
                     <h3>担当部署の確認事項を拾う</h3>
-                    <p>左サイドバーの絞り込みから教務・IR・情報・法人経営など7部署の該当会議だけを抽出し、見落としを防ぎます。</p>
+                    <p>左サイドバーの絞り込みから教務・学生支援・IR・情報・法人経営など{dataset.departments.length}部署の該当会議だけを抽出し、見落としを防ぎます。</p>
                   </div>
                   <div class="human-scene">
                     <h3>制度改正の背景をさかのぼる</h3>
-                    <p>会議体別で表示期間を全期間へ広げ、第1回からの議論や国会答弁、国立国会図書館 WARP の過去資料までたどります。</p>
+                    <p>会議体別で表示期間を全期間へ広げ、2001年以降の議論や国会答弁、国立国会図書館 WARP の過去資料までたどります。</p>
                   </div>
                   <div class="human-scene">
                     <h3>政策全体の動きを俯瞰する</h3>
@@ -309,7 +309,7 @@ const aiEndpoints = [
                       <strong>会議体</strong>
                       <span class="about-axis-tag">公式単位 · {dataset.councils.length}会議体</span>
                     </div>
-                    <p>文部科学省・内閣・国会が設置した公式の会議体です。左サイドバーや「会議体別」から第1回順に開催履歴と公式資料を追えます。</p>
+                    <p>文部科学省・内閣・国会が設置した公式の会議体です。左サイドバーや「会議体別」から開催順に履歴と公式資料を追えます（主要審議会は第1回から、一部会議体は現行公式ページに残る途中回次から収録）。</p>
                   </div>
                   <div class="about-axis-note">
                     <div class="about-axis-head">
@@ -740,6 +740,16 @@ const aiEndpoints = [
                       </summary>
                       <div class="about-acc-body about-acc-coverage">
                         <p>{dataset.coverage.policySummary}</p>
+
+                        <div class="about-cov-sub">
+                          <div class="about-cov-label">過去データの範囲と境界</div>
+                          <ul class="about-simple-list">
+                            <li><strong>2001年起点の理由</strong>：2001年1月の中央省庁再編（文部科学省発足・中教審再編・衆参文科／文教委員会の新設）以降の現行体制を対象としています。</li>
+                            <li><strong>会議体ごとの開始回次</strong>：中教審総会・大学分科会・大学院部会・教員養成部会・国立大学法人評価委員会・科技審学術分科会・情報委員会・人材委員会などの主要長寿審議会は、国立国会図書館 WARP を用いて第1回から補完しています。一方、他府省会議や一部検討会は現行の公式一覧が残る途中回次から収録しており、非公開回や公式ページ欠損による途中抜けを含みます。</li>
+                            <li><strong>データの深さ</strong>：AI 要約・前回からの変化・部署別の確認実務は直近の主要回（{fmt(dataset.stats.detailedCount)}回）が中心で、それ以前の過去回は開催日・公式議題・配付資料リンク・議事録リンクのアーカイブです。国会の審議案件名は2025年以降から抽出しています。</li>
+                            <li><strong>終了済みの過去会議体</strong>：既に解散・終了した単発の検討会（過去の学生支援検討会や大学振興部会など）は原則として対象外としています。</li>
+                          </ul>
+                        </div>
 
                         <div class="about-cov-sub">
                           <div class="about-cov-label">日次照合している文科省の公式親一覧（{dataset.coverage.parentIndexes.length}系統）</div>

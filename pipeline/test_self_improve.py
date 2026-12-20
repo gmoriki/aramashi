@@ -687,6 +687,66 @@ class SelfImproveIsolationAndGuardrailTests(unittest.TestCase):
         self.assertEqual(res_apply["status"], "published")
         self.assertEqual(res_apply["created"][0]["number"], 101)
 
+    def test_audit_quality_detects_reactivated_excluded_and_zero_child_parents(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            enriched_dir = base / "enriched"
+            enriched_dir.mkdir()
+            raw_path = base / "meetings_raw.json"
+            uni_path = base / "universe_report.json"
+            sum_path = base / "summarize_report.json"
+
+            raw_path.write_text(json.dumps({"meetings": []}), encoding="utf-8")
+            sum_path.write_text(json.dumps({"failed": [], "deferredCount": 0, "backend": "none"}), encoding="utf-8")
+
+            # 1. reactivatedExcluded のみ
+            uni_path.write_text(
+                json.dumps(
+                    {
+                        "unclassified": [],
+                        "launchedPending": [],
+                        "reactivatedExcluded": [{"name": "障害のある学生の修学支援に関する検討会", "path": "/b_menu/shingi/chousa/koutou/123/"}],
+                        "zeroChildParents": [],
+                        "fetchErrors": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            findings_re = audit_quality.inspect_data_quality(
+                enriched_dir=enriched_dir,
+                raw_meetings_path=raw_path,
+                universe_report_path=uni_path,
+                summarize_report_path=sum_path,
+            )
+            self.assertTrue(
+                any(f["fingerprint"] == "audit:data-quality:universe-unclassified-or-launched" and "活動再開" in f["body"] for f in findings_re),
+                findings_re,
+            )
+
+            # 2. zeroChildParents のみ
+            uni_path.write_text(
+                json.dumps(
+                    {
+                        "unclassified": [],
+                        "launchedPending": [],
+                        "reactivatedExcluded": [],
+                        "zeroChildParents": [{"parentId": "chousa-koutou", "childCount": 0}],
+                        "fetchErrors": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            findings_zero = audit_quality.inspect_data_quality(
+                enriched_dir=enriched_dir,
+                raw_meetings_path=raw_path,
+                universe_report_path=uni_path,
+                summarize_report_path=sum_path,
+            )
+            self.assertTrue(
+                any(f["fingerprint"] == "audit:data-quality:universe-unclassified-or-launched" and "chousa-koutou" in f["body"] for f in findings_zero),
+                findings_zero,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "collectedAt": "2026-12-20T02:43:47+09:00",
+  "collectedAt": "2026-12-20T16:44:42+09:00",
   "attribution": {
     "sources": [
       "e-Gov パブリック・コメント（デジタル庁）",
@@ -13,8 +13,8 @@
     "publicCommentCount": 3,
     "openPublicCommentCount": 0,
     "resultPublicCommentCount": 1,
-    "lawCount": 6,
-    "totalRevisionsCaptured": 45
+    "lawCount": 8,
+    "totalRevisionsCaptured": 61
   },
   "collectMeta": {
     "publicComments": {
@@ -571,6 +571,179 @@
           "promulgateDate": "2019-09-17",
           "amendmentLawNum": "令和元年文部科学省令第十五号",
           "amendmentLawTitle": "私立学校法施行規則及び文部科学省の所管する法令の規定により民間事業者等が行う書面の保存等における情報通信の技術の利用に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "501M60000080006",
+      "title": "大学等における修学の支援に関する法律施行規則",
+      "category": "学生支援",
+      "themes": [
+        "university-finance",
+        "chi-no-sowa"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/501M60000080006",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/501M60000080006",
+      "latestEnforcementDate": "2026-10-01",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "501M60000080006_20261001_507M60000080019",
+          "enforcementDate": "2026-10-01",
+          "promulgateDate": "2025-07-31",
+          "amendmentLawNum": "令和七年文部科学省令第十九号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20260401_508M60000080015",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2026-03-31",
+          "amendmentLawNum": "令和八年文部科学省令第十五号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20260401_507M60000080021",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2025-08-28",
+          "amendmentLawNum": "令和七年文部科学省令第二十一号",
+          "amendmentLawTitle": "学校教育法の一部を改正する法律の施行に伴う関係省令の整備等に関する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20250401_507M60000080010",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2025-03-31",
+          "amendmentLawNum": "令和七年文部科学省令第十号",
+          "amendmentLawTitle": "大学等における修学の支援に関する法律施行規則及び独立行政法人日本学生支援機構に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20250401_506M60000080028",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-09-30",
+          "amendmentLawNum": "令和六年文部科学省令第二十八号",
+          "amendmentLawTitle": "学校法人会計基準の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20250401_506M60000080021",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2024-06-14",
+          "amendmentLawNum": "令和六年文部科学省令第二十一号",
+          "amendmentLawTitle": "私立学校法施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20240401_506M60000080013",
+          "enforcementDate": "2024-04-01",
+          "promulgateDate": "2024-03-29",
+          "amendmentLawNum": "令和六年文部科学省令第十三号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "501M60000080006_20231001_505M60000080016",
+          "enforcementDate": "2023-10-01",
+          "promulgateDate": "2023-03-31",
+          "amendmentLawNum": "令和五年文部科学省令第十六号",
+          "amendmentLawTitle": "大学等における修学の支援に関する法律施行規則及び独立行政法人日本学生支援機構に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        }
+      ]
+    },
+    {
+      "lawId": "416M60000080023",
+      "title": "独立行政法人日本学生支援機構に関する省令",
+      "category": "学生支援",
+      "themes": [
+        "university-finance"
+      ],
+      "officialUrl": "https://laws.e-gov.go.jp/law/416M60000080023",
+      "apiUrl": "https://laws.e-gov.go.jp/api/2/law_revisions/416M60000080023",
+      "latestEnforcementDate": "2026-10-01",
+      "revisionCountCaptured": 8,
+      "revisions": [
+        {
+          "revisionId": "416M60000080023_20261001_507M60000080019",
+          "enforcementDate": "2026-10-01",
+          "promulgateDate": "2025-07-31",
+          "amendmentLawNum": "令和七年文部科学省令第十九号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "CurrentEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20260807_508M60000080028",
+          "enforcementDate": "2026-08-07",
+          "promulgateDate": "2026-08-05",
+          "amendmentLawNum": "令和八年文部科学省令第二十八号",
+          "amendmentLawTitle": "金融庁組織令の一部を改正する政令の施行に伴う文部科学省関係省令の整理に関する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20260401_508M60000080015",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2026-03-31",
+          "amendmentLawNum": "令和八年文部科学省令第十五号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20260401_507M60000080021",
+          "enforcementDate": "2026-04-01",
+          "promulgateDate": "2025-08-28",
+          "amendmentLawNum": "令和七年文部科学省令第二十一号",
+          "amendmentLawTitle": "学校教育法の一部を改正する法律の施行に伴う関係省令の整備等に関する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20250401_507M60000080010",
+          "enforcementDate": "2025-04-01",
+          "promulgateDate": "2025-03-31",
+          "amendmentLawNum": "令和七年文部科学省令第十号",
+          "amendmentLawTitle": "大学等における修学の支援に関する法律施行規則及び独立行政法人日本学生支援機構に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20240401_506M60000080013",
+          "enforcementDate": "2024-04-01",
+          "promulgateDate": "2024-03-29",
+          "amendmentLawNum": "令和六年文部科学省令第十三号",
+          "amendmentLawTitle": "独立行政法人日本学生支援機構に関する省令及び大学等における修学の支援に関する法律施行規則の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20231001_505M60000080016",
+          "enforcementDate": "2023-10-01",
+          "promulgateDate": "2023-03-31",
+          "amendmentLawNum": "令和五年文部科学省令第十六号",
+          "amendmentLawTitle": "大学等における修学の支援に関する法律施行規則及び独立行政法人日本学生支援機構に関する省令の一部を改正する省令",
+          "status": "PreviousEnforced",
+          "repealStatus": "None"
+        },
+        {
+          "revisionId": "416M60000080023_20230401_505M60000080016",
+          "enforcementDate": "2023-04-01",
+          "promulgateDate": "2023-03-31",
+          "amendmentLawNum": "令和五年文部科学省令第十六号",
+          "amendmentLawTitle": "大学等における修学の支援に関する法律施行規則及び独立行政法人日本学生支援機構に関する省令の一部を改正する省令",
           "status": "PreviousEnforced",
           "repealStatus": "None"
         }
