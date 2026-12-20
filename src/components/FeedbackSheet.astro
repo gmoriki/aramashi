@@ -1,0 +1,114 @@
+---
+import { withBase } from '../lib/data';
+
+const categories = [
+  ['error', '情報の', '誤り・不足', 'どの記載が、公式資料のどの箇所と違っていましたか？'],
+  ['request', '会議体・', 'テーマ要望', '取り上げてほしい会議体やテーマを教えてください。'],
+  ['ux', '使い勝手・', 'その他', '操作で困ったことや、改善してほしい点を教えてください。'],
+];
+---
+<dialog id="feedback-sheet" class="sheet-dialog" aria-labelledby="feedback-title"
+  data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()}>
+  <header>
+    <h2 id="feedback-title">ご意見・誤り報告</h2>
+    <button type="button" id="feedback-close">閉じる</button>
+  </header>
+  <div class="feedback-content">
+    <form method="post" action="/api/feedback" autocomplete="off">
+      <div class="choices" role="radiogroup" aria-label="ご意見の種類">
+        {categories.map(([value, first, second, example], i) => (
+          <label>
+            <input type="radio" name="category" value={value} data-example={example} checked={i === 0} />
+            <span>{first}<br />{second}</span>
+          </label>
+        ))}
+      </div>
+      <button type="button" id="feedback-context" hidden>
+        <span></span> <b aria-hidden="true">×</b>
+      </button>
+      <div>
+        <div class="message-label">
+          <label for="feedback-message">内容（必須）</label>
+          <span class="tabular" id="feedback-count">0 / 1,000文字</span>
+        </div>
+        <p id="feedback-notice">内容は運営者のみが確認する非公開窓口に届きます。<strong>氏名・電話番号・学内の非公開情報などは書かないでください。</strong></p>
+        <textarea id="feedback-message" rows="5" maxlength="1000" required
+          aria-describedby="feedback-notice feedback-count" placeholder={categories[0][3]}></textarea>
+      </div>
+      <details>
+        <summary>返信先メールアドレス（任意）</summary>
+        <input type="email" id="feedback-email" aria-label="返信先メールアドレス" maxlength="254" autocomplete="email" placeholder="name@example.com" disabled />
+      </details>
+      <div id="feedback-check"></div>
+      <p role="alert" id="feedback-error"></p>
+      <div class="send-row">
+        <a href={withBase('/terms/#feedback')} target="_blank" rel="noopener noreferrer">投稿内容の取り扱い</a>
+        <button type="submit" disabled>送信する</button>
+      </div>
+    </form>
+    <p id="feedback-done" role="status" tabindex="-1" hidden>ご意見を受け付けました。ありがとうございます。</p>
+    <p class="contact">メールでのご連絡は <a href="mailto:info@gmoriki.com">info@gmoriki.com</a> へ</p>
+  </div>
+</dialog>
+
+<script>
+  import { initFeedbackSheet } from '../lib/feedbackSheet';
+  initFeedbackSheet();
+</script>
+
+<style>
+  :global(html:has(#feedback-sheet[open])) { overflow: hidden; }
+  #feedback-sheet:not([open]), [hidden] { display: none; }
+  #feedback-sheet {
+    width: min(560px, 100% - 24px);
+    max-width: none;
+    height: fit-content;
+    max-height: 92dvh;
+    padding: 0;
+    margin: auto;
+    background: var(--bg);
+    color: var(--ink-1);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font: var(--text-meta)/1.6 var(--font-sans);
+  }
+  #feedback-sheet::backdrop { background: rgba(11, 22, 17, 0.56); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  header, .message-label, .send-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 17px; margin: 0; }
+  .feedback-content { padding: var(--space-4); }
+  form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  button, summary, .choices label { cursor: pointer; }
+  button { background: var(--bg); color: var(--ink-2); border: 1px solid var(--line); padding: 5px 12px; border-radius: var(--r-xs); }
+  button:hover { background: var(--surface); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--surface); border-radius: var(--r-sm); }
+  .choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .choices span { display: block; height: 100%; text-align: center; padding: 8px 2px; border-radius: var(--r-xs); color: var(--ink-2); line-height: 1.45; font-size: 13px; }
+  .choices input:checked + span, button[type=submit] { background: var(--now-bg); color: var(--now-fg); border-color: transparent; font-weight: 600; }
+  .choices input:focus-visible + span, textarea:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  #feedback-context { justify-self: start; max-width: 100%; overflow-wrap: anywhere; background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+  #feedback-context b { padding-left: 8px; }
+  .message-label label { font-weight: 600; }
+  p { margin: 0; }
+  #feedback-count, .contact { color: var(--ink-3); font-size: var(--text-micro); }
+  #feedback-notice { color: var(--ink-2); margin: 4px 0 8px; }
+  textarea, input[type=email] { display: block; width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-xs); background: var(--bg); color: var(--ink-1); font: 16px/1.55 var(--font-sans); padding: 10px; resize: vertical; }
+  input[type=email] { margin-top: 8px; }
+  textarea::placeholder, input::placeholder { color: var(--ink-3); }
+  a, summary { color: var(--brand); }
+  a:hover { text-decoration: underline; }
+  button[type=submit] { min-height: 44px; padding: 8px 24px; }
+  button[type=submit]:disabled, button:disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
+  #feedback-error { color: var(--signal); }
+  #feedback-check:empty, #feedback-error:empty { display: none; }
+  #feedback-done { padding: 24px 0; font-weight: 600; }
+  .contact { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+  @media (min-width: 470px) { .choices br { display: none; } }
+  @media (max-width: 420px) {
+    .feedback-content { padding: 12px; }
+    .choices span { padding: 6px 1px; }
+    button[type=submit] { padding-inline: 16px; }
+  }
+</style>

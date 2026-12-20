@@ -2,6 +2,9 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+.dev.vars*
+.env
+.env.*
 __pycache__/
 *.pyc
 data/raw/pdfs/

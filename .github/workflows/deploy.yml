@@ -45,12 +45,14 @@ jobs:
       - name: Build static site and AI exports
         env:
           SITE_URL: https://aramashi.app
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           BASE_PATH: /
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build
 
-      - name: Run MCP & pipeline tests
+      - name: Run MCP, feedback & pipeline tests
         run: |
+          npm run test:feedback
           npm run test:mcp
           npm run test:pipeline
 

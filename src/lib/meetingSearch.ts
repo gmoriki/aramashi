@@ -1,6 +1,9 @@
 import { lookupPages, pageReader } from '../../mcp/pageShards.mjs';
 export { pageMatches } from '../../mcp/pageKeywords.mjs';
 
+// 検索語や URL はフォームに渡さない。
+export const searchFeedbackLink = '<button type="button" class="feedback-link" data-feedback="search" aria-haspopup="dialog">お探しの会議体・テーマをリクエストする</button>';
+
 export interface SearchExtraEntry {
   p?: { url: string; title: string; page: number; terms: string[] }[];
   /** Document titles */

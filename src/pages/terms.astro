@@ -20,7 +20,7 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
     <header class="terms-head">
       <div class="terms-head-top">
         <h1 class="detail-h1 terms-h1">利用規約・プライバシー</h1>
-        <span class="terms-date tabular">改定 2026.12.08</span>
+        <span class="terms-date tabular">改定 2026.12.20</span>
       </div>
       <p class="detail-lead">
         森木銀河（gmoriki）が個人制作・公開している非公式アーカイブです。前提と扱いを簡潔にまとめています。
@@ -43,7 +43,7 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
       </div>
       <div class="terms-sum-cell">
         <div class="terms-sum-k">プライバシー</div>
-        <div class="terms-sum-v">Cookie・広告不使用／軽量統計のみ</div>
+        <div class="terms-sum-v">広告・追跡用Cookieなし／投稿は非公開</div>
       </div>
     </div>
 
@@ -110,6 +110,42 @@ const updatedShort = formatDateShort(dataset.collectedAt?.slice(0, 10) || '2026-
           </p>
           <p>
             書体表示のために Google Fonts および jsDelivr へ接続するほか、配信基盤（Cloudflare）がセキュリティ・配信維持のために標準的な通信ログを処理する場合があります。お問い合わせメールは返信と誤記修正のみに使用します。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="feedback">
+        <h2 class="terms-row-key">ご意見・誤り報告</h2>
+        <div class="terms-row-val">
+          <p>
+            投稿は非公開で、運営者が誤りの確認・修正、掲載内容や操作性の改善、返信のために読みます。氏名・電話番号・学内の非公開情報などは書かないでください。改善課題を公開する場合、運営者が個人や所属先を特定できる情報を除いて書き直します。原文を外部の生成AIに送ることはありません。
+          </p>
+          <p>
+            専用の非公開データベース（Cloudflare D1）には、受付番号・日時、種別、本文、添付した会議IDまたはテーマの識別子、重複判定用の値、対応状況・通知結果、関連する公開課題の番号、削除期限を保存します。検索語や閲覧ページのURLは自動で添付しません。
+          </p>
+          <p>
+            運営者には投稿内容をメール（Google の Gmail）でも通知します。任意のメールアドレスは通知メールの返信先に設定し、データベースにはアドレス自体を保存しません。通知に失敗した場合など、返信できないことがあります。
+          </p>
+          <p>
+            保存期間は受付日から通常90日、スパムは7日、採用・見送りが決まった投稿は30日です。期限を過ぎた投稿は日次でデータベースから削除し、運営者が通知メールも削除します。削除後も、Cloudflare D1 の復元機能（Time Travel）で無料プランでは最大7日間、復元できる場合があります。
+          </p>
+          <p>
+            削除をご希望の方は、送信日時のおおよその範囲と対象の会議・テーマなどを
+            <a class="text-link" href="mailto:info@gmoriki.com">info@gmoriki.com</a> へお知らせください。運営者が対象を確認し、保存した投稿と通知メールを削除します。
+          </p>
+        </div>
+      </section>
+
+      <section class="terms-row" id="turnstile">
+        <h2 class="terms-row-key">不正送信の防止と外部送信</h2>
+        <div class="terms-row-val">
+          <p>
+            フォームを開くと、不正送信を防ぐために Cloudflare Turnstile を読み込みます。送信ボタンを押す前から Cloudflare, Inc. に IP アドレス、ブラウザの種類・通信環境の特徴、サイトの識別情報などが送信されます。
+          </p>
+          <p>
+            本サイトは検証結果を投稿の受付可否の判断に使います。Cloudflare は自動化されたアクセスの検出・遮断に情報を使います。検証済みであることを Cookie に記録する設定（Pre-Clearance）は使いません。詳しくは
+            <a class="text-link" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare の Turnstile プライバシー補足条項</a>
+            をご確認ください。
           </p>
         </div>
       </section>

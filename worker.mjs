@@ -464,6 +464,53 @@ async function readBodyTextWithLimit(request, maxBytes) {
   return { tooLarge: false, text: new TextDecoder('utf-8').decode(merged) };
 }
 
+// フォームは同一 Origin のみ。MCP や公開データの CORS 設定は適用しない。
+const FEEDBACK_ORIGINS = new Set([
+  'https://aramashi.app',
+  'http://localhost:8787', 'http://127.0.0.1:8787',
+  'http://localhost:4321', 'http://127.0.0.1:4321',
+]);
+const FEEDBACK_MAX_BYTES = 12 * 1024;
+
+async function handleFeedback(request, env, url) {
+  const respond = (status, error) => Response.json(error ? { error } : { ok: true }, {
+    status,
+    headers: { ...BASE_PRIVATE_HEADERS, ...(status === 405 ? { Allow: 'POST' } : {}) },
+  });
+  const unavailable = () => respond(503, '現在フォームを利用できません。info@gmoriki.com でも受け付けています。');
+  if (request.method !== 'POST') return respond(405, 'POST で送信してください。');
+  if (!FEEDBACK_ORIGINS.has(url.origin) || request.headers.get('Origin') !== url.origin) {
+    return respond(403, 'あらましのフォームから送信してください。');
+  }
+  if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type') || '')) {
+    return respond(415, 'JSON 形式で送信してください。');
+  }
+  const oversized = () => respond(413, '送信できるデータ量を超えています。');
+  if (Number(request.headers.get('Content-Length')) > FEEDBACK_MAX_BYTES) return oversized();
+  let body;
+  try {
+    const read = await readBodyTextWithLimit(request, FEEDBACK_MAX_BYTES);
+    if (read.tooLarge) return oversized();
+    JSON.parse(read.text);
+    body = read.text;
+  } catch {
+    return respond(400, '入力内容を読み取れませんでした。');
+  }
+  if (!env.FEEDBACK_INTAKE) return unavailable();
+  try {
+    // URL、認証ヘッダー、Cookie、参照元を引き継がない。応答にも原文や内部エラーを出さない。
+    const result = await env.FEEDBACK_INTAKE.fetch(new Request('https://intake.internal/api/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+    }));
+    if (result.ok) return respond(200);
+    if (result.status === 400) return respond(400, '本文の長さや返信先のメールアドレスを確認してください。');
+    if (result.status === 403) return respond(403, '不正送信防止の確認に失敗しました。もう一度お試しください。');
+  } catch {
+    // Service Binding の例外内容は記録しない。
+  }
+  return unavailable();
+}
+
 function sanitizeMetricLabel(raw, maxLen = 64) {
   if (typeof raw !== 'string') return '';
   return raw
@@ -953,6 +1000,7 @@ export default {
 
     // 一般公開モード（シークレット未設定時）
     if (!expectedCreds) {
+      if (pathname === '/api/feedback') return handleFeedback(request, env, url);
       if (isMcpEndpoint(pathname)) {
         return handleMcpHttpRequest(request, env, url, false);
       }
@@ -1040,6 +1088,7 @@ export default {
       return unauthorizedApiResponse();
     }
 
+    if (pathname === '/api/feedback') return handleFeedback(request, env, url);
     if (isMcpEndpoint(pathname)) {
       return handleMcpHttpRequest(request, env, url, true);
     }

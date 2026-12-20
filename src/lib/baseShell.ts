@@ -13,6 +13,7 @@ import { lockModalBackground, restoreFocusAfterModal, trapModalTab, unlockModalB
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
 import {
   bindSearchInput,
+  searchFeedbackLink,
   pageLookup,
   pageMatches,
   extraEntryHaystack,
@@ -818,7 +819,7 @@ export function initBaseShell(): void {
             ? gMeetingsError
               ? '会議データの読み込みに失敗しました（再度開くと再取得します）'
               : '会議データを読み込み中…'
-            : '一致する項目がありません'
+            : `一致する項目がありません<br>${searchFeedbackLink}`
         }</div>`;
         return;
       }

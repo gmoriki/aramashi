@@ -7,6 +7,7 @@ import {
 } from './mobileFlowCanvas';
 import {
   bindSearchInput,
+  searchFeedbackLink,
   pageLookup,
   pageMatches,
   extraEntryHaystack,
@@ -712,6 +713,7 @@ export function bootMobileAppShell(): void {
         <a class="mob-sheet-sub-btn" href="${esc(m.detailUrl)}">詳細ページ</a>
         <button type="button" class="mob-sheet-sub-btn" id="mob-sheet-go-pcai">PC・AI</button>
       </div>
+      <button type="button" class="feedback-link" data-feedback data-feedback-meeting="${esc(m.id)}" aria-haspopup="dialog">この会議についてご意見・誤りを報告する</button>
     `;
   }
 
@@ -868,7 +870,7 @@ export function bootMobileAppShell(): void {
 
       resultsEl.innerHTML = out.length
         ? out.join('')
-        : `<p class="mob-sheet-p" style="padding:12px 0">該当する会議が見つかりませんでした。</p>`;
+        : `<p class="mob-sheet-p" style="padding:12px 0">該当する会議が見つかりませんでした。</p>${searchFeedbackLink}`;
     }
 
     resultsEl?.addEventListener('click', (e) => {
@@ -905,6 +907,7 @@ export function bootMobileAppShell(): void {
         <a class="mob-menu-link" href="${esc(payload.links.themes)}"><span>テーマ一覧</span><span aria-hidden="true">›</span></a>
         <a class="mob-menu-link" href="${esc(payload.links.about)}"><span>あらましについて</span><span aria-hidden="true">›</span></a>
         <a class="mob-menu-link" href="${esc(payload.links.githubUrl)}" target="_blank" rel="noopener noreferrer"><span>GitHub（gmoriki/aramashi）</span><svg class="ext-ico" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5"/><path d="M9.5 2.5L4 8"/></svg></a>
+        <button type="button" class="mob-menu-link" data-feedback aria-haspopup="dialog"><span>ご意見・誤り報告</span><span aria-hidden="true">›</span></button>
         <a class="mob-menu-link" href="${esc(payload.links.terms)}"><span>利用規約</span><span aria-hidden="true">›</span></a>
       </nav>
     `);

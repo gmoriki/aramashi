@@ -104,11 +104,13 @@ jobs:
       - name: Verify Astro static build & MCP tests
         env:
           SITE_URL: https://aramashi.app
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           BASE_PATH: /
           ASTRO_TELEMETRY_DISABLED: '1'
         run: |
           npm ci
           npm run build
+          npm run test:feedback
           npm run test:mcp
           npm run test:pipeline
 

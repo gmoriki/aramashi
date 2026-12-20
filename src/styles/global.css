@@ -5508,6 +5508,17 @@ body:has(.cmd-dock-wrap) .site-footer {
   line-height: 1.45;
 }
 
+.feedback-link {
+  background: none;
+  border: 0;
+  padding: 12px 0;
+  font-size: var(--text-meta);
+  color: var(--brand);
+  cursor: pointer;
+}
+.feedback-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-list .feedback-link { font-size: inherit; padding: 0; }
+.footer-list .feedback-link,
 .footer-list a {
   color: var(--ink-2);
   text-decoration: none;

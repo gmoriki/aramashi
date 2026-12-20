@@ -407,6 +407,7 @@ const payload = {
   } from '../lib/meetingReadState';
   import {
     bindSearchInput,
+    searchFeedbackLink,
     pageLookup,
     pageMatches,
     extraEntryHaystack,
@@ -2431,7 +2432,7 @@ const payload = {
             </button>`;
           })
           .join('')
-      : '<div class="empty-state" style="padding:28px;">該当する記録がありません</div>';
+      : `<div class="empty-state" style="padding:28px;">該当する記録がありません<br>${searchFeedbackLink}</div>`;
   }
 
   function selectCouncil(councilId: string) {
@@ -3222,6 +3223,7 @@ const payload = {
           (activeBtn as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
       } else if (e.key === 'Enter') {
+        if (document.activeElement?.matches('[data-feedback]')) return;
         e.preventDefault();
         const focusedBtn =
           document.activeElement instanceof Element ? document.activeElement.closest('[data-cmd-idx]') : null;

@@ -725,5 +725,6 @@ export function renderMeetingBodyMarkup(opts: {
     </section>
 
     ${aiZoneHtml}
+    ${headingTag === 'h2' ? `<button type="button" class="feedback-link" data-feedback data-feedback-meeting="${escHtml(m.id)}" aria-haspopup="dialog">この会議についてご意見・誤りを報告する</button>` : ''}
   `;
 }

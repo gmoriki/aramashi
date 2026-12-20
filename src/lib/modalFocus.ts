@@ -1,4 +1,4 @@
-const MODAL_INERT_EXEMPT_IDS = new Set(['global-hud', 'key-hud']);
+const MODAL_INERT_EXEMPT_IDS = new Set(['global-hud', 'key-hud', 'feedback-sheet']);
 
 function getModalFocusables(containerEl: HTMLElement): HTMLElement[] {
   const sel =

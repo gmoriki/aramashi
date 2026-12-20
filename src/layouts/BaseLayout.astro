@@ -1,4 +1,5 @@
 ---
+import FeedbackSheet from '../components/FeedbackSheet.astro';
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
 import UpdateKindIcon from '../components/UpdateKindIcon.astro';
@@ -206,6 +207,7 @@ const siteJsonLd = {
     </script>
   </head>
   <body>
+    {!minimalChrome && <FeedbackSheet />}
     {minimalChrome ? (
       <slot />
     ) : (
@@ -604,6 +606,13 @@ const siteJsonLd = {
                 <span class="sb-item-text">表示設定</span>
               </button>
 
+              <button type="button" class="sb-nav-item sb-settings-btn" data-feedback aria-haspopup="dialog">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 2.5h12v9H7L3 14v-2.5H2zM5 6h6M5 8.5h4" />
+                </svg>
+                <span class="sb-item-text">ご意見・誤り報告</span>
+              </button>
+
               <a
                 href={withBase('/terms/')}
                 class="sb-nav-item sb-terms-link"
@@ -933,6 +942,7 @@ const siteJsonLd = {
                         <li><a href={withBase('/themes/')}>テーマ一覧</a></li>
                         <li><a href={withBase('/updates/')}>お知らせ</a></li>
                         <li><a href={withBase('/about/')}>あらましについて</a></li>
+                        <li><button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">ご意見・誤り報告</button></li>
                         <li><a href={withBase('/terms/')}>利用規約・プライバシー</a></li>
                         <li><a href={withBase('/feed.xml')}>更新フィード（Atom）</a></li>
                       </ul>

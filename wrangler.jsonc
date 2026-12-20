@@ -2,6 +2,10 @@
   "name": "aramashi",
   "main": "./worker.mjs",
   "compatibility_date": "2026-12-05",
+  // 受付専用 Worker を先に手動で用意する。公開側には D1・メール・検証鍵を設定しない。
+  "services": [
+    { "binding": "FEEDBACK_INTAKE", "service": "aramashi-feedback-intake" }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

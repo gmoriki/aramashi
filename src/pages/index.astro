@@ -1,4 +1,6 @@
 ---
+import '../styles/tokens.css';
+import FeedbackSheet from '../components/FeedbackSheet.astro';
 import { dataset, safeJsonForScript, withBase } from '../lib/data';
 import { renderInitialGalaxySvg } from '../lib/lpGalaxyEngine';
 
@@ -416,12 +418,13 @@ const siteJsonLd = {
         color: rgba(231, 238, 234, 0.56);
         letter-spacing: 0.01em;
       }
-      .poster-colophon a {
+      .poster-colophon button { background: none; border: 0; padding: 0; cursor: pointer; }
+      .poster-colophon button, .poster-colophon a {
         color: rgba(231, 238, 234, 0.72);
         text-decoration: none;
         transition: color 120ms var(--ease);
       }
-      .poster-colophon a:hover {
+      .poster-colophon button:hover, .poster-colophon a:hover {
         color: #e7eeea;
         text-decoration: underline;
         text-underline-offset: 3px;
@@ -473,6 +476,7 @@ const siteJsonLd = {
   </head>
 
   <body>
+    <FeedbackSheet />
     <main
       class="poster-lp"
       id="poster-lp"
@@ -577,6 +581,8 @@ const siteJsonLd = {
               <img src={withBase('/gmoriki-wordmark-dark.svg')} alt="gmoriki" class="poster-creator-wordmark" width="44" height="15" decoding="async" />
             </a>
           </span>
+          <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>
+          <button type="button" data-feedback aria-haspopup="dialog">ご意見・誤り報告</button>
           <span class="poster-colophon-sep poster-colophon-sep-primary" aria-hidden="true">·</span>
           <span class="poster-colophon-links">
             <a href={withBase('/about/')}>あらましについて</a>
