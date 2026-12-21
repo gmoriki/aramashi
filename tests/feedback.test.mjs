@@ -3,7 +3,10 @@ import test from 'node:test';
 import worker from '../worker.mjs';
 
 const origin = 'https://aramashi.app';
-const body = JSON.stringify({ category: 'error', message: '架空の投稿', turnstileToken: 'token' });
+const body = JSON.stringify({
+  tags: ['like', 'request'], message: '架空の投稿', name: 'テスト太郎', organization: 'テスト大学',
+  email: 'test@example.org', turnstileToken: 'token',
+});
 const intake = { fetch: async () => new Response(null, { status: 204 }) };
 
 function post({ url = origin, method = 'POST', headers, payload = body } = {}, env = {}) {
@@ -80,4 +83,19 @@ test('public and authenticated preview forward only JSON and strip upstream head
     assert.deepEqual([...request.headers], [['content-type', 'application/json']]);
     assert.equal(await request.text(), body);
   }
+});
+
+test('public endpoint forwards an empty tag list and does not echo rejected fields', async () => {
+  const payload = JSON.stringify({ tags: [], message: '本文だけ', turnstileToken: 'token' });
+  let received;
+  const response = await post({ payload }, { FEEDBACK_INTAKE: { fetch: async request => {
+    received = await request.text();
+    return new Response(null, { status: 204 });
+  } } });
+  assert.equal(response.status, 200);
+  assert.equal(received, payload);
+
+  const rejected = await post({}, { FEEDBACK_INTAKE: { fetch: () => new Response(body, { status: 400 }) } });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(await rejected.json(), { error: '内容の長さ、タグ、お名前・ご所属・メールアドレスの入力をご確認ください。' });
 });

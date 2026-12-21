@@ -1,9 +1,11 @@
-// Service Binding 専用。原文・返信先・例外の内容をレスポンスやログに出さない。
-const FIELDS = new Set(['category', 'message', 'meetingId', 'themeSlug', 'email', 'turnstileToken']);
-const CATEGORIES = new Map([
-  ['error', '情報の誤り・不足'],
-  ['request', '会議体・テーマ要望'],
-  ['ux', '使い勝手・その他'],
+// Service Binding 専用。投稿内容・連絡先・例外の詳細をレスポンスやログに出さない。
+const FIELDS = new Set(['tags', 'message', 'name', 'organization', 'email', 'meetingId', 'themeSlug', 'turnstileToken']);
+const TAGS = new Map([
+  ['like', '#いいね'],
+  ['request', '#会議・テーマ要望'],
+  ['ux', '#使い勝手'],
+  ['error', '#誤り・不足'],
+  ['other', '#その他'],
 ]);
 const DEDUP_MS = 5 * 60 * 1000;
 
@@ -14,10 +16,17 @@ function validEmail(value) {
     && domain?.includes('.') && domain.split('.').every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part));
 }
 
+function validProfileField(value, limit) {
+  return value === undefined || (typeof value === 'string' && value.length <= limit
+    && !/[\p{Cc}\u2028\u2029]/u.test(value));
+}
+
 function parseInput(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).some(k => !FIELDS.has(k))) return;
-  const { category, message, meetingId, themeSlug, email, turnstileToken } = data;
-  if (!CATEGORIES.has(category) || typeof message !== 'string' || !message.trim()
+  const { tags = [], message, name, organization, email, meetingId, themeSlug, turnstileToken } = data;
+  if (!Array.isArray(tags) || !tags.every(tag => TAGS.has(tag))) return;
+  if (!validProfileField(name, 80) || !validProfileField(organization, 120)) return;
+  if (typeof message !== 'string' || !message.trim()
     || message.length > 1000 || message.includes('\0')) return;
   if (typeof turnstileToken !== 'string' || !turnstileToken.trim() || turnstileToken.length > 2048) return;
   if (email !== undefined && !validEmail(email)) return;
@@ -25,7 +34,12 @@ function parseInput(data) {
   for (const id of [meetingId, themeSlug]) {
     if (id !== undefined && (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(id))) return;
   }
-  return { category, message: message.trim(), meetingId, themeSlug, email, turnstileToken };
+  return {
+    // 表示順にそろえ、選択順・重複にかかわらず同じ投稿と判定する。
+    tags: [...TAGS.keys()].filter(tag => tags.includes(tag)),
+    message: message.trim(), name: name?.trim() || undefined, organization: organization?.trim() || undefined,
+    email, meetingId, themeSlug, turnstileToken,
+  };
 }
 
 async function verify(token, env) {
@@ -41,8 +55,8 @@ async function verify(token, env) {
 }
 
 async function save(env, id, input) {
-  const { category, message, meetingId = null, themeSlug = null, email } = input;
-  const bytes = new TextEncoder().encode(JSON.stringify([category, message, meetingId, themeSlug, email]));
+  const { tags, message, meetingId = null, themeSlug = null, name, organization, email } = input;
+  const bytes = new TextEncoder().encode(JSON.stringify([tags, message, meetingId, themeSlug, name, organization, email]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
   const now = Date.now();
@@ -52,17 +66,18 @@ async function save(env, id, input) {
     db.prepare('UPDATE feedback SET dedup_hash = NULL WHERE dedup_hash = ? AND created_at <= ?')
       .bind(hash, new Date(now - DEDUP_MS).toISOString()),
     db.prepare(`INSERT INTO feedback
-      (id, created_at, category, message, meeting_id, theme_slug, dedup_hash, notification_status)
+      (id, created_at, tags, message, meeting_id, theme_slug, dedup_hash, notification_status)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(dedup_hash) DO NOTHING`)
-      .bind(id, new Date(now).toISOString(), category, message, meetingId, themeSlug, hash,
+      .bind(id, new Date(now).toISOString(), JSON.stringify(tags), message, meetingId, themeSlug, hash,
         env.FEEDBACK_NOTIFY_EMAIL ? 'pending' : 'disabled'),
   ]);
   return inserted.meta.changes === 1;
 }
 
-async function notify(env, id, { category, message, meetingId, themeSlug, email }) {
+async function notify(env, id, { tags, message, meetingId, themeSlug, name, organization, email }) {
   let status = 'sent';
   try {
+    const labels = tags.map(tag => TAGS.get(tag)).join(' ');
     let target = 'サイト全体';
     if (meetingId) target = `https://aramashi.app/meetings/${meetingId}/`;
     else if (themeSlug) target = `https://aramashi.app/themes/${themeSlug}/`;
@@ -70,10 +85,12 @@ async function notify(env, id, { category, message, meetingId, themeSlug, email 
       from: 'feedback@notify.aramashi.app',
       to: env.NOTIFY_TO_EMAIL || 'work@gmoriki.com',
       ...(email ? { replyTo: email } : {}),
-      subject: `[あらまし] ${CATEGORIES.get(category)}`,
+      subject: `[あらまし] ${labels || 'ご意見'}`,
       text: [
-        `種別　　: ${CATEGORIES.get(category)}`,
+        `タグ　　: ${labels || 'なし'}`,
         `対象　　: ${target}`,
+        `お名前　: ${name || 'なし'}`,
+        `ご所属　: ${organization || 'なし'}`,
         `返信先　: ${email ? email + '（自己申告・未検証）' : 'なし'}`,
         `受付番号: ${id}`,
         '',

@@ -40,19 +40,30 @@ export function initFeedbackSheet() {
   const sheet = document.querySelector<HTMLDialogElement>('#feedback-sheet')!;
   const form = sheet.querySelector('form')!;
   const message = sheet.querySelector('textarea')!;
+  const name = sheet.querySelector<HTMLInputElement>('#feedback-name')!;
+  const organization = sheet.querySelector<HTMLInputElement>('#feedback-organization')!;
   const email = sheet.querySelector<HTMLInputElement>('#feedback-email')!;
   const chip = sheet.querySelector<HTMLButtonElement>('#feedback-context')!;
   const check = sheet.querySelector<HTMLElement>('#feedback-check')!;
   const error = sheet.querySelector<HTMLElement>('#feedback-error')!;
   const send = sheet.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const done = sheet.querySelector<HTMLElement>('#feedback-done')!;
-  const selected = () => form.querySelector<HTMLInputElement>('input:checked')!;
+  const tags = Array.from(form.querySelectorAll<HTMLInputElement>('input[name=tags]'));
+  const selected = () => tags.filter(tag => tag.checked);
+  const neutralPlaceholder = message.placeholder;
   let context: { meetingId?: string; themeSlug?: string } = {};
   let token = '';
   let widget: { api: Turnstile; id: string } | undefined;
   let generation = 0;
   let sending = false;
   let backdropPressed = false;
+
+  function updatePlaceholder() {
+    const choices = selected();
+    if (choices.length === 0) message.placeholder = neutralPlaceholder;
+    else if (choices.length === 1) message.placeholder = choices[0].dataset.example!;
+    else message.placeholder = '選んだタグについて、気づいたことやご希望を自由にお書きください。';
+  }
 
   function refresh() {
     sheet.querySelector('#feedback-count')!.textContent = `${message.value.length} / 1,000`;
@@ -76,10 +87,9 @@ export function initFeedbackSheet() {
       chip.querySelector('span')!.textContent = label;
       chip.setAttribute('aria-label', `${label} を添付から外す`);
     }
-    if (feedback === 'search') form.querySelector<HTMLInputElement>('[value=request]')!.checked = true;
-    message.placeholder = feedback === 'search'
-      ? 'お探しの会議やテーマを教えてください。検索語は自動送信されません。'
-      : selected().dataset.example!;
+    for (const tag of tags) tag.checked = feedback === 'search' && tag.value === 'request';
+    updatePlaceholder();
+    if (feedback === 'search') message.placeholder = 'お探しの会議やテーマを教えてください。検索語は自動送信されません。';
     error.textContent = '';
     done.hidden = true;
     form.hidden = false;
@@ -146,11 +156,7 @@ export function initFeedbackSheet() {
     chip.hidden = true;
     message.focus();
   });
-  form.addEventListener('change', event => {
-    if (event.target instanceof HTMLInputElement && event.target.name === 'category') {
-      message.placeholder = selected().dataset.example!;
-    }
-  });
+  for (const tag of tags) tag.addEventListener('change', updatePlaceholder);
   message.addEventListener('input', refresh);
 
   form.addEventListener('submit', async event => {
@@ -168,7 +174,10 @@ export function initFeedbackSheet() {
         referrerPolicy: 'no-referrer',
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
-          category: selected().value, message: message.value.trim(), ...context,
+          tags: selected().map(tag => tag.value),
+          message: message.value.trim(), ...context,
+          name: name.value.trim() || undefined,
+          organization: organization.value.trim() || undefined,
           email: email.value.trim() || undefined,
           turnstileToken: token,
         }),

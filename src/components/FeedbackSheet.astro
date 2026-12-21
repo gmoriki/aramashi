@@ -1,22 +1,12 @@
 ---
 import { withBase } from '../lib/data';
 
-const categories = [
-  {
-    value: 'error',
-    label: '誤り・不足',
-    example: 'どの記載が、公式資料のどの箇所と違っていましたか？',
-  },
-  {
-    value: 'request',
-    label: '会議・テーマ要望',
-    example: '取り上げてほしい会議体やテーマを教えてください。',
-  },
-  {
-    value: 'ux',
-    label: 'その他',
-    example: '操作で困ったことや、改善してほしい点を教えてください。',
-  },
+const tags = [
+  { value: 'like', label: 'いいね', example: 'よかった点や、役に立った場面を教えてください。' },
+  { value: 'request', label: '会議・テーマ要望', example: '取り上げてほしい会議体やテーマを教えてください。' },
+  { value: 'ux', label: '使い勝手', example: '使いやすかったところや、操作で困ったことを教えてください。' },
+  { value: 'error', label: '誤り・不足', example: '誤りや不足に気づいた箇所を教えてください。参考になる資料があれば、あわせてお知らせください。' },
+  { value: 'other', label: 'その他', example: 'ご意見やご感想を自由にお書きください。' },
 ];
 ---
 <dialog
@@ -27,23 +17,42 @@ const categories = [
 >
   <div class="fb-shell">
     <header class="fb-head">
-      <h2 id="feedback-title">ご意見・誤り報告</h2>
+      <h2 id="feedback-title">ご意見箱</h2>
       <button type="button" id="feedback-close" aria-label="閉じる">×</button>
     </header>
 
     <form method="post" action="/api/feedback" autocomplete="off">
-      <div class="fb-choices" role="radiogroup" aria-label="ご意見の種類">
-        {categories.map((cat, i) => (
-          <label>
-            <input type="radio" name="category" value={cat.value} data-example={cat.example} checked={i === 0} />
-            <span>{cat.label}</span>
-          </label>
-        ))}
+      <div class="fb-profile">
+        <div>
+          <label class="fb-label" for="feedback-name">お名前 <small>任意</small></label>
+          <input type="text" id="feedback-name" maxlength="80" autocomplete="name" />
+        </div>
+        <div>
+          <label class="fb-label" for="feedback-organization">ご所属 <small>任意</small></label>
+          <input type="text" id="feedback-organization" maxlength="120" autocomplete="organization" />
+        </div>
+      </div>
+
+      <div>
+        <label class="fb-label" for="feedback-email">メールアドレス <small>任意</small></label>
+        <input type="email" id="feedback-email" maxlength="254" autocomplete="email" placeholder="name@example.com" />
       </div>
 
       <button type="button" id="feedback-context" hidden>
         <span></span> <span aria-hidden="true">×</span>
       </button>
+
+      <div role="group" aria-labelledby="feedback-tag-label">
+        <div class="fb-label" id="feedback-tag-label">タグ <small>任意・複数可</small></div>
+        <div class="fb-choices">
+          {tags.map(tag => (
+            <label>
+              <input type="checkbox" name="tags" value={tag.value} data-example={tag.example} />
+              <span>#{tag.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
 
       <div>
         <div class="fb-label">
@@ -52,21 +61,16 @@ const categories = [
         </div>
         <textarea
           id="feedback-message"
-          rows="5"
+          rows="4"
           maxlength="1000"
           required
           aria-describedby="feedback-notice feedback-count"
-          placeholder={categories[0].example}
+          placeholder="よかった点、気づいたこと、追加してほしい会議体やテーマなど、自由にお書きください。"
         ></textarea>
       </div>
 
-      <div>
-        <label class="fb-label" for="feedback-email">返信先メールアドレス <small>任意</small></label>
-        <input type="email" id="feedback-email" maxlength="254" autocomplete="email" placeholder="name@example.com" />
-      </div>
-
       <p id="feedback-notice">
-        運営者のみが確認する非公開窓口です。個人情報や学内の非公開情報は含めないでください。<br />
+        運営者のみが確認する非公開窓口です。お名前・ご所属・メールアドレスは確認や返信にのみ使います。学内の非公開情報や第三者の個人情報は含めないでください。<br />
         <a href={withBase('/terms/#feedback')} target="_blank" rel="noopener noreferrer">取り扱い</a>
         <a href="mailto:info@gmoriki.com">info@gmoriki.com</a>
       </p>
@@ -94,7 +98,7 @@ const categories = [
   #feedback-sheet [hidden] { display: none; }
 
   .fb-dialog {
-    width: min(540px, 100% - 24px);
+    width: min(560px, 100% - 24px);
     max-width: none;
     max-height: calc(100dvh - 24px);
     margin: auto;
@@ -114,6 +118,7 @@ const categories = [
 
   .fb-shell {
     --gutter: clamp(16px, 5vw, 32px);
+    --field-gap: 14px;
     display: flex;
     flex-direction: column;
     max-height: inherit;
@@ -148,16 +153,27 @@ const categories = [
   form, #feedback-done {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: var(--field-gap);
     padding: 4px var(--gutter) 28px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
+  .fb-profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--field-gap);
+  }
+
+  @media (min-width: 480px) {
+    .fb-profile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   .fb-choices {
     display: flex;
-    gap: clamp(12px, 4vw, 24px);
-    font-size: clamp(13px, 3.7vw, 15px);
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.875rem;
     color: var(--ink-2);
   }
 
@@ -174,14 +190,15 @@ const categories = [
 
   .fb-choices span {
     display: block;
-    padding: 10px 0;
-    border-bottom: 2px solid transparent;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
   }
 
   .fb-choices input:checked + span {
-    color: var(--ink-1);
-    font-weight: 600;
-    border-color: currentColor;
+    color: var(--brand);
+    border-color: var(--brand);
+    background: var(--brand-soft);
   }
 
   #feedback-context {
@@ -206,7 +223,7 @@ const categories = [
     color: var(--ink-3);
   }
 
-  textarea, #feedback-email {
+  textarea, input[autocomplete] {
     display: block;
     width: 100%;
     border: 1px solid var(--line);
@@ -217,10 +234,17 @@ const categories = [
     font: 1rem/1.5 var(--font-sans);
   }
 
+  @media (max-height: 600px) {
+    .fb-shell { --field-gap: 10px; }
+    .fb-head { padding-top: 6px; }
+    .fb-label { margin-bottom: 4px; }
+    input[autocomplete] { padding-block: 8px; }
+  }
+
   textarea { resize: vertical; min-height: 96px; }
   ::placeholder { color: var(--ink-3); }
 
-  textarea:focus, #feedback-email:focus, .fb-choices input:focus-visible + span {
+  textarea:focus, input[autocomplete]:focus, .fb-choices input:focus-visible + span {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
     box-shadow: none;
@@ -232,7 +256,7 @@ const categories = [
   }
 
   a + a { margin-left: 12px; }
-  #feedback-check:empty, #feedback-error:empty { margin-top: -20px; }
+  #feedback-check:empty, #feedback-error:empty { margin-top: calc(-1 * var(--field-gap)); }
   #feedback-error { color: var(--signal); font-size: 0.875rem; }
 
   .fb-submit {

@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS feedback (
   id TEXT PRIMARY KEY NOT NULL,
   created_at TEXT NOT NULL,
-  category TEXT NOT NULL CHECK (category IN ('error', 'request', 'ux')),
+  tags TEXT NOT NULL DEFAULT '[]' CHECK (length(tags) <= 128),
   message TEXT NOT NULL CHECK (length(message) BETWEEN 1 AND 1000),
   meeting_id TEXT,
   theme_slug TEXT,

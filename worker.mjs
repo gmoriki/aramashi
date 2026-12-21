@@ -503,7 +503,7 @@ async function handleFeedback(request, env, url) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
     }));
     if (result.ok) return respond(200);
-    if (result.status === 400) return respond(400, '本文の長さや返信先のメールアドレスを確認してください。');
+    if (result.status === 400) return respond(400, '内容の長さ、タグ、お名前・ご所属・メールアドレスの入力をご確認ください。');
     if (result.status === 403) return respond(403, '不正送信防止の確認に失敗しました。もう一度お試しください。');
   } catch {
     // Service Binding の例外内容は記録しない。
