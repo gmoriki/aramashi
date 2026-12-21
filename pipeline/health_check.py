@@ -105,7 +105,7 @@ def check_sources_schema_consistency(sources: dict, schema: dict) -> list[str]:
         elif gid and assigned[0] != gid:
             errs.append(f"会議体 {cid} の groupId ({gid}) と councilGroups 所属 ({assigned[0]}) が不一致です")
         if gid == "historical" and c.get("limit") != 0:
-            errs.append(f"歴史答申会議体 {cid} は日次収集除外のため limit=0 である必要があります (現在: {c.get('limit')})")
+            errs.append(f"旧審議会 {cid} は日次収集除外のため limit=0 である必要があります (現在: {c.get('limit')})")
         for dt in c.get("defaultThemes") or []:
             if dt not in theme_slug_set:
                 errs.append(f"会議体 {cid} の defaultThemes に未定義のテーマがあります: {dt}")

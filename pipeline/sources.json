@@ -123,12 +123,14 @@
     {
       "id": "historical",
       "parent": "文部省",
-      "name": "歴史答申（〜2000）",
-      "description": "旧・中央教育審議会と旧・大学審議会の高等教育に関わる主要答申・報告等。国立国会図書館WARPに保存された文部科学省の公開資料を参照。",
+      "name": "旧審議会（〜2000）",
+      "description": "省庁再編前の中央教育審議会、大学審議会、教育職員養成審議会、学術審議会の答申・報告・建議など。国立国会図書館のWARPに保存された文部科学省の公開資料を参照。",
       "officialUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
       "councilIds": [
         "old-chukyo",
-        "old-daigaku"
+        "old-daigaku",
+        "old-shokuin",
+        "old-gakujutsu"
       ]
     }
   ],
@@ -1335,7 +1337,7 @@
       "defaultThemes": [
         "chi-no-sowa"
       ],
-      "category": "歴史答申",
+      "category": "旧審議会",
       "summary": "第1回答申（1953年）から四六答申・接続答申・教養教育まとめ（2000年）まで、WARPに現存する旧中教審の全答申・報告等"
     },
     {
@@ -1350,8 +1352,40 @@
       "defaultThemes": [
         "chi-no-sowa"
       ],
-      "category": "歴史答申",
+      "category": "旧審議会",
       "summary": "大学院教育、21世紀の大学像、大学設置基準、大学入試など、1996〜2000年の主要答申・報告"
+    },
+    {
+      "id": "old-shokuin",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧教養審",
+      "name": "旧・教育職員養成審議会",
+      "fullName": "旧・教育職員養成審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "limit": 0,
+      "defaultThemes": [
+        "faculty-staff-sd",
+        "chi-no-sowa"
+      ],
+      "category": "旧審議会",
+      "summary": "教員養成、修士課程での現職教員の再教育、養成と採用・研修の連携に関する第1〜3次答申"
+    },
+    {
+      "id": "old-gakujutsu",
+      "groupId": "historical",
+      "role": "答申・報告",
+      "shortLabel": "旧学術審",
+      "name": "旧・学術審議会",
+      "fullName": "旧・学術審議会",
+      "indexUrl": "https://warp.ndl.go.jp/info:ndljp/pid/11293659/www.mext.go.jp/b_menu/shingi/toushin.htm",
+      "limit": 0,
+      "defaultThemes": [
+        "graduate-kosen",
+        "chi-no-sowa"
+      ],
+      "category": "旧審議会",
+      "summary": "研究評価、学術情報、科研費、学術研究の総合的推進、人文・社会科学研究などに関する答申・建議・報告・審議のまとめ"
     }
   ],
   "themes": [

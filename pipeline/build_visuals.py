@@ -1327,7 +1327,7 @@ def main() -> None:
         sys.exit(1)
 
     ds = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
-    # 語彙推移等は2001年以降の会議を比較する。歴史答申は見取り図で別に扱う。
+    # 語彙推移等は2001年以降の会議を比較する。旧審議会の答申・報告は見取り図で別に扱う。
     ds["councils"] = [c for c in ds["councils"] if c["groupId"] != "historical"]
     ds["councilGroups"] = [g for g in ds["councilGroups"] if g["id"] != "historical"]
     councils = {c["id"]: c for c in ds["councils"]}

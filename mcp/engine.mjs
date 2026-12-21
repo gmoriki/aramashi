@@ -954,7 +954,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '2000年までの歴史答申・報告等と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
+      '2000年までの旧審議会の答申・報告と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1039,7 +1039,7 @@ export const TOOL_DEFINITIONS = [
       type: 'object',
       properties: {
         yearFrom: { type: 'string', pattern: '^[0-9]{4}$', description: '開始年（含む）' },
-        yearTo: { type: 'string', pattern: '^[0-9]{4}$', description: '終了年（含む）。歴史答申のみなら2000' },
+        yearTo: { type: 'string', pattern: '^[0-9]{4}$', description: '終了年（含む）。旧審議会の答申・報告に絞る場合は2000' },
         themeSlug: {
           type: 'string',
           description:

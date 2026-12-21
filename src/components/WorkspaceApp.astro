@@ -1059,7 +1059,7 @@ const payload = {
       `);
     }
 
-    // Group by councilGroup so all 49 councils are always searchable & reachable
+    // Group by councilGroup so all councils are always searchable & reachable
     const grouped = new Map<string, any[]>();
     for (const c of filtered) {
       const key = groupById.get(c.groupId)?.name || 'その他';
@@ -1075,7 +1075,7 @@ const payload = {
         htmlParts.push(`
           <button type="button" class="council-pop-opt" role="option" data-pop-council="${escHtml(c.id)}" data-pop-idx="${idx}" aria-selected="${state.council === c.id}">
             <span class="council-pop-name">${escHtml(c.name)}</span>
-            <span class="council-pop-cnt tabular">${c.meetingCount}回</span>
+            <span class="council-pop-cnt tabular">${c.meetingCount}${c.groupId === 'historical' ? '件' : '回'}</span>
           </button>
         `);
       }
@@ -1326,13 +1326,17 @@ const payload = {
     if (redirectLegacyVisualsIfRequested()) return;
     const params = new URLSearchParams(window.location.search);
     const vParam = params.get('view');
+    const c = params.get('council');
+    const period = params.get('period');
+    const historicalLink = period === 'history' || params.get('group') === 'historical' ||
+      (c && councilById.get(c)?.groupId === 'historical');
     if (window.location.hash === '#visuals' || window.location.hash.startsWith('#vg-plate-') || vParam === 'visuals') {
       state.view = 'visuals';
     } else if (window.location.hash === '#archive' || vParam === 'archive') {
       state.view = 'archive';
     } else if (window.location.hash === '#feed' || vParam === 'feed') {
       state.view = 'feed';
-    } else if (window.location.hash === '#timeline' || vParam === 'timeline') {
+    } else if (window.location.hash === '#timeline' || vParam === 'timeline' || historicalLink) {
       state.view = 'timeline';
     } else {
       state.view = mobileMq.matches ? 'feed' : 'timeline';
@@ -1342,8 +1346,6 @@ const payload = {
     const rawG = params.get('group');
     const resolvedG = rawG ? LEGACY_GROUP_MAP[rawG] || rawG : '';
     if (resolvedG && groupById.has(resolvedG)) state.group = resolvedG;
-    const c = params.get('council');
-    const period = params.get('period');
     if (c && councilById.has(c)) {
       state.council = c;
       state.group = councilById.get(c).groupId || 'all';
@@ -1460,7 +1462,7 @@ const payload = {
         </button>
         <button type="button" class="period-opt" data-rm-window="history" aria-pressed="${nw === 'history'}">
           <span>通史${firstYear ? `（${firstYear}〜）` : ''}</span>
-          <span class="period-opt-count tabular">${archiveLoaded ? `${historyCount}回` : '読込中…'}</span>
+          <span class="period-opt-count tabular">${archiveLoaded ? `${historyCount}${state.group === 'historical' ? '件' : '回'}` : '読込中…'}</span>
         </button>
       </div>
     `;
@@ -1536,6 +1538,7 @@ const payload = {
     periodLabelEls.forEach((el) => {
       el.textContent = periodLabel;
     });
+    const countLabel = `${inPeriod.length}${state.group === 'historical' ? '件' : '回'}`;
     if (state.council && (nw === 'all' || nw === 'history')) {
       const c = councilById.get(state.council);
       const span =
@@ -1544,9 +1547,9 @@ const payload = {
             ? `${c.earliestDate.slice(0, 4)}年`
             : `${c.earliestDate.slice(0, 4)}〜${c.latestDate.slice(0, 4)}年`
           : '';
-      wsMetaInline.textContent = span ? `${inPeriod.length}回（${span}）` : `${inPeriod.length}回`;
+      wsMetaInline.textContent = span ? `${countLabel}（${span}）` : countLabel;
     } else {
-      wsMetaInline.textContent = `${inPeriod.length}回`;
+      wsMetaInline.textContent = countLabel;
     }
     if (!periodPopover.classList.contains('hidden')) {
       renderPeriodPopover(scoped);
@@ -1829,7 +1832,9 @@ const payload = {
     );
 
     wsMetaInline.textContent = '';
-    archiveCount.textContent = hasFilter ? `${DATA.meetings.length}回中 ${list.length}回` : `全${list.length}回`;
+    archiveCount.textContent = state.group === 'historical'
+      ? `${DATA.meetings.length}件中 ${list.length}件`
+      : hasFilter ? `${DATA.meetings.length}回中 ${list.length}回` : `全${list.length}回`;
     archiveReset.classList.toggle('hidden', !hasFilter);
 
     // Active column filter summary chips (includes group & unreadOnly)
@@ -2364,7 +2369,7 @@ const payload = {
           list.push({
             group: '会議体',
             label: c.fullName,
-            sub: `${c.meetingCount}回`,
+            sub: `${c.meetingCount}${c.groupId === 'historical' ? '件' : '回'}`,
             action: () => {
               closeCmd();
               selectCouncil(c.id);

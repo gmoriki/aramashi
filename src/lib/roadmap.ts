@@ -66,6 +66,8 @@ const DAY_MS = 86400000;
 const COUNCIL_SHORT_CUE: Record<string, string> = {
   'old-chukyo': '旧中教審',
   'old-daigaku': '旧大学審',
+  'old-shokuin': '旧教養審',
+  'old-gakujutsu': '旧学術審',
   'daigaku-bunkakai': '大学分科',
   'shitsu-hosho': '質保証',
   'arata-hyoka-wg': '評価WG',
@@ -154,7 +156,7 @@ export function fmtMonthDay(iso: string): string {
 }
 
 export function isHistoricalCouncil(id: string): boolean {
-  return id === 'old-chukyo' || id === 'old-daigaku';
+  return ['old-chukyo', 'old-daigaku', 'old-shokuin', 'old-gakujutsu'].includes(id);
 }
 
 export function sessionText(

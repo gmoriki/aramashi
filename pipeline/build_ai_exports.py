@@ -80,7 +80,7 @@ def primary_official_url(m: dict) -> str:
     return m.get("materialsUrl") or m.get("minutesUrl") or m.get("noticeUrl") or m.get("sourceIndexUrl") or ""
 
 
-HISTORICAL_COUNCILS = {"old-chukyo", "old-daigaku"}
+HISTORICAL_COUNCILS = {"old-chukyo", "old-daigaku", "old-shokuin", "old-gakujutsu"}
 
 
 def session_label(m: dict) -> str:
@@ -401,7 +401,7 @@ def render_llms_txt(
     if historical:
         hist_years = sorted({str(m.get("date") or "")[:4] for m in historical if m.get("date")})
         hist_span = f"{hist_years[0]}〜{hist_years[-1]}年" if hist_years else "〜2000年"
-        lines.extend(["", f"## 歴史答申・報告等（{hist_span}、国立国会図書館 WARP）"])
+        lines.extend(["", f"## 省庁再編前の答申・報告（{hist_span}、国立国会図書館 WARP）"])
         for m in historical:
             path = f"md/meetings/{m['id']}.md"
             lines.append(f"- [{m['date']} {m['headline']}]({abs_url(site_origin, base_path, path)})")
@@ -424,7 +424,7 @@ def render_llms_txt(
         cid = c["id"]
         lines.append(
             f"- [{c['fullName']}]({abs_url(site_origin, base_path, f'api/v1/councils/{cid}/sessions.json')}): "
-            f"{c['meetingCount']}回収録（最新 {c.get('latestDate') or '-'}）"
+            f"{c['meetingCount']}{'件' if cid in HISTORICAL_COUNCILS else '回'}収録（最新 {c.get('latestDate') or '-'}）"
         )
 
     lines.append("")

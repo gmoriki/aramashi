@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""旧中教審・大学審議会の全答申・報告等を手動で再取得する。日次収集では実行しない。"""
+"""省庁再編前の旧4審議会の答申・報告等を手動で再取得する。日次収集では実行しない。"""
 
 from __future__ import annotations
 
@@ -20,8 +20,22 @@ BASE = f"https://warp.ndl.go.jp/info:ndljp/pid/{PID}/www.mext.go.jp/b_menu/shing
 INDEX = BASE + "toushin.htm"
 OUT = Path(__file__).resolve().parents[1] / "data/raw/historical_archive.json"
 
-# 同名の要旨・中間報告・諮問・談話・参考資料を混ぜないよう、一覧の文書IDで全答申・報告を選定。
-# 旧中教審36件（1953〜2000年）＋旧大学審議会13件（1996〜2000年）＝WARP現存の全49件。
+COUNCIL_PATHS = {
+    "old_chukyo/old_chukyo_index": "old-chukyo",
+    "old_chukyo/old_daigaku_index": "old-daigaku",
+    "old_chukyo/old_shokuin_index": "old-shokuin",
+    "old_gijyutu/gakujyutu_index": "old-gakujutsu",
+}
+
+# 本文が年月のみの2件。WARP一覧の月初日を使わず、文科省の後続資料が明記した答申日を補う。
+REPORT_DATES = {
+    # https://www.mext.go.jp/content/1417876_007.pdf#page=3
+    "1315369": ("平成9年7月", "平成9年7月28日"),
+    # https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu4/toushin/1247118.htm
+    "1314989": ("平成11年6月", "平成11年6月29日"),
+}
+
+# 要旨・中間報告・諮問・談話・参考資料を混ぜないよう、一覧の文書IDで選定。
 # 旧HTMLには見出しタグのない目次や諮問の併載もある。本文中の小見出し・語句を照合して抜粋する。
 SECTIONS = {
     # 旧・中央教育審議会（第1回〜第29回答申・1996〜2000年答申／報告／審議のまとめ：計36件）
@@ -75,6 +89,19 @@ SECTIONS = {
     "1315960": ["グローバル化時代において高等教育が目指すべき改革の方向", "情報通信技術の活用", "学生、教員等の国際的流動性の向上"],
     "1315961": ["大学入学者選抜の改善のための基本的な視点", "大学入試センター試験の改善", "各大学における入学者選抜の改善"],
     "1315962": ["教員の資格に関する事項", "授業の方法に関する事項", "卒業の要件に関する事項", "大学通信教育設置基準改正要綱", "高等専門学校設置基準改正要綱"],
+    # 旧・教育職員養成審議会（第1〜3次答申）
+    "1315369": ["教員に求められる資質能力と教職課程の役割", "教員養成カリキュラムの改善", "カリキュラム以外の免許制度の弾力化"],
+    "1315375": ["修士レベルの教員養成の実態", "修士課程を積極的に活用した現職教員の再教育の必要性", "修士課程の修業年限の弾力化"],
+    "1315385": ["養成・採用・研修の各段階における教員の資質能力形成に係る役割分担", "採用の改善", "研修の見直し"],
+    # 旧・学術審議会（研究評価・学術情報・研究費・人文社会科学など。個別分野の審査・評価は除外）
+    "1314927": ["評価の基本的考え方", "研究課題の評価の在り方", "研究面における大学等の評価の在り方"],
+    "1314931": ["データベース整備の意義", "データベースの現状と新たな動き", "良質のデータベースを構築するために"],
+    "1314934": ["情報に関する学問の範囲・内容及びその推進の意義・必要性", "情報に関する学問の現状と課題", "今後の推進方向"],
+    "1314941": ["評価の専門組織の設置", "特別推進研究及び特定領域研究の中間・事後評価の実施と公開", "研究実績・成果の自己申告制度と事後評価"],
+    "1314947": ["新プログラム方式による研究をとりまく状況", "新プログラム方式の改善について"],
+    "1314950": ["科学研究費補助金をめぐる状況", "科学研究費補助金と他省庁等の研究費", "審査・評価の充実"],
+    "1314989": ["学術研究の意義と目指すべき方向", "学術研究の振興に当たっての具体的施策", "優れた研究者の養成・確保"],
+    "1315045": ["人文・社会科学の特性と課題", "現代世界を見据えた人文・社会科学の構築を目指して", "人文・社会科学の振興と自然科学との間の協働について"],
 }
 
 # 公式本文の確認箇所と編集要約。原文の保存は行わない。
@@ -118,7 +145,8 @@ def extract_links(page: str, inner: str) -> dict[str, str]:
     links = {}
     for href in re.findall(r'<a\b[^>]*href="([^"]+)"', page):
         url = to_canonical_warp_url(urllib.parse.urljoin(inner, href), PID)
-        if url.startswith(BASE) and re.fullmatch(r"old_chukyo/old_(?:chukyo|daigaku)_index/toushin/\d+\.htm", url[len(BASE):]):
+        path, _, filename = url.removeprefix(BASE).partition("/toushin/")
+        if path in COUNCIL_PATHS and re.fullmatch(r"\d+\.htm", filename):
             links[Path(url).stem] = url
     return links
 
@@ -153,6 +181,11 @@ def parse_record(key: str, url: str, inner: str, page: str) -> dict:
     if not header:
         raise ValueError(f"{url}: missing title/date")
     title, stamp = map(plain, header.groups())
+    cid = COUNCIL_PATHS[url.removeprefix(BASE).split("/toushin/")[0]]
+    if key in REPORT_DATES:
+        month, confirmed_date = REPORT_DATES[key]
+        if stamp.partition(" ")[0] == month:
+            stamp = confirmed_date
     iso = extract_report_date(title, stamp)
     document_title = normalize_heading(title)
     # 第2回答申の h1 では「科」が脱落。資料リンクは原表記を保ち、検索用の見出しは本文に合わせる。
@@ -162,8 +195,16 @@ def parse_record(key: str, url: str, inner: str, page: str) -> dict:
     if not "1953-01-01" <= iso <= "2000-12-31" or re.search("要旨|中間|諮問|審議の概要", heading):
         raise ValueError(title)
     number = re.search(r"第(\d+)回答申", title)
-    kind = "答申" if ("答申" in heading or "答申" in title) else "報告" if "報告" in heading else "審議のまとめ"
-    cid = "old-daigaku" if "/old_daigaku_index/" in url else "old-chukyo"
+    if cid in ("old-shokuin", "old-gakujutsu"):
+        # 会議体名と日付を外し、次答申と建議等の区分を残す。次数は会議の回次ではない。
+        pattern = r"第[123]次答申" if cid == "old-shokuin" else r"答申|報告|建議|審議のまとめ"
+        label = re.search(pattern, title)
+        if not label:
+            raise ValueError(f"{url}: missing report type in {title}")
+        kind = label[0]
+        heading = document_title = title.split("（")[0].strip() + f"（{kind}）"
+    else:
+        kind = "答申" if "答申" in title else "報告" if "報告" in heading else "審議のまとめ"
     body = plain(page[header.end():].split('<h2 class="contact">')[0])
     agenda = SECTIONS[key]
     for section in agenda:

@@ -178,7 +178,7 @@ export function mountArchiveMap(opts: ArchiveMapMountOptions): ArchiveMapControl
   const VIEW_SUMMARIES: Record<string, { tag: string; text: string; href: string; linkText: string }> = {
     years: {
       tag: '年別推移',
-      text: `${DATA.minYear}〜2000年の歴史答申等は左端の「〜2000」にまとめ、2001〜${YEAR_MAX}年は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。`,
+      text: `${DATA.minYear}〜2000年の旧審議会の答申・報告は左端の「〜2000」にまとめ、2001〜${YEAR_MAX}年は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。`,
       href: DATA.urls.console,
       linkText: '年表を見る',
     },

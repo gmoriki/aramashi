@@ -3,7 +3,7 @@ import test from 'node:test';
 import dataset from '../src/data/dataset.json' with { type: 'json' };
 import { findVisualPlate, withVisualStats } from '../src/lib/visualsCatalog.ts';
 import { councilAgencyLabels } from '../src/lib/councilAgency.ts';
-import { ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
+import { councilShortCue, sessionText, ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
 
 test('vocabulary labels use the plotted years and topics, excluding historical reports', () => {
   const plate = findVisualPlate('vocabulary-shift');
@@ -74,6 +74,15 @@ test('scrubbing across every adjacent year stays monotonic, including both pads'
     assert.equal(dates.at(-1), next.t0);
     assert.deepEqual(dates, [...dates].sort((a, b) => a - b));
   }
+});
+
+test('all four historical councils use document labels and short cues', () => {
+  const group = dataset.councilGroups.find(g => g.id === 'historical');
+  assert.equal(group.name, '旧審議会（〜2000）');
+  assert.deepEqual(group.councilIds.map(id => councilShortCue(id, '')), ['旧中教審', '旧大学審', '旧教養審', '旧学術審']);
+  const reports = dataset.meetings.filter(m => group.councilIds.includes(m.councilId));
+  assert.equal(reports.length, 60);
+  for (const m of reports) assert.equal(sessionText(m), m.termLabel);
 });
 
 test('history shows the entire range and brings old councils to the top', () => {

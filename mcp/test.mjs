@@ -132,10 +132,12 @@ async function runSuite(label, envOverrides, expectedMode) {
     assert.ok('sourceArchive' in ov.recentMeetings[0]);
 
     assert.equal(ov.stats.minDate, '1953-07-25');
-    assert.equal(ov.councils.filter(c => c.groupId === 'historical').length, 2);
-    for (const [query, id, date] of [
+    assert.equal(ov.councils.filter(c => c.groupId === 'historical').length, 4);
+    for (const [query, id, date, label] of [
       ['四六答申', 'old-chukyo-1309492', '1971-06-11'],
       ['21世紀の大学像', 'old-daigaku-1315932', '1998-10-26'],
+      ['新たな時代に向けた教員養成', 'old-shokuin-1315369', '1997-07-28', '第1次答申'],
+      ['学術研究における評価の在り方', 'old-gakujutsu-1314927', '1997-12-09', '建議'],
     ]) {
       const result = await client.request('tools/call', {
         name: 'search_meetings', arguments: { query, sourceArchive: 'ndl-warp', yearTo: '2000' },
@@ -149,7 +151,8 @@ async function runSuite(label, envOverrides, expectedMode) {
       });
       const item = JSON.parse(response.result.content[0].text);
       assert.equal(item.meeting.documents[0].url, hit.officialUrl);
-      assert.equal(item.meeting.summary.length, 2);
+      if (label) assert.equal(hit.termLabel, label);
+      assert.equal(item.meeting.summary.length, label ? 0 : 2);
     }
     const secondReport = await client.request('tools/call', {
       name: 'search_meetings', arguments: { query: '社会科教育の改善', year: '1953' },

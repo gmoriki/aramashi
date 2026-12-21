@@ -51,7 +51,7 @@ export const VISUAL_PLATES: readonly VisualPlateDef[] = [
     title: '収録データの見取り図',
     desc: '年別・所管別・テーマ別・出典',
     seoDescription:
-      '2000年までの歴史答申等と2001年以降の会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せるデータ見取り図。',
+      '2000年までの旧審議会の答申・報告と2001年以降の会議を、年別推移・所管別・テーマ別・出典と鮮度の4視点で組み替えて見渡せるデータ見取り図。',
     requiresArchiveMap: true,
   },
   {

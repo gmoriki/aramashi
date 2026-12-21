@@ -175,6 +175,7 @@ const siteJsonLd = {
         const hasWorkspaceDeepLink = Boolean(
           spMode.get('council') ||
             spMode.get('group') ||
+            spMode.get('period') === 'history' ||
             spMode.get('m') ||
             spMode.get('meeting') ||
             spMode.get('search') ||

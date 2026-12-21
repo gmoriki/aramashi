@@ -197,7 +197,7 @@ const aiEndpoints = [
             <h1 class="about-hero-title">{dataset.site.title}について</h1>
             <p class="about-hero-lead">
               2001年以降の中央教育審議会や関係府省、国会の公開資料から、高等教育政策の経緯をたどれます。
-              旧・中央教育審議会と旧・大学審議会の答申・報告等（{minYear}〜2000年・全{fmt(historicalCount)}件）も別枠で収録し、<a href={withBase('/meetings/old-chukyo-1309492/')}>四六答申</a>などの原資料を国立国会図書館のウェブアーカイブ（WARP）で確認できます。
+              省庁再編前の4審議会の答申・報告など（{minYear}〜2000年・全{fmt(historicalCount)}件）も別枠で収録し、<a href={withBase('/meetings/old-chukyo-1309492/')}>四六答申</a>などの原資料を国立国会図書館のウェブアーカイブ（WARP）で確認できます。
             </p>
             <div class="about-hero-actions">
               <button type="button" id="about-open-intro-btn" class="about-intro-btn">
@@ -291,7 +291,7 @@ const aiEndpoints = [
                   </div>
                   <div class="human-scene">
                     <h3>制度改正の背景をさかのぼる</h3>
-                    <p>線表の「全期間」は2001年以降を表示します。「通史」を選ぶと{minYear}年からの歴史答申もたどれます。</p>
+                    <p>線表の「全期間」は2001年以降を表示します。「通史」を選ぶと{minYear}年からの旧審議会の答申・報告もたどれます。</p>
                   </div>
                   <div class="human-scene">
                     <h3>政策全体の動きを俯瞰する</h3>
@@ -694,6 +694,29 @@ const aiEndpoints = [
 
         <div class="about-chunks">
           <div class="terms-rows">
+            <section class="terms-row" id="archive-scope">
+              <h2 class="terms-row-key">過去データの範囲と境界</h2>
+              <div class="terms-row-val">
+                <p>
+                  2001年1月の中央省庁再編以降は、会議ごとに資料を収録しています。再編前は、旧・中央教育審議会、旧・大学審議会、旧・教育職員養成審議会、旧・学術審議会の
+                  <a class="text-link" href={withBase('/timeline/?group=historical&period=history')}>答申・報告・建議など全{fmt(historicalCount)}件</a>（{minYear}〜2000年）を収録しています。
+                </p>
+                <h3>資料はあるが、HTMLの原文が見つからない</h3>
+                <p>
+                  文科省のウェブサイトと国立国会図書館のウェブアーカイブ（WARP）で原文を確認できない資料は未収録です。旧・大学審議会の1988〜1995年の答申（1991年の大学設置基準の「大綱化」につながった答申など）、臨時教育審議会（1984〜1987年）の第1〜4次答申、旧・教育職員養成審議会と旧・学術審議会の1995年以前の答申が該当します。
+                </p>
+                <p>2000年以前の各回の議事録や配付資料も未収録です。これらの資料を探す際は、紙の刊行物や白書、<a class="text-link" href="https://dl.ndl.go.jp/">国立国会図書館デジタルコレクション</a>をご確認ください。</p>
+                <h3>審議会が答申を出していない年がある</h3>
+                <p>
+                  旧・中央教育審議会の第1回（1953年）から第29回（1991年）までの答申は、欠番なく収録しています。臨時教育審議会の活動期間を含む1984〜1989年に空白があるのは、この間に旧・中央教育審議会が答申を出していないためです。
+                </p>
+                <h3>WARPに原文はあるが、収録方針の対象外</h3>
+                <p>
+                  現行の会議体と同じく、高等教育や学術研究の制度に関わる資料を選んでいます。初等中等教育・生涯学習・文化を扱う教育課程審議会、生涯学習審議会、国語審議会は対象外です。宇宙開発委員会、測地学審議会や、旧・学術審議会でバイオ・原子力・宇宙などの個別分野を扱った部会の資料も含みません。
+                </p>
+              </div>
+            </section>
+
             <section class="terms-row" id="councils">
               <h2 class="terms-row-key">収録している会議体</h2>
               <div class="terms-row-val">
@@ -706,7 +729,7 @@ const aiEndpoints = [
                     <details class="about-acc">
                       <summary class="about-acc-summary">
                         <span class="about-acc-name">{group.name}</span>
-                        <span class="about-acc-meta tabular">{group.items.length}会議体 · {fmt(group.totalMeetings)}回</span>
+                        <span class="about-acc-meta tabular">{group.items.length}会議体 · {fmt(group.totalMeetings)}{group.id === 'historical' ? '件' : '回'}</span>
                       </summary>
                       <div class="about-acc-body">
                         {group.items.map((c) => {
@@ -720,7 +743,7 @@ const aiEndpoints = [
                             <div class="about-acc-item">
                               <div class="about-acc-item-main">
                                 <span class="about-acc-item-title">{c.fullName}</span>
-                                <span class="about-acc-item-span tabular">{c.meetingCount}回{span ? `（${span}）` : ''}</span>
+                                <span class="about-acc-item-span tabular">{c.meetingCount}{group.id === 'historical' ? '件' : '回'}{span ? `（${span}）` : ''}</span>
                               </div>
                               <div class="about-acc-item-links">
                                 <a class="text-link" href={withBase(`/timeline/?council=${c.id}`)}>年表</a>
@@ -746,9 +769,8 @@ const aiEndpoints = [
                         <p>{dataset.coverage.policySummary}</p>
 
                         <div class="about-cov-sub">
-                          <div class="about-cov-label">過去データの範囲と境界</div>
+                          <div class="about-cov-label">2001年以降の会議の収録範囲</div>
                           <ul class="about-simple-list">
-                            <li><strong>2001年起点の理由と歴史答申</strong>：2001年1月の中央省庁再編（文部科学省発足・中教審再編・衆参文科／文教委員会の新設）以降の現行体制を基本対象としています。2000年以前については、国立国会図書館 WARP の文科省答申一覧に全文HTMLが現存する旧・中央教育審議会および旧・大学審議会の全答申・報告（{minYear}〜2000年・四六答申など全{fmt(historicalCount)}件）を歴史答申として別枠収録しています（1988〜1995年の大学審議会答申や臨時教育審議会答申など、文科省WebにHTML原文が存在しないものは対象外です）。</li>
                             <li><strong>会議体ごとの開始回次</strong>：中教審総会・大学分科会・大学院部会・教員養成部会・国立大学法人評価委員会・科技審学術分科会・情報委員会・人材委員会などの主要長寿審議会は、国立国会図書館 WARP を用いて第1回から補完しています。一方、他府省会議や一部検討会は現行の公式一覧が残る途中回次から収録しており、非公開回や公式ページ欠損による途中抜けを含みます。</li>
                             <li><strong>データの深さ</strong>：AI 要約・前回からの変化・部署別の確認実務は直近の主要回（{fmt(dataset.stats.detailedCount)}回）が中心で、それ以前の過去回は開催日・公式議題・配付資料リンク・議事録リンクのアーカイブです。国会の審議案件名は2025年以降から抽出しています。</li>
                             <li><strong>終了済みの過去会議体</strong>：既に解散・終了した単発の検討会（過去の学生支援検討会や大学振興部会など）は原則として対象外としています。</li>
@@ -1506,6 +1528,13 @@ const aiEndpoints = [
       background: var(--brand);
       flex-shrink: 0;
       transform: translateY(-2px);
+    }
+
+    #archive-scope h3 {
+      margin: var(--space-5) 0 var(--space-1);
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--ink-1);
     }
 
     .about-shared-zone :global(.about-archive) {

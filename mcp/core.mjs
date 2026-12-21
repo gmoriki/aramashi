@@ -20,7 +20,7 @@ const DEFAULT_DATASET_PATH = path.join(REPO_ROOT, 'src', 'data', 'dataset.json')
 const DEFAULT_REGULATORY_RAW_PATH = path.join(REPO_ROOT, 'data', 'raw', 'regulatory_raw.json');
 
 function sessionLabel(m) {
-  return ['old-chukyo', 'old-daigaku'].includes(m.councilId) ? m.termLabel : '第' + m.sessionNumber + '回';
+  return ['old-chukyo', 'old-daigaku', 'old-shokuin', 'old-gakujutsu'].includes(m.councilId) ? m.termLabel : '第' + m.sessionNumber + '回';
 }
 
 export class AramashiStore extends AramashiEngine {

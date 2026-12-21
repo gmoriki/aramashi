@@ -616,7 +616,7 @@ export function mountVisualsGallery(opts: VisualsGalleryOptions): VisualsGallery
             <span data-am-ro-tag>年別推移</span>
           </div>
           <div class="vg-ro-text" data-am-ro-text>
-            ${archiveMapData.minYear}〜2000年の歴史答申等は左端の「〜2000」にまとめ、2001年以降は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
+            ${archiveMapData.minYear}〜2000年の旧審議会の答申・報告は左端の「〜2000」にまとめ、2001年以降は年ごとに表示しています。各点をクリックすると会議名と詳細ページへのリンクを表示します。
           </div>
           <div class="vg-ro-actions">
             <a class="am-ro-link" data-am-primary-link href="${escHtml(archiveMapData.urls.console)}">

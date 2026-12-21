@@ -36,11 +36,13 @@ class HistoricalArchiveTests(unittest.TestCase):
                 build_dataset.main()
             dataset = json.loads(out.read_text(encoding="utf-8"))
         historical = {m["id"]: m for m in dataset["meetings"] if m["date"] and m["date"] < "2001"}
-        self.assertEqual(len(records), 49)
+        self.assertEqual(len(records), 60)
         self.assertEqual({r["id"].split("-")[-1] for r in records}, set(collect_historical.SECTIONS))
         self.assertEqual([r["sessionNumber"] for r in records if r["sessionNumber"]], list(range(1, 30)))
         self.assertEqual(sum(r["councilId"] == "old-chukyo" for r in records), 36)
         self.assertEqual(sum(r["councilId"] == "old-daigaku" for r in records), 13)
+        self.assertEqual(sum(r["councilId"] == "old-shokuin" for r in records), 3)
+        self.assertEqual(sum(r["councilId"] == "old-gakujutsu" for r in records), 8)
         self.assertEqual(set(historical), {m["id"] for m in records})
         self.assertEqual(dataset["stats"]["minDate"], "1953-07-25")
         self.assertEqual(sum(m["hasDetailedSummary"] for m in historical.values()), 7)
@@ -49,8 +51,8 @@ class HistoricalArchiveTests(unittest.TestCase):
             self.assertEqual(m["date"], datetime.strptime(raw["date"], "%Y-%m-%d").date().isoformat())
             self.assertEqual(m["sourceArchive"], "ndl-warp")
             self.assertEqual(m["sourceIndexUrl"], collect_historical.INDEX)
-            self.assertTrue(m["materialsUrl"].startswith(collect_historical.BASE + "old_chukyo/"))
-            self.assertTrue(m["materialsUrl"].endswith("/" + m["id"].split("-")[-1] + ".htm"))
+            path = next(p for p, cid in collect_historical.COUNCIL_PATHS.items() if cid == m["councilId"])
+            self.assertEqual(m["materialsUrl"], collect_historical.BASE + path + "/toushin/" + m["id"].split("-")[-1] + ".htm")
             self.assertEqual([d["url"] for d in m["documents"]], [m["materialsUrl"]])
             key = m["id"].split("-")[-1]
             self.assertEqual(m["agenda"], collect_historical.SECTIONS[key])
@@ -79,6 +81,42 @@ class HistoricalArchiveTests(unittest.TestCase):
         self.assertIn("quality-assurance", historical["old-daigaku-1315932"]["themes"])
         self.assertIn("graduate-kosen", historical["old-daigaku-1315952"]["themes"])
         self.assertIn("faculty-staff-sd", historical["old-chukyo-1309468"]["themes"])
+
+    def test_teacher_and_academic_reports(self) -> None:
+        records = {r["id"]: r for r in json.loads(collect_historical.OUT.read_text(encoding="utf-8"))["meetings"]}
+        for mid, expected_date, label in [
+            ("old-shokuin-1315369", "1997-07-28", "第1次答申"),
+            ("old-shokuin-1315375", "1998-10-29", "第2次答申"),
+            ("old-shokuin-1315385", "1999-12-10", "第3次答申"),
+            ("old-gakujutsu-1314927", "1997-12-09", "建議"),
+            ("old-gakujutsu-1314931", "1997-12-17", "報告"),
+            ("old-gakujutsu-1314934", "1998-01-14", "建議"),
+            ("old-gakujutsu-1314941", "1998-06-22", "報告"),
+            ("old-gakujutsu-1314947", "1998-07-07", "報告"),
+            ("old-gakujutsu-1314950", "1999-02-09", "報告"),
+            ("old-gakujutsu-1314989", "1999-06-29", "答申"),
+            ("old-gakujutsu-1315045", "2000-11-28", "審議のまとめ"),
+        ]:
+            record = records[mid]
+            self.assertEqual(record["date"], expected_date)
+            self.assertEqual(record["termLabel"], label)
+            self.assertTrue(record["heading"].endswith(f"（{label}）"))
+            self.assertEqual(build_ai_exports.session_label(record), label)
+
+    def test_month_only_headers_and_council_paths(self) -> None:
+        for key, path, title, stamp, expected in [
+            ("1315369", "old_chukyo/old_shokuin_index", "教員養成 （教育職員養成審議会・第1次答申）", "平成9年7月", "1997-07-28"),
+            ("1314989", "old_gijyutu/gakujyutu_index", "学術研究 （答申）", "平成11年6月", "1999-06-29"),
+        ]:
+            href = f"{path}/toushin/{key}.htm"
+            links = collect_historical.extract_links(f'<a href="{href}">資料</a>', collect_historical.INDEX)
+            url = links[key]
+            page = f'<h1>{title}</h1><p class="right">{stamp}<br/>審議会</p>'
+            with self.assertRaisesRegex(ValueError, "missing section"):
+                collect_historical.parse_record(key, url, url, page)
+            record = collect_historical.parse_record(key, url, url, page + " ".join(collect_historical.SECTIONS[key]))
+            self.assertEqual(record["date"], expected)
+            self.assertEqual(record["sessionNumber"], 0)
 
     def test_second_report_preserves_link_title_and_corrects_search_heading(self) -> None:
         url = collect_historical.BASE + "old_chukyo/old_chukyo_index/toushin/1309416.htm"
@@ -123,8 +161,9 @@ class HistoricalArchiveTests(unittest.TestCase):
     def test_collect_skips_frozen_councils(self) -> None:
         sources = json.loads(collect.SOURCES_PATH.read_text(encoding="utf-8"))
         selected = [c for c in sources["councils"] if c["groupId"] == "historical"]
-        self.assertEqual({c["id"] for c in selected}, {"old-chukyo", "old-daigaku"})
-        self.assertTrue(all(c["limit"] == 0 for c in selected))
+        self.assertEqual({c["id"] for c in selected}, {"old-chukyo", "old-daigaku", "old-shokuin", "old-gakujutsu"})
+        self.assertEqual({c["id"] for c in selected}, build_ai_exports.HISTORICAL_COUNCILS)
+        self.assertTrue(all(c["category"] == "旧審議会" and c["limit"] == 0 for c in selected))
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             config = root / "sources.json"
