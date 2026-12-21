@@ -47,7 +47,8 @@ async function verify(token, env) {
     method: 'POST',
     body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token }),
     signal: AbortSignal.timeout(5000),
-    redirect: 'error',
+    // Cloudflare Workers (workerd) は redirect: 'error' 未実装のため 'manual' で 3xx を非 2xx として拒否する。
+    redirect: 'manual',
   });
   if (!response.ok) throw new Error('Siteverify unavailable');
   const result = await response.json();

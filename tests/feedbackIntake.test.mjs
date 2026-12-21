@@ -41,6 +41,8 @@ function setup(t) {
     FEEDBACK_NOTIFY_EMAIL: { send: async mail => { emails.push(mail); } },
   };
   const verify = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    // workerd は redirect: 'error' を投げ落とすため、'manual' を強制する。
+    assert.equal(options.redirect, 'manual');
     calls.push({ url, body: Object.fromEntries(options.body) });
     return Response.json(verified);
   });
@@ -81,7 +83,12 @@ test('Siteverify requires success, hostname and action, and fails closed on outa
     verify.mock.mockImplementationOnce(async () => Response.json({ ...verified, ...change }));
     assert.equal(await post(), 403);
   }
-  for (const fn of [() => Response.json(verified, { status: 500 }), () => new Response('bad'), () => { throw new Error(); }]) {
+  for (const fn of [
+    () => new Response(null, { status: 302, headers: { Location: 'https://evil.example/' } }),
+    () => Response.json(verified, { status: 500 }),
+    () => new Response('bad'),
+    () => { throw new Error(); },
+  ]) {
     verify.mock.mockImplementationOnce(fn);
     assert.equal(await post(), 503);
   }
