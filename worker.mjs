@@ -534,8 +534,9 @@ function classifyMcpResourceTarget(uri) {
 }
 
 function extractMcpClientLabel(request, body) {
+  const protoHeader = (request.headers.get('MCP-Protocol-Version') || '').trim() || null;
   const clientInfoName = body?.method === 'initialize' ? body.params?.clientInfo?.name
-    : requestProtocol(body, request.headers.get('MCP-Protocol-Version')) === MODERN_PROTOCOL
+    : requestProtocol(body, protoHeader) === MODERN_PROTOCOL
       ? body?.params?._meta?.['io.modelcontextprotocol/clientInfo']?.name : '';
   if (typeof clientInfoName === 'string' && clientInfoName.trim()) {
     return sanitizeMetricLabel(clientInfoName, 64);

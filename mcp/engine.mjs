@@ -1075,7 +1075,7 @@ export const TOOL_DEFINITIONS = [
         },
         department: {
           type: 'string',
-          description: '大学部署名（教務 / 入試 / IR・評価 / FD・SD / 情報・AI / 研究支援 / 法人・経営）',
+          description: '大学部署名（教務 / 入試 / 学生支援 / IR・評価 / FD・SD / 情報・AI / 研究支援 / 法人・経営）',
         },
         year: {
           type: 'string',
@@ -1171,7 +1171,7 @@ export const TOOL_DEFINITIONS = [
       properties: {
         department: {
           type: 'string',
-          description: '対象部署（教務 / 入試 / IR・評価 / FD・SD / 情報・AI / 研究支援 / 法人・経営）',
+          description: '対象部署（教務 / 入試 / 学生支援 / IR・評価 / FD・SD / 情報・AI / 研究支援 / 法人・経営）',
         },
         theme: {
           type: 'string',
