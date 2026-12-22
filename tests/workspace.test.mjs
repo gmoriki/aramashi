@@ -59,7 +59,7 @@ test('scrubbing across every adjacent year stays monotonic, including both pads'
   });
   const segments = JSON.parse(markup.match(/data-segments="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(new Date(segments[0].t0).getUTCFullYear(), 2001);
-  assert.equal(segments.length, Number(todayIso.slice(0, 4)) - 2001 + 1);
+  assert.equal(segments.length, Number(items[0].date.slice(0, 4)) - 2001 + 1); // 年明けは最新会議が前年のことがある
   assert.doesNotMatch(markup, /data-meeting-id="old-/);
   const at = ratio => {
     const label = ratioToDateLabel(ratio, { segments });
