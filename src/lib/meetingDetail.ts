@@ -1,5 +1,5 @@
 import { councilAgencyLabels } from './councilAgency';
-import { escHtml, fmtDateDot, isHistoricalCouncil, sessionText, statusGlyphSvg } from './roadmap';
+import { escHtml, fmtDateDot, isHistoricalCouncil, scheduledLabel, sessionText, statusGlyphSvg } from './roadmap';
 
 export interface DetailMeeting {
   id: string;
@@ -379,11 +379,12 @@ export function renderMeetingBodyMarkup(opts: {
     );
 
   // Publication status
+  const noticeLabel = m.minutesStatus === 'scheduled' ? scheduledLabel(m.date) : '';
   const pubStatusHtml =
     m.minutesStatus === 'published'
       ? `<span class="meta-pub is-published"><span class="meta-dot is-published"></span>${escHtml(m.minutesType ? `${m.minutesType}公開済` : '議事録公開済')}</span>`
       : m.minutesStatus === 'scheduled'
-        ? `<span class="meta-pub"><span class="meta-dot"></span>開催予定</span>`
+        ? `<span class="meta-pub"><span class="meta-dot"></span>${noticeLabel}</span>`
         : m.minutesStatus === 'materials_only'
           ? `<span class="meta-pub is-archive"><span class="meta-dot"></span>資料のみ収録</span>`
           : `<span class="meta-pub is-pending"><span class="meta-dot is-pending"></span>資料公開（議事録前）</span>`;
@@ -438,7 +439,9 @@ export function renderMeetingBodyMarkup(opts: {
         ? ''
         : '公式議事録公開済（直リンク未収録）'
       : m.minutesStatus === 'scheduled'
-        ? '開催予定のため資料・議事録は公開後に追記'
+        ? noticeLabel === '開催済（資料未公開）'
+          ? '開催済みですが、資料・議事録は未公開です'
+          : '開催予定のため資料・議事録は公開後に追記'
         : m.minutesStatus === 'materials_only'
           ? historical ? '' : '過去アーカイブから配付資料のみ収録'
           : m.councilId === 'diet-mext'

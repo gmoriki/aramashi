@@ -1,5 +1,5 @@
 ---
-import { sessionText as sessLabel } from '../../lib/roadmap';
+import { scheduledLabel, sessionText as sessLabel } from '../../lib/roadmap';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ThemeRoadmap from '../../components/ThemeRoadmap.astro';
 import {
@@ -396,7 +396,7 @@ const themeJsonLd = [
                         {m.minutesStatus === 'published' ? (
                           <span class="status-quiet">{m.minutesType || '議事録'}</span>
                         ) : m.minutesStatus === 'scheduled' ? (
-                          <span class="status-scheduled">開催予定</span>
+                          <span class="status-scheduled">{scheduledLabel(m.date)}</span>
                         ) : m.minutesStatus === 'materials_only' ? (
                           <span class="status-quiet">資料収録</span>
                         ) : (

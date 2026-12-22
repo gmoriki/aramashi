@@ -1097,7 +1097,7 @@ export const TOOL_DEFINITIONS = [
         minutesStatus: {
           type: 'string',
           enum: ['published', 'pending', 'materials_only', 'scheduled'],
-          description: '議事録公開状態（published=公開済 / pending=資料公開のみ / materials_only=資料のみ収録 / scheduled=開催予定）',
+          description: '議事録公開状態（published=公開済 / pending=資料公開のみ / materials_only=資料のみ収録 / scheduled=開催案内のみ（開催日が過ぎていれば資料未公開））',
         },
         detailedOnly: {
           type: 'boolean',

@@ -26,6 +26,7 @@ import json
 import os
 import shutil
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -96,12 +97,14 @@ def session_label(m: dict) -> str:
     return f"第{m.get('sessionNumber')}回"
 
 
-def status_label_ja(m: dict) -> str:
+def status_label_ja(m: dict, today: str | None = None) -> str:
     st = m.get("minutesStatus")
     if st == "published":
         return m.get("minutesType") or "議事録公開済"
     if st == "scheduled":
-        return "開催予定"
+        if today is None:
+            today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+        return "開催済（資料未公開）" if m.get("date") and m["date"] < today else "開催予定"
     if st == "materials_only":
         return "資料のみ収録（議事録未収録）"
     return "資料公開（議事録前）"
@@ -536,7 +539,8 @@ def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
         page_url = abs_url(site_origin, base_path, f"meetings/{mid}/")
         off_url = primary_official_url(m)
         dt = m.get("date") or "2026-01-01"
-        entry_updated = latest_update_iso(m) or f"{dt}T09:00:00+09:00"
+        entry_updated = min(latest_update_iso(m) or f"{dt}T09:00:00+09:00", updated_iso, key=datetime.fromisoformat)
+        entry_published = min(f"{dt}T00:00:00+09:00", updated_iso, key=datetime.fromisoformat)
         upd_kind = (m.get("latestUpdate") or {}).get("kind")
         upd_tag = "【議事録追加】" if upd_kind == "minutes" else ("【資料更新】" if upd_kind == "materials" else "")
         title_str = f"{upd_tag}[{m['councilName']} {session_label(m)}] {m.get('headline', '')}"
@@ -574,13 +578,50 @@ def render_atom_feed(dataset: dict, site_origin: str, base_path: str) -> str:
         lines.extend([
             f"    <id>{xml_escape(page_url)}</id>",
             f"    <updated>{xml_escape(entry_updated)}</updated>",
-            f"    <published>{xml_escape(f'{dt}T00:00:00+09:00')}</published>",
+            f"    <published>{xml_escape(entry_published)}</published>",
             f'    <summary type="text">{xml_escape(summary_txt)}</summary>',
             "  </entry>",
         ])
 
     lines.append("</feed>\n")
     return "\n".join(lines)
+
+
+def render_sitemap(dataset: dict, site_origin: str, base_path: str) -> str:
+    collected_at = dataset.get("collectedAt", "")
+    today_mod = (collected_at[:10] if collected_at else "") or "2026-12-05"
+    visual_slugs = (
+        "recent-activity",
+        "recent-network",
+        "archive-map",
+        "vocabulary-shift",
+        "discussion-map",
+        "discourse-register",
+        "cross-jurisdiction",
+    )
+    url_entries: list[tuple[str, str, str]] = [
+        (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
+        (f"{site_origin}{join_base(base_path, 'timeline/')}", today_mod, "0.9"),
+        (f"{site_origin}{join_base(base_path, 'visuals/')}", today_mod, "0.85"),
+        (f"{site_origin}{join_base(base_path, 'updates/')}", today_mod, "0.8"),
+        (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
+        (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
+        (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),
+    ]
+    for vslug in visual_slugs:
+        url_entries.append((f"{site_origin}{join_base(base_path, f'visuals/{vslug}/')}", today_mod, "0.75"))
+    for t in dataset["themes"]:
+        slug = t["slug"]
+        url_entries.append((f"{site_origin}{join_base(base_path, f'themes/{slug}/')}", t.get("latestDate") or today_mod, "0.8"))
+    for m in dataset["meetings"]:
+        mid = m["id"]
+        url_entries.append((f"{site_origin}{join_base(base_path, f'meetings/{mid}/')}", m.get("date") or today_mod, "0.6"))
+
+    sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lastmod, prio in url_entries:
+        sitemap_lines.append(f"  <url><loc>{loc}</loc><lastmod>{min(lastmod, today_mod)}</lastmod><priority>{prio}</priority></url>")
+    sitemap_lines.append("</urlset>\n")
+    return "\n".join(sitemap_lines)
 
 
 def main() -> None:
@@ -955,39 +996,7 @@ def main() -> None:
     (PUBLIC_DIR / "llms-full.txt").write_text(llms_full_txt, encoding="utf-8")
     (PUBLIC_DIR / "feed.xml").write_text(atom_xml, encoding="utf-8")
 
-    today_mod = (collected_at[:10] if collected_at else "") or "2026-12-05"
-    visual_slugs = (
-        "recent-activity",
-        "recent-network",
-        "archive-map",
-        "vocabulary-shift",
-        "discussion-map",
-        "discourse-register",
-        "cross-jurisdiction",
-    )
-    url_entries: list[tuple[str, str, str]] = [
-        (f"{site_origin}{join_base(base_path, '')}", today_mod, "1.0"),
-        (f"{site_origin}{join_base(base_path, 'timeline/')}", today_mod, "0.9"),
-        (f"{site_origin}{join_base(base_path, 'visuals/')}", today_mod, "0.85"),
-        (f"{site_origin}{join_base(base_path, 'updates/')}", today_mod, "0.8"),
-        (f"{site_origin}{join_base(base_path, 'themes/')}", today_mod, "0.8"),
-        (f"{site_origin}{join_base(base_path, 'about/')}", today_mod, "0.7"),
-        (f"{site_origin}{join_base(base_path, 'terms/')}", today_mod, "0.5"),
-    ]
-    for vslug in visual_slugs:
-        url_entries.append((f"{site_origin}{join_base(base_path, f'visuals/{vslug}/')}", today_mod, "0.75"))
-    for t in dataset["themes"]:
-        slug = t["slug"]
-        url_entries.append((f"{site_origin}{join_base(base_path, f'themes/{slug}/')}", t.get("latestDate") or today_mod, "0.8"))
-    for m in dataset["meetings"]:
-        mid = m["id"]
-        url_entries.append((f"{site_origin}{join_base(base_path, f'meetings/{mid}/')}", m.get("date") or today_mod, "0.6"))
-
-    sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, lastmod, prio in url_entries:
-        sitemap_lines.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>")
-    sitemap_lines.append("</urlset>\n")
-    (PUBLIC_DIR / "sitemap.xml").write_text("\n".join(sitemap_lines), encoding="utf-8")
+    (PUBLIC_DIR / "sitemap.xml").write_text(render_sitemap(dataset, site_origin, base_path), encoding="utf-8")
 
     reg_note = (
         f", regulatory (pcm={regulatory_data.get('stats', {}).get('publicCommentCount', 0)}, "

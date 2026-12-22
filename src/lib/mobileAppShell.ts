@@ -1,3 +1,4 @@
+import { scheduledLabel } from './roadmap';
 import { initLpGalaxy, type LpGalaxyController } from './lpGalaxyEngine';
 import {
   initMobileFlowCanvas,
@@ -82,9 +83,9 @@ interface FullMobPayload extends SlimMobPayload {
 
 const STATUS_NAMES = ['published', 'pending', 'materials_only', 'scheduled'];
 
-function statusMeta(status: string): { label: string; amber: boolean } {
+function statusMeta(status: string, date: string): { label: string; amber: boolean } {
   if (status === 'pending') return { label: '資料公開', amber: true };
-  if (status === 'scheduled') return { label: '開催予定', amber: true };
+  if (status === 'scheduled') return { label: scheduledLabel(date), amber: true };
   if (status === 'materials_only') return { label: '資料のみ', amber: false };
   return { label: '議事録済', amber: false };
 }
@@ -139,13 +140,13 @@ function hydrateFromWorkspace(slim: SlimMobPayload): FullMobPayload {
       const c = ws.councils?.[row[1]] || {};
       const stRaw = row[9];
       const stStr = typeof stRaw === 'number' ? STATUS_NAMES[stRaw] || 'published' : String(stRaw || 'published');
-      const st = statusMeta(stStr);
       const tIdxs: number[] = Array.isArray(row[8]) ? row[8] : [];
       const diffTuple = row[14];
       const sessionNum = Number(row[2] || 0);
       const councilName = c.name || '';
       const id = String(row[0] || '');
       const date = String(row[4] || '');
+      const st = statusMeta(stStr, date);
       return {
         id,
         date,

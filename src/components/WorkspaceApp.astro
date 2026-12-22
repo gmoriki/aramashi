@@ -375,6 +375,7 @@ const payload = {
   import {
     bindRoadmapSpotlight,
     filterMeetingsByWindow,
+    scheduledLabel,
     initRoadmapViewport,
     normalizeWindowMode,
     renderFeedMarkup,
@@ -644,7 +645,7 @@ const payload = {
       return `<span class="status-quiet">${escHtml(m.minutesType || '議事録')}</span>`;
     }
     if (m.minutesStatus === 'scheduled') {
-      return `<span class="status-scheduled">開催予定</span>`;
+      return `<span class="status-scheduled">${scheduledLabel(m.date)}</span>`;
     }
     if (m.minutesStatus === 'materials_only') {
       return `<span class="status-quiet">資料収録</span>`;

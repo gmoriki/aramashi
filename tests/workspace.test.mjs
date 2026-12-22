@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import dataset from '../src/data/dataset.json' with { type: 'json' };
 import { findVisualPlate, withVisualStats } from '../src/lib/visualsCatalog.ts';
 import { councilAgencyLabels } from '../src/lib/councilAgency.ts';
-import { councilShortCue, sessionText, ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
+import { councilShortCue, filterMeetingsByWindow, scheduledLabel, sessionText, ratioToDateLabel, renderFeedMarkup, renderMobileTimelineMarkup, renderRoadmapMarkup } from '../src/lib/roadmap.ts';
 
 test('vocabulary labels use the plotted years and topics, excluding historical reports', () => {
   const plate = findVisualPlate('vocabulary-shift');
@@ -115,4 +116,28 @@ test('mobile history opens on the first available report and its theme', () => {
   });
   assert.ok(markup.indexOf('将来像') < markup.indexOf('現行のみ'));
   assert.match(markup, /data-peek-meeting-id="old-chukyo-1309413"/);
+});
+
+test('a notice whose date has passed is no longer shown as upcoming', () => {
+  const today = '2026-12-22';
+  const m = (id, date, minutesStatus = 'scheduled') => ({ id, date, minutesStatus });
+  assert.equal(scheduledLabel('2026-12-21', today), '開催済（資料未公開）');
+  assert.equal(scheduledLabel('2026-12-22', today), '開催予定');
+  assert.equal(scheduledLabel('', today), '開催予定');
+  assert.equal(scheduledLabel('2020-12-01'), '開催済（資料未公開）');
+
+  const items = [m('old', '2020-12-01'), m('recent', '2026-12-03'), m('next', '2026-12-25'), m('done', '2026-12-10', 'published')];
+  const ids = (mode) => filterMeetingsByWindow(items, mode, today).map(x => x.id);
+  assert.deepEqual(ids('recent3m'), ['recent', 'next', 'done']);
+  assert.deepEqual(ids('2026'), ['recent', 'next', 'done']);
+  assert.deepEqual(ids('2020'), ['old']);
+  assert.deepEqual(ids('all'), ['old', 'recent', 'next', 'done']);
+});
+
+test('every screen uses the shared label instead of a fixed 開催予定', () => {
+  for (const file of ['components/WorkspaceApp.astro', 'components/MobileAppShell.astro', 'lib/mobileAppShell.ts', 'lib/meetingDetail.ts', 'pages/themes/[slug].astro']) {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.match(source, /scheduledLabel/, file);
+    assert.doesNotMatch(source, />開催予定<|label: '開催予定'/, file);
+  }
 });

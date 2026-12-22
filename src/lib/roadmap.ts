@@ -344,6 +344,14 @@ function parseWindowBounds(
 
 const isoBoundsCache = new Map<string, { startIso: string; endIso: string; showToday: boolean }>();
 
+function isUpcoming(date: string, todayIso: string): boolean {
+  return !date || date >= todayIso;
+}
+
+export function scheduledLabel(date: string, todayIso = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)): string {
+  return isUpcoming(date, todayIso) ? '開催予定' : '開催済（資料未公開）';
+}
+
 export function filterMeetingsByWindow<T extends { date: string; minutesStatus?: string }>(
   meetings: T[],
   windowMode: RoadmapWindow,
@@ -351,7 +359,7 @@ export function filterMeetingsByWindow<T extends { date: string; minutesStatus?:
 ): T[] {
   const nw = normalizeWindowMode(windowMode);
   if (isLongWindow(nw)) {
-    return meetings.filter((m) => m.minutesStatus === 'scheduled' || (m.date && (nw === 'history' || m.date >= '2001-01-01')));
+    return meetings.filter((m) => (m.minutesStatus === 'scheduled' && isUpcoming(m.date, todayIso)) || (m.date && (nw === 'history' || m.date >= '2001-01-01')));
   }
   const cacheKey = `${nw}|${todayIso}`;
   let bounds = isoBoundsCache.get(cacheKey);
@@ -367,7 +375,7 @@ export function filterMeetingsByWindow<T extends { date: string; minutesStatus?:
   const { startIso, endIso, showToday } = bounds;
 
   return meetings.filter((m) => {
-    if (m.minutesStatus === 'scheduled') return showToday;
+    if (m.minutesStatus === 'scheduled' && isUpcoming(m.date, todayIso)) return showToday;
     if (!m.date) return false;
     return m.date >= startIso && m.date <= endIso;
   });
@@ -2225,7 +2233,7 @@ export function bindRoadmapTooltips(
         m.minutesStatus === 'published'
           ? `<span class="tt-status is-quiet">${escHtml(m.minutesType || '議事録')}</span>`
           : m.minutesStatus === 'scheduled'
-            ? `<span class="tt-status is-future">開催予定</span>`
+            ? `<span class="tt-status is-future">${scheduledLabel(m.date)}</span>`
             : m.minutesStatus === 'materials_only'
               ? `<span class="tt-status is-quiet">資料収録</span>`
               : `<span class="tt-status is-pending">資料公開</span>`;

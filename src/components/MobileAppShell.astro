@@ -1,4 +1,5 @@
 ---
+import { scheduledLabel } from '../lib/roadmap';
 import FeedbackMark from './FeedbackMark.astro';
 import { dataset, safeJsonForScript, withBase, type Meeting } from '../lib/data';
 const councilById = new Map(dataset.councils.map((c) => [c.id, c]));
@@ -10,9 +11,9 @@ function shortCouncilLabel(m: Meeting): string {
   return trimmed.length > 5 ? trimmed.slice(0, 5) : trimmed;
 }
 
-function statusMeta(status: string): { label: string; amber: boolean } {
+function statusMeta(status: string, date: string): { label: string; amber: boolean } {
   if (status === 'pending') return { label: '資料公開', amber: true };
-  if (status === 'scheduled') return { label: '開催予定', amber: true };
+  if (status === 'scheduled') return { label: scheduledLabel(date), amber: true };
   if (status === 'materials_only') return { label: '資料のみ', amber: false };
   return { label: '議事録済', amber: false };
 }
@@ -53,7 +54,7 @@ for (const m of sortedMeetings) {
 const horizonMeetings = [...picked].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
 function packDetail(m: Meeting) {
-  const st = statusMeta(m.minutesStatus);
+  const st = statusMeta(m.minutesStatus, m.date);
   const docs = (m.documents || []).slice(0, 6).map((d) => ({
     title: d.title,
     url: d.url,
