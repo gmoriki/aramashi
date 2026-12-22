@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/data';
+import FeedbackMark from './FeedbackMark.astro';
 
 const tags = [
   { value: 'like', label: 'いいね', example: 'よかった点や、役に立った場面を教えてください。' },
@@ -17,8 +18,15 @@ const tags = [
 >
   <div class="fb-shell">
     <header class="fb-head">
-      <h2 id="feedback-title">ご意見箱</h2>
-      <button type="button" id="feedback-close" aria-label="閉じる">×</button>
+      <div class="fb-title-group">
+        <span class="fb-head-icon" aria-hidden="true"><FeedbackMark /></span>
+        <h2 id="feedback-title">ご意見箱</h2>
+      </div>
+      <button type="button" id="feedback-close" aria-label="閉じる">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
+        </svg>
+      </button>
     </header>
 
     <form method="post" action="/api/feedback" autocomplete="off">
@@ -39,7 +47,8 @@ const tags = [
       </div>
 
       <button type="button" id="feedback-context" hidden>
-        <span></span> <span aria-hidden="true">×</span>
+        <span class="fb-context-label"></span>
+        <span class="fb-context-remove" aria-hidden="true">×</span>
       </button>
 
       <div role="group" aria-labelledby="feedback-tag-label">
@@ -47,7 +56,7 @@ const tags = [
         <div class="fb-choices">
           {tags.map(tag => (
             <label>
-              <input type="checkbox" name="tags" value={tag.value} data-example={tag.example} />
+              <input type="checkbox" name="tags" value={tag.value} data-example={tag.example} data-label={`#${tag.label}`} />
               <span>#{tag.label}</span>
             </label>
           ))}
@@ -80,9 +89,57 @@ const tags = [
     </form>
 
     <div id="feedback-done" role="status" tabindex="-1" hidden>
-      <h3>ご意見を受け付けました。</h3>
-      <p>内容を確認し、データの改善に役立てます。</p>
-      <button type="button" id="feedback-done-close">閉じる</button>
+      <div class="fb-done-stage" aria-hidden="true">
+        <span class="fb-done-stamp">
+          <span class="fb-done-dot"></span>
+          RECEIVED
+        </span>
+        <svg class="fb-done-art" width="120" height="84" viewBox="0 0 120 84" fill="none">
+          <!-- 投函される便箋 -->
+          <g class="fb-art-letter">
+            <rect x="41" y="10" width="38" height="30" rx="3" fill="var(--bg)" stroke="var(--brand)" stroke-width="1.5" />
+            <path d="M49 20h22M49 26h14" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+          </g>
+          <!-- ご意見箱の本体（FeedbackMark と響き合う造形） -->
+          <path d="M29 44h62" stroke="var(--brand)" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M32 34L22 50v22a3 3 0 0 0 3 3h70a3 3 0 0 0 3-3V50L88 34" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M22 50h24l4 7h20l4-7h24" stroke="var(--ink-2)" stroke-width="1.5" stroke-linejoin="round" />
+          <!-- 受付完了の深緑バッジ＋チェック -->
+          <g class="fb-art-badge">
+            <circle cx="88" cy="24" r="13" fill="var(--brand)" />
+            <path class="fb-art-check" d="M82.5 24.3l3.6 3.6 7.4-7.6" stroke="var(--now-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- gmoriki の一点アクセント（封点ローズ）と繊細な光線 -->
+          <circle class="fb-art-spark" cx="105" cy="14" r="3" fill="#c43e72" />
+          <path class="fb-art-ray" d="M25 22h6M28 19v6" stroke="var(--brand)" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="fb-done-copy">
+        <h3>ご意見をありがとうございます。</h3>
+        <p>お寄せいただいた内容は運営者がすべて目を通し、これからの「あらまし」づくりに大切に活かします。</p>
+        <p id="feedback-done-note" class="fb-done-note">使いながら気づいたことがあれば、いつでもまたお聞かせください。</p>
+      </div>
+
+      <dl class="fb-done-receipt" id="feedback-done-receipt">
+        <div class="fb-receipt-row">
+          <dt>受付</dt>
+          <dd class="tabular" id="feedback-done-time">完了</dd>
+        </div>
+        <div class="fb-receipt-row" id="feedback-done-tags-row" hidden>
+          <dt>タグ</dt>
+          <dd id="feedback-done-tags"></dd>
+        </div>
+        <div class="fb-receipt-row" id="feedback-done-context-row" hidden>
+          <dt>対象</dt>
+          <dd id="feedback-done-context"></dd>
+        </div>
+      </dl>
+
+      <div class="fb-done-actions">
+        <button type="button" id="feedback-done-close" class="fb-btn-primary">画面に戻る</button>
+        <button type="button" id="feedback-done-again" class="fb-btn-secondary">続けてもう1件送る</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -103,37 +160,62 @@ const tags = [
     max-height: calc(100dvh - 24px);
     margin: auto;
     padding: 0;
-    border: 0;
+    border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--bg);
     color: var(--ink-1);
     font: 0.9375rem/1.6 var(--font-sans);
+    overflow: hidden;
+    box-shadow:
+      0 24px 64px -12px rgba(7, 18, 13, 0.32),
+      0 8px 20px -6px rgba(7, 18, 13, 0.16);
+  }
+
+  :global(html[data-theme='dark']) .fb-dialog {
+    border-color: rgba(231, 238, 234, 0.24);
+    box-shadow:
+      0 28px 72px -12px rgba(0, 0, 0, 0.72),
+      0 10px 24px -6px rgba(0, 0, 0, 0.48);
   }
 
   .fb-dialog::backdrop {
-    background: rgba(11, 22, 17, 0.52);
+    background: rgba(11, 22, 17, 0.54);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
   }
 
   .fb-shell {
-    --gutter: clamp(16px, 5vw, 32px);
+    --gutter: clamp(16px, 5vw, 28px);
     --field-gap: 14px;
     display: flex;
     flex-direction: column;
-    max-height: inherit;
+    max-height: calc(100dvh - 26px);
   }
 
   .fb-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px var(--gutter) 4px;
+    padding: 12px var(--gutter);
+    border-bottom: 1px solid var(--line);
   }
 
-  h2, h3, p { margin: 0; }
-  h2 { font-size: 1.125rem; }
-  h3 { font-size: 1rem; }
+  .fb-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fb-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand);
+  }
+
+  h2, h3, p, dl, dt, dd { margin: 0; }
+  h2 { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.35; }
 
   button {
     border: 0;
@@ -141,20 +223,31 @@ const tags = [
     color: var(--ink-2);
     background: transparent;
     cursor: pointer;
+    font-family: inherit;
   }
 
   #feedback-close {
-    width: 44px;
-    height: 44px;
-    margin-right: -12px;
-    font-size: 1.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-right: -8px;
+    border-radius: 6px;
+    color: var(--ink-2);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  #feedback-close:hover {
+    background: var(--surface);
+    color: var(--ink-1);
   }
 
   form, #feedback-done {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--field-gap);
-    padding: 4px var(--gutter) 28px;
+    padding: 16px var(--gutter) 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -190,22 +283,50 @@ const tags = [
 
   .fb-choices span {
     display: block;
-    padding: 6px 8px;
+    padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 4px;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .fb-choices label:hover span {
+    background: var(--surface);
+    border-color: var(--line-strong);
   }
 
   .fb-choices input:checked + span {
     color: var(--brand);
     border-color: var(--brand);
     background: var(--brand-soft);
+    font-weight: 500;
   }
 
   #feedback-context {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     justify-self: start;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid var(--brand-border);
+    border-radius: 4px;
+    background: var(--brand-soft);
+    color: var(--brand);
     text-align: left;
     overflow-wrap: anywhere;
     font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  #feedback-context:hover {
+    background: var(--surface-2);
+  }
+
+  .fb-context-remove {
+    font-size: 1rem;
+    line-height: 1;
+    opacity: 0.8;
   }
 
   .fb-label {
@@ -232,11 +353,16 @@ const tags = [
     background: var(--bg);
     color: inherit;
     font: 1rem/1.5 var(--font-sans);
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+
+  textarea:hover, input[autocomplete]:hover {
+    border-color: var(--line-strong);
   }
 
   @media (max-height: 600px) {
     .fb-shell { --field-gap: 10px; }
-    .fb-head { padding-top: 6px; }
+    .fb-head { padding-block: 8px; }
     .fb-label { margin-bottom: 4px; }
     input[autocomplete] { padding-block: 8px; }
   }
@@ -244,39 +370,262 @@ const tags = [
   textarea { resize: vertical; min-height: 96px; }
   ::placeholder { color: var(--ink-3); }
 
-  textarea:focus, input[autocomplete]:focus, .fb-choices input:focus-visible + span {
+  textarea:focus,
+  input[autocomplete]:focus,
+  .fb-choices input:focus-visible + span,
+  #feedback-close:focus-visible,
+  .fb-btn-primary:focus-visible,
+  .fb-btn-secondary:focus-visible,
+  .fb-submit:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
     box-shadow: none;
   }
 
-  a, #feedback-done-close {
+  a {
+    color: var(--brand);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
   a + a { margin-left: 12px; }
-  #feedback-check:empty, #feedback-error:empty { margin-top: calc(-1 * var(--field-gap)); }
-  #feedback-error { color: var(--signal); font-size: 0.875rem; }
-
-  .fb-submit {
-    justify-self: start;
-    min-height: 44px;
-    padding: 10px 32px;
+  #feedback-check:empty, #feedback-error:empty {
+    display: none;
+  }
+  #feedback-error:not(:empty) {
+    padding: 10px 12px;
+    border: 1px solid var(--signal-border);
     border-radius: 6px;
-    font-weight: 600;
-    color: white;
-    background: #165940;
+    background: var(--signal-bg);
+    color: var(--signal);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
-  .fb-submit:enabled:hover { background: #0b402d; }
-  :global(html[data-theme='dark']) .fb-submit:enabled:hover { background: #206b50; }
+  .fb-submit,
+  .fb-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 28px;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: #165940;
+    transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+
+  .fb-submit { justify-self: start; padding-inline: 32px; }
+
+  .fb-submit:enabled:hover,
+  .fb-btn-primary:hover { background: #0b402d; }
+
+  :global(html[data-theme='dark']) .fb-submit:enabled:hover,
+  :global(html[data-theme='dark']) .fb-btn-primary:hover { background: #206b50; }
+
+  .fb-submit:enabled:active,
+  .fb-btn-primary:active { transform: translateY(1px); }
+
   .fb-submit:disabled {
     color: var(--ink-2);
     background: var(--surface-2);
     cursor: not-allowed;
   }
 
-  #feedback-done { padding-top: 24px; gap: 12px; }
-  #feedback-done-close { justify-self: start; min-height: 44px; }
+  .fb-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .fb-btn-secondary:hover {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink-1);
+  }
+
+  /* 完了画面（静かな計器 × 人懐っこい道具） */
+  #feedback-done {
+    padding: 20px var(--gutter) 28px;
+    gap: 18px;
+    outline: none;
+  }
+
+  .fb-done-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 112px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid-hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-hairline) 1px, transparent 1px);
+    background-size: 16px 16px;
+    background-position: -1px -1px;
+    overflow: hidden;
+  }
+
+  .fb-done-stamp {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .fb-done-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--brand);
+  }
+
+  .fb-done-art {
+    display: block;
+    width: 120px;
+    height: 84px;
+  }
+
+  .fb-done-copy {
+    display: grid;
+    gap: 8px;
+  }
+
+  .fb-done-copy p {
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+
+  .fb-done-note {
+    font-size: 0.875rem;
+    color: var(--ink-3);
+  }
+
+  .fb-done-receipt {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .fb-receipt-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+  }
+
+  .fb-receipt-row + .fb-receipt-row {
+    border-top: 1px solid var(--line);
+  }
+
+  .fb-receipt-row dt {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .fb-receipt-row dd {
+    color: var(--ink-1);
+    overflow-wrap: anywhere;
+  }
+
+  .fb-done-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  /* 完了時の控えめなマイクロアニメーション */
+  #feedback-done:not([hidden]) .fb-art-letter {
+    animation: fb-letter-drop 380ms var(--ease) both;
+  }
+
+  #feedback-done:not([hidden]) .fb-art-badge {
+    transform-origin: 88px 24px;
+    animation: fb-badge-pop 280ms var(--ease) 140ms both;
+  }
+
+  #feedback-done:not([hidden]) .fb-art-check {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 0;
+    animation: fb-check-draw 260ms var(--ease) 240ms both;
+  }
+
+  #feedback-done:not([hidden]) .fb-art-spark {
+    transform-origin: 105px 14px;
+    animation: fb-spark-pop 260ms var(--ease) 320ms both;
+  }
+
+  #feedback-done:not([hidden]) .fb-art-ray {
+    transform-origin: 28px 22px;
+    animation: fb-spark-pop 260ms var(--ease) 360ms both;
+  }
+
+  @keyframes fb-letter-drop {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fb-badge-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fb-check-draw {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes fb-spark-pop {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #feedback-done:not([hidden]) .fb-art-letter,
+    #feedback-done:not([hidden]) .fb-art-badge,
+    #feedback-done:not([hidden]) .fb-art-check,
+    #feedback-done:not([hidden]) .fb-art-spark,
+    #feedback-done:not([hidden]) .fb-art-ray {
+      animation: none;
+    }
+  }
+
+  @media (max-height: 620px) {
+    #feedback-done { padding: 14px var(--gutter) 18px; gap: 12px; }
+    .fb-done-stage { min-height: 88px; padding: 10px; }
+    .fb-done-art { width: 96px; height: 68px; }
+    h3 { font-size: 1.125rem; }
+    .fb-receipt-row { padding: 6px 10px; }
+  }
 </style>

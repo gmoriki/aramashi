@@ -40,8 +40,9 @@ def check_contrast(dialog):
             .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
         const ratios = {};
         for (const el of dialog.querySelectorAll(
-            'h2, .fb-label, small, #feedback-context, .fb-choices span, #feedback-notice, a, .fb-submit, [placeholder]'
+            'h2, h3, .fb-label, small, #feedback-context, .fb-choices span, #feedback-notice, a, .fb-submit, .fb-btn-primary, .fb-btn-secondary, .fb-done-copy p, .fb-done-stamp, .fb-receipt-row dt, .fb-receipt-row dd, [placeholder]'
         )) {
+            if (!el.offsetParent && el !== dialog) continue;
             const style = getComputedStyle(el, el.hasAttribute('placeholder') ? '::placeholder' : null);
             const bg = rgba(getComputedStyle(el).backgroundColor);
             const alpha = bg[3] ?? 1;
@@ -179,6 +180,10 @@ def check(browser, width, height, theme):
     contrast = min(contrast, check_contrast(dialog))
     submit.click()
     expect(dialog.locator("#feedback-done")).to_be_focused()
+    expect(dialog.locator("#feedback-done h3")).to_contain_text("ありがとうございます")
+    expect(dialog.locator("#feedback-done-context")).to_contain_text(MEETING)
+    check_layout(dialog)
+    contrast = min(contrast, check_contrast(dialog))
     assert submissions == [{"tags": [], "meetingId": MEETING,
                             "message": "オフラインで確認", "turnstileToken": "test-token"}]
     dialog.locator("#feedback-done-close").click()
@@ -197,6 +202,10 @@ def check(browser, width, height, theme):
     expect(text).to_have_value("テーマについて")
     submit.click()
     expect(dialog.locator("#feedback-done")).to_be_focused()
+    expect(dialog.locator("#feedback-done-note")).to_contain_text("お返事")
+    expect(dialog.locator("#feedback-done-tags")).to_contain_text("#いいね")
+    check_layout(dialog)
+    contrast = min(contrast, check_contrast(dialog))
     assert submissions[-1] == {"tags": ["like", "request"], "themeSlug": "ax-generative-ai",
                                "message": "テーマについて", "email": "test@example.invalid",
                                "name": "テスト太郎", "organization": "架空大学", "turnstileToken": "test-token"}

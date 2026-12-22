@@ -48,10 +48,18 @@ export function initFeedbackSheet() {
   const error = sheet.querySelector<HTMLElement>('#feedback-error')!;
   const send = sheet.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const done = sheet.querySelector<HTMLElement>('#feedback-done')!;
+  const doneNote = sheet.querySelector<HTMLElement>('#feedback-done-note')!;
+  const doneTime = sheet.querySelector<HTMLElement>('#feedback-done-time')!;
+  const doneTagsRow = sheet.querySelector<HTMLElement>('#feedback-done-tags-row')!;
+  const doneTags = sheet.querySelector<HTMLElement>('#feedback-done-tags')!;
+  const doneContextRow = sheet.querySelector<HTMLElement>('#feedback-done-context-row')!;
+  const doneContext = sheet.querySelector<HTMLElement>('#feedback-done-context')!;
+  const doneAgain = sheet.querySelector<HTMLButtonElement>('#feedback-done-again');
   const tags = Array.from(form.querySelectorAll<HTMLInputElement>('input[name=tags]'));
   const selected = () => tags.filter(tag => tag.checked);
   const neutralPlaceholder = message.placeholder;
   let context: { meetingId?: string; themeSlug?: string } = {};
+  let lastTrigger: HTMLElement | undefined;
   let token = '';
   let widget: { api: Turnstile; id: string } | undefined;
   let generation = 0;
@@ -77,27 +85,7 @@ export function initFeedbackSheet() {
     token = '';
   }
 
-  async function open(trigger: HTMLElement) {
-    const current = ++generation;
-    const { feedbackMeeting, feedbackTheme, feedback } = trigger.dataset;
-    context = feedbackMeeting ? { meetingId: feedbackMeeting } : feedbackTheme ? { themeSlug: feedbackTheme } : {};
-    chip.hidden = !feedbackMeeting && !feedbackTheme;
-    if (!chip.hidden) {
-      const label = `対象：${feedbackMeeting || feedbackTheme}`;
-      chip.querySelector('span')!.textContent = label;
-      chip.setAttribute('aria-label', `${label} を添付から外す`);
-    }
-    for (const tag of tags) tag.checked = feedback === 'search' && tag.value === 'request';
-    updatePlaceholder();
-    if (feedback === 'search') message.placeholder = 'お探しの会議やテーマを教えてください。検索語は自動送信されません。';
-    error.textContent = '';
-    done.hidden = true;
-    form.hidden = false;
-    sending = false;
-    refresh();
-    sheet.showModal();
-    form.scrollTop = 0;
-
+  async function mountTurnstile(current: number) {
     const sitekey = sheet.dataset.sitekey;
     if (!sitekey) {
       error.textContent = '現在フォームは準備中です。メール窓口をご利用ください。';
@@ -128,6 +116,36 @@ export function initFeedbackSheet() {
     } catch { failed(); }
   }
 
+  function prepareForm(trigger?: HTMLElement) {
+    const { feedbackMeeting, feedbackTheme, feedback } = trigger?.dataset ?? {};
+    context = feedbackMeeting ? { meetingId: feedbackMeeting } : feedbackTheme ? { themeSlug: feedbackTheme } : {};
+    chip.hidden = !feedbackMeeting && !feedbackTheme;
+    if (!chip.hidden) {
+      const label = `対象：${feedbackMeeting || feedbackTheme}`;
+      chip.querySelector('span')!.textContent = label;
+      chip.setAttribute('aria-label', `${label} を添付から外す`);
+    }
+    for (const tag of tags) tag.checked = feedback === 'search' && tag.value === 'request';
+    updatePlaceholder();
+    if (feedback === 'search') message.placeholder = 'お探しの会議やテーマを教えてください。検索語は自動送信されません。';
+    error.textContent = '';
+    done.hidden = true;
+    form.hidden = false;
+    sending = false;
+    send.textContent = '送信する';
+    refresh();
+    form.scrollTop = 0;
+  }
+
+  async function open(trigger: HTMLElement) {
+    lastTrigger = trigger;
+    const current = ++generation;
+    prepareForm(trigger);
+    sheet.showModal();
+    form.scrollTop = 0;
+    await mountTurnstile(current);
+  }
+
   document.addEventListener('click', event => {
     const trigger = event.target instanceof Element && event.target.closest<HTMLElement>('[data-feedback]');
     if (trigger && !sheet.open) void open(trigger);
@@ -136,6 +154,13 @@ export function initFeedbackSheet() {
   sheet.addEventListener('keydown', event => event.stopPropagation());
   sheet.querySelector('#feedback-close')!.addEventListener('click', () => sheet.close());
   sheet.querySelector('#feedback-done-close')?.addEventListener('click', () => sheet.close());
+  doneAgain?.addEventListener('click', () => {
+    const current = ++generation;
+    form.reset();
+    prepareForm(lastTrigger);
+    message.focus();
+    void mountTurnstile(current);
+  });
   // 文字選択を背景で終えると、共通の祖先である dialog に click が届く。
   sheet.addEventListener('pointerdown', event => {
     backdropPressed = event.target === sheet;
@@ -163,6 +188,10 @@ export function initFeedbackSheet() {
     event.preventDefault();
     if (send.disabled || sending) return;
     const current = generation;
+    const chosenTags = selected();
+    const chosenTagLabels = chosenTags.map(tag => tag.dataset.label || `#${tag.value}`);
+    const submittedContext = context.meetingId || context.themeSlug || '';
+    const hasEmail = Boolean(email.value.trim());
     sending = true;
     refresh();
     send.textContent = '送信中…';
@@ -174,7 +203,7 @@ export function initFeedbackSheet() {
         referrerPolicy: 'no-referrer',
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
-          tags: selected().map(tag => tag.value),
+          tags: chosenTags.map(tag => tag.value),
           message: message.value.trim(), ...context,
           name: name.value.trim() || undefined,
           organization: organization.value.trim() || undefined,
@@ -187,10 +216,30 @@ export function initFeedbackSheet() {
       if (!response.ok || result.ok !== true) {
         error.textContent = result.error || '送信できませんでした。入力内容をご確認ください。';
       } else {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        doneTime.textContent = `完了（${hh}:${mm}）`;
+        doneNote.textContent = hasEmail
+          ? '返信先をご記入いただいたため、内容を確認のうえお返事いたします。'
+          : '使いながら気づいたことがあれば、いつでもまたお聞かせください。';
+        if (chosenTagLabels.length > 0) {
+          doneTags.textContent = chosenTagLabels.join('  ');
+          doneTagsRow.hidden = false;
+        } else {
+          doneTagsRow.hidden = true;
+        }
+        if (submittedContext) {
+          doneContext.textContent = submittedContext;
+          doneContextRow.hidden = false;
+        } else {
+          doneContextRow.hidden = true;
+        }
         removeWidget();
         form.reset();
         form.hidden = true;
         done.hidden = false;
+        done.scrollTop = 0;
         done.focus();
         return;
       }
