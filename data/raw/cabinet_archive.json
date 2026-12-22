@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-22T02:58:04+09:00",
+  "collectedAt": "2026-12-23T02:43:13+09:00",
   "source": "cabinet-cao-cas-digital-mof",
   "count": 134,
   "span": "2019-04-18..2026-12-10",
@@ -6760,6 +6760,14 @@
       "minutesUrl": "https://warp.ndl.go.jp/web/20250901034126/https://www8.cao.go.jp/cstp/siryo/giji/giji-si043.pdf",
       "minutesType": "議事要旨",
       "minutesStatus": "published"
+    }
+  ],
+  "collectErrors": [
+    {
+      "councilId": "zaisei-shingi",
+      "source": "warp",
+      "error": "HTTP Error 403: Forbidden",
+      "auxiliary": true
     }
   ]
 }
