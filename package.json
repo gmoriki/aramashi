@@ -7,7 +7,7 @@
     "dev": "python3 pipeline/build_ai_exports.py && ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "python3 pipeline/build_ai_exports.py && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "deploy": "npm run build && npx wrangler deploy",
+    "deploy": "npm run build && npx wrangler@4.176.2 deploy",
     "collect": "python3 pipeline/collect.py",
     "collect:regulatory": "python3 pipeline/collect_regulatory.py",
     "summarize": "python3 pipeline/summarize.py",
@@ -19,8 +19,8 @@
     "research:strategy": "python3 pipeline/research_strategy.py --backend none --allow-template-fallback",
     "test:feedback": "node --test tests/feedback.test.mjs tests/feedbackIntake.test.mjs",
     "test:mcp": "node mcp/test.mjs && node --test tests/pageKeywords.test.mjs tests/pageShards.test.mjs tests/mcpHttp.test.mjs",
-    "test:pipeline": "python3 -m unittest pipeline/test_pipeline.py pipeline/test_self_improve.py pipeline/test_council_keywords.py pipeline/test_resilience.py pipeline/test_document_notes.py pipeline/test_scheduled_dates.py",
-    "test:workspace": "node --test tests/workspace.test.mjs tests/healthNotify.test.mjs",
+    "test:pipeline": "python3 -m unittest pipeline/test_pipeline.py pipeline/test_self_improve.py pipeline/test_council_keywords.py pipeline/test_resilience.py pipeline/test_document_notes.py pipeline/test_scheduled_dates.py pipeline/test_source_guard.py pipeline/test_llm_guard.py",
+    "test:workspace": "node --test tests/workspace.test.mjs tests/healthNotify.test.mjs tests/hardening.test.mjs tests/workflowHardening.test.mjs",
     "pipeline": "python3 pipeline/collect.py && python3 pipeline/summarize.py && python3 pipeline/build_dataset.py && python3 pipeline/build_visuals.py && python3 pipeline/build_ai_exports.py && python3 pipeline/health_check.py"
   },
   "dependencies": {

@@ -10,6 +10,7 @@ const UPDATES_SEEN_KEY = 'aramashi:updates-seen:v1';
 const LEGACY_UPDATES_SEEN_KEY = 'mitooshi:updates-seen:v1';
 
 import { lockModalBackground, restoreFocusAfterModal, trapModalTab, unlockModalBackground } from './modalFocus';
+import { parsePrefs } from './prefs';
 import { VISUAL_PLATES, visualPlateUrl } from './visualsCatalog';
 import {
   bindSearchInput,
@@ -37,7 +38,7 @@ export function initBaseShell(): void {
           localStorage.removeItem(LEGACY_PREF_KEY);
         }
       }
-      return JSON.parse(raw || '{}');
+      return parsePrefs(raw);
     } catch {
       return {};
     }

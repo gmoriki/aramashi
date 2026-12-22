@@ -37,6 +37,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
       code_changed: ${{ steps.commit.outputs.code_changed }}
@@ -44,7 +45,7 @@ jobs:
       health_status: ${{ steps.health.outputs.status }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 20
 
@@ -52,12 +53,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -66,7 +67,7 @@ jobs:
         run: python3 -m pip install --quiet -r pipeline/requirements.txt
 
       - name: Restore text cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         continue-on-error: true
         with:
           path: |
@@ -112,7 +113,7 @@ jobs:
 
       - name: Save text cache
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         continue-on-error: true
         with:
           path: |
@@ -175,7 +176,7 @@ jobs:
 
       - name: Notify via GitHub Issue only on failure or warning
         if: failure() || steps.health.outputs.status == 'warning'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             try {
@@ -223,9 +224,10 @@ jobs:
     needs: [update, deploy]
     if: ${{ always() && needs.deploy.result == 'failure' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Notify via GitHub Issue on deploy failure
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const title = '[あらまし自動保守] 日次パイプライン要確認';

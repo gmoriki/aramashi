@@ -31,7 +31,6 @@ data/raw/cabinet_archive.json に保存する。
 
 from __future__ import annotations
 
-import gzip
 import html as html_lib
 import json
 import re
@@ -39,9 +38,10 @@ import sys
 import time
 import unicodedata
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import source_guard as sg
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "raw" / "cabinet_archive.json"
@@ -62,14 +62,9 @@ def fetch_html(url: str, timeout: int = 20, retries: int = 3) -> str:
     last_exc: Exception | None = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"},
-            )
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
-                if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
-                    raw = gzip.decompress(raw)
+            headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+            with sg.open_official(url, headers, timeout=timeout) as resp:
+                raw = sg.read_response(resp)
             for enc in ("utf-8", "cp932", "euc-jp"):
                 try:
                     return raw.decode(enc)
@@ -90,9 +85,19 @@ def fetch_html_with_warp(url: str, timeout: int = 20) -> tuple[str, str]:
     if "warp.ndl.go.jp" in url:
         m = re.search(r'<iframe[^>]+id="pywb-frame"[^>]+src="([^"]+)"', body, re.I)
         if m:
-            inner_url = urllib.parse.urljoin(url, m.group(1))
+            inner_url = sg.join_url(url, m.group(1))
             return inner_url, fetch_html(inner_url, timeout=timeout)
     return url, body
+
+
+# 今の会議体の一覧ページ（URL と HTML）。前回の会議が結果に無い時、一覧にまだ載っているかを調べる。
+index_pages: list[tuple[str, str]] = []
+
+
+def load_index(url: str, timeout: int = 20) -> str:
+    html = fetch_html(url, timeout=timeout)
+    index_pages.append((url, html))
+    return html
 
 
 def normalize_warp_url(url: str) -> str:
@@ -105,6 +110,21 @@ def normalize_warp_url(url: str) -> str:
     return u
 
 
+# 読み取れたが異常だった日付・回次。飛ばした会議の前回の記録を残す判断に使う。
+rejected_values: list[str] = []
+
+
+def checked(value):
+    if value is None:
+        rejected_values.append("invalid date or session number")
+    return value
+
+
+def session_number(text: str) -> int | None:
+    found = re.search(r"第\s*\d+\s*回", text)
+    return checked(sg.session_number(text)) if found else None
+
+
 def parse_japanese_date(text: str) -> str | None:
     norm = unicodedata.normalize("NFKC", text)
     m = re.search(
@@ -112,19 +132,28 @@ def parse_japanese_date(text: str) -> str | None:
         norm,
     )
     if m:
+        if len(m.group(1)) > 4:
+            return checked(None)
         year = 2019 if m.group(1) == "元" else 2018 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return checked(sg.valid_iso_date(year, int(m.group(2)), int(m.group(3))))
     m = re.search(
         r"平成\s*(\d+|元)\s*年(?:\s*[（\(]\s*\d{4}\s*年?\s*[）\)])?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",
         norm,
     )
     if m:
+        if len(m.group(1)) > 4:
+            return checked(None)
         year = 1989 if m.group(1) == "元" else 1988 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return checked(sg.valid_iso_date(year, int(m.group(2)), int(m.group(3))))
     m = re.search(r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
-        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return checked(sg.valid_iso_date(int(m.group(1)), int(m.group(2)), int(m.group(3))))
     return None
+
+
+def session_or_next(text: str, fallback: int) -> int | None:
+    """回次の記載が無ければ通し番号。記載があるのに桁が異常なら None（その1件を飛ばす）。"""
+    return session_number(text) if re.search(r"第\s*\d+\s*回", text) else fallback
 
 
 def parse_pdfs_and_agenda(page_url: str) -> tuple[list[str], list[dict]]:
@@ -159,7 +188,7 @@ def parse_pdfs_and_agenda(page_url: str) -> tuple[list[str], list[dict]]:
     docs: list[dict] = []
     seen: set[str] = set()
     for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', body, re.S | re.I):
-        full = urllib.parse.urljoin(page_url, href.strip())
+        full = sg.join_url(page_url, href.strip())
         if full in seen or any(skip in full.lower() for skip in ("kantei.go.jp/jp/forms", "privacy", "sitemap")):
             continue
         seen.add(full)
@@ -186,10 +215,10 @@ def record_error(cid, source, error, *, auxiliary=False):
 
 def collect_csti(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www8.cao.go.jp/cstp/giji.html"
-    html = fetch_html(index_url)
+    html = load_index(index_url)
     year_urls: list[str] = []
     for href in re.findall(r'href="([^"]*giji_(?:r\d+|h\d+)\.html)"', html, re.I):
-        full = urllib.parse.urljoin(index_url, href.strip())
+        full = sg.join_url(index_url, href.strip())
         if "warp.ndl.go.jp" in full:
             # 現行4年度（R5〜R8）は直取得、R2〜R4 WARPも対応
             if full not in year_urls and any(k in full for k in ("giji_r4", "giji_r3", "giji_r2", "giji_h31")):
@@ -204,6 +233,7 @@ def collect_csti(cached: dict[str, dict]) -> list[dict]:
         is_warp = "warp.ndl.go.jp" in yurl
         try:
             inner_url, body = fetch_html_with_warp(yurl)
+            index_pages.append((inner_url, body))
         except Exception as exc:
             record_error("csti-plenary", yurl, exc)
             print(f"  [warn] CSTI {yurl} failed: {exc}", file=sys.stderr)
@@ -215,12 +245,11 @@ def collect_csti(cached: dict[str, dict]) -> list[dict]:
         while i < len(trs):
             tr = trs[i]
             plain = normalize_text(re.sub(r"<[^>]+>", " ", tr))
-            m_num = re.search(r"第\s*(\d+)\s*回", plain)
+            session_num = session_number(plain)
             date_iso = parse_japanese_date(plain)
-            if not m_num or not date_iso:
+            if session_num is None or not date_iso:
                 i += 1
                 continue
-            session_num = int(m_num.group(1))
             mid = f"csti-plenary-{session_num}"
             if mid in seen_ids:
                 i += 1
@@ -230,7 +259,7 @@ def collect_csti(cached: dict[str, dict]) -> list[dict]:
             minutes_url = None
             materials_url = None
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tr, re.S | re.I):
-                full = normalize_warp_url(urllib.parse.urljoin(inner_url, href.strip()))
+                full = normalize_warp_url(sg.join_url(inner_url, href.strip()))
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
                 if ".pdf" in href.lower() and not minutes_url:
                     minutes_url = full
@@ -298,7 +327,7 @@ def collect_cas_table(
     cached: dict[str, dict],
 ) -> list[dict]:
     try:
-        html = fetch_html(index_url)
+        html = load_index(index_url)
     except Exception as exc:
         record_error(cid, index_url, exc)
         preserved = preserve_cached_council(cid, cached)
@@ -320,11 +349,10 @@ def collect_cas_table(
                 continue
             col0 = normalize_text(re.sub(r"<[^>]+>", " ", tds[0]))
             col1 = normalize_text(re.sub(r"<[^>]+>", " ", tds[1]))
-            m_num = re.search(r"第\s*(\d+)\s*回", col0)
+            session_num = session_number(col0)
             date_iso = parse_japanese_date(col1)
-            if not m_num or not date_iso:
+            if session_num is None or not date_iso:
                 continue
-            session_num = int(m_num.group(1))
             mid = f"{cid}-{session_num}"
             if mid in seen_ids:
                 continue
@@ -333,10 +361,11 @@ def collect_cas_table(
             materials_url = None
             minutes_url = None
             shidai_pdf = None
+            refused = None
             for td in tds[2:]:
                 # 内閣官房HTMLの一部で閉じタグ </a> が欠落しているため、</a> またはセル末尾まで許容する
                 for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)(?:</a>|$)', td, re.S | re.I):
-                    full = urllib.parse.urljoin(index_url, href.strip())
+                    full = sg.join_url(index_url, href.strip())
                     lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
                     if "議事録" in lbl or "議事要旨" in lbl or "gijiroku" in href.lower():
                         minutes_url = full
@@ -345,8 +374,12 @@ def collect_cas_table(
                     elif ".html" in href.lower() or "資料" in lbl:
                         if not materials_url:
                             materials_url = full
+                    elif not sg.official_url(full):
+                        refused = full
 
             prev = cached.get(mid)
+            if refused and not materials_url and prev and prev.get("materialsUrl") not in (None, shidai_pdf):
+                materials_url = refused
             if prev and prev.get("materialsUrl") == materials_url and (prev.get("documents") or prev.get("agenda")):
                 agenda = prev.get("agenda", [])
                 docs = prev.get("documents", [])
@@ -421,7 +454,7 @@ def parse_digital_agency_session(page_url: str, body: str) -> tuple[str | None, 
     minutes_url: str | None = None
     minutes_type: str | None = None
     for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', body, re.S | re.I):
-        full = urllib.parse.urljoin(page_url, href.strip())
+        full = sg.join_url(page_url, href.strip())
         if full in seen_urls:
             continue
         seen_urls.add(full)
@@ -438,6 +471,14 @@ def parse_digital_agency_session(page_url: str, body: str) -> tuple[str | None, 
                 minutes_type = "議事録" if "議事録" in title else "議事要旨"
             continue
         docs.append({"title": title, "url": full, "size": size})
+    if not minutes_url:
+        # 議事録のリンクが不正な形に変わった時は「議事録なし」とせず、後の検査で落として前回の記録を残す。
+        for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', body, re.S | re.I):
+            lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
+            full = sg.join_url(page_url, href.strip())
+            if ("議事録" in lbl or "議事要旨" in lbl) and "議事次第" not in lbl and not sg.official_url(full):
+                minutes_url = full
+                break
 
     return date_iso, agenda[:8], docs[:30], minutes_url, minutes_type
 
@@ -446,7 +487,7 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
     cid = "ai-digital-kaikaku"
     index_url = "https://www.digital.go.jp/councils/ai_digital"
     try:
-        html = fetch_html(index_url)
+        html = load_index(index_url)
     except Exception as exc:
         record_error(cid, index_url, exc)
         preserved = preserve_cached_council(cid, cached)
@@ -471,13 +512,12 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
             re.S | re.I,
         ):
             hdr_txt = normalize_text(re.sub(r"<[^>]+>", " ", hdr_raw))
-            s_m = re.search(r"第\s*(\d+)\s*回", hdr_txt)
-            if not s_m:
+            s_num = session_number(hdr_txt)
+            if s_num is None:
                 continue
-            s_num = int(s_m.group(1))
             dec_docs: list[dict] = []
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', sub_ul, re.S | re.I):
-                full = urllib.parse.urljoin(index_url, href.strip())
+                full = sg.join_url(index_url, href.strip())
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
                 size_m = re.search(r"[（\(]\s*(?:PDF(?:形式)?\s*[:：／/]\s*)?([0-9.,]+\s*[KMG]B)\s*[）\)]", lbl, re.I)
                 size = size_m.group(1) if size_m else "PDF"
@@ -500,16 +540,15 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
         if "/councils/ai_digital/" not in href:
             continue
         lbl = normalize_text(re.sub(r"<[^>]+>", " ", lbl_raw))
-        m_num = re.search(r"第\s*(\d+)\s*回", lbl)
-        if not m_num:
+        session_num = session_number(lbl)
+        if session_num is None:
             continue
-        session_num = int(m_num.group(1))
         mid = f"{cid}-{session_num}"
         if mid in seen_ids:
             continue
         seen_ids.add(mid)
 
-        session_url = urllib.parse.urljoin(index_url, href.strip())
+        session_url = sg.join_url(index_url, href.strip())
         date_iso = parse_japanese_date(lbl)
         agenda: list[str] = []
         docs: list[dict] = []
@@ -580,17 +619,20 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
 
 def collect_mof_fiscal(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www.mof.go.jp/about_mof/councils/fiscal_system_council/sub-of_fiscal_system/proceedings/index.html"
-    live_html = fetch_html(index_url)
+    live_html = load_index(index_url)
     sources_to_scan: list[tuple[str, str, bool]] = [(index_url, live_html, False)]
 
     warp_m = re.search(r"""href=["'](https?://warp\.ndl\.go\.jp[^"']+proceedings/index\.html)["']""", live_html, re.I)
     if warp_m:
         try:
             inner_u, warp_html = fetch_html_with_warp(warp_m.group(1))
+            index_pages.append((inner_u, warp_html))
             sources_to_scan.append((inner_u, warp_html, True))
         except Exception as exc:
             record_error("zaisei-shingi", "warp", exc, auxiliary=True)
             print(f"  [warn] MOF WARP failed: {exc}", file=sys.stderr)
+    elif any(m.get("councilId") == "zaisei-shingi" and m.get("sourceArchive") == "ndl-warp" for m in cached.values()):
+        record_error("zaisei-shingi", "warp", "WARP link missing", auxiliary=True)
 
     meetings: list[dict] = []
     seen_dates: set[str] = set()
@@ -615,7 +657,7 @@ def collect_mof_fiscal(cached: dict[str, dict]) -> list[dict]:
             kengi_url = None
             kengi_title = ""
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[2], re.S | re.I):
-                full = normalize_warp_url(urllib.parse.urljoin(base_url, href.strip()))
+                full = normalize_warp_url(sg.join_url(base_url, href.strip()))
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
                 if "提出資料" in lbl or "material/" in href:
                     materials_url = full
@@ -626,7 +668,7 @@ def collect_mof_fiscal(cached: dict[str, dict]) -> list[dict]:
             minutes_url = None
             minutes_type = None
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[3], re.S | re.I):
-                full = normalize_warp_url(urllib.parse.urljoin(base_url, href.strip()))
+                full = normalize_warp_url(sg.join_url(base_url, href.strip()))
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
                 if "議事録" in lbl:
                     minutes_url = full
@@ -712,7 +754,7 @@ KISEI_UNIV_KEYWORDS = (
 def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html"
     try:
-        html = fetch_html(index_url, timeout=25)
+        html = load_index(index_url, timeout=25)
     except Exception as exc:
         record_error("kisei-kaikaku", index_url, exc)
         print(f"  [warn] kisei-kaikaku fetch failed: {exc}", file=sys.stderr)
@@ -740,14 +782,14 @@ def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
 
         materials_url = None
         for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', agenda_cell, re.S | re.I):
-            materials_url = urllib.parse.urljoin(index_url, href.strip())
+            materials_url = sg.join_url(index_url, href.strip())
             break
         minutes_url = None
         minutes_type = None
         if minutes_cell:
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', minutes_cell, re.S | re.I):
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
-                full = urllib.parse.urljoin(index_url, href.strip())
+                full = sg.join_url(index_url, href.strip())
                 if "議事録" in lbl or href.lower().endswith(".pdf"):
                     minutes_url = full
                     minutes_type = "議事録"
@@ -761,6 +803,9 @@ def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
             m_slug = re.search(r"/([^/]+)/[^/]+\.html?$", materials_url)
             if m_slug:
                 slug_hint = re.sub(r"[^a-zA-Z0-9]+", "", m_slug.group(1))[:16]
+        session_num = session_or_next(col0, len(meetings) + 1)
+        if session_num is None:
+            continue
         mid = f"kisei-kaikaku-{date_iso.replace('-', '')}"
         if slug_hint:
             mid = f"{mid}-{slug_hint}"
@@ -768,8 +813,6 @@ def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
             mid = f"{mid}-{len(meetings) + 1}"
         seen_ids.add(mid)
 
-        m_num = re.search(r"第\s*(\d+)\s*回", col0)
-        session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
         agenda = [
             re.sub(r"^[\s・\-●○資料]+", "", ln).strip()
             for ln in col1_txt.splitlines()
@@ -816,7 +859,7 @@ def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
 def collect_chiiki_daigakuhou(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www.chisou.go.jp/sousei/meeting/index.html"
     try:
-        html = fetch_html(index_url, timeout=25)
+        html = load_index(index_url, timeout=25)
     except Exception as exc:
         record_error("chiiki-daigakuhou", index_url, exc)
         print(f"  [warn] chiiki-daigakuhou fetch failed: {exc}", file=sys.stderr)
@@ -831,15 +874,16 @@ def collect_chiiki_daigakuhou(cached: dict[str, dict]) -> list[dict]:
         date_iso = parse_japanese_date(txt)
         if not date_iso:
             continue
-        m_num = re.search(r"第\s*(\d+)\s*回", txt)
-        session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
+        session_num = session_or_next(txt, len(meetings) + 1)
+        if session_num is None:
+            continue
 
         materials_url = None
         minutes_url = None
         minutes_type = None
         for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', li, re.S | re.I):
             lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
-            full = urllib.parse.urljoin(index_url, href.strip())
+            full = sg.join_url(index_url, href.strip())
             if "議事録" in lbl:
                 minutes_url = full
                 minutes_type = "議事録"
@@ -916,7 +960,7 @@ def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
     for yr in years:
         index_url = f"https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/{yr}/index.html"
         try:
-            html = fetch_html(index_url, timeout=20)
+            html = load_index(index_url, timeout=20)
         except Exception as exc:
             record_error("keizai-shimon", index_url, exc)
             continue
@@ -934,8 +978,9 @@ def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
             if not any(k in col1_txt for k in SHIMON_UNIV_KEYWORDS):
                 continue
 
-            m_num = re.search(r"第\s*(\d+)\s*回", col0)
-            session_num = int(m_num.group(1)) if m_num else len(meetings) + 1
+            session_num = session_or_next(col0, len(meetings) + 1)
+            if session_num is None:
+                continue
             mid = f"keizai-shimon-{date_iso.replace('-', '')}"
             if mid in seen_ids:
                 continue
@@ -943,14 +988,14 @@ def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
 
             materials_url = None
             for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[1], re.S | re.I):
-                materials_url = urllib.parse.urljoin(index_url, href.strip())
+                materials_url = sg.join_url(index_url, href.strip())
                 break
             minutes_url = None
             minutes_type = None
             if len(tds) >= 4:
                 for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[3], re.S | re.I):
                     lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
-                    full = urllib.parse.urljoin(index_url, href.strip())
+                    full = sg.join_url(index_url, href.strip())
                     if "議事録" in lbl:
                         minutes_url = full
                         minutes_type = "議事録"
@@ -1005,7 +1050,7 @@ def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
 def collect_keizai_shimon_wg7(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/index.html"
     try:
-        html = fetch_html(index_url, timeout=20)
+        html = load_index(index_url, timeout=20)
     except Exception as exc:
         record_error("keizai-shimon-wg7", index_url, exc)
         print(f"  [warn] keizai-shimon-wg7 fetch failed: {exc}", file=sys.stderr)
@@ -1019,10 +1064,9 @@ def collect_keizai_shimon_wg7(cached: dict[str, dict]) -> list[dict]:
         if not m_h3:
             continue
         h3_txt = normalize_text(re.sub(r"<[^>]+>", "", m_h3.group(1)))
-        m_num = re.search(r"第\s*(\d+)\s*回", h3_txt)
-        if not m_num:
+        session_num = session_number(h3_txt)
+        if session_num is None:
             continue
-        session_num = int(m_num.group(1))
         date_iso = parse_japanese_date(normalize_text(re.sub(r"<[^>]+>", " ", blk[:500])))
         if not date_iso:
             continue
@@ -1043,7 +1087,7 @@ def collect_keizai_shimon_wg7(cached: dict[str, dict]) -> list[dict]:
         minutes_type = None
         for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', blk, re.S | re.I):
             lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
-            full = urllib.parse.urljoin(index_url, href.strip())
+            full = sg.join_url(index_url, href.strip())
             if "資料" in lbl and not materials_url:
                 materials_url = full
             elif "議事録" in lbl:
@@ -1115,7 +1159,7 @@ def collect_csti_yusikisha(cached: dict[str, dict]) -> list[dict]:
     for yr in years:
         index_url = f"https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index{yr}.html"
         try:
-            html = fetch_html(index_url, timeout=20)
+            html = load_index(index_url, timeout=20)
         except Exception as exc:
             record_error("csti-yusikisha", index_url, exc)
             continue
@@ -1139,13 +1183,13 @@ def collect_csti_yusikisha(cached: dict[str, dict]) -> list[dict]:
 
             materials_url = None
             for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[2], re.S | re.I):
-                materials_url = urllib.parse.urljoin(index_url, href.strip())
+                materials_url = sg.join_url(index_url, href.strip())
                 break
             minutes_url = None
             minutes_type = None
             if len(tds) >= 4:
                 for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[3], re.S | re.I):
-                    minutes_url = urllib.parse.urljoin(index_url, href.strip())
+                    minutes_url = sg.join_url(index_url, href.strip())
                     minutes_type = "議事概要"
                     break
 
@@ -1203,7 +1247,7 @@ SEICHO_UNIV_KEYWORDS = (
 def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html"
     try:
-        html = fetch_html(index_url, timeout=20)
+        html = load_index(index_url, timeout=20)
     except Exception as exc:
         record_error("nippon-seicho", index_url, exc)
         print(f"  [warn] nippon-seicho fetch failed: {exc}", file=sys.stderr)
@@ -1217,15 +1261,14 @@ def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
         if len(tds) < 3:
             continue
         col0 = normalize_text(re.sub(r"<[^>]+>", " ", tds[0]))
-        m_num = re.search(r"第\s*(\d+)\s*回", col0)
+        session_num = session_number(col0)
         date_iso = parse_japanese_date(normalize_text(re.sub(r"<[^>]+>", " ", tds[1])))
-        if not m_num or not date_iso:
+        if session_num is None or not date_iso:
             continue
-        session_num = int(m_num.group(1))
 
         materials_url = None
         for href, _ in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', tds[2], re.S | re.I):
-            materials_url = urllib.parse.urljoin(index_url, href.strip())
+            materials_url = sg.join_url(index_url, href.strip())
             break
         if not materials_url or "/honbu/" in materials_url:
             continue
@@ -1236,7 +1279,7 @@ def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
         for cell in tds[3:]:
             for href, lbl_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', cell, re.S | re.I):
                 lbl = normalize_text(re.sub(r"<[^>]+>", "", lbl_raw))
-                full = urllib.parse.urljoin(index_url, href.strip())
+                full = sg.join_url(index_url, href.strip())
                 if "議事録" in lbl:
                     minutes_url = full
                     minutes_type = "議事録"
@@ -1257,6 +1300,9 @@ def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
         else:
             agenda, docs = parse_pdfs_and_agenda(materials_url)
             time.sleep(0.1)
+
+        if not sg.official_url(materials_url):
+            record_error("nippon-seicho", index_url, f"invalid link: {mid}")
 
         haystack = " ".join(agenda) + " " + " ".join(d.get("title", "") for d in docs)
         if not any(k in haystack for k in SEICHO_UNIV_KEYWORDS):
@@ -1287,6 +1333,94 @@ def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
     return filtered
 
 
+DATE_TEXT = re.compile(
+    r"(?:令和|平成)\s*(?:\d+|元)\s*年(?:\s*[（\(]\s*\d{4}\s*年?\s*[）\)])?\s*\d{1,2}\s*月\s*\d{1,2}\s*日"
+    r"|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日"
+)
+LINK_FIELDS = ("materialsUrl", "minutesUrl")
+
+
+def dates_in(html: str) -> set[str]:
+    text = unicodedata.normalize("NFKC", re.sub(r"<[^>]+>", " ", html))
+    before = len(rejected_values)
+    found = {parse_japanese_date(m.group(0)) for m in DATE_TEXT.finditer(text)}
+    del rejected_values[before:]
+    return found - {None}
+
+
+def refused_link_dates(pages: list[tuple[str, str]]) -> set[str]:
+    """公式サイト以外や壊れたリンクを含む行・項目の開催日。"""
+    dates: set[str] = set()
+    for url, html in pages:
+        blocks = [re.split(rf"(?i)</{tag}\b", part, maxsplit=1)[0] for tag in ("tr", "li") for part in re.split(rf"(?i)(?=<{tag}\b)", html)[1:]]
+        blocks += re.split(r"(?i)(?=<h3\b)", html)[1:]
+        for block in blocks:
+            hrefs = [h.strip() for h in re.findall(r'href="([^"]+)"', block, re.I)]
+            if any(not h.lower().startswith(("#", "mailto:", "tel:")) and not sg.official_url(sg.join_url(url, h)) for h in hrefs):
+                found = dates_in(block)
+                if len(found) == 1:
+                    dates |= found
+    return dates
+
+
+def merge_previous(cid: str, rows: list[dict], previous: list[dict], rejected: bool) -> None:
+    """前回あった会議やリンクが今回の結果に無い時、消えてよい根拠が無ければ前回の記録を残す。
+
+    残さないのは、一覧から開催日ごと消えた会議（取り下げ）と、同じ日付の別IDに置き換わった会議だけ。
+    """
+    failures = [e for e in collect_errors if e["councilId"] == cid]
+    failed = any(not e.get("auxiliary") for e in failures)
+    known = {m["id"]: m for m in previous}
+    ids = {m["id"] for m in rows}
+    missing = [m for m in previous if m["id"] not in ids]
+    refused_dates: set[str] | None = None
+
+    def lost(row: dict, old: dict) -> bool:
+        nonlocal refused_dates
+        if sg.lost_link(sg.sanitize_meeting_urls(dict(row)), old):
+            return True
+        if not any(old.get(f) and not row.get(f) for f in LINK_FIELDS):
+            return False
+        if refused_dates is None:
+            refused_dates = refused_link_dates(index_pages)
+        return old.get("date") in refused_dates
+
+    for i, row in enumerate(rows):
+        if row["id"] in known and lost(row, known[row["id"]]):
+            rows[i] = known[row["id"]]
+
+    # 会議IDだけが変わった会議。同じ日に複数ある時は、議題が同じものから対応づける。
+    fresh = [m for m in rows if m["id"] not in known]
+    for same_agenda in (True, False):
+        for old in list(missing):
+            twin = next((m for m in fresh if m.get("date") == old.get("date")
+                         and (not same_agenda or m.get("agenda") == old.get("agenda"))), None)
+            if twin is None:
+                continue
+            bad = lost(twin, old)
+            if not same_agenda and rejected and not bad:
+                continue
+            fresh.remove(twin)
+            missing.remove(old)
+            if bad:
+                rows[next(i for i, m in enumerate(rows) if m is twin)] = old
+
+    listed_dates = set().union(*(dates_in(html) for _, html in index_pages)) if missing else set()
+    kept = []
+    for old in missing:
+        if failed or (failures and old.get("sourceArchive") == "ndl-warp"):
+            rows.append(old)
+        # 回次で識別する会議は番号が取り消されることがない。日付で識別する会議は、一覧に日付が残っていれば掲載中とみなす。
+        elif old["id"] == f"{cid}-{old.get('sessionNumber')}" or old.get("date") in listed_dates:
+            rows.append(old)
+            kept.append(old["id"])
+    if kept:
+        record_error(cid, "index", f"kept {len(kept)} sessions missing from the result: {', '.join(kept[:5])}")
+    if cid == "zaisei-shingi" and (failures or kept):
+        for number, meeting in enumerate(sorted(rows, key=lambda m: m["date"]), 1):
+            meeting["sessionNumber"] = number
+
+
 def main() -> None:
     cached: dict[str, dict] = {}
     if OUT_PATH.exists():
@@ -1302,24 +1436,18 @@ def main() -> None:
     def collect_one(cid, collector, *args):
         previous = preserve_cached_council(cid, cached)
         start = len(collect_errors)
+        rejected = len(rejected_values)
+        index_pages.clear()
         try:
             rows = collector(*args, cached)
         except Exception as exc:
             record_error(cid, "index", exc)
             rows = []
-        failures = collect_errors[start:]
-        if previous and not rows and not any(not e.get("auxiliary") for e in failures):
+        if len(rejected_values) > rejected:
+            record_error(cid, "index", f"{len(rejected_values) - rejected} invalid dates or session numbers")
+        if previous and not rows and not any(not e.get("auxiliary") for e in collect_errors[start:]):
             record_error(cid, "index", "0 sessions parsed")
-            failures = collect_errors[start:]
-        if failures:
-            warp_only = all(e.get("auxiliary") for e in failures)
-            ids = {m["id"] for m in rows}
-            dates = {m["date"] for m in rows if m.get("date")}
-            rows.extend(m for m in previous if m["id"] not in ids and m.get("date") not in dates
-                        and (not warp_only or m.get("sourceArchive") == "ndl-warp"))
-            if warp_only:
-                for number, meeting in enumerate(sorted(rows, key=lambda m: m["date"]), 1):
-                    meeting["sessionNumber"] = number
+        merge_previous(cid, rows, previous, len(rejected_values) > rejected)
         all_meetings.extend(rows)
 
     collect_one("csti-plenary", collect_csti)
@@ -1357,6 +1485,9 @@ def main() -> None:
         "collectErrors": collect_errors,
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload["meetings"], refused = sg.sanitize_meetings(all_meetings, cached)
+    if refused:
+        print(f"refused URLs: {refused}", file=sys.stderr)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[cabinet] Saved {OUT_PATH} ({len(all_meetings)} sessions, span={payload['span']})")
 

@@ -140,6 +140,9 @@ def sanitize_text_for_issue(text: str) -> str:
     """
     cleaned = MARKER_RE.sub("", text or "")
     cleaned = MENTION_RE.sub(r"＠\1", cleaned)
+    cleaned = re.sub(r"&(?=#|commat;|num;)", "&amp;", cleaned, flags=re.I)
+    cleaned = re.sub(r"(?<!\\)((?:\\\\)*)!\[", r"\1\\![", cleaned)
+    cleaned = re.sub(r"<(?=[A-Za-z/!])", "&lt;", cleaned)
     return cleaned.strip()
 
 

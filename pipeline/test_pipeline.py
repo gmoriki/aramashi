@@ -183,14 +183,14 @@ class PipelineRegressionTests(unittest.TestCase):
     def test_content_hash_changes_on_pdf_binary_sha_even_if_excerpt_identical(self) -> None:
         base = {
             "agenda": ["議題A"],
-            "documents": [{"url": "https://example.com/a.pdf", "title": "資料1", "size": "1MB"}],
-            "extractedDocuments": [{"url": "https://example.com/a.pdf", "excerpt": "同じ先頭5000文字"}],
-            "httpMeta": {"pdfs": {"https://example.com/a.pdf": {"etag": "v1", "sha256": "aaa111"}}},
-            "minutesUrl": "https://example.com/m",
+            "documents": [{"url": "https://www.mext.go.jp/example/a.pdf", "title": "資料1", "size": "1MB"}],
+            "extractedDocuments": [{"url": "https://www.mext.go.jp/example/a.pdf", "excerpt": "同じ先頭5000文字"}],
+            "httpMeta": {"pdfs": {"https://www.mext.go.jp/example/a.pdf": {"etag": "v1", "sha256": "aaa111"}}},
+            "minutesUrl": "https://www.mext.go.jp/example/m",
             "minutesExcerpt": "同じ議事録",
         }
         updated = json.loads(json.dumps(base))
-        updated["httpMeta"]["pdfs"]["https://example.com/a.pdf"]["sha256"] = "bbb222"
+        updated["httpMeta"]["pdfs"]["https://www.mext.go.jp/example/a.pdf"]["sha256"] = "bbb222"
         self.assertNotEqual(collect.compute_content_hash(base), collect.compute_content_hash(updated))
 
     def test_extract_pdf_text_rechecks_on_force_recheck(self) -> None:
@@ -198,7 +198,7 @@ class PipelineRegressionTests(unittest.TestCase):
             orig_dir = collect.PDF_CACHE_DIR
             collect.PDF_CACHE_DIR = Path(td)
             try:
-                url = "https://example.com/doc.pdf"
+                url = "https://www.mext.go.jp/example/doc.pdf"
                 digest = collect.hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
                 cache_file = Path(td) / f"{digest}.txt"
                 cache_file.write_text("OLD_EXCERPT", encoding="utf-8")
@@ -242,13 +242,13 @@ class PipelineRegressionTests(unittest.TestCase):
             pdf_dir = td_path / "pdfs"
             pdf_dir.mkdir()
 
-            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]
             sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
 
             existing_meetings = []
             entries = []
             for i in range(4, 0, -1):
-                url = f"https://example.com/doc-{i}.pdf"
+                url = f"https://www.mext.go.jp/example/doc-{i}.pdf"
                 m = {
                     "id": f"c1-{i}",
                     "councilId": "c1",
@@ -259,8 +259,8 @@ class PipelineRegressionTests(unittest.TestCase):
                     "termLabel": None,
                     "heading": f"第{i}回",
                     "date": f"2026-0{i}-01",
-                    "sourceIndexUrl": "https://example.com/idx",
-                    "materialsUrl": f"https://example.com/mat-{i}.html",
+                    "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                    "materialsUrl": f"https://www.mext.go.jp/example/mat-{i}.html",
                     "minutesUrl": None,
                     "noticeUrl": None,
                     "documents": [{"title": f"資料{i}", "url": url, "size": "1MB"}],
@@ -309,13 +309,13 @@ class PipelineRegressionTests(unittest.TestCase):
             pdf_dir = td_path / "pdfs"
             pdf_dir.mkdir()
 
-            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]
             sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
 
             existing_meetings = []
             entries = []
             for idx_order, i in enumerate((4, 3, 2, 1)):
-                url = f"https://example.com/doc-{i}.pdf"
+                url = f"https://www.mext.go.jp/example/doc-{i}.pdf"
                 # 4件目（idx_order == 3）のみ10日前に確認済み＝定期再確認期限(7日)を超過させる
                 checked_at = "2026-11-20T00:00:00+09:00" if idx_order == 3 else datetime.now(collect.JST).isoformat(timespec="seconds")
                 m = {
@@ -328,8 +328,8 @@ class PipelineRegressionTests(unittest.TestCase):
                     "termLabel": None,
                     "heading": f"第{i}回",
                     "date": f"2026-0{i}-01",
-                    "sourceIndexUrl": "https://example.com/idx",
-                    "materialsUrl": f"https://example.com/mat-{i}.html",
+                    "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                    "materialsUrl": f"https://www.mext.go.jp/example/mat-{i}.html",
                     "minutesUrl": None,
                     "noticeUrl": None,
                     "documents": [{"title": f"資料{i}", "url": url, "size": "1MB"}],
@@ -362,7 +362,7 @@ class PipelineRegressionTests(unittest.TestCase):
             ):
                 collect.main()
 
-            self.assertIn(("https://example.com/doc-1.pdf", True), pdf_calls, f"4th overdue meeting must recheck PDF with force_recheck=True, got {pdf_calls}")
+            self.assertIn(("https://www.mext.go.jp/example/doc-1.pdf", True), pdf_calls, f"4th overdue meeting must recheck PDF with force_recheck=True, got {pdf_calls}")
 
     def test_summary_stale_takes_precedence_over_past_verification(self) -> None:
         meeting = {
@@ -425,8 +425,8 @@ class PipelineRegressionTests(unittest.TestCase):
                 "collectedAt": "2026-12-06T00:00:00+09:00",
                 "stats": {"publicCommentCount": 2, "openPublicCommentCount": 0, "resultPublicCommentCount": 0, "lawCount": 0, "totalRevisionsCaptured": 0},
                 "publicComments": [
-                    {"status": "closed", "publishedAt": "2026-11-01", "title": "大学設置基準案", "url": "https://example.com/1"},
-                    {"status": "status_unconfirmed", "publishedAt": "2026-11-02", "title": "大学院案", "url": "https://example.com/2"},
+                    {"status": "closed", "publishedAt": "2026-11-01", "title": "大学設置基準案", "url": "https://www.mext.go.jp/example/1"},
+                    {"status": "status_unconfirmed", "publishedAt": "2026-11-02", "title": "大学院案", "url": "https://www.mext.go.jp/example/2"},
                 ],
                 "laws": [],
                 "attribution": {},
@@ -686,10 +686,10 @@ class PipelineRegressionTests(unittest.TestCase):
             pdf_dir = td_path / "pdfs"
             pdf_dir.mkdir()
 
-            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]
             sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
 
-            url = "https://example.com/doc-1.pdf"
+            url = "https://www.mext.go.jp/example/doc-1.pdf"
             prev_checked = "2026-11-20T00:00:00+09:00"
             m = {
                 "id": "c1-1",
@@ -701,8 +701,8 @@ class PipelineRegressionTests(unittest.TestCase):
                 "termLabel": None,
                 "heading": "第1回",
                 "date": "2026-06-01",
-                "sourceIndexUrl": "https://example.com/idx",
-                "materialsUrl": "https://example.com/mat-1.html",
+                "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                "materialsUrl": "https://www.mext.go.jp/example/mat-1.html",
                 "minutesUrl": None,
                 "noticeUrl": None,
                 "documents": [{"title": "資料1", "url": url, "size": "1MB"}],
@@ -751,7 +751,7 @@ class PipelineRegressionTests(unittest.TestCase):
             pdf_dir = td_path / "pdfs"
             pdf_dir.mkdir()
 
-            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]
             sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
 
             index_html = (
@@ -770,8 +770,9 @@ class PipelineRegressionTests(unittest.TestCase):
                     self._body = body
                     self.headers = {}
 
-                def read(self) -> bytes:
-                    return self._body
+                def read(self, *_size: int) -> bytes:
+                    body, self._body = self._body, b""
+                    return body
 
                 def __enter__(self) -> "FakeResp":
                     return self
@@ -851,11 +852,11 @@ class PipelineRegressionTests(unittest.TestCase):
                     "sessionNumber": num,
                     "date": f"2026-0{num}-01",
                     "agenda": [f"議題{num}"],
-                    "documents": [{"title": f"資料{num}", "url": f"https://example.com/doc-{num}.pdf", "size": "1MB"}],
-                    "minutesUrl": f"https://example.com/min-{num}.html",
+                    "documents": [{"title": f"資料{num}", "url": f"https://www.mext.go.jp/example/doc-{num}.pdf", "size": "1MB"}],
+                    "minutesUrl": f"https://www.mext.go.jp/example/min-{num}.html",
                     "minutesStatus": "published",
                     "sourceTextDigest": {
-                        "extractedDocuments": [{"url": f"https://example.com/doc-{num}.pdf", "excerptHash": f"hash{num}", "pdfSha256": f"sha{num}"}],
+                        "extractedDocuments": [{"url": f"https://www.mext.go.jp/example/doc-{num}.pdf", "excerptHash": f"hash{num}", "pdfSha256": f"sha{num}"}],
                         "minutesExcerptHash": f"minhash{num}",
                         "hasExtractedDocuments": True,
                         "hasMinutesExcerpt": True,
@@ -909,10 +910,10 @@ class PipelineRegressionTests(unittest.TestCase):
             ):
                 summarize.main()
 
-            self.assertIn("PDF本文(https://example.com/doc-1.pdf)", captured_prompts["c1-1"])
-            self.assertIn("議事録本文(https://example.com/min-1.html)", captured_prompts["c1-1"])
-            self.assertIn("PDF本文(https://example.com/doc-1.pdf)", captured_prompts["c1-2"])
-            self.assertIn("議事録本文(https://example.com/min-1.html)", captured_prompts["c1-2"])
+            self.assertIn("PDF本文(https://www.mext.go.jp/example/doc-1.pdf)", captured_prompts["c1-1"])
+            self.assertIn("議事録本文(https://www.mext.go.jp/example/min-1.html)", captured_prompts["c1-1"])
+            self.assertIn("PDF本文(https://www.mext.go.jp/example/doc-1.pdf)", captured_prompts["c1-2"])
+            self.assertIn("議事録本文(https://www.mext.go.jp/example/min-1.html)", captured_prompts["c1-2"])
             self.assertTrue((enriched_dir / "c1-1.json").exists())
             self.assertTrue((enriched_dir / "c1-2.json").exists())
 
@@ -961,8 +962,8 @@ class PipelineRegressionTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            url_a = "https://example.com/a.pdf"
-            url_b = "https://example.com/b.pdf"
+            url_a = "https://www.mext.go.jp/example/a.pdf"
+            url_b = "https://www.mext.go.jp/example/b.pdf"
             m = {
                 "id": "c1-1",
                 "councilId": "c1",
@@ -1100,7 +1101,7 @@ class PipelineRegressionTests(unittest.TestCase):
             sources_path.write_text(
                 json.dumps(
                     {
-                        "councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://example.com/idx"}],
+                        "councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}],
                         "themes": [{"slug": "quality-assurance", "title": "質保証"}],
                         "phases": ["論点整理"],
                         "departments": ["教務"],
@@ -1111,15 +1112,15 @@ class PipelineRegressionTests(unittest.TestCase):
             )
 
             now_recent = datetime.now(collect.JST).isoformat(timespec="seconds")
-            url_a = "https://example.com/a.pdf"
-            url_b = "https://example.com/b.pdf"
+            url_a = "https://www.mext.go.jp/example/a.pdf"
+            url_b = "https://www.mext.go.jp/example/b.pdf"
             existing_meetings = []
             entries = []
             for num in (4, 3, 2, 1):
                 docs = (
                     [{"title": "資料A", "url": url_a, "size": "1MB"}, {"title": "資料B", "url": url_b, "size": "1MB"}]
                     if num == 1
-                    else [{"title": f"資料{num}", "url": f"https://example.com/d{num}.pdf", "size": "1MB"}]
+                    else [{"title": f"資料{num}", "url": f"https://www.mext.go.jp/example/d{num}.pdf", "size": "1MB"}]
                 )
                 digest_docs = (
                     [
@@ -1127,7 +1128,7 @@ class PipelineRegressionTests(unittest.TestCase):
                         {"url": url_b, "excerptHash": "hb", "pdfSha256": "sb"},
                     ]
                     if num == 1
-                    else [{"url": f"https://example.com/d{num}.pdf", "excerptHash": f"h{num}", "pdfSha256": f"s{num}"}]
+                    else [{"url": f"https://www.mext.go.jp/example/d{num}.pdf", "excerptHash": f"h{num}", "pdfSha256": f"s{num}"}]
                 )
                 m = {
                     "id": f"c1-{num}",
@@ -1139,8 +1140,8 @@ class PipelineRegressionTests(unittest.TestCase):
                     "termLabel": None,
                     "heading": f"第{num}回",
                     "date": f"2026-0{num}-01",
-                    "sourceIndexUrl": "https://example.com/idx",
-                    "materialsUrl": f"https://example.com/mat-{num}.html",
+                    "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                    "materialsUrl": f"https://www.mext.go.jp/example/mat-{num}.html",
                     "minutesUrl": None,
                     "minutesStatus": "pending",
                     "noticeUrl": None,
@@ -1260,15 +1261,15 @@ class PipelineRegressionTests(unittest.TestCase):
 
             sources_path.write_text(
                 json.dumps(
-                    {"councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://example.com/idx"}]},
+                    {"councils": [{"id": "c1", "name": "C1", "fullName": "Council 1 Full", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]},
                     ensure_ascii=False,
                 ),
                 encoding="utf-8",
             )
 
-            url_a = "https://example.com/a.pdf"
-            url_b = "https://example.com/b.pdf"
-            url_c = "https://example.com/c.pdf"
+            url_a = "https://www.mext.go.jp/example/a.pdf"
+            url_b = "https://www.mext.go.jp/example/b.pdf"
+            url_c = "https://www.mext.go.jp/example/c.pdf"
             prev_checked = "2026-11-20T00:00:00+09:00"
             m = {
                 "id": "c1-1",
@@ -1280,8 +1281,8 @@ class PipelineRegressionTests(unittest.TestCase):
                 "termLabel": None,
                 "heading": "第1回",
                 "date": "2026-06-01",
-                "sourceIndexUrl": "https://example.com/idx",
-                "materialsUrl": "https://example.com/mat-1.html",
+                "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                "materialsUrl": "https://www.mext.go.jp/example/mat-1.html",
                 "minutesUrl": None,
                 "minutesStatus": "pending",
                 "noticeUrl": None,
@@ -1413,10 +1414,10 @@ class PipelineRegressionTests(unittest.TestCase):
             pdf_dir = td_path / "pdfs"
             pdf_dir.mkdir()
 
-            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://example.com/idx"}]
+            councils = [{"id": "c1", "name": "C1", "fullName": "Council 1", "category": "cat", "indexUrl": "https://www.mext.go.jp/example/idx"}]
             sources_path.write_text(json.dumps({"councils": councils}), encoding="utf-8")
 
-            url = "https://example.com/doc-1.pdf"
+            url = "https://www.mext.go.jp/example/doc-1.pdf"
             prev_checked = "2026-11-20T00:00:00+09:00"
             m = {
                 "id": "c1-1",
@@ -1428,8 +1429,8 @@ class PipelineRegressionTests(unittest.TestCase):
                 "termLabel": None,
                 "heading": "第1回",
                 "date": "2026-06-01",
-                "sourceIndexUrl": "https://example.com/idx",
-                "materialsUrl": "https://example.com/mat-1.html",
+                "sourceIndexUrl": "https://www.mext.go.jp/example/idx",
+                "materialsUrl": "https://www.mext.go.jp/example/mat-1.html",
                 "minutesUrl": None,
                 "noticeUrl": None,
                 "pageTitle": "Mat 1",
@@ -1450,7 +1451,7 @@ class PipelineRegressionTests(unittest.TestCase):
             entry = {k: m[k] for k in ("id", "councilId", "councilName", "councilFullName", "councilCategory", "sessionNumber", "termLabel", "heading", "date", "sourceIndexUrl", "materialsUrl", "minutesUrl", "noticeUrl")}
             same_mat_html = (
                 '<h1>Mat 1</h1><h2>議題</h2><ul><li>議題1</li></ul>'
-                '<h2>配付資料</h2><a href="https://example.com/doc-1.pdf">資料1 (PDF:1MB)</a>'
+                '<h2>配付資料</h2><a href="https://www.mext.go.jp/example/doc-1.pdf">資料1 (PDF:1MB)</a>'
             )
 
             with (
@@ -1487,9 +1488,13 @@ class PipelineRegressionTests(unittest.TestCase):
         class SlowResp:
             headers = {}
 
-            def read(self) -> bytes:
+            def __init__(self) -> None:
+                self._body = b"<html>ok</html>"
+
+            def read(self, *_size: int) -> bytes:
                 clock["now"] += 1.0
-                return b"<html>ok</html>"
+                body, self._body = self._body, b""
+                return body
 
             def __enter__(self) -> "SlowResp":
                 return self
@@ -1516,17 +1521,17 @@ class PipelineRegressionTests(unittest.TestCase):
                 mock.patch.object(check_universe.time, "monotonic", side_effect=fake_monotonic),
                 mock.patch.object(check_universe.time, "sleep", side_effect=fake_sleep),
             ):
-                check_universe.fetch_html("https://example.com/1", retries=1)
+                check_universe.fetch_html("https://www.mext.go.jp/example/1", retries=1)
                 sleeps_before_second = len(sleeps)
-                check_universe.fetch_html("https://example.com/2", retries=1)
+                check_universe.fetch_html("https://www.mext.go.jp/example/2", retries=1)
                 self.assertGreater(len(sleeps), sleeps_before_second)
                 self.assertAlmostEqual(sleeps[sleeps_before_second], check_universe.REQUEST_INTERVAL_SEC, places=5)
 
                 with self.assertRaises(OSError):
-                    check_universe.fetch_html("https://example.com/3", retries=1)
+                    check_universe.fetch_html("https://www.mext.go.jp/example/3", retries=1)
                 sleeps_after_fail = len(sleeps)
                 with self.assertRaises(OSError):
-                    check_universe.fetch_html("https://example.com/4", retries=1)
+                    check_universe.fetch_html("https://www.mext.go.jp/example/4", retries=1)
                 self.assertGreater(len(sleeps), sleeps_after_fail)
                 self.assertAlmostEqual(sleeps[sleeps_after_fail], check_universe.REQUEST_INTERVAL_SEC, places=5)
         finally:
@@ -1856,8 +1861,8 @@ class CssHealthCheckTests(unittest.TestCase):
                                 "minutesDetectedAt": "2026-12-10T02:20:00+09:00",
                                 "lastCheckedAt": "2026-12-18T02:20:00+09:00",
                                 "minutesStatus": "published",
-                                "materialsUrl": "https://example.com/m",
-                                "minutesUrl": "https://example.com/g",
+                                "materialsUrl": "https://www.mext.go.jp/example/m",
+                                "minutesUrl": "https://www.mext.go.jp/example/g",
                                 "agenda": ["議題1"],
                                 "documents": [],
                             }

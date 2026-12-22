@@ -55,7 +55,7 @@ async function verify(token, env) {
   return result.success === true && result.hostname === env.TURNSTILE_HOSTNAME && result.action === 'feedback';
 }
 
-async function save(env, id, input) {
+async function save(env, id, input, shouldNotify) {
   const { tags, message, meetingId = null, themeSlug = null, name, organization, email } = input;
   const bytes = new TextEncoder().encode(JSON.stringify([tags, message, meetingId, themeSlug, name, organization, email]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -70,7 +70,7 @@ async function save(env, id, input) {
       (id, created_at, tags, message, meeting_id, theme_slug, dedup_hash, notification_status)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(dedup_hash) DO NOTHING`)
       .bind(id, new Date(now).toISOString(), JSON.stringify(tags), message, meetingId, themeSlug, hash,
-        env.FEEDBACK_NOTIFY_EMAIL ? 'pending' : 'disabled'),
+        shouldNotify ? 'pending' : 'disabled'),
   ]);
   return inserted.meta.changes === 1;
 }
@@ -124,8 +124,13 @@ export default {
     }
     try {
       if (!await verify(input.turnstileToken, env)) return new Response(null, { status: 403 });
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const count = await env.FEEDBACK_DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE created_at >= ?')
+        .bind(since).first('n');
+      if (!Number.isInteger(count) || count >= 500) return new Response(null, { status: 503 });
+      const shouldNotify = count < 50 && Boolean(env.FEEDBACK_NOTIFY_EMAIL);
       const id = crypto.randomUUID();
-      if (await save(env, id, input) && env.FEEDBACK_NOTIFY_EMAIL) {
+      if (await save(env, id, input, shouldNotify) && shouldNotify) {
         ctx.waitUntil(notify(env, id, input));
       }
       // 重複の有無や通知結果は公開しない。

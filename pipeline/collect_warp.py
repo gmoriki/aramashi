@@ -14,17 +14,16 @@ data/raw/warp_archive.json に保存する（不変の過去データ用ワン�
 from __future__ import annotations
 
 import concurrent.futures
-import gzip
 import html as html_lib
 import json
 import re
 import sys
 import time
 import unicodedata
-import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import source_guard as sg
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
@@ -48,14 +47,9 @@ def fetch_bytes(url: str, timeout: int = 25, retries: int = 2) -> bytes:
     last_err: Exception | None = None
     for attempt in range(retries + 1):
         try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"},
-            )
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
-                if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
-                    raw = gzip.decompress(raw)
+            headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+            with sg.open_official(url, headers, timeout=timeout) as resp:
+                raw = sg.read_response(resp)
                 return raw
         except Exception as e:
             last_err = e
@@ -84,14 +78,14 @@ def fetch_warp_inner(warp_pid_url: str) -> tuple[str, str, str]:
     """
     pid_m = re.search(r"pid/(\d+)", warp_pid_url)
     pid = pid_m.group(1) if pid_m else ""
-    req = urllib.request.Request(warp_pid_url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=25) as resp:
+    headers = {"User-Agent": USER_AGENT}
+    with sg.open_official(warp_pid_url, headers, timeout=25) as resp:
         final_url = resp.geturl()
-        outer_html = decode_html(resp.read())
+        outer_html = decode_html(sg.read_response(resp))
 
     m = re.search(r'<iframe[^>]+id="pywb-frame"[^>]+src="([^"]+)"', outer_html, re.I)
     if m:
-        inner_url = urllib.parse.urljoin(final_url, m.group(1))
+        inner_url = sg.join_url(final_url, m.group(1))
         inner_html = fetch_html(inner_url, timeout=25)
         return pid, inner_url, inner_html
     return pid, final_url, outer_html
@@ -127,22 +121,25 @@ def parse_japanese_date(text: str) -> str | None:
     norm = unicodedata.normalize("NFKC", text)
     m = re.search(r"令和\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
+        if len(m.group(1)) > 4:
+            return None
         year = 2019 if m.group(1) == "元" else 2018 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(year, int(m.group(2)), int(m.group(3)))
     m = re.search(r"平成\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
+        if len(m.group(1)) > 4:
+            return None
         year = 1989 if m.group(1) == "元" else 1988 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(year, int(m.group(2)), int(m.group(3)))
     m = re.search(r"(19\d{2}|20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
-        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     return None
 
 
 def parse_session_number(text: str) -> int | None:
     norm = unicodedata.normalize("NFKC", text)
-    m = re.search(r"第\s*(\d+)\s*回", norm)
-    return int(m.group(1)) if m else None
+    return sg.session_number(norm)
 
 
 def extract_warp_links_from_live(council: dict) -> list[str]:
@@ -164,14 +161,14 @@ def extract_warp_links_from_live(council: dict) -> list[str]:
         for href, _lbl in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html, re.S | re.I):
             if "warp.ndl.go.jp" not in href:
                 continue
-            full = urllib.parse.urljoin(url, href.strip()).replace("http://warp.ndl.go.jp/", "https://warp.ndl.go.jp/")
+            full = sg.join_url(url, href.strip()).replace("http://warp.ndl.go.jp/", "https://warp.ndl.go.jp/")
             if full not in seen and "giji_list" in full:
                 seen.add(full)
                 found.append(full)
     # 新しいPIDを優先するため降順ソート（例: 14438331 -> 11293659）
     def pid_key(u: str) -> int:
         m = re.search(r"pid/(\d+)", u)
-        return int(m.group(1)) if m else 0
+        return (sg.bounded_int(m.group(1), 12) or 0) if m else 0
     found.sort(key=pid_key, reverse=True)
     return found
 
@@ -190,7 +187,7 @@ def parse_warp_index_entries(council: dict, pid: str, inner_url: str, body: str)
         pywb_links: dict[str, str] = {}
         for href, label_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ul_raw, re.S | re.I):
             label = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
-            pywb_full = urllib.parse.urljoin(inner_url, href.strip())
+            pywb_full = sg.join_url(inner_url, href.strip())
             canon_full = to_canonical_warp_url(pywb_full, pid)
             if "配付資料" in label or "配布資料" in label:
                 links["materialsUrl"] = canon_full
@@ -305,7 +302,7 @@ def extract_agenda_and_docs(pywb_url: str, pid: str) -> dict:
         )
         if not is_pdf and not is_doc_html:
             continue
-        pywb_full = urllib.parse.urljoin(pywb_url, href_s)
+        pywb_full = sg.join_url(pywb_url, href_s)
         canon_full = to_canonical_warp_url(pywb_full, pid)
         if canon_full in seen_urls:
             continue
@@ -425,6 +422,9 @@ def main() -> None:
         else:
             to_fetch.append(entry)
 
+    # 一覧から見つからなくても、保存済みの会議は消さない（保存ページは変わらないので、読めなかっただけとみなす）。
+    final_records.extend(m for mid, m in cached_by_id.items() if mid not in discovered and mid not in live_ids)
+
     print(
         f"[warp] Fetching details for {len(to_fetch)} historical sessions "
         f"(reusing {len(final_records)} cached, skipping {len(live_ids)} live)...",
@@ -451,6 +451,9 @@ def main() -> None:
         "meetings": final_records,
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload["meetings"], refused = sg.sanitize_meetings(final_records, cached_by_id)
+    if refused:
+        print(f"refused URLs: {refused}", file=sys.stderr)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     with_agenda = sum(1 for m in final_records if m.get("agenda"))

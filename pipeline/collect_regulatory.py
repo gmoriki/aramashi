@@ -21,10 +21,11 @@ import sys
 import time
 import unicodedata
 import urllib.parse
-import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+
+import source_guard as sg
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "raw" / "regulatory_raw.json"
@@ -129,9 +130,9 @@ def norm(s: str) -> str:
 
 
 def fetch_text(url: str, timeout: int = 20) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    headers = {"User-Agent": USER_AGENT}
+    with sg.open_official(url, headers, timeout=timeout) as resp:
+        return sg.read_response(resp).decode("utf-8", errors="replace")
 
 
 def infer_themes(text: str, fallback: list[str] | None = None) -> list[str]:
@@ -183,10 +184,12 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
     now_iso = now_dt.isoformat(timespec="seconds")
     # 既存項目も案件IDで統合しつつ、現行の高等教育フィルタで再評価して誤混入を除去する
     by_case: dict[str, dict] = {}
+    refused = 0
     pruned_count = 0
     for it in existing_items:
-        url = (it.get("url") or "").strip()
+        url = sg.official_url(it.get("url"))
         if not url:
+            refused += 1
             continue
         haystack = f"{norm(it.get('title', ''))} {norm(it.get('description', ''))} {norm(it.get('creator', ''))}"
         matched_kws = [kw for kw in HIGHER_ED_KEYWORDS if kw in haystack]
@@ -194,7 +197,7 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
             pruned_count += 1
             continue
         case_id = it.get("caseId") or extract_pcm_id(url)
-        item_copy = dict(it)
+        item_copy = dict(it, url=url)
         item_copy["caseId"] = case_id
         item_copy["matchedKeywords"] = matched_kws
         item_copy["themes"] = infer_themes(haystack)
@@ -203,6 +206,7 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
         by_case[case_id] = item_copy
 
     meta = {
+        "refusedLinks": refused,
         "openFeedCount": 0,
         "resultFeedCount": 0,
         "newMatched": 0,
@@ -234,11 +238,14 @@ def collect_public_comments(existing_items: list[dict]) -> tuple[list[dict], dic
 
         for it in items:
             title = norm(it.findtext("rss:title", "", ns))
-            link = (it.findtext("rss:link", "", ns) or "").strip()
+            link = sg.official_url(it.findtext("rss:link", "", ns))
+            if not link:
+                meta["refusedLinks"] += 1
+                continue
             desc = norm(it.findtext("rss:description", "", ns))
             dc_date = (it.findtext("dc:date", "", ns) or "").strip()
             creator = norm(it.findtext("dc:creator", "", ns))
-            if not link or not title:
+            if not title:
                 continue
 
             haystack = f"{title} {desc} {creator}"
@@ -384,7 +391,8 @@ def main() -> None:
         "laws": laws,
     }
 
-    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # JSON の応答には UTF-8 にできない文字（孤立サロゲート）が入り得る。その文字だけ ? にして全体は残す。
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", errors="replace")
     print(
         f"[regulatory] Saved {OUT_PATH} "
         f"(publicComments={len(pcm_items)}, laws={len(laws)}, "

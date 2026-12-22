@@ -45,14 +45,10 @@ export default defineConfig({
     format: 'directory',
   },
   server: {
-    host: true,
+    host: '127.0.0.1',
     port: 4321,
-    allowedHosts: true,
   },
   vite: {
     plugins: [utf8TextHeadersPlugin()],
-    server: {
-      allowedHosts: true,
-    },
   },
 });

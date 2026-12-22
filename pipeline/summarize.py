@@ -29,6 +29,7 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from llm_guard import clean_enriched, read_saved, write_json
 from document_notes import fill_document_note_urls
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,32 +59,6 @@ def find_agy_bin() -> str | None:
     if candidate.is_file():
         return str(candidate)
     return None
-
-
-def validate_enriched(data: object, sources: dict) -> list[str]:
-    errors: list[str] = []
-    if not isinstance(data, dict):
-        return ["response is not a JSON object"]
-    headline = data.get("headline")
-    if not isinstance(headline, str) or not headline.strip():
-        errors.append("missing or empty headline")
-    summary = data.get("summary")
-    if not isinstance(summary, list) or not summary or not all(isinstance(s, str) and s.strip() for s in summary):
-        errors.append("summary must be a non-empty list of strings")
-    valid_phases = set(sources.get("phases", []))
-    if data.get("phase") not in valid_phases:
-        errors.append(f"invalid phase: {data.get('phase')}")
-    valid_themes = {t["slug"] for t in sources.get("themes", [])}
-    themes = data.get("themes")
-    if not isinstance(themes, list) or not any(t in valid_themes for t in themes):
-        errors.append("themes must contain at least one valid theme slug")
-    depts = data.get("departments")
-    if not isinstance(depts, list):
-        errors.append("departments must be a list")
-    actions = data.get("actionItems", [])
-    if not isinstance(actions, list) or not all(isinstance(a, dict) and isinstance(a.get("action"), str) for a in actions):
-        errors.append("actionItems must be a list of objects with string action")
-    return errors
 
 
 def extract_json_object(raw_text: str) -> dict:
@@ -318,7 +293,13 @@ def call_gemini_api(prompt: str, api_key: str, model: str = DEFAULT_GEMINI_MODEL
         exc.aramashi_detail = f"HTTP {exc.code}: {detail}".strip()
         raise
 
-    parts = res["candidates"][0]["content"].get("parts", [])
+    candidates = res.get("candidates") if isinstance(res, dict) else None
+    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+        raise ValueError("invalid Gemini candidates")
+    content = candidates[0].get("content")
+    parts = content.get("parts") if isinstance(content, dict) else None
+    if not isinstance(parts, list) or not all(isinstance(p, dict) for p in parts):
+        raise ValueError("invalid Gemini content parts")
     non_thought = [p.get("text", "") for p in parts if not p.get("thought") and isinstance(p.get("text"), str)]
     text = "\n".join(non_thought).strip()
     if not text:
@@ -858,6 +839,7 @@ def main() -> None:
 
     explicit_ids = set(opts["meeting_ids"])
     targets = []
+    unreadable: list[dict] = []
     skipped_archive = 0
     for m in meetings:
         if explicit_ids:
@@ -868,7 +850,12 @@ def main() -> None:
 
         out_path = ENRICHED_DIR / f"{m['id']}.json"
         if not opts["force"] and out_path.exists():
-            existing = json.loads(out_path.read_text(encoding="utf-8"))
+            existing = read_saved(out_path)
+            if existing is None:
+                # 人が確認した要約かもしれないので上書きせず、この1件だけを飛ばす（公開側は保留として数える）
+                print(f"[warn] Unreadable summary kept as is: {out_path.name}", file=sys.stderr)
+                unreadable.append({"id": m["id"], "reason": "unreadable_saved_summary"})
+                continue
             if existing.get("curated") is True:
                 continue
             if existing.get("contentHash") == m.get("contentHash"):
@@ -896,7 +883,7 @@ def main() -> None:
         "deferredCount": deferred_count,
         "targetedCount": len(targets),
         "succeededIds": [],
-        "failed": [],
+        "failed": unreadable,
         "agyAvailable": bool(agy_bin),
         "apiKeyPresent": bool(api_key),
     }
@@ -920,31 +907,31 @@ def main() -> None:
     excerpts_dirty = False
 
     for m in targets:
-        print(f"[summarize:{backend}] {m['id']} ({m['councilName']} 第{m['sessionNumber']}回)")
-        hydrated_m, m_changed, m_fetch_err = hydrate_meeting_excerpts(m, excerpts_map)
-        if m_changed:
-            excerpts_dirty = True
-        missing_reason = missing_required_excerpts_reason(hydrated_m, m_fetch_err)
-        if missing_reason:
-            print(f"  [error] Skipping {m['id']} to prevent sourceless summary: {missing_reason}", file=sys.stderr)
-            report["failed"].append({"id": m["id"], "reason": missing_reason})
-            continue
-
-        prev_m = prev_map.get(m["id"])
-        if prev_m is not None:
-            hydrated_prev, prev_changed, prev_fetch_err = hydrate_meeting_excerpts(prev_m, excerpts_map)
-            if prev_changed:
-                excerpts_dirty = True
-            prev_missing = missing_required_excerpts_reason(hydrated_prev, prev_fetch_err)
-            if prev_missing:
-                reason = f"prev({prev_m['id']}): {prev_missing}"
-                print(f"  [error] Skipping {m['id']} due to missing previous meeting excerpts: {reason}", file=sys.stderr)
-                report["failed"].append({"id": m["id"], "reason": reason})
-                continue
-            prev_m = hydrated_prev
-
-        prompt = build_prompt(hydrated_m, prev_m, sources)
         try:
+            print(f"[summarize:{backend}] {m['id']} ({m['councilName']} 第{m['sessionNumber']}回)")
+            hydrated_m, m_changed, m_fetch_err = hydrate_meeting_excerpts(m, excerpts_map)
+            if m_changed:
+                excerpts_dirty = True
+            missing_reason = missing_required_excerpts_reason(hydrated_m, m_fetch_err)
+            if missing_reason:
+                print(f"  [error] Skipping {m['id']} to prevent sourceless summary: {missing_reason}", file=sys.stderr)
+                report["failed"].append({"id": m["id"], "reason": missing_reason})
+                continue
+
+            prev_m = prev_map.get(m["id"])
+            if prev_m is not None:
+                hydrated_prev, prev_changed, prev_fetch_err = hydrate_meeting_excerpts(prev_m, excerpts_map)
+                if prev_changed:
+                    excerpts_dirty = True
+                prev_missing = missing_required_excerpts_reason(hydrated_prev, prev_fetch_err)
+                if prev_missing:
+                    reason = f"prev({prev_m['id']}): {prev_missing}"
+                    print(f"  [error] Skipping {m['id']} due to missing previous meeting excerpts: {reason}", file=sys.stderr)
+                    report["failed"].append({"id": m["id"], "reason": reason})
+                    continue
+                prev_m = hydrated_prev
+
+            prompt = build_prompt(hydrated_m, prev_m, sources)
             if backend == "agy":
                 try:
                     enriched, meta = call_agy_cli(prompt, agy_bin, model=opts["agy_model"])
@@ -959,7 +946,31 @@ def main() -> None:
                         raise
             else:
                 enriched, meta = call_gemini_api(prompt, api_key, model=opts["gemini_model"])
-        except (urllib.error.URLError, KeyError, ValueError, RuntimeError, subprocess.TimeoutExpired, TimeoutError) as exc:
+            enriched, problems = clean_enriched(enriched, sources)
+            msg = "; ".join(problems)
+            if enriched is None:
+                print(f"  [error] Schema validation failed for {m['id']}: {msg}", file=sys.stderr)
+                report["failed"].append({"id": m["id"], "reason": f"validation: {msg}"})
+                continue
+
+            if problems:
+                print(f"  [warn] Repaired {m['id']}: {msg}", file=sys.stderr)
+            sanitize_diff_evidence(enriched, hydrated_m, prev_m)
+            documents = hydrated_m.get("documents")
+            fill_document_note_urls(enriched, documents, drop_foreign=True)
+            enriched["id"] = m["id"]
+            enriched["contentHash"] = m["contentHash"]
+            enriched["enrichedAt"] = datetime.now(JST).isoformat(timespec="seconds")
+            enriched["model"] = meta["model"]
+            enriched["backend"] = meta["backend"]
+
+            out_path = ENRICHED_DIR / f"{m['id']}.json"
+            write_json(out_path, enriched)
+            report["succeededIds"].append(m["id"])
+            print(f"  [ok] saved {out_path.name} (model={meta['model']}, headline={enriched['headline']})")
+            time.sleep(1.0)
+
+        except Exception as exc:
             reason = getattr(exc, "aramashi_detail", str(exc))
             print(f"  [error] Summarization failed for {m['id']}: {reason}", file=sys.stderr)
             report["failed"].append({"id": m["id"], "reason": reason})
@@ -967,28 +978,6 @@ def main() -> None:
                 print(f"  [abort] Stopping remaining calls due to HTTP {exc.code}.", file=sys.stderr)
                 break
             continue
-
-        val_errors = validate_enriched(enriched, sources)
-        if val_errors:
-            msg = "; ".join(val_errors)
-            print(f"  [error] Schema validation failed for {m['id']}: {msg}", file=sys.stderr)
-            report["failed"].append({"id": m["id"], "reason": f"validation: {msg}"})
-            continue
-
-        sanitize_diff_evidence(enriched, hydrated_m, prev_m)
-        documents = hydrated_m.get("documents")
-        fill_document_note_urls(enriched, documents, drop_foreign=True)
-        enriched["id"] = m["id"]
-        enriched["contentHash"] = m["contentHash"]
-        enriched["enrichedAt"] = datetime.now(JST).isoformat(timespec="seconds")
-        enriched["model"] = meta["model"]
-        enriched["backend"] = meta["backend"]
-
-        out_path = ENRICHED_DIR / f"{m['id']}.json"
-        out_path.write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        report["succeededIds"].append(m["id"])
-        print(f"  [ok] saved {out_path.name} (model={meta['model']}, headline={enriched['headline']})")
-        time.sleep(1.0)
 
     if excerpts_dirty:
         save_excerpts_map(excerpts_map, excerpts_path)

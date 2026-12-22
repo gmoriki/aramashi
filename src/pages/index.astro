@@ -594,6 +594,7 @@ const siteJsonLd = {
     </main>
 
     <script>
+      import { parsePrefs } from '../lib/prefs';
       import { initLpGalaxy } from '../lib/lpGalaxyEngine';
 
       const PREF_KEY = 'aramashi:prefs:v1';
@@ -610,7 +611,7 @@ const siteJsonLd = {
               localStorage.removeItem(LEGACY_PREF_KEY);
             }
           }
-          return JSON.parse(raw || '{}') as LpPrefs;
+          return parsePrefs(raw);
         } catch {
           return {};
         }

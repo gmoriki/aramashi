@@ -129,7 +129,7 @@ def _read(path):
         if not isinstance(data, dict):
             raise ValueError("expected JSON object")
         return data
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         print(f"warning: {path}: {exc}", file=sys.stderr)
         return {}
 

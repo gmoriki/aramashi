@@ -64,7 +64,10 @@ function normalizeQuery(str) {
 export function tokenizeQuery(query) {
   const norm = normalizeQuery(query);
   if (!norm) return [];
-  return norm.split(/[\s　]+/).filter(Boolean);
+  if (norm.length > 512) throw new Error('検索語は512文字以内にしてください');
+  const tokens = [...new Set(norm.split(/[\s　]+/))];
+  if (tokens.length > 16) throw new Error('検索語は16語以内にしてください');
+  return tokens;
 }
 
 function meetingPrimarySearchText(m) {
@@ -845,8 +848,11 @@ async function runTool(engine, name, args) {
       return engine.getMeetingDetail(args);
     case 'get_theme_timeline':
       return engine.getThemeTimeline(args);
-    case 'list_action_items':
-      return engine.listActionItems(args);
+    case 'list_action_items': {
+      // 全件返却（all・limit:0）はリソース専用。外部からの指定は渡さない。
+      const { department, theme, query, limit } = args;
+      return engine.listActionItems({ department, theme, query, limit: Number(limit) || 25 });
+    }
     case 'compare_sessions':
       return engine.compareSessions(args);
     case 'get_regulatory_updates':

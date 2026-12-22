@@ -4,6 +4,19 @@ const isBot = (item) => item.user?.type === 'Bot' || item.user?.login === 'githu
 const isHumanOrForm = (issue) => (issue.labels || []).some((label) =>
   ['origin:human', 'origin:user-form'].includes(typeof label === 'string' ? label : label?.name));
 
+function neutralize(text) {
+  const cleaned = text
+    .replace(/@(?=[A-Za-z0-9])/g, '＠')
+    .replace(/&(?=#|commat;|num;)/gi, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/#(?=\d)/g, '＃')
+    .replace(/^([ \t]*)\[(?=[^\]\r\n]+\]:)/gm, '$1\\[')
+    .replace(/(?<!\\)((?:\\\\)*)(!\[|\]\()/g, '$1\\$2');
+  const limit = 60000;
+  const suffix = '\n\n（長いため、以降を省略しました。）';
+  return cleaned.length <= limit ? cleaned : cleaned.slice(0, limit - suffix.length) + suffix;
+}
+
 async function notifyHealthIssue({
   github, context, core, jobFailed,
   reportJson = 'data/health_report.json', reportMd = 'data/health_report.md',
@@ -23,7 +36,7 @@ async function notifyHealthIssue({
     core.warning(String(error));
   }
   if (!report.trim()) report = '健全性レポート生成前にステップが失敗しました。Actionsログを確認してください。';
-  const body = `${report}\n\n---\n実行ログ: ${runUrl}\n${marker}`;
+  const body = `${neutralize(report)}\n\n---\n実行ログ: ${runUrl}\n${marker}`;
   const api = github.rest.issues;
   const query = { owner, repo, per_page: 100 };
   let existing;
@@ -48,4 +61,4 @@ async function notifyHealthIssue({
   }
 }
 
-module.exports = { notifyHealthIssue, TITLE };
+module.exports = { notifyHealthIssue, neutralize, TITLE };

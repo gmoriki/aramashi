@@ -13,16 +13,16 @@
 
 from __future__ import annotations
 
-import gzip
 import json
 import re
 import sys
 import time
 import unicodedata
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import source_guard as sg
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "raw" / "diet_archive.json"
@@ -42,14 +42,9 @@ def fetch_json(url: str, timeout: int = 25, retries: int = 3) -> dict:
     last_exc: Exception | None = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"},
-            )
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
-                if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
-                    raw = gzip.decompress(raw)
+            headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+            with sg.open_official(url, headers, timeout=timeout) as resp:
+                raw = sg.read_response(resp)
             return json.loads(raw.decode("utf-8"))
         except Exception as exc:
             last_exc = exc
@@ -139,6 +134,7 @@ def collect_committee(
     print(f"[diet] {house}{meeting_name}: fetched recent agendas ({len(recent_agendas)} sessions since {ENRICH_AGENDA_FROM})", flush=True)
 
     expected = 0
+    skipped: set[str] = set()
     missing_total = False
     start = 1
     while True:
@@ -165,9 +161,17 @@ def collect_committee(
         for r in batch:
             iid = r.get("issueID") or ""
             date_iso = r.get("date") or ""
-            session = int(r.get("session") or 0)
+            session = sg.bounded_int(r.get("session")) or 0
             issue = r.get("issue") or ""
             if not iid or not date_iso:
+                continue
+            if not sg.checked_iso_date(date_iso):
+                # 日付が異常な1件だけを飛ばす。前回の記録があればそれを残す。
+                failures.append(f"invalid date: {iid}")
+                skipped.add(iid)
+                if iid in existing_by_issue:
+                    records_out.append(existing_by_issue[iid])
+                    skipped.discard(iid)
                 continue
 
             speakers: list[str] = []
@@ -261,7 +265,7 @@ def collect_committee(
 
     print(f"[diet] {house}{meeting_name}: collected {len(records_out)} university-related sessions", flush=True)
     count = len({r["id"] for r in records_out})
-    if count < expected:
+    if count + len(skipped) < expected:
         raise ValueError(f"received {count} of {expected} records")
     if (missing_total or not count) and any(m.get("house") == house for m in existing_by_issue.values()):
         raise ValueError("missing numberOfRecords" if missing_total else "0 records")
@@ -308,7 +312,11 @@ def main() -> None:
         "collectErrors": collect_errors,
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload["meetings"], refused = sg.sanitize_meetings(all_records, {m["id"]: m for m in existing_by_issue.values() if m.get("id")})
+    if refused:
+        print(f"refused URLs: {refused}", file=sys.stderr)
+    # JSON の応答には UTF-8 にできない文字（孤立サロゲート）が入り得る。その文字だけ ? にして全体は残す。
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", errors="replace")
     print(f"[diet] Saved {OUT_PATH} ({len(all_records)} sessions, span={payload['span']})")
 
 

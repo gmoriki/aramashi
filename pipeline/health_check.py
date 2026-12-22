@@ -222,6 +222,50 @@ def scan_dist_css_stripped_standard_props(dist_dir: Path, root: Path = ROOT) -> 
     return violations
 
 
+MAX_HELD = 10
+
+
+def _sample(name, values, limit=5):
+    return ", ".join(sorted(values)[:limit])
+
+
+def check_held(dataset, sample=_sample):
+    held = [f"{h.get('id') or '(empty-id)'}({h['reason']})"
+            for key in ("heldMeetings", "heldSummaries") for h in dataset.get(key, [])]
+    if not held:
+        return [], []
+    msg = f"会議・要約の保留が{len(held)}件あります: {sample('held', held)}"
+    return ([msg], []) if len(held) > MAX_HELD else ([], [msg])
+
+
+def judge_forbidden_text(word, hits, dataset, where, sample=_sample):
+    if not hits:
+        return [], []
+    if where == "dist/":
+        key = "dist_arrows" if word == "↗" else "dist_console"
+        kind = "禁止記号" if word == "↗" else "禁止語"
+        msg = f"dist/ 内に{kind} '{word}' があります"
+    else:
+        key = "arrow_hits"
+        msg = f"AI配信テキストに禁止記号 '{word}' が混入しています"
+    msg += ": " + sample(key, hits)
+    ids = [m["id"] for m in dataset.get("meetings", []) if word in json.dumps(m, ensure_ascii=False)]
+    if ids:
+        return [], [f"{msg}（会議データにも含まれます: {sample(key + '_meetings', ids)}）"]
+    return [msg], []
+
+
+def collect_report_warnings(report, sample=_sample):
+    warnings = []
+    refused = {entry["id"] for entry in report.get("refusedUrls", [])}
+    if refused:
+        warnings.append(f"公式以外のリンクを除いた会議があります: {sample('refusedUrls', refused)}")
+    delisted = report.get("delistedMeetings", [])
+    if delisted:
+        warnings.append(f"公式の一覧に見当たらなくなった会議があります: {sample('delistedMeetings', delisted)}")
+    return warnings
+
+
 def report_fingerprint(errors, warnings, details) -> str:
     def normalize(message):
         message = re.sub(r"\d+\s*日(?=経過|間|更新)", "N日", message)
@@ -271,6 +315,12 @@ def main() -> None:
     dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
     stats = dataset.get("stats", {})
     meetings = dataset.get("meetings", [])
+
+    def add_findings(findings):
+        errors.extend(findings[0])
+        warnings.extend(findings[1])
+
+    add_findings(check_held(dataset, sample))
 
     # 0. sources.json ↔ councilGroups ↔ enriched_schema.json 整合チェック
     if not ENRICHED_SCHEMA_PATH.exists():
@@ -359,6 +409,8 @@ def main() -> None:
             warnings.append(f"collect.py で取得失敗した会議体があります（既存データ保全済）: {', '.join(sorted(names))}")
         if cr.get("emptyCouncils"):
             warnings.append(f"collect.py で0件解析となった会議体があります（HTML構造変化の疑い）: {', '.join(sorted(cr['emptyCouncils']))}")
+
+        warnings.extend(collect_report_warnings(cr, sample))
 
     if SUMMARIZE_REPORT_PATH.exists():
         sr = json.loads(SUMMARIZE_REPORT_PATH.read_text(encoding="utf-8"))
@@ -558,8 +610,7 @@ def main() -> None:
         *(PUBLIC_DIR / "md" / "meetings").glob("*.md"),
     ]
     arrow_hits = scan_forbidden_text(export_text_files, "↗")
-    if arrow_hits:
-        errors.append(f"AI配信テキストに禁止記号 '↗' が混入しています: {sample('arrow_hits', arrow_hits)}")
+    add_findings(judge_forbidden_text("↗", arrow_hits, dataset, "AI配信テキスト", sample))
 
     # 5b. ソース CSS のベンダー接頭辞順序チェック（標準プロパティの後置を禁止）
     src_style_files = [
@@ -577,10 +628,8 @@ def main() -> None:
         dist_files = [p for p in DIST_DIR.rglob("*") if p.is_file() and p.suffix in {".html", ".txt", ".md", ".json", ".js", ".css"}]
         dist_arrows = scan_forbidden_text(dist_files, "↗")
         dist_console = scan_forbidden_text([p for p in dist_files if p.suffix in {".html", ".txt", ".md"}], "コンソール")
-        if dist_arrows:
-            errors.append(f"dist/ 内に禁止記号 '↗' があります: {sample('dist_arrows', dist_arrows)}")
-        if dist_console:
-            errors.append(f"dist/ 内に禁止語 'コンソール' があります: {sample('dist_console', dist_console)}")
+        add_findings(judge_forbidden_text("↗", dist_arrows, dataset, "dist/", sample))
+        add_findings(judge_forbidden_text("コンソール", dist_console, dataset, "dist/", sample))
         dist_css_stripped = scan_dist_css_stripped_standard_props(DIST_DIR)
         if dist_css_stripped:
             errors.append(

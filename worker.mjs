@@ -538,12 +538,9 @@ function extractMcpClientLabel(request, body) {
   const clientInfoName = body?.method === 'initialize' ? body.params?.clientInfo?.name
     : requestProtocol(body, protoHeader) === MODERN_PROTOCOL
       ? body?.params?._meta?.['io.modelcontextprotocol/clientInfo']?.name : '';
-  if (typeof clientInfoName === 'string' && clientInfoName.trim()) {
-    return sanitizeMetricLabel(clientInfoName, 64);
-  }
-  const ua = request.headers.get('User-Agent') || '';
-  const firstToken = ua.trim().split(/[\s(;]+/)[0] || '';
-  return sanitizeMetricLabel(firstToken, 64);
+  const name = typeof clientInfoName === 'string' ? clientInfoName.trim() : '';
+  const label = name || (request.headers.get('User-Agent') || '').trim().split(/[\s(;]+/, 1)[0];
+  return /^[\p{L}\p{N} ._()+/-]{0,64}$/u.test(label) ? label : 'other';
 }
 
 /**
@@ -557,7 +554,7 @@ function recordMcpAnalytics(env, request, info) {
     const rpcMethod = sanitizeMetricLabel(info.rpcMethod || 'unknown', 64);
     const target = sanitizeMetricLabel(info.target || '', 64);
     const outcome = sanitizeMetricLabel(info.outcome || 'unknown', 32);
-    const clientName = sanitizeMetricLabel(info.clientName || '', 64);
+    const clientName = info.clientName || '';
     const protocolVersion = sanitizeMetricLabel(info.protocolVersion || '', 32);
     const country = sanitizeMetricLabel(typeof request?.cf?.country === 'string' ? request.cf.country : '', 8);
     const indexKey = (target || rpcMethod || 'unknown').slice(0, 64);

@@ -23,7 +23,10 @@ function setup(t) {
       prepare(sql) {
         return { bind(...values) {
           statements.push({ sql, values });
-          return { run: () => ({ meta: db.prepare(sql).run(...values) }) };
+          return {
+            run: () => ({ meta: db.prepare(sql).run(...values) }),
+            first: async (col) => { const row = db.prepare(sql).get(...values) ?? null; return row && col ? row[col] : row; },
+          };
         } };
       },
       batch(queries) {

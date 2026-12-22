@@ -11,7 +11,6 @@ pipeline/sources.json の収録対象・開催待ち・理由付き除外リス�
 
 from __future__ import annotations
 
-import gzip
 import json
 import os
 import re
@@ -22,6 +21,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+
+import source_guard as sg
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
@@ -83,20 +84,15 @@ def fetch_html(url: str, timeout: int = 20, retries: int = 3) -> str:
     for attempt in range(retries):
         try:
             pace_request()
-            req = urllib.request.Request(
-                url,
-                headers={
-                    "User-Agent": USER_AGENT,
-                    "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-                    "Accept-Encoding": "gzip",
-                    "Accept-Language": "ja,en;q=0.5",
-                },
-            )
+            headers = {
+                "User-Agent": USER_AGENT,
+                "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+                "Accept-Encoding": "gzip",
+                "Accept-Language": "ja,en;q=0.5",
+            }
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    raw = resp.read()
-                    if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
-                        raw = gzip.decompress(raw)
+                with sg.open_official(url, headers, timeout=timeout) as resp:
+                    raw = sg.read_response(resp)
             finally:
                 _mark_request_done()
             for enc in ("utf-8", "cp932", "euc-jp"):
@@ -139,7 +135,7 @@ def scan_parent(parent: dict) -> dict:
     for text, href in parser.links:
         if "warp.ndl.go.jp" in href:
             continue
-        abs_u = urllib.parse.urljoin(url, href)
+        abs_u = sg.join_url(url, href)
         path = urllib.parse.urlparse(abs_u).path
         if not rx.match(path):
             continue

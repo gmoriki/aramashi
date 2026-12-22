@@ -59,7 +59,7 @@ wrangler deploy --dry-run
    wrangler secret put TURNSTILE_SECRET_KEY --config .local/wrangler.jsonc
    ```
 
-5. 公開前に、Cloudflare のプランと WAF（Web アプリケーションファイアウォール）の残り枠を確認します。`http.host eq "aramashi.app" and http.request.method eq "POST" and http.request.uri.path eq "/api/feedback"` に送信元ごとのレート制限を設定し、共有回線での通常利用も確かめます。同一内容の重複防止は大量の異なる投稿を止めません。
+5. 公開前に、Cloudflare のプランと WAF（Web アプリケーションファイアウォール）の残り枠を確認します。`http.host eq "aramashi.app" and http.request.method eq "POST" and http.request.uri.path eq "/api/feedback"` に送信元ごとのレート制限を設定し、共有回線での通常利用も確かめます。同一内容の重複防止は大量の異なる投稿を止めません。受付 Worker は全送信元を合わせた直近24時間の保存件数が50件以上なら通知を止め、500件以上なら保存せずに 503 を返します。送信元ごとの制限は引き続き WAF で行います。
 6. 公開側のデプロイ用トークンの実効権限を点検し、受付 Worker の変更・D1 の閲覧を許せる主体を運営者に限定します。Service Binding の分離だけでは、同一アカウント全体に対する Workers 編集権限の悪用は防げません。公開側の変更も保護ブランチと人のレビューを経由させます。通知メールは専用ラベルで本業と分け、自動転送・メール要約 AI・外部連携の対象から除外します。
 7. 公開前の管理下の試験で送信元 `feedback@notify.aramashi.app` から検証済み宛先に架空の投稿を1通だけ通知します。Gmail で実際の受信、迷惑メール判定、宛先、本文、任意の Reply-To を確認し、「メッセージのソースを表示」で SPF、DKIM、DMARC がすべて PASS であること、From ドメインと認証ドメインの整合を確認します。送信 API の成功だけで到達とは判定しません。失敗時は公開鍵を設定せず、原因を解消してから再検証します。
 8. 公開側のビルドに公開鍵を反映し、ブラウザの Network と Cookie で読込時期・送信先・Pre-Clearance 無効を確認します。Content Security Policy の `script-src` と `frame-src` では `https://challenges.cloudflare.com` を許可しています。D1 と通知の試験記録は確認後に消します。

@@ -29,6 +29,8 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+import source_guard as sg
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_DIR = ROOT / "data" / "raw"
@@ -55,7 +57,8 @@ def pace_request() -> None:
 
 
 def normalize_text(text: str) -> str:
-    text = html_lib.unescape(text)
+    # PDF の抽出文には UTF-8 にできない文字（孤立サロゲート）が入り得る。保存できる形にしておく。
+    text = html_lib.unescape(text).encode("utf-8", "replace").decode("utf-8")
     text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"[ \t\u3000]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -69,10 +72,10 @@ def _mark_request_done() -> None:
 
 def fetch_bytes(url: str, timeout: int = 25) -> bytes:
     pace_request()
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    headers = {"User-Agent": USER_AGENT}
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read()
+        with sg.open_official(url, headers, timeout=timeout) as resp:
+            return sg.read_response(resp)
     finally:
         _mark_request_done()
 
@@ -90,10 +93,9 @@ def fetch_bytes_conditional(
         headers["If-None-Match"] = etag
     if last_modified:
         headers["If-Modified-Since"] = last_modified
-    req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read()
+        with sg.open_official(url, headers, timeout=timeout) as resp:
+            raw = sg.read_response(resp, sg.MAX_PDF_BYTES)
             meta = {
                 "etag": resp.headers.get("ETag") or etag or "",
                 "lastModified": resp.headers.get("Last-Modified") or last_modified or "",
@@ -121,10 +123,9 @@ def fetch_html_conditional(
         headers["If-None-Match"] = etag
     if last_modified:
         headers["If-Modified-Since"] = last_modified
-    req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read()
+        with sg.open_official(url, headers, timeout=timeout) as resp:
+            raw = sg.read_response(resp)
             meta = {
                 "etag": resp.headers.get("ETag") or etag or "",
                 "lastModified": resp.headers.get("Last-Modified") or last_modified or "",
@@ -319,27 +320,59 @@ def parse_japanese_date(text: str) -> str | None:
     norm = unicodedata.normalize("NFKC", text)
     m = re.search(r"令和\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
+        if len(m.group(1)) > 4:
+            return None
         year = 2019 if m.group(1) == "元" else 2018 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(year, int(m.group(2)), int(m.group(3)))
     m = re.search(r"平成\s*(\d+|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
+        if len(m.group(1)) > 4:
+            return None
         year = 1989 if m.group(1) == "元" else 1988 + int(m.group(1))
-        return f"{year:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(year, int(m.group(2)), int(m.group(3)))
     m = re.search(r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", norm)
     if m:
-        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return sg.valid_iso_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     return None
 
 
 def parse_session_number(text: str) -> int | None:
     norm = unicodedata.normalize("NFKC", text)
     # 「第13期 第3回」のように期数と回次が並ぶ場合は「回」直前の数字を採用
-    m = re.search(r"第\s*(\d+)\s*回", norm)
-    return int(m.group(1)) if m else None
+    return sg.session_number(norm)
 
 
 def abs_url(base: str, href: str) -> str:
-    return urllib.parse.urljoin(base, href.strip())
+    href = href.strip()
+    if any(c in href for c in "\r\n\t"):
+        return href
+    try:
+        return urllib.parse.urljoin(base, href)
+    except ValueError:
+        return href
+
+
+def iter_index_sections(html):
+    # 各境界を順に探し、閉じタグが欠けても先頭から探し直さない。
+    start = re.compile(r"<h3", re.I)
+    middle = re.compile(r"</h3>\s*<ul", re.I)
+    end = re.compile(r"</ul>", re.I)
+    pos = 0
+    while opening := start.search(html, pos):
+        h = html.find(">", opening.end())
+        if h < 0:
+            return
+        separator = middle.search(html, h + 1)
+        if not separator:
+            return
+        ul = html.find(">", separator.end())
+        if ul < 0:
+            return
+        closing = end.search(html, ul + 1)
+        if not closing:
+            return
+        yield html[h + 1:separator.start()], html[ul + 1:closing.start()]
+        pos = closing.end()
 
 
 def parse_council_index(council: dict) -> list[dict]:
@@ -358,7 +391,6 @@ def parse_council_index(council: dict) -> list[dict]:
             seen_urls.add(u)
             target_specs.append((u, term))
 
-    pattern = re.compile(r"<h3[^>]*>(.*?)</h3>\s*<ul[^>]*>(.*?)</ul>", re.S | re.I)
     meetings: list[dict] = []
     seen_ids: set[str] = set()
     limit = council.get("limit")
@@ -371,104 +403,146 @@ def parse_council_index(council: dict) -> list[dict]:
                 raise
             continue
 
-        matched_h3 = pattern.findall(body)
-        if matched_h3:
-            for h3_raw, ul_raw in matched_h3:
-                heading = normalize_text(re.sub(r"<[^>]+>", "", h3_raw))
-                session_num = parse_session_number(heading)
-                if session_num is None:
-                    continue
+        with sg.time_limit(60):
+            matched_h3 = list(iter_index_sections(body))
+            if matched_h3:
+                for h3_raw, ul_raw in matched_h3:
+                    heading = normalize_text(re.sub(r"<[^>]+>", "", h3_raw))
+                    session_num = parse_session_number(heading)
+                    if session_num is None:
+                        continue
 
-                links: dict[str, str] = {}
-                for href, label_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ul_raw, re.S | re.I):
-                    label = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
-                    full = abs_url(target_url, href)
-                    if "配付資料" in label or "配布資料" in label:
-                        links["materialsUrl"] = full
-                    elif "議事録" in label:
-                        links["minutesUrl"] = full
-                        links["minutesType"] = "議事録"
-                    elif "議事要旨" in label:
-                        if "minutesUrl" not in links:
+                    links: dict[str, str] = {}
+                    for href, label_raw in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ul_raw, re.S | re.I):
+                        label = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
+                        full = abs_url(target_url, href)
+                        if "配付資料" in label or "配布資料" in label:
+                            links["materialsUrl"] = full
+                        elif "議事録" in label:
                             links["minutesUrl"] = full
-                            links["minutesType"] = "議事要旨"
-                    elif "開催案内" in label:
-                        links["noticeUrl"] = full
+                            links["minutesType"] = "議事録"
+                        elif "議事要旨" in label:
+                            if "minutesUrl" not in links:
+                                links["minutesUrl"] = full
+                                links["minutesType"] = "議事要旨"
+                        elif "開催案内" in label:
+                            links["noticeUrl"] = full
 
-                if not links.get("materialsUrl") and not links.get("minutesUrl") and not links.get("noticeUrl"):
-                    continue
+                    if not links.get("materialsUrl") and not links.get("minutesUrl") and not links.get("noticeUrl"):
+                        continue
 
-                date_iso = parse_japanese_date(heading) or ""
-                base_id = f"{council['id']}-{session_num}"
-                meeting_id = base_id
-                if meeting_id in seen_ids:
-                    suffix = date_iso.replace("-", "") if date_iso else f"p{url_idx + 1}-{len(meetings) + 1}"
-                    meeting_id = f"{base_id}-{suffix}"
-                if meeting_id in seen_ids:
-                    meeting_id = f"{meeting_id}-{len(meetings) + 1}"
-                seen_ids.add(meeting_id)
+                    date_iso = parse_japanese_date(heading) or ""
+                    base_id = f"{council['id']}-{session_num}"
+                    meeting_id = base_id
+                    if meeting_id in seen_ids:
+                        suffix = date_iso.replace("-", "") if date_iso else f"p{url_idx + 1}-{len(meetings) + 1}"
+                        meeting_id = f"{base_id}-{suffix}"
+                    if meeting_id in seen_ids:
+                        meeting_id = f"{meeting_id}-{len(meetings) + 1}"
+                    seen_ids.add(meeting_id)
 
-                meetings.append(
-                    {
-                        "id": meeting_id,
-                        "councilId": council["id"],
-                        "councilName": council["name"],
-                        "councilFullName": council["fullName"],
-                        "councilCategory": council["category"],
-                        "sessionNumber": session_num,
-                        "termLabel": term_label or None,
-                        "heading": heading,
-                        "date": date_iso,
-                        "sourceIndexUrl": council["indexUrl"],
-                        "noticeUrl": links.get("noticeUrl"),
-                        "materialsUrl": links.get("materialsUrl"),
-                        "minutesUrl": links.get("minutesUrl"),
-                        "minutesType": links.get("minutesType"),
-                    }
-                )
-                if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
-                    return meetings
-        else:
-            # 政策ページ型（<li><a href="...">令和X年Y月Z日 第N回</a></li> 等）のフォールバック
-            for href, label_raw in re.findall(r'<li[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', body, re.S | re.I):
-                heading = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
-                session_num = parse_session_number(heading)
-                date_iso = parse_japanese_date(heading) or ""
-                if session_num is None or not date_iso:
-                    continue
-                full = abs_url(target_url, href)
-                if not full.lower().endswith((".htm", ".html")):
-                    continue
-                base_id = f"{council['id']}-{session_num}"
-                meeting_id = base_id
-                if meeting_id in seen_ids:
-                    meeting_id = f"{base_id}-{date_iso.replace('-', '')}"
-                if meeting_id in seen_ids:
-                    meeting_id = f"{meeting_id}-{len(meetings) + 1}"
-                seen_ids.add(meeting_id)
+                    meetings.append(
+                        {
+                            "id": meeting_id,
+                            "councilId": council["id"],
+                            "councilName": council["name"],
+                            "councilFullName": council["fullName"],
+                            "councilCategory": council["category"],
+                            "sessionNumber": session_num,
+                            "termLabel": term_label or None,
+                            "heading": heading,
+                            "date": date_iso,
+                            "sourceIndexUrl": council["indexUrl"],
+                            "noticeUrl": links.get("noticeUrl"),
+                            "materialsUrl": links.get("materialsUrl"),
+                            "minutesUrl": links.get("minutesUrl"),
+                            "minutesType": links.get("minutesType"),
+                        }
+                    )
+                    if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
+                        return meetings
+            else:
+                # 政策ページ型（<li><a href="...">令和X年Y月Z日 第N回</a></li> 等）のフォールバック
+                for href, label_raw in re.findall(r'<li[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', body, re.S | re.I):
+                    heading = normalize_text(re.sub(r"<[^>]+>", "", label_raw))
+                    session_num = parse_session_number(heading)
+                    date_iso = parse_japanese_date(heading) or ""
+                    if session_num is None or not date_iso:
+                        continue
+                    full = abs_url(target_url, href)
+                    if not full.lower().endswith((".htm", ".html")):
+                        continue
+                    base_id = f"{council['id']}-{session_num}"
+                    meeting_id = base_id
+                    if meeting_id in seen_ids:
+                        meeting_id = f"{base_id}-{date_iso.replace('-', '')}"
+                    if meeting_id in seen_ids:
+                        meeting_id = f"{meeting_id}-{len(meetings) + 1}"
+                    seen_ids.add(meeting_id)
 
-                meetings.append(
-                    {
-                        "id": meeting_id,
-                        "councilId": council["id"],
-                        "councilName": council["name"],
-                        "councilFullName": council["fullName"],
-                        "councilCategory": council["category"],
-                        "sessionNumber": session_num,
-                        "termLabel": term_label or None,
-                        "heading": heading,
-                        "date": date_iso,
-                        "sourceIndexUrl": council["indexUrl"],
-                        "noticeUrl": None,
-                        "materialsUrl": full,
-                        "minutesUrl": None,
-                        "minutesType": None,
-                    }
-                )
-                if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
-                    return meetings
+                    meetings.append(
+                        {
+                            "id": meeting_id,
+                            "councilId": council["id"],
+                            "councilName": council["name"],
+                            "councilFullName": council["fullName"],
+                            "councilCategory": council["category"],
+                            "sessionNumber": session_num,
+                            "termLabel": term_label or None,
+                            "heading": heading,
+                            "date": date_iso,
+                            "sourceIndexUrl": council["indexUrl"],
+                            "noticeUrl": None,
+                            "materialsUrl": full,
+                            "minutesUrl": None,
+                            "minutesType": None,
+                        }
+                    )
+                    if isinstance(limit, int) and limit > 0 and len(meetings) >= limit:
+                        return meetings
 
     return meetings
+
+
+def keep_known_ids(entries: list[dict], previous: list[dict]) -> None:
+    """収集済みの会議には、回次とリンクが同じ前回の記録と同じIDを付ける。
+
+    IDは一覧の並び順にも依存する（同じ回次が複数の期にある時）。1件の回次や日付が異常でも、
+    他の会議がそのIDを引き継いだり、同じ会議が別IDで二重に載ったりしないようにする。
+    """
+    fields = ("materialsUrl", "minutesUrl", "noticeUrl")
+    owners: dict[str, set[str]] = {}
+    numbers = {old["id"]: old.get("sessionNumber") for old in previous}
+    for old in previous:
+        for url in {old.get(f) for f in fields} - {None, ""}:
+            owners.setdefault(url, set()).add(old["id"])
+    listed: dict[str, int] = {}
+    for entry in entries:
+        for url in {entry.get(f) for f in fields} - {None, ""}:
+            listed[url] = listed.get(url, 0) + 1
+
+    matched: dict[int, str] = {}
+    for i, entry in enumerate(entries):
+        for url in (entry.get(f) for f in fields):
+            ids = owners.get(url or "", set()) - set(matched.values())
+            if len(ids) == 1 and len(owners[url]) == 1 and listed[url] == 1:
+                known_id = next(iter(ids))
+                if numbers[known_id] == entry["sessionNumber"]:
+                    matched[i] = known_id
+                    break
+    used = set(matched.values())
+    for i, entry in enumerate(entries):
+        if i in matched:
+            entry["id"] = matched[i]
+            continue
+        base = entry["id"]
+        if base in used and entry.get("date"):
+            entry["id"] = f"{base}-{entry['date'].replace('-', '')}"
+        number = 2
+        while entry["id"] in used:
+            entry["id"] = f"{base}-n{number}"
+            number += 1
+        used.add(entry["id"])
 
 
 def extract_section_text(html_body: str) -> str:
@@ -486,6 +560,7 @@ def parse_materials_page(url: str) -> dict:
     return parse_materials_page_html(url, fetch_html(url))
 
 
+@sg.time_limit(60)
 def parse_materials_page_html(url: str, body: str) -> dict:
     title_m = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S | re.I)
     page_title = normalize_text(re.sub(r"<[^>]+>", "", title_m.group(1))) if title_m else ""
@@ -790,6 +865,13 @@ def main() -> None:
     fallback_preserved = 0
     new_count = 0
     updated_count = 0
+    refused_urls = []
+    delisted = []
+
+    def sanitize(entry):
+        dropped = sg.sanitize_meeting_urls(entry)
+        refused_urls.extend({"id": entry["id"], "field": field} for field in dropped)
+        return dropped
 
     for council in sources["councils"]:
         if council.get("limit") == 0:
@@ -815,6 +897,7 @@ def main() -> None:
             failed_councils.append({"councilId": cid, "name": council["name"], "url": target_url, "error": str(exc), "preserved": len(prev_items)})
             continue
 
+        keep_known_ids(entries, existing_by_council.get(cid, []))
         if not entries:
             print(f"  [warn] parsed 0 sessions for {cid}; preserving existing sessions if any", file=sys.stderr)
             prev_items = existing_by_council.get(cid, [])
@@ -830,8 +913,14 @@ def main() -> None:
             empty_councils.append(cid)
             continue
 
+        # 前回あったリンクが不正に変わった会議は、下の追記保全で前回の記録をそのまま残す。
+        held = {e["id"] for e in entries if sg.lost_link(sanitize(e), existing_by_id.get(e["id"]))}
+        oldest = min((e["date"] for e in entries if e.get("date")), default=None)
+        fields = ("materialsUrl", "minutesUrl", "noticeUrl")
+        listed_urls = {e[k] for e in entries for k in fields if e.get(k)}
         ok_councils.append(cid)
         print(f"  found {len(entries)} sessions")
+        entries = [e for e in entries if e["id"] not in held]
         now_dt = datetime.now(JST)
         now_entry_iso = now_dt.isoformat(timespec="seconds")
         recheck_days = int(os.environ.get("COLLECT_RECHECK_DAYS", "7"))
@@ -856,6 +945,7 @@ def main() -> None:
                 entry["pageTitle"] = prev.get("pageTitle", "")
                 entry["agenda"] = prev.get("agenda", [])
                 entry["documents"] = prev.get("documents", [])
+                sanitize(entry)
                 entry["sourceTextDigest"] = prev_digest
                 entry["httpMeta"] = prev_http_meta
                 entry["lastCheckedAt"] = prev.get("lastCheckedAt")
@@ -883,7 +973,6 @@ def main() -> None:
                             etag=m_meta.get("etag") if same_urls else None,
                             last_modified=m_meta.get("lastModified") if same_urls else None,
                         )
-                        http_meta["materials"] = new_m_meta
                         if not_modified and prev is not None:
                             entry["pageTitle"] = prev.get("pageTitle", "")
                             entry["agenda"] = prev.get("agenda", [])
@@ -910,8 +999,12 @@ def main() -> None:
                                     or prev.get("pageTitle", "") != entry["pageTitle"]
                                     or (prev.get("agenda") or []) != entry["agenda"]
                                 )
+                        # 解析まで済んでから残す。先に残すと、失敗した内容が次回「変更なし」になる。
+                        http_meta["materials"] = new_m_meta
                     except Exception as exc:
                         check_succeeded = False
+                        if not same_urls:
+                            http_meta.pop("materials", None)
                         print(f"    [warn] materials parse failed ({entry['id']}): {exc}", file=sys.stderr)
                         if prev is not None:
                             entry["pageTitle"] = prev.get("pageTitle", "")
@@ -926,6 +1019,7 @@ def main() -> None:
                     entry["agenda"] = []
                     entry["documents"] = []
 
+                sanitize(entry)
                 prev_pdf_http_meta = dict(http_meta.get("pdfs") or {})
                 pdf_http_meta = dict(prev_pdf_http_meta)
                 prev_extracted_docs = prev_excerpts.get("extractedDocuments") or []
@@ -1081,26 +1175,29 @@ def main() -> None:
                             etag=min_meta.get("etag") if use_min_cond else None,
                             last_modified=min_meta.get("lastModified") if use_min_cond else None,
                         )
-                        http_meta["minutes"] = new_min_meta
                         if not_modified and prev is not None:
                             pass
                         elif m_html is not None:
-                            minutes_excerpt = extract_section_text(m_html)[:12000]
-                            entry["minutesExcerpt"] = minutes_excerpt
-                            if not entry["date"]:
-                                entry["date"] = parse_japanese_date(minutes_excerpt[:1200]) or ""
-                            if not entry["agenda"]:
-                                # 議事録冒頭の「議題」行を拾う
-                                ag_m = re.search(r"議題\s*\n(.*?)(?:\n(?:出席者|配付資料|議事|2\.|3\.|4\.|【))", minutes_excerpt[:2500], re.S)
-                                if ag_m:
-                                    lines = [
-                                        ln.strip("・- 0123456789.()（）")
-                                        for ln in ag_m.group(1).splitlines()
-                                        if 2 < len(ln.strip()) < 90
-                                    ]
-                                    entry["agenda"] = lines[:6]
+                            with sg.time_limit(60):
+                                minutes_excerpt = extract_section_text(m_html)[:12000]
+                                entry["minutesExcerpt"] = minutes_excerpt
+                                if not entry["date"]:
+                                    entry["date"] = parse_japanese_date(minutes_excerpt[:1200]) or ""
+                                if not entry["agenda"]:
+                                    # 議事録冒頭の「議題」行を拾う
+                                    ag_m = re.search(r"議題\s*\n(.*?)(?:\n(?:出席者|配付資料|議事|2\.|3\.|4\.|【))", minutes_excerpt[:2500], re.S)
+                                    if ag_m:
+                                        lines = [
+                                            ln.strip("・- 0123456789.()（）")
+                                            for ln in ag_m.group(1).splitlines()
+                                            if 2 < len(ln.strip()) < 90
+                                        ]
+                                        entry["agenda"] = lines[:6]
+                        http_meta["minutes"] = new_min_meta
                     except Exception as exc:
                         check_succeeded = False
+                        if not same_urls:
+                            http_meta.pop("minutes", None)
                         print(f"    [warn] minutes fetch failed ({entry['id']}): {exc}", file=sys.stderr)
                 entry["httpMeta"] = http_meta
                 if prev_digest is not None:
@@ -1128,6 +1225,10 @@ def main() -> None:
                 }
                 if isinstance(entry.get("sourceTextDigest"), dict):
                     entry["sourceTextDigest"] = prev_digest
+
+            # 見出しの日付が異常で、資料からも補えない時は、前回の日付を使う。
+            if not entry["date"] and prev and prev.get("date"):
+                entry["date"] = prev["date"]
 
             if entry.get("minutesUrl"):
                 entry["minutesStatus"] = "published"
@@ -1175,6 +1276,10 @@ def main() -> None:
         seen_cid_ids = {e["id"] for e in entries}
         for old_item in existing_by_council.get(cid, []):
             if old_item["id"] not in seen_cid_ids:
+                if old_item["id"] not in held and oldest and (old_item.get("date") or "") > oldest and not any(
+                    old_item.get(k) in listed_urls for k in fields
+                ):
+                    delisted.append(old_item["id"])
                 cleaned_old, exc_old = strip_source_excerpts(old_item)
                 all_meetings.append(cleaned_old)
                 if exc_old:
@@ -1199,6 +1304,8 @@ def main() -> None:
     EXCERPTS_PATH.write_text(json.dumps(excerpts_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     report = {
+        "refusedUrls": refused_urls,
+        "delistedMeetings": sorted(delisted),
         "collectedAt": now_iso,
         "totalMeetings": len(all_meetings),
         "okCouncils": ok_councils,

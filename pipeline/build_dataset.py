@@ -15,6 +15,8 @@ import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from llm_guard import clean_enriched
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_PATH = ROOT / "data" / "raw" / "meetings_raw.json"
@@ -333,21 +335,64 @@ def main() -> None:
     merged_meetings: list[dict] = []
     seen_ids: set[str] = set()
 
-    for m in [*raw["meetings"], *warp_meetings, *cabinet_meetings, *diet_meetings]:
-        if m["id"] in seen_ids:
-            continue
-        if m.get("councilId") == "diet-mext" and m.get("house") and m.get("date"):
-            if (m["house"], m["date"]) in curated_diet_keys:
-                continue
-        seen_ids.add(m["id"])
+    held_meetings = []
+    held_summaries = []
+    doc_digests_by_mid: dict[str, dict[str, set[str]]] = {}
 
-        e_path = ENRICHED_DIR / f"{m['id']}.json"
-        has_detailed = e_path.exists()
+    def merge_meeting(m):
+        mid = m["id"]
+        if not all(isinstance(m[k], str) and m[k].strip() for k in ("id", "councilId", "heading")):
+            raise ValueError("missing meeting field")
+        if m["sessionNumber"] is not None and type(m["sessionNumber"]) is not int:
+            raise ValueError("invalid sessionNumber")
+        docs = m.get("documents", [])
+        if not isinstance(docs, list) or not all(isinstance(d, dict) and isinstance(d.get("url"), str) for d in docs):
+            raise ValueError("invalid documents")
+        if mid in seen_ids:
+            return
+        if not m.get("date") and m.get("minutesStatus") != "scheduled":
+            held_meetings.append({"id": mid, "reason": "undated"})
+            return
+        if m.get("date") and not isinstance(m["date"], str):
+            raise ValueError("invalid date")
+        if m["councilId"] == "diet-mext" and m.get("house") and (m["house"], m.get("date")) in curated_diet_keys:
+            return
+
+        dmap: dict[str, set[str]] = {}
+        std = m.get("sourceTextDigest") if isinstance(m.get("sourceTextDigest"), dict) else {}
+        for dd in std.get("extractedDocuments") or []:
+            if not isinstance(dd, dict):
+                continue
+            u = (dd.get("url") or "").strip()
+            sha = (dd.get("pdfSha256") or "").strip()
+            if u and sha:
+                dmap.setdefault(u, set()).add(sha)
+        http_pdfs = (m.get("httpMeta") or {}).get("pdfs") if isinstance(m.get("httpMeta"), dict) else None
+        if isinstance(http_pdfs, dict):
+            for u, meta in http_pdfs.items():
+                if isinstance(meta, dict) and (meta.get("sha256") or "").strip():
+                    dmap.setdefault(u, set()).add(meta["sha256"].strip())
+        if dmap:
+            doc_digests_by_mid[mid] = dmap
+
+        e_path = ENRICHED_DIR / f"{mid}.json"
+        enriched = None
+        try:
+            data = json.loads(e_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, RecursionError):
+            held_summaries.append({"id": mid, "reason": "invalid_json"})
+        else:
+            enriched, problems = clean_enriched(data, sources, saved=True)
+            if enriched is None or problems:
+                reason = "invalid_summary" if enriched is None else "repaired"
+                held_summaries.append({"id": mid, "reason": reason})
+        has_detailed = enriched is not None
         council_cfg = council_cfg_by_id.get(m["councilId"], {})
 
         if has_detailed:
-            enriched = json.loads(e_path.read_text(encoding="utf-8"))
-            enriched_at = enriched.get("enrichedAt") or None
+            enriched_at = enriched.get("enrichedAt") if isinstance(enriched.get("enrichedAt"), str) else None
             enriched_hash = enriched.get("contentHash") or None
             raw_hash = m.get("contentHash") or None
             # curated かどうかに関わらず、根拠ハッシュが変化していれば要再確認(summaryStale)として検知する
@@ -487,34 +532,21 @@ def main() -> None:
             }
         )
 
+        seen_ids.add(mid)
+
+    for m in [*raw["meetings"], *warp_meetings, *cabinet_meetings, *diet_meetings]:
+        try:
+            merge_meeting(m)
+        except Exception:
+            mid = m.get("id") if isinstance(m, dict) else None
+            held_meetings.append({"id": mid if isinstance(mid, str) else "", "reason": "malformed"})
+
     # 全会議マージ後、diffFromPrevious.evidence の根拠URLおよびPDFダイジェストを前回・今回の現行資料と照合し、
     # 削除済みPDFへのリンク除去および同一URL差し替え時の旧pdfPage除去を行う
     doc_urls_by_mid: dict[str, set[str]] = {
         m["id"]: {(d.get("url") or "").strip() for d in (m.get("documents") or []) if (d.get("url") or "").strip()}
         for m in merged_meetings
     }
-    doc_digests_by_mid: dict[str, dict[str, set[str]]] = {}
-    for rm in [*raw["meetings"], *warp_meetings, *cabinet_meetings, *diet_meetings]:
-        mid = rm.get("id")
-        if not mid:
-            continue
-        dmap: dict[str, set[str]] = {}
-        std = rm.get("sourceTextDigest") if isinstance(rm.get("sourceTextDigest"), dict) else {}
-        for dd in std.get("extractedDocuments") or []:
-            if not isinstance(dd, dict):
-                continue
-            u = (dd.get("url") or "").strip()
-            sha = (dd.get("pdfSha256") or "").strip()
-            if u and sha:
-                dmap.setdefault(u, set()).add(sha)
-        http_pdfs = (rm.get("httpMeta") or {}).get("pdfs") if isinstance(rm.get("httpMeta"), dict) else None
-        if isinstance(http_pdfs, dict):
-            for u, meta in http_pdfs.items():
-                if isinstance(meta, dict) and (meta.get("sha256") or "").strip():
-                    dmap.setdefault(u, set()).add(meta["sha256"].strip())
-        if dmap:
-            doc_digests_by_mid[mid] = dmap
-
     def clean_evidence_side(
         side: object,
         allowed_urls: set[str],
@@ -573,7 +605,7 @@ def main() -> None:
         cm.pop("targetAttrs", None)
         merged_meetings.append(cm)
 
-    merged_meetings.sort(key=lambda x: (x["date"] or "0000-00-00", x["sessionNumber"]), reverse=True)
+    merged_meetings.sort(key=lambda x: (x["date"] or "0000-00-00", x["sessionNumber"] or 0), reverse=True)
 
     # テーマごとに紐づく会議IDを集計
     themes_out = []
@@ -762,6 +794,8 @@ def main() -> None:
             ],
         },
         "meetings": merged_meetings,
+        "heldMeetings": held_meetings,
+        "heldSummaries": held_summaries,
     }
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
