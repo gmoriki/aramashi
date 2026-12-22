@@ -107,6 +107,9 @@ jobs:
             python3 pipeline/summarize.py --backend gemini-api
           fi
 
+      - name: Fill document note URLs
+        run: python3 pipeline/document_notes.py
+
       - name: Save text cache
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         uses: actions/cache/save@v4

@@ -51,17 +51,17 @@
   "documentNotes": [
     {
       "title": "【資料1】AI for Scienceの推進について",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260310-mxt_sinkou01-000048034_1.pdf",
       "note": "国のAI for Science戦略方針の全体像、国際動向、計算資源・データ等の課題を確認"
     },
     {
       "title": "【資料2-1】人文学・社会科学特別委員会(第29回 R7.12.26)における主な意見",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260310-mxt_sinkou01-000048034_2.pdf",
       "note": "API運用コスト対策や構造化データ、大学・大学院でのAI人材育成に関する委員意見"
     },
     {
       "title": "【資料2-2】人文学・社会科学におけるAI for Scienceについて(案)",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260310-mxt_sinkou01-000048034_3.pdf",
       "note": "人社分野のAI活用効果や5つの課題（信頼性・データ・体制・コスト・権利）の整理案"
     }
   ],

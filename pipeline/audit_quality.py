@@ -19,12 +19,14 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 
+import document_notes as dn  # noqa: E402
 import health_check as hc  # noqa: E402
 import self_improve_common as sic  # noqa: E402
 
@@ -70,7 +72,7 @@ def _load_json_object(path: Path) -> tuple[dict[str, Any] | None, str | None, st
 
 
 def _is_http_url(val: object) -> bool:
-    return isinstance(val, str) and (val.startswith("https://") or val.startswith("http://"))
+    return dn.is_http_url(val)
 
 
 def inspect_data_quality(
@@ -103,9 +105,12 @@ def inspect_data_quality(
         if isinstance(m, dict) and isinstance(m.get("id"), str)
     }
 
+    all_meetings = dn.load_meetings(raw_meetings_path.parent, raw_meetings_path.name)
+
     # 1. enriched 内の破損JSON・documentNotes URL 欠損/不正・要約薄さ・前回差分欠落
     corrupt_enriched_files: list[str] = []
-    missing_doc_url_meetings: list[tuple[str, int, int]] = []
+    missing_doc_url_meetings: list[str] = []
+    reason_counts = Counter()
     thin_summary_meetings: list[str] = []
     missing_diff_meetings: list[str] = []
     enriched_ids: set[str] = set()
@@ -120,13 +125,18 @@ def inspect_data_quality(
             enriched_ids.add(mid)
             doc_notes = data.get("documentNotes") or []
             if isinstance(doc_notes, list) and doc_notes:
-                bad_cnt = sum(
-                    1
+                documents = all_meetings.get(path.stem, {}).get("documents")
+                reasons = Counter(
+                    dn.resolve_note_url(note.get("title"), documents)[1] or "fillable"
                     for note in doc_notes
                     if isinstance(note, dict) and not _is_http_url(note.get("url"))
                 )
-                if bad_cnt > 0:
-                    missing_doc_url_meetings.append((mid, bad_cnt, len(doc_notes)))
+                if reasons:
+                    reason_counts.update(reasons)
+                    detail = ", ".join(f"{reason}={n}" for reason, n in reasons.items())
+                    missing_doc_url_meetings.append(
+                        f"- `data/enriched/{path.name}`: {sum(reasons.values())}/{len(doc_notes)} 件（{detail}）"
+                    )
 
             summary = data.get("summary") or []
             if not isinstance(summary, list) or len(summary) < 2 or any(
@@ -167,30 +177,25 @@ def inspect_data_quality(
         )
 
     if missing_doc_url_meetings:
-        total_bad = sum(b for _, b, _ in missing_doc_url_meetings)
-        sample_lines = "\n".join(
-            f"- `data/enriched/{mid}.json`: {bad}/{total} 件で `documentNotes[].url` が空または無効"
-            for mid, bad, total in missing_doc_url_meetings[:8]
-        )
+        total_bad = sum(reason_counts.values())
+        breakdown = "、".join(f"{reason} {n} 件" for reason, n in reason_counts.items())
+        sample_lines = "\n".join(missing_doc_url_meetings[:8])
         findings.append(
             {
                 "area": "area:data-quality",
-                "severity": "high",
+                "severity": "high" if reason_counts["fillable"] else "low",
                 "fingerprint": "audit:data-quality:enriched-document-notes-empty-url",
                 "title": f"要約JSONの主要資料リンク（documentNotes.url）が {len(missing_doc_url_meetings)} 会議で欠落している",
                 "body": (
                     "## 検知した問題\n"
                     f"`data/enriched/*.json` を点検したところ、**{len(missing_doc_url_meetings)} 会議（計 {total_bad} 件）** で "
                     "`documentNotes[].url` が空文字または有効な公式 URL になっていません。\n"
-                    "`QUALITY_PRINCIPLES.md` の「一次資料リンク第一主義」に照らし、会議詳細カードから公式 PDF へ直結できない状態は優先的に補修すべきです。\n\n"
+                    f"理由別の件数は {breakdown} です。\n\n"
                     "## 対象サンプル\n"
                     f"{sample_lines}\n\n"
-                    "## 想定原因と確認ポイント\n"
-                    "- `pipeline/summarize.py` のプロンプトまたは後処理で、`meetings_raw.json` の `documents[].url` からタイトル突合して補完・検証する処理が抜けている可能性があります。\n"
-                    "- 既存の `data/enriched/*.json` についても、元資料リストと照合して URL を安全補完できるか確認してください。\n\n"
-                    "## 完了条件\n"
-                    "- `pipeline/summarize.py`（または後処理）で `documentNotes[].url` の空文字を防ぎ、回帰テストを追加する。\n"
-                    "- 既存の欠落ファイルが補修され、`npm run build && npm run test:mcp && npm run test:pipeline` が通過する。"
+                    "## 補修方法\n"
+                    "資料を特定できる分（fillable）は `python3 pipeline/document_notes.py` で補えます。"
+                    "特定できない分は、同じ会議の資料一覧で資料名と番号を確認してください。"
                 ),
             }
         )
@@ -401,7 +406,7 @@ def inspect_data_quality(
         orphan_ids = [
             p.stem
             for p in sorted(enriched_dir.glob("*.json"))
-            if p.stem not in raw_meetings
+            if p.stem not in all_meetings
         ]
         if orphan_ids:
             samples = ", ".join(f"`{oid}`" for oid in orphan_ids[:10])
@@ -413,7 +418,7 @@ def inspect_data_quality(
                     "title": f"raw 会議データに存在しない孤立 enriched JSON が {len(orphan_ids)} 件ある",
                     "body": (
                         "## 検知した問題\n"
-                        f"`data/enriched/` に `meetings_raw.json` 側へ存在しない ID のファイルが **{len(orphan_ids)} 件** 残っています。\n\n"
+                        f"`data/enriched/` に `meetings_raw.json` と4つのアーカイブのいずれにも存在しない ID のファイルが **{len(orphan_ids)} 件** 残っています。\n\n"
                         f"## 対象ID\n{samples}\n\n"
                         "## 確認ポイント\n"
                         "- ID 体系変更や会議統合による残骸か、収集漏れによる消失かを確認してください。"
@@ -601,14 +606,11 @@ def run_llm_sample_audit(
     sample_limit: int = 3,
 ) -> list[dict[str, Any]]:
     """直近の要約サンプルを一次資料抜粋と突き合わせて LLM で定性監査する。"""
-    if not enriched_dir.is_dir() or not raw_meetings_path.is_file():
+    if not enriched_dir.is_dir():
         return []
-    raw_data, _, _ = _load_json_object(raw_meetings_path)
-    raw_by_id = {
-        m.get("id"): m
-        for m in (raw_data or {}).get("meetings", [])
-        if isinstance(m, dict) and isinstance(m.get("id"), str)
-    }
+    raw_by_id = dn.load_meetings(raw_meetings_path.parent, raw_meetings_path.name)
+    if not raw_by_id and not raw_meetings_path.is_file():
+        return []
 
     enriched_items: list[dict[str, Any]] = []
     for p in enriched_dir.glob("*.json"):

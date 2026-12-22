@@ -54,27 +54,27 @@
   "documentNotes": [
     {
       "title": "【資料1】AI 研究開発力の強化に向けて~Science for AI/Science of AI の推進~",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260730-mxt_jyohoka01-000051299_01.pdf",
       "note": "Science for/of AIの概念整理と国際動向、重点領域の検討論点。"
     },
     {
       "title": "【資料2】「生成AIモデルの透明性・信頼性の確保に向けた研究開発拠点形成事業」令和7年度実績報告",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260730-mxt_jyohoka01-000051299_02.pdf",
       "note": "LLM-jp-4の学習・公開予定や安全性・日本文化データ整備の実績報告。"
     },
     {
       "title": "【資料3-1】AI for Scienceを支える研究データの管理・利活用と流通の在り方について(審議まとめ)概要",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260730-mxt_jyohoka01-000051299_03.pdf",
       "note": "SINET高度化、公私立大へのNII-SOCS展開、AI統合データ基盤の方向性。"
     },
     {
       "title": "【資料3-2】AI for Scienceを支える研究データの管理・利活用と流通のイメージ",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260730-mxt_jyohoka01-000051299_04.pdf",
       "note": "共用設備・計算資源・NII RDCを共通認証で結ぶ次世代基盤の全体像。"
     },
     {
       "title": "【資料3-3】AI for Scienceを支える研究データの管理・利活用と流通の在り方について(審議まとめ)",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260730-mxt_jyohoka01-000051299_05.pdf",
       "note": "次世代情報基盤の必要性、国内外動向と今後の整備方向性を整理したWG報告。"
     }
   ],

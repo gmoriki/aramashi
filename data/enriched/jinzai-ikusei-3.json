@@ -53,22 +53,22 @@
   "documentNotes": [
     {
       "title": "【資料1】科学技術人材育成に向けた検討資料",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260324-mext-kanseisk01-_000048526_2.pdf",
       "note": "科学技術人材の現状データと、人的投資拡充・研究大学群形成の基本的方向性を整理。"
     },
     {
       "title": "【資料3】内閣府 説明資料",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260324-mext-kanseisk01-_000048526_4.pdf",
       "note": "博士2万人目標、科研費全面基金化、設備共用、運営費交付金見直し等を提示。"
     },
     {
       "title": "【資料4】経済産業省 提出資料",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260324-mext-kanseisk01-_000048526_5.pdf",
       "note": "新技術立国の全体像、大学経営研究会の論点、高い研究力を持つ大学群の要件。"
     },
     {
       "title": "【資料5】外務省 説明資料",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260324-mext-kanseisk01-_000048526_6.pdf",
       "note": "国際頭脳循環の強化、在外公館ネットワーク活用やAI等の国際連携策を提示。"
     }
   ],

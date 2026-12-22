@@ -53,27 +53,27 @@
   "documentNotes": [
     {
       "title": "【資料1】AI for Science を支える研究データの管理・利活用と流通の在り方ワーキンググループとりまとめに向けた整理(第4回審議追加版)",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260522-mxt_jyohoka01-000050160_1.pdf",
       "note": "とりまとめ骨子案と第4回議論追記、2027〜28年度の次期基盤・セキュリティ工程を整理"
     },
     {
       "title": "【資料2】ライフサイエンス分野のデータ基盤",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260522-mxt_jyohoka01-000050160_2.pdf",
       "note": "大規模・多様な生命科学DBのFAIR原則に基づく統合と、知識グラフ・AI活用基盤の事例"
     },
     {
       "title": "【資料3】マテリアル分野におけるデータ基盤蓄積から活用に向けた課題",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260522-mxt_jyohoka01-000050160_3.pdf",
       "note": "26機関1030装置が使うRDEによる実験データ構造化とARIMデータ共用サービスを紹介"
     },
     {
       "title": "【資料4】大型放射光施設SPring-8の研究データ基盤とAI for Scienceに向けた取り組み",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260522-mxt_jyohoka01-000050160_4.pdf",
       "note": "PB級データ即時処理やGakuNin RDM連携、データ移動と高度セキュリティの課題"
     },
     {
       "title": "【資料5】AI for Science実現のための基盤整備について",
-      "url": "",
+      "url": "https://www.mext.go.jp/content/20260522-mxt_jyohoka01-000050160_5.pdf",
       "note": "NII RDCと知識基盤の一体化構想と、主要5分野からのローカルAI・人材育成等の期待"
     }
   ],

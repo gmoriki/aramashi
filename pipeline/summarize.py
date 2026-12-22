@@ -29,6 +29,8 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from document_notes import fill_document_note_urls
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 RAW_PATH = ROOT / "data" / "raw" / "meetings_raw.json"
@@ -974,6 +976,8 @@ def main() -> None:
             continue
 
         sanitize_diff_evidence(enriched, hydrated_m, prev_m)
+        documents = hydrated_m.get("documents")
+        fill_document_note_urls(enriched, documents, drop_foreign=True)
         enriched["id"] = m["id"]
         enriched["contentHash"] = m["contentHash"]
         enriched["enrichedAt"] = datetime.now(JST).isoformat(timespec="seconds")
