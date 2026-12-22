@@ -16,6 +16,7 @@ Issue を自動起票できるように、構造化レポート（JSON + Markdow
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -26,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "pipeline" / "sources.json"
 ENRICHED_SCHEMA_PATH = ROOT / "pipeline" / "enriched_schema.json"
 DATASET_PATH = ROOT / "src" / "data" / "dataset.json"
+CABINET_ARCHIVE_PATH = ROOT / "data" / "raw" / "cabinet_archive.json"
+DIET_ARCHIVE_PATH = ROOT / "data" / "raw" / "diet_archive.json"
 COLLECT_REPORT_PATH = ROOT / "data" / "raw" / "collect_report.json"
 SUMMARIZE_REPORT_PATH = ROOT / "data" / "raw" / "summarize_report.json"
 UNIVERSE_REPORT_PATH = ROOT / "data" / "raw" / "universe_report.json"
@@ -219,6 +222,19 @@ def scan_dist_css_stripped_standard_props(dist_dir: Path, root: Path = ROOT) -> 
     return violations
 
 
+def report_fingerprint(errors, warnings, details) -> str:
+    def normalize(message):
+        message = re.sub(r"\d+\s*日(?=経過|間|更新)", "N日", message)
+        return re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?", "<datetime>", message)
+
+    payload = {
+        "errors": sorted(map(normalize, errors)),
+        "warnings": sorted(map(normalize, warnings)),
+        "details": {key: sorted(map(normalize, values)) for key, values in details.items()},
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
 def main() -> None:
     strict = "--strict" in sys.argv
     check_dist = "--check-dist" in sys.argv
@@ -226,9 +242,29 @@ def main() -> None:
     warnings: list[str] = []
     checks: dict[str, object] = {}
 
+    details = {}
+
+    def sample(name, values, limit=5):
+        details[name] = sorted(values)
+        return ", ".join(details[name][:limit])
+
+    if check_dist and not DIST_DIR.is_dir():
+        errors.append("dist/ が存在しません")
+    if not (PUBLIC_DIR / "sitemap.xml").is_file():
+        errors.append("public/sitemap.xml が存在しません")
+
+    collect_errors = []
+    for path in (CABINET_ARCHIVE_PATH, DIET_ARCHIVE_PATH):
+        if path.exists():
+            collect_errors.extend(json.loads(path.read_text(encoding="utf-8")).get("collectErrors", []))
+    checks["collectErrors"] = collect_errors
+    for entry in collect_errors:
+        if not entry.get("auxiliary"):
+            warnings.append(f"収集失敗 {entry['councilId']} ({entry['source']}): {entry['error']}")
+
     if not DATASET_PATH.exists():
         errors.append(f"dataset.json が見つかりません: {DATASET_PATH}")
-        finish(errors, warnings, checks, strict)
+        finish(errors, warnings, checks, strict, details)
         return
 
     sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
@@ -275,7 +311,7 @@ def main() -> None:
             counts_by_council[cid] += 1
     zero_councils = [cid for cid, cnt in counts_by_council.items() if cnt == 0]
     if zero_councils:
-        errors.append(f"収録件数0件の会議体があります: {', '.join(zero_councils)}")
+        errors.append(f"収録件数0件の会議体があります: {', '.join(sorted(zero_councils))}")
     checks["zeroCouncils"] = zero_councils
 
     # 3. 必須フィールドと公式URL検証
@@ -301,13 +337,13 @@ def main() -> None:
             if not is_valid_http_url(doc.get("url")):
                 bad_urls.append(f"{mid}.doc={doc.get('url')}")
     if bad_meetings:
-        errors.append(f"必須項目欠損の会議があります ({len(bad_meetings)}件): {', '.join(bad_meetings[:5])}")
+        errors.append(f"必須項目欠損の会議があります ({len(bad_meetings)}件): {sample('bad_meetings', bad_meetings)}")
     if undated_meetings:
-        errors.append(f"開催日が欠落している会議があります ({len(undated_meetings)}件): {', '.join(undated_meetings[:5])}")
+        errors.append(f"開催日が欠落している会議があります ({len(undated_meetings)}件): {sample('undated_meetings', undated_meetings)}")
     if dup_ids:
-        errors.append(f"重複会議IDがあります: {', '.join(dup_ids[:5])}")
+        errors.append(f"重複会議IDがあります: {sample('dup_ids', dup_ids)}")
     if bad_urls:
-        errors.append(f"不正な公式URLがあります ({len(bad_urls)}件): {', '.join(bad_urls[:5])}")
+        errors.append(f"不正な公式URLがあります ({len(bad_urls)}件): {sample('bad_urls', bad_urls)}")
 
     # 4. 収集・要約レポートの異常確認（直近実行がある場合）
     if COLLECT_REPORT_PATH.exists():
@@ -320,9 +356,9 @@ def main() -> None:
         }
         if cr.get("failedCouncils"):
             names = [f"{x.get('councilId')}({x.get('error')})" for x in cr["failedCouncils"]]
-            warnings.append(f"collect.py で取得失敗した会議体があります（既存データ保全済）: {', '.join(names)}")
+            warnings.append(f"collect.py で取得失敗した会議体があります（既存データ保全済）: {', '.join(sorted(names))}")
         if cr.get("emptyCouncils"):
-            warnings.append(f"collect.py で0件解析となった会議体があります（HTML構造変化の疑い）: {', '.join(cr['emptyCouncils'])}")
+            warnings.append(f"collect.py で0件解析となった会議体があります（HTML構造変化の疑い）: {', '.join(sorted(cr['emptyCouncils']))}")
 
     if SUMMARIZE_REPORT_PATH.exists():
         sr = json.loads(SUMMARIZE_REPORT_PATH.read_text(encoding="utf-8"))
@@ -336,7 +372,7 @@ def main() -> None:
         }
         if sr.get("failed"):
             fids = [f"{x.get('id')}({x.get('reason')})" for x in sr["failed"]]
-            warnings.append(f"summarize.py で要約失敗またはスキーマ不正がありました: {', '.join(fids[:5])}")
+            warnings.append(f"summarize.py で要約失敗またはスキーマ不正がありました: {sample('fids', fids)}")
         if sr.get("backend") == "none" and (sr.get("targetedCount", 0) > 0 or sr.get("deferredCount", 0) > 0):
             warnings.append(
                 f"summarize.py が backend=none（APIキー・CLI未設定）で未実行のままです "
@@ -359,9 +395,9 @@ def main() -> None:
             "lawErrorCount": len(law_errors),
         }
         if pcm_errors:
-            warnings.append(f"e-Gov パブコメ RSS 収集でエラーがありました: {', '.join(pcm_errors[:3])}")
+            warnings.append(f"e-Gov パブコメ RSS 収集でエラーがありました: {sample('pcm_errors', pcm_errors, 3)}")
         if law_errors:
-            warnings.append(f"e-Gov 法令 API 収集でエラーがありました: {', '.join(law_errors[:3])}")
+            warnings.append(f"e-Gov 法令 API 収集でエラーがありました: {sample('law_errors', law_errors, 3)}")
 
     if UNIVERSE_REPORT_PATH.exists():
         ur = json.loads(UNIVERSE_REPORT_PATH.read_text(encoding="utf-8"))
@@ -378,28 +414,28 @@ def main() -> None:
             "fetchErrors": len(ur.get("fetchErrors", [])),
         }
         if ur.get("unclassified"):
-            names = [f"{x.get('name')} ({x.get('url')})" for x in ur["unclassified"][:5]]
+            names = [f"{x.get('name')} ({x.get('url')})" for x in ur["unclassified"]]
             warnings.append(
-                f"文科省の公式親一覧に未分類の新設・未判定会議があります ({len(ur['unclassified'])}件): {', '.join(names)}"
+                f"文科省の公式親一覧に未分類の新設・未判定会議があります ({len(ur['unclassified'])}件): {sample('unclassified', names)}"
             )
         if ur.get("launchedPending"):
-            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["launchedPending"][:5]]
+            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["launchedPending"]]
             warnings.append(
-                f"開催待ち会議に第1回が公開されました（sources.councils への昇格候補）: {', '.join(names)}"
+                f"開催待ち会議に第1回が公開されました（sources.councils への昇格候補）: {sample('launchedPending', names)}"
             )
         if ur.get("reactivatedExcluded"):
-            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["reactivatedExcluded"][:5]]
+            names = [f"{x.get('name')} ({x.get('path')})" for x in ur["reactivatedExcluded"]]
             warnings.append(
-                f"過去期として除外済みの会議に今年の開催実績を検知しました（除外理由の再確認が必要）: {', '.join(names)}"
+                f"過去期として除外済みの会議に今年の開催実績を検知しました（除外理由の再確認が必要）: {sample('reactivatedExcluded', names)}"
             )
         if ur.get("zeroChildParents"):
             pids = [str(x.get("parentId")) for x in ur["zeroChildParents"]]
             warnings.append(
-                f"母集団チェックで子リンク0件となった親一覧があります（HTML構造変更の可能性）: {', '.join(pids)}"
+                f"母集団チェックで子リンク0件となった親一覧があります（HTML構造変更の可能性）: {', '.join(sorted(pids))}"
             )
         if ur.get("fetchErrors"):
             pids = [f"{x.get('parentId')}({x.get('error')})" for x in ur["fetchErrors"]]
-            warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(pids)}")
+            warnings.append(f"母集団チェックで取得失敗した親一覧があります: {', '.join(sorted(pids))}")
         checked_at = ur.get("checkedAt")
         try:
             u_age = report_age_days(checked_at, datetime.now(JST))
@@ -523,7 +559,7 @@ def main() -> None:
     ]
     arrow_hits = scan_forbidden_text(export_text_files, "↗")
     if arrow_hits:
-        errors.append(f"AI配信テキストに禁止記号 '↗' が混入しています: {', '.join(arrow_hits[:5])}")
+        errors.append(f"AI配信テキストに禁止記号 '↗' が混入しています: {sample('arrow_hits', arrow_hits)}")
 
     # 5b. ソース CSS のベンダー接頭辞順序チェック（標準プロパティの後置を禁止）
     src_style_files = [
@@ -533,7 +569,7 @@ def main() -> None:
     if css_order_violations:
         errors.append(
             "CSS のベンダー接頭辞が標準プロパティより後に書かれています（ミニファイで標準側が削られる恐れ）: "
-            + ", ".join(css_order_violations[:5])
+            + sample('css_order_violations', css_order_violations)
         )
     checks["cssVendorPrefixOrderViolations"] = len(css_order_violations)
 
@@ -542,13 +578,13 @@ def main() -> None:
         dist_arrows = scan_forbidden_text(dist_files, "↗")
         dist_console = scan_forbidden_text([p for p in dist_files if p.suffix in {".html", ".txt", ".md"}], "コンソール")
         if dist_arrows:
-            errors.append(f"dist/ 内に禁止記号 '↗' があります: {', '.join(dist_arrows[:5])}")
+            errors.append(f"dist/ 内に禁止記号 '↗' があります: {sample('dist_arrows', dist_arrows)}")
         if dist_console:
-            errors.append(f"dist/ 内に禁止語 'コンソール' があります: {', '.join(dist_console[:5])}")
+            errors.append(f"dist/ 内に禁止語 'コンソール' があります: {sample('dist_console', dist_console)}")
         dist_css_stripped = scan_dist_css_stripped_standard_props(DIST_DIR)
         if dist_css_stripped:
             errors.append(
-                f"dist/ のビルド済み CSS から標準 backdrop-filter が欠落しています: {', '.join(dist_css_stripped[:5])}"
+                f"dist/ のビルド済み CSS から標準 backdrop-filter が欠落しています: {sample('dist_css_stripped', dist_css_stripped)}"
             )
         checks["distCssStrippedStandardProps"] = len(dist_css_stripped)
         if (DIST_DIR / "design-system").exists():
@@ -592,7 +628,7 @@ def main() -> None:
                 if not (target_a.is_file() or target_b.is_file() or (target_a.is_dir() and (target_a / "index.html").is_file())):
                     broken_links.append(f"{hp.relative_to(DIST_DIR)} -> {rel}")
         if broken_links:
-            errors.append(f"dist/ 内にリンク切れがあります: {', '.join(broken_links[:5])}")
+            errors.append(f"dist/ 内にリンク切れがあります: {sample('broken_links', broken_links)}")
 
         # /updates/ ビルド済み HTML に直近120日以内の法令イベントが反映されているか検証
         updates_html_path = DIST_DIR / "updates" / "index.html"
@@ -646,11 +682,11 @@ def main() -> None:
     checks["staleSummaries"] = {
         "total": len(stale_ids),
         "curatedCount": len(curated_stale_ids),
-        "curatedIds": curated_stale_ids[:20],
+        "curatedIds": curated_stale_ids,
     }
     if curated_stale_ids:
         warnings.append(
-            f"編集済み(curated)要約のうち {len(curated_stale_ids)} 件で原資料が更新され要再確認(summaryStale)になっています: {', '.join(curated_stale_ids[:5])}"
+            f"編集済み(curated)要約のうち {len(curated_stale_ids)} 件で原資料が更新され要再確認(summaryStale)になっています: {sample('curated_stale_ids', curated_stale_ids)}"
         )
 
     now = datetime.now(JST)
@@ -674,15 +710,16 @@ def main() -> None:
         except ValueError:
             pass
 
-    finish(errors, warnings, checks, strict)
+    finish(errors, warnings, checks, strict, details)
 
 
-def finish(errors: list[str], warnings: list[str], checks: dict, strict: bool) -> None:
+def finish(errors: list[str], warnings: list[str], checks: dict, strict: bool, details: dict) -> None:
     status = "error" if errors else ("warning" if warnings else "ok")
     now_iso = datetime.now(JST).isoformat(timespec="seconds")
     report = {
         "checkedAt": now_iso,
         "status": status,
+        "fingerprint": report_fingerprint(errors, warnings, details),
         "errors": errors,
         "warnings": warnings,
         "checks": checks,

@@ -128,11 +128,18 @@ def collect_committee(
     code: str,
     short_prefix: str,
     existing_by_issue: dict[str, dict],
-) -> list[dict]:
-    records_out: list[dict] = []
-    recent_agendas = fetch_recent_agendas(house, meeting_name, existing_by_issue)
+    records_out: list[dict],
+    failures: list[str],
+) -> None:
+    try:
+        recent_agendas = fetch_recent_agendas(house, meeting_name, existing_by_issue)
+    except Exception as exc:
+        failures.append(f"agenda: {exc or type(exc).__name__}")
+        recent_agendas = {}
     print(f"[diet] {house}{meeting_name}: fetched recent agendas ({len(recent_agendas)} sessions since {ENRICH_AGENDA_FROM})", flush=True)
 
+    expected = 0
+    missing_total = False
     start = 1
     while True:
         params = urllib.parse.urlencode(
@@ -147,6 +154,10 @@ def collect_committee(
             }
         )
         data = fetch_json("https://kokkai.ndl.go.jp/api/meeting_list?" + params)
+        if data.get("numberOfRecords") is None:
+            missing_total = True
+        else:
+            expected = max(expected, int(data["numberOfRecords"]))
         batch = data.get("meetingRecord") or []
         if not batch:
             break
@@ -249,7 +260,11 @@ def collect_committee(
         time.sleep(0.2)
 
     print(f"[diet] {house}{meeting_name}: collected {len(records_out)} university-related sessions", flush=True)
-    return records_out
+    count = len({r["id"] for r in records_out})
+    if count < expected:
+        raise ValueError(f"received {count} of {expected} records")
+    if (missing_total or not count) and any(m.get("house") == house for m in existing_by_issue.values()):
+        raise ValueError("missing numberOfRecords" if missing_total else "0 records")
 
 
 def main() -> None:
@@ -263,10 +278,19 @@ def main() -> None:
         except Exception:
             pass
 
+    collect_errors = []
     all_records: list[dict] = []
     seen_ids: set[str] = set()
     for house, mname, code, prefix in COMMITTEES:
-        recs = collect_committee(house, mname, code, prefix, existing_by_issue)
+        recs = []
+        failures = []
+        try:
+            collect_committee(house, mname, code, prefix, existing_by_issue, recs, failures)
+        except Exception as exc:
+            failures.append(f"meeting_list: {exc or type(exc).__name__}")
+            recs.extend(m for m in existing_by_issue.values() if m.get("house") == house)
+        if failures:
+            collect_errors.append({"councilId": "diet-mext", "source": house, "error": "; ".join(failures)})
         for r in recs:
             if r["id"] not in seen_ids:
                 seen_ids.add(r["id"])
@@ -281,6 +305,7 @@ def main() -> None:
         "count": len(all_records),
         "span": f"{dates[0]}..{dates[-1]}" if dates else "",
         "meetings": all_records,
+        "collectErrors": collect_errors,
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

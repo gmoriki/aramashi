@@ -939,13 +939,15 @@ function applyPublicHeaders(pathname, headers, status = 200) {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (isCorsDataEndpoint(pathname)) {
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  }
   if (status >= 400) {
     headers.set('Cache-Control', 'no-store');
   } else if (pathname.startsWith('/_astro/') || pathname.startsWith('/fonts/')) {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   } else if (isCorsDataEndpoint(pathname)) {
-    headers.set('Access-Control-Allow-Origin', '*');
-    headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
   } else if (pathname === '/sitemap.xml') {
     headers.set('Cache-Control', 'public, max-age=3600');

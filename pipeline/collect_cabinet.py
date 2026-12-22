@@ -174,6 +174,16 @@ def parse_pdfs_and_agenda(page_url: str) -> tuple[list[str], list[dict]]:
     return agenda, docs[:30]
 
 
+collect_errors: list[dict] = []
+
+
+def record_error(cid, source, error, *, auxiliary=False):
+    entry = {"councilId": cid, "source": source, "error": str(error) or type(error).__name__}
+    if auxiliary:
+        entry["auxiliary"] = True
+    collect_errors.append(entry)
+
+
 def collect_csti(cached: dict[str, dict]) -> list[dict]:
     index_url = "https://www8.cao.go.jp/cstp/giji.html"
     html = fetch_html(index_url)
@@ -195,6 +205,7 @@ def collect_csti(cached: dict[str, dict]) -> list[dict]:
         try:
             inner_url, body = fetch_html_with_warp(yurl)
         except Exception as exc:
+            record_error("csti-plenary", yurl, exc)
             print(f"  [warn] CSTI {yurl} failed: {exc}", file=sys.stderr)
             continue
 
@@ -289,6 +300,7 @@ def collect_cas_table(
     try:
         html = fetch_html(index_url)
     except Exception as exc:
+        record_error(cid, index_url, exc)
         preserved = preserve_cached_council(cid, cached)
         print(
             f"[cabinet] {cid}: fetch failed ({exc}); preserved {len(preserved)} cached sessions",
@@ -371,6 +383,7 @@ def collect_cas_table(
     if not meetings:
         preserved = preserve_cached_council(cid, cached)
         if preserved:
+            record_error(cid, index_url, "0 sessions parsed")
             print(
                 f"[cabinet] {cid}: 0 sessions parsed (page removed or changed); preserved {len(preserved)} cached sessions",
                 flush=True,
@@ -435,6 +448,7 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
     try:
         html = fetch_html(index_url)
     except Exception as exc:
+        record_error(cid, index_url, exc)
         preserved = preserve_cached_council(cid, cached)
         print(
             f"[cabinet] {cid}: fetch failed ({exc}); preserved {len(preserved)} cached sessions",
@@ -553,6 +567,7 @@ def collect_digital_ai_reform(cached: dict[str, dict]) -> list[dict]:
     if not meetings:
         preserved = preserve_cached_council(cid, cached)
         if preserved:
+            record_error(cid, index_url, "0 sessions parsed")
             print(
                 f"[cabinet] {cid}: 0 sessions parsed; preserved {len(preserved)} cached sessions",
                 flush=True,
@@ -568,12 +583,13 @@ def collect_mof_fiscal(cached: dict[str, dict]) -> list[dict]:
     live_html = fetch_html(index_url)
     sources_to_scan: list[tuple[str, str, bool]] = [(index_url, live_html, False)]
 
-    warp_m = re.search(r'href="(https?://warp\.ndl\.go\.jp[^"]+proceedings/index\.html)"', live_html, re.I)
+    warp_m = re.search(r"""href=["'](https?://warp\.ndl\.go\.jp[^"']+proceedings/index\.html)["']""", live_html, re.I)
     if warp_m:
         try:
             inner_u, warp_html = fetch_html_with_warp(warp_m.group(1))
             sources_to_scan.append((inner_u, warp_html, True))
         except Exception as exc:
+            record_error("zaisei-shingi", "warp", exc, auxiliary=True)
             print(f"  [warn] MOF WARP failed: {exc}", file=sys.stderr)
 
     meetings: list[dict] = []
@@ -698,6 +714,7 @@ def collect_kisei_kaikaku(cached: dict[str, dict]) -> list[dict]:
     try:
         html = fetch_html(index_url, timeout=25)
     except Exception as exc:
+        record_error("kisei-kaikaku", index_url, exc)
         print(f"  [warn] kisei-kaikaku fetch failed: {exc}", file=sys.stderr)
         return []
 
@@ -801,6 +818,7 @@ def collect_chiiki_daigakuhou(cached: dict[str, dict]) -> list[dict]:
     try:
         html = fetch_html(index_url, timeout=25)
     except Exception as exc:
+        record_error("chiiki-daigakuhou", index_url, exc)
         print(f"  [warn] chiiki-daigakuhou fetch failed: {exc}", file=sys.stderr)
         return []
 
@@ -899,7 +917,8 @@ def collect_keizai_shimon(cached: dict[str, dict]) -> list[dict]:
         index_url = f"https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/{yr}/index.html"
         try:
             html = fetch_html(index_url, timeout=20)
-        except Exception:
+        except Exception as exc:
+            record_error("keizai-shimon", index_url, exc)
             continue
 
         for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
@@ -988,6 +1007,7 @@ def collect_keizai_shimon_wg7(cached: dict[str, dict]) -> list[dict]:
     try:
         html = fetch_html(index_url, timeout=20)
     except Exception as exc:
+        record_error("keizai-shimon-wg7", index_url, exc)
         print(f"  [warn] keizai-shimon-wg7 fetch failed: {exc}", file=sys.stderr)
         return []
 
@@ -1096,7 +1116,8 @@ def collect_csti_yusikisha(cached: dict[str, dict]) -> list[dict]:
         index_url = f"https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index{yr}.html"
         try:
             html = fetch_html(index_url, timeout=20)
-        except Exception:
+        except Exception as exc:
+            record_error("csti-yusikisha", index_url, exc)
             continue
 
         for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
@@ -1184,6 +1205,7 @@ def collect_nippon_seicho(cached: dict[str, dict]) -> list[dict]:
     try:
         html = fetch_html(index_url, timeout=20)
     except Exception as exc:
+        record_error("nippon-seicho", index_url, exc)
         print(f"  [warn] nippon-seicho fetch failed: {exc}", file=sys.stderr)
         return []
 
@@ -1274,36 +1296,55 @@ def main() -> None:
         except Exception:
             pass
 
+    collect_errors.clear()
     all_meetings: list[dict] = []
-    all_meetings.extend(collect_csti(cached))
-    all_meetings.extend(
-        collect_cas_table(
-            "kyouiku-mirai",
-            "内閣官房 教育未来創造会議",
-            "内閣官房 教育未来創造会議",
-            "内閣官房・高等教育戦略",
-            "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
-            cached,
-        )
+
+    def collect_one(cid, collector, *args):
+        previous = preserve_cached_council(cid, cached)
+        start = len(collect_errors)
+        try:
+            rows = collector(*args, cached)
+        except Exception as exc:
+            record_error(cid, "index", exc)
+            rows = []
+        failures = collect_errors[start:]
+        if previous and not rows and not any(not e.get("auxiliary") for e in failures):
+            record_error(cid, "index", "0 sessions parsed")
+            failures = collect_errors[start:]
+        if failures:
+            warp_only = all(e.get("auxiliary") for e in failures)
+            ids = {m["id"] for m in rows}
+            dates = {m["date"] for m in rows if m.get("date")}
+            rows.extend(m for m in previous if m["id"] not in ids and m.get("date") not in dates
+                        and (not warp_only or m.get("sourceArchive") == "ndl-warp"))
+            if warp_only:
+                for number, meeting in enumerate(sorted(rows, key=lambda m: m["date"]), 1):
+                    meeting["sessionNumber"] = number
+        all_meetings.extend(rows)
+
+    collect_one("csti-plenary", collect_csti)
+    collect_one(
+        "kyouiku-mirai", collect_cas_table, "kyouiku-mirai",
+        "内閣官房 教育未来創造会議",
+        "内閣官房 教育未来創造会議",
+        "内閣官房・高等教育戦略",
+        "https://www.cas.go.jp/jp/seisaku/kyouikumirai/kaisai.html",
     )
-    all_meetings.extend(collect_digital_ai_reform(cached))
-    all_meetings.extend(
-        collect_cas_table(
-            "digital-gyozai",
-            "内閣官房 デジタル行財政改革会議",
-            "内閣官房 デジタル行財政改革会議",
-            "内閣官房・教育DX",
-            "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
-            cached,
-        )
+    collect_one("ai-digital-kaikaku", collect_digital_ai_reform)
+    collect_one(
+        "digital-gyozai", collect_cas_table, "digital-gyozai",
+        "内閣官房 デジタル行財政改革会議",
+        "内閣官房 デジタル行財政改革会議",
+        "内閣官房・教育DX",
+        "https://www.cas.go.jp/jp/seisaku/digital_gyozaikaikaku/index.html",
     )
-    all_meetings.extend(collect_mof_fiscal(cached))
-    all_meetings.extend(collect_kisei_kaikaku(cached))
-    all_meetings.extend(collect_chiiki_daigakuhou(cached))
-    all_meetings.extend(collect_keizai_shimon(cached))
-    all_meetings.extend(collect_keizai_shimon_wg7(cached))
-    all_meetings.extend(collect_csti_yusikisha(cached))
-    all_meetings.extend(collect_nippon_seicho(cached))
+    collect_one("zaisei-shingi", collect_mof_fiscal)
+    collect_one("kisei-kaikaku", collect_kisei_kaikaku)
+    collect_one("chiiki-daigakuhou", collect_chiiki_daigakuhou)
+    collect_one("keizai-shimon", collect_keizai_shimon)
+    collect_one("keizai-shimon-wg7", collect_keizai_shimon_wg7)
+    collect_one("csti-yusikisha", collect_csti_yusikisha)
+    collect_one("nippon-seicho", collect_nippon_seicho)
 
     all_meetings.sort(key=lambda x: (x.get("date") or "", x.get("sessionNumber") or 0), reverse=True)
     dates = sorted([m["date"] for m in all_meetings if m.get("date")])
@@ -1313,6 +1354,7 @@ def main() -> None:
         "count": len(all_meetings),
         "span": f"{dates[0]}..{dates[-1]}" if dates else "",
         "meetings": all_meetings,
+        "collectErrors": collect_errors,
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

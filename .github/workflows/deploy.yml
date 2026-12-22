@@ -55,6 +55,7 @@ jobs:
           npm run test:feedback
           npm run test:mcp
           npm run test:pipeline
+          npm run test:workspace
 
       - name: Run automated health check (including dist)
         run: python3 pipeline/health_check.py --check-dist

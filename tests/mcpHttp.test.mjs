@@ -342,6 +342,7 @@ test('404 は長期キャッシュさせず、正常な静的ファイルのキ�
     for (const p of ['/_astro/none.js', '/fonts/none.woff2', '/md/none.md', '/none.svg', '/api/v1/none.json']) {
       const res = await raw(init, `https://aramashi.app${p}`);
       assert.equal(res.status, 404, p);
+      if (!auth.PREVIEW_BASIC_AUTH && p === '/md/none.md') assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
       assert.match(res.headers.get('Cache-Control'), /no-store/, p);
       assert.doesNotMatch(res.headers.get('Cache-Control'), /immutable|max-age=[1-9]/, p);
     }

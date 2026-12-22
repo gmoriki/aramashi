@@ -703,7 +703,7 @@ def extract_pdf_text(
                     pass
         return "", new_meta
 
-    extracted = ""
+    extracted = None
     raw_pages_for_sidecar: list[str] = []
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
         tmp.write(data)
@@ -711,19 +711,23 @@ def extract_pdf_text(
 
     try:
         if shutil.which("pdftotext"):
-            res = subprocess.run(
-                ["pdftotext", "-f", "1", "-l", "15", tmp_path, "-"],
-                capture_output=True,
-                timeout=20,
-            )
-            if res.returncode == 0:
+            try:
+                res = subprocess.run(
+                    ["pdftotext", "-f", "1", "-l", "15", tmp_path, "-"],
+                    capture_output=True,
+                    timeout=20,
+                )
+            except Exception as exc:
+                print(f"  [warn] pdftotext failed ({url}): {exc}", file=sys.stderr)
+                res = None
+            if res is not None and res.returncode == 0:
                 extracted = res.stdout.decode("utf-8", errors="replace")
                 if "\f" in extracted:
                     split_pages = extracted.split("\f")
                     if split_pages and not split_pages[-1].strip():
                         split_pages.pop()
                     raw_pages_for_sidecar = split_pages
-        if not extracted.strip():
+        if extracted is None or not extracted.strip():
             try:
                 from pypdf import PdfReader
 
@@ -740,6 +744,10 @@ def extract_pdf_text(
             os.unlink(tmp_path)
         except OSError:
             pass
+
+    if extracted is None:
+        previous = cache_txt.read_text(encoding="utf-8")[:max_chars] if cache_txt.exists() else ""
+        return previous, {**prev_meta, "_fetchFailed": True}
 
     cleaned = normalize_text(extracted)
     cache_txt.write_text(cleaned, encoding="utf-8")
