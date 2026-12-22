@@ -12,7 +12,7 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
 1. **公式一次資料 URL を必ず添え、自動巡回先にはしない**  
    あらましの要約・前回差分（`diffFromPrevious`）・確認実務（`actionItems`）は編集・AI 補助による二次整理です。データの検索・取得は `aramashi` MCP または `aramashi.app` の静的エンドポイント内で完結させ、官公庁・国会等の外部 URL を自動巡回・スクレイピングしないでください。一方で学内判断や引用に使えるよう、回答には必ず同梱の公式 URL（`materialsUrl` / `minutesUrl` / `documents[].url`）を出典確認用として併記する。
 2. **公開状態と出典アーカイブを混同しない**  
-   - `minutesStatus`：`published`（議事録公開済）／`pending`（資料公開のみ・議事録前）／`materials_only`（資料のみ収録）／`scheduled`（開催予定）を区別し、確定事項（答申・省令公布）と検討段階（部会案・資料速報）を書き分ける。
+   - `minutesStatus`：`published`（議事録公開済）／`pending`（資料公開のみ・議事録前）／`materials_only`（資料のみ収録）／`scheduled`（開催案内のみ。開催日が過ぎていれば資料未公開）を区別し、確定事項（答申・省令公布）と検討段階（部会案・資料速報）を書き分ける。
    - `sourceArchive`：`official`（各府省の現行公式ページ）／`ndl-warp`（国立国会図書館 WARP 過去アーカイブ）／`ndl-kokkai`（国会会議録検索 API）を必要に応じて明示する。
 3. **未確認の細部を推測で埋めない**  
    原本 PDF は再配布されないため、PDF 本文の細かい数値や脚注、収録外の個別課長通知・文化庁/個人情報保護委員会/AXIES・NII 等の個別文書は取得できない。確認できなかった事項は「原本 PDF / 公式通知で要確認」と明記する。
@@ -31,13 +31,13 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
 
 | ツール名 | 用途・主な引数 |
 | :--- | :--- |
-| `get_overview` | 全体統計・全6テーマの現在局面と次回節目・50会議体一覧・直近主要会議を一括取得 |
+| `get_overview` | 全体統計・全6テーマの現在局面と次回節目・74会議体一覧・直近主要会議を一括取得（`detail: "compact"` で応答を短縮） |
 | `search_meetings` | キーワード（`query`）・`theme`・`councilId`・`department`・`year` / `yearFrom` / `yearTo`・`sourceArchive`・`minutesStatus`・`detailedOnly` で全会議を横断検索 |
 | `get_meeting_detail` | `meetingId`（例: `shitsu-hosho-13`）の議題・要点・前回変化・議事録指摘・配付資料 PDF 直リンク・前後回次 ID を取得 |
 | `get_theme_timeline` | `themeSlug` ごとの審議経緯と前回変化の連鎖を時系列で取得 |
 | `list_action_items` | `department` / `theme` / `query` で大学部署別の確認実務と対応目安を横断取得 |
 | `compare_sessions` | 同一 `councilId` の2回次（未指定時は最新回と直前回）を並べて比較 |
-| `get_regulatory_updates` | `kind`（`all` / `public_comments` / `laws`）・`theme`・`lawId`・`status`（`open` / `result`）・`query` で e-Gov パブコメと主要6法令の改正履歴を取得 |
+| `get_regulatory_updates` | `kind`（`all` / `public_comments` / `laws`）・`theme`・`lawId`・`status`（`open` / `result`）・`query` で e-Gov パブコメと主要8法令の改正履歴を取得 |
 
 ### 優先 2：MCP が無く、公開サイトへ HTTP アクセスできる場合
 
@@ -67,8 +67,8 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
   - `ax-generative-ai`：生成AIガイドラインと教育・大学DX
   - `graduate-kosen`：大学院・高専機能強化・科研費改革
   - `faculty-staff-sd`：教職員集団の形成・教職課程・FD/SD
-- **対象部署（`department` / 7種）**  
-  `教務` / `入試` / `IR・評価` / `FD・SD` / `情報・AI` / `研究支援` / `法人・経営`
+- **対象部署（`department` / 8種）**  
+  `教務` / `学生支援`（2026年12月時点で該当会議なし） / `入試` / `IR・評価` / `FD・SD` / `情報・AI` / `研究支援` / `法人・経営`
 
 ---
 
@@ -90,7 +90,7 @@ description: 文部科学省（中教審・検討会・科技審・国立大評�
 3. 対応目安時期（2026年度・2027年度・2028年4月施行など）の時系列に並べて提示する。
 
 ### 4. 長期政策変遷と制度化（法令・パブコメ）の接続
-1. `search_meetings` に `yearFrom` / `yearTo` と `sourceArchive`（`ndl-warp` / `official` / `ndl-kokkai`）を指定し、2001年以降の議論の変遷を追う。
+1. `search_meetings` に `yearFrom` / `yearTo` と `sourceArchive`（`ndl-warp` / `official` / `ndl-kokkai`）を指定し、1953年以降の議論の変遷を追う（2000年以前は旧審議会の答申・報告のみ）。
 2. `get_regulatory_updates` で関連法令の改正履歴や募集中のパブコメを接続し、審議会の議論が制度化へどう落ちているかを整理する。
 
 ---

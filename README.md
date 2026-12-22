@@ -32,7 +32,7 @@
   <a href="https://github.com/gmoriki/aramashi/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/gmoriki/aramashi/deploy.yml?branch=main&style=flat-square&label=Deploy&color=165940&labelColor=091510" alt="Deploy" /></a>
   <a href="https://github.com/gmoriki/aramashi/actions/workflows/daily-update.yml"><img src="https://img.shields.io/github/actions/workflow/status/gmoriki/aramashi/daily-update.yml?branch=main&style=flat-square&label=Daily%20Update&color=165940&labelColor=091510" alt="Daily Update" /></a>
   <a href="https://aramashi.app/mcp"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-165940?style=flat-square&labelColor=091510" alt="Remote MCP" /></a>
-  <a href="https://aramashi.app/api/v1/index.json"><img src="https://img.shields.io/badge/Coverage-70%20Councils-165940?style=flat-square&labelColor=091510" alt="Coverage" /></a>
+  <a href="https://aramashi.app/api/v1/index.json"><img src="https://img.shields.io/badge/Coverage-74%20Councils-165940?style=flat-square&labelColor=091510" alt="Coverage" /></a>
 </p>
 
 </div>
@@ -52,7 +52,7 @@
 
 | 入口 | 対象 | できること |
 | :--- | :--- | :--- |
-| **Web アプリ**<br />[aramashi.app](https://aramashi.app/) | 大学職員・教員・研究者 | 70会議体と6つの政策テーマを年表・フィード・一覧で俯瞰し、議事録前の新着資料や前回差分、担当部署ごとの確認実務を一次資料リンク付きで追えます。 |
+| **Web アプリ**<br />[aramashi.app](https://aramashi.app/) | 大学職員・教員・研究者 | 74会議体と6つの政策テーマを年表・フィード・一覧で俯瞰し、議事録前の新着資料や前回差分、担当部署ごとの確認実務を一次資料リンク付きで追えます。 |
 | **リモート MCP**<br />`https://aramashi.app/mcp` | Claude / ChatGPT / Cursor 等 | 自大学の規程や計画書をあらまし側へアップロードせず、手元の AI から最新の政策動向・回次比較・公式 PDF URL を読み取り専用で直接引けます。 |
 | **Agent Skill & 静的 API**<br />`llms.txt` / JSON / Markdown | AI エージェント・自動化 | `npx skills add gmoriki/aramashi` で実務ワークフローを導入できるほか、認証不要の静的 JSON・クリーン Markdown をそのまま取得できます。 |
 
@@ -103,7 +103,7 @@ claude mcp add --transport http aramashi https://aramashi.app/mcp
 
 | ツール | 役割 |
 | :--- | :--- |
-| `get_overview` | 収録統計・全6テーマの現在局面と次回節目・70会議体一覧を取得 |
+| `get_overview` | 収録統計・全6テーマの現在局面と次回節目・74会議体一覧を取得 |
 | `search_meetings` | キーワード・テーマ・会議体・部署・年範囲・出典アーカイブ・議事録状態で横断検索 |
 | `get_meeting_detail` | 個別会議の公式議題・要点・前回からの変化・PDF 直リンク・前後回次を取得 |
 | `get_theme_timeline` | 特定テーマの審議経緯と前回変化の連鎖を時系列で取得 |
@@ -145,13 +145,13 @@ git clone https://github.com/gmoriki/aramashi.git
 
 | エンドポイント | 内容 |
 | :--- | :--- |
-| `https://aramashi.app/llms.txt` | AI 案内インデックス（全エンドポイント・6テーマ・最新会議・70会議体一覧） |
+| `https://aramashi.app/llms.txt` | AI 案内インデックス（全エンドポイント・6テーマ・最新会議・74会議体一覧） |
 | `https://aramashi.app/llms-full.txt` | 全6テーマと詳細整理付き主要会議を凝縮した単一 Markdown |
 | `https://aramashi.app/api/v1/index.json` | API メタデータ・出典条件・エンドポイント一覧 |
 | `https://aramashi.app/api/v1/meetings.json` | 全会議の構造化インデックス（`sourceArchive`・公式 URL 含む） |
 | `https://aramashi.app/api/v1/meetings/{id}.json` | 個別会議の完全詳細 JSON |
 | `https://aramashi.app/api/v1/themes.json` | 全6政策テーマの局面と今後の節目 |
-| `https://aramashi.app/api/v1/councils.json` | 5グループ・70会議体と公式一覧 URL |
+| `https://aramashi.app/api/v1/councils.json` | 6グループ・74会議体と公式一覧 URL |
 | `https://aramashi.app/api/v1/actions.json` | 大学部署別の確認実務・対応目安一覧 |
 | `https://aramashi.app/api/v1/regulatory.json` | e-Gov パブコメ日次蓄積・主要8法令改正履歴 |
 | `https://aramashi.app/md/themes/{slug}.md` | テーマ別クリーン Markdown |
@@ -163,13 +163,13 @@ git clone https://github.com/gmoriki/aramashi.git
 
 ## 収録データ
 
-最新件数は [index.json](https://aramashi.app/api/v1/index.json) で公開しています。
+下表の件数は2026年12月22日時点のものです。日々の最新件数は [index.json](https://aramashi.app/api/v1/index.json) で公開しています。
 
 | 軸 | 規模・内容 |
 | :--- | :--- |
-| **所管グループ・会議体** | **5グループ・70会議体**（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会） |
-| **会議・公式資料** | **2,756会議・15,154公式配付資料リンク**（2001年〜現在、国立国会図書館 WARP・国会会議録検索 API を含む） |
-| **横断整理と前回差分** | **6つの政策テーマ × 8つの大学部署**へ横断整理。直近の主要会議（177回）には要点・前回からの変化（`diffFromPrevious`）・確認実務を添付 |
+| **所管グループ・会議体** | **6グループ・74会議体**（中教審／文科省 検討会／科技審・評価委／他府省・内閣／国会／旧審議会〔〜2000〕） |
+| **会議・公式資料** | **2,816会議・15,215公式配付資料リンク**（2026年12月22日時点。2001年〜現在の会議に加え、1953年〜2000年の旧審議会の答申・報告60件を含む。国立国会図書館 WARP・国会会議録検索 API も収録元） |
+| **横断整理と前回差分** | **6つの政策テーマ × 8つの大学部署**へ横断整理。主要会議（184回）には要点・前回からの変化（`diffFromPrevious`）・確認実務を添付 |
 | **制度化トラッカー** | e-Gov パブリック・コメントの日次蓄積と、大学設置基準・学校教育法施行規則・修学支援法施行規則など主要8法令の改正履歴（e-Gov 法令 API v2） |
 
 ---
@@ -217,6 +217,9 @@ npm run dev
 ```bash
 npm run build
 npm run test:mcp
+npm run test:feedback
+npm run test:workspace
+npm run test:pipeline
 python3 pipeline/health_check.py --check-dist
 ```
 
@@ -227,12 +230,13 @@ python3 pipeline/health_check.py --check-dist
 
 本番サイトは Astro で静的ビルドし、`wrangler.jsonc` に基づいて **Cloudflare Workers Static Assets**（`aramashi.app`）へ配信します。
 
-1. **プッシュ時デプロイ（`.github/workflows/deploy.yml`）**  
-   `main` ブランチへのプッシュ時に静的ビルド・MCP テスト・健全性チェックを実行し、通過した場合のみ Cloudflare Workers へ自動デプロイします。
+1. **デプロイ（`.github/workflows/deploy.yml`）**  
+   日次自動更新から呼び出されるほか、急ぎの反映時だけ手動（`workflow_dispatch`）で実行します。`main` へのプッシュだけではデプロイされません。静的ビルド・各種テスト・健全性チェックを通過した場合のみ Cloudflare Workers へ配信します。
 2. **毎日 02:17 JST の日次自動更新（`.github/workflows/daily-update.yml`）**  
    文科省・内閣/他府省・国会・e-Gov の収集、親一覧の母集団監視、新規会議の Gemini API 要約（既定 `gemini-4-neon`）、データセット＆AI 配信層の再生成、ビルド・MCP テスト・健全性チェックを実行します。
    - データ更新があれば `main` へ自動コミットしたうえで Cloudflare Workers へデプロイします。
-   - 正常時は無音で終了し、エラーまたは健全性警告があった日だけ GitHub Issue（`[あらまし自動保守] 日次パイプライン要確認`）へ自動起票・追記します。
+   - 正常時は無音で終了し、エラーまたは健全性警告があった日だけ GitHub Issue（`[あらまし自動保守] 日次パイプライン要確認`）へ自動起票・追記します。警告の内容が前回の投稿と同じ日は追記しません。エラーと処理の失敗は毎回通知します。
+   - 抽出済みの PDF 本文は GitHub Actions のキャッシュで翌日へ引き継ぎます。
 
 | 種別 | 名前 | 用途 |
 | :--- | :--- | :--- |
@@ -241,7 +245,7 @@ python3 pipeline/health_check.py --check-dist
 | Secret | `GEMINI_API_KEY` | 新規会議の差分要約用 Gemini API キー（未設定時は既存要約を保持したまま収集・公開のみ継続） |
 | Variable（任意） | `GEMINI_MODEL` | 要約モデル ID（既定: `gemini-4-neon`） |
 | Variable（任意） | `SUMMARIZE_MIN_DATE` | 自動要約の対象下限日（既定: `2026-01-01`） |
-| Variable（任意） | `SUMMARIZE_MAX_PER_RUN` | 1回あたりの要約件数上限（既定: `10`） |
+| Variable（任意） | `SUMMARIZE_MAX_PER_RUN` | 1回あたりの要約件数上限（日次 workflow の既定: `25`） |
 
 </details>
 
