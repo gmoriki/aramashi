@@ -17,6 +17,8 @@ import {
   AramashiEngine,
   FALLBACK_ATTRIBUTION,
   handleMcpJsonRpc,
+  MODERN_PROTOCOL,
+  requestProtocol,
   SERVER_INFO,
   SUPPORTED_PROTOCOLS,
   TOOL_DEFINITIONS,
@@ -113,7 +115,7 @@ async function hasValidBasicAuth(request, expectedCreds) {
 }
 
 function sanitizeNextPath(raw) {
-  if (typeof raw !== 'string') return '/';
+  if (typeof raw !== 'string' || /[\\\x00-\x1f\x7f-\x9f]/.test(raw)) return '/';
   const s = raw.trim();
   if (!s.startsWith('/') || s.startsWith('//') || s.startsWith(LOGIN_PATH) || s.startsWith(LOGOUT_PATH)) {
     return '/';
@@ -313,7 +315,7 @@ function unauthorizedLoginHtmlResponse(nextPath, errorMessage = '') {
 const MCP_CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version',
   'Access-Control-Max-Age': '86400',
 };
@@ -532,7 +534,9 @@ function classifyMcpResourceTarget(uri) {
 }
 
 function extractMcpClientLabel(request, body) {
-  const clientInfoName = body?.method === 'initialize' ? body?.params?.clientInfo?.name : '';
+  const clientInfoName = body?.method === 'initialize' ? body.params?.clientInfo?.name
+    : requestProtocol(body, request.headers.get('MCP-Protocol-Version')) === MODERN_PROTOCOL
+      ? body?.params?._meta?.['io.modelcontextprotocol/clientInfo']?.name : '';
   if (typeof clientInfoName === 'string' && clientInfoName.trim()) {
     return sanitizeMetricLabel(clientInfoName, 64);
   }
@@ -588,12 +592,58 @@ function mcpJsonError(status, code, message, extraHeaders) {
   );
 }
 
+const MCP_METHODS = new Set([
+  'initialize', 'ping', 'server/discover', 'tools/list', 'tools/call', 'resources/list',
+  'resources/templates/list', 'resources/read', 'notifications/initialized', 'notifications/cancelled',
+  'notifications/progress', 'notifications/roots/list_changed',
+]);
+
+function headerMatches(value, expected) {
+  // 必須ヘッダの欠落でも -32020 を返すとクライアントが旧方式へ戻れないため、欠落は許容する。
+  if (value === null) return true;
+  if (value.startsWith('=?base64?')) {
+    if (!value.endsWith('?=')) return false;
+    try {
+      const bytes = Uint8Array.from(atob(value.slice(9, -2)), c => c.charCodeAt(0));
+      value = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      return false;
+    }
+  }
+  return value === expected;
+}
+
 async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
   const extraHeaders = isPrivateMode ? BASE_PRIVATE_HEADERS : { 'Cache-Control': 'no-store' };
 
+  const startedAt = Date.now();
+  const protocolHeader = request.headers.get('MCP-Protocol-Version') || null; // 空の値は未指定と同じ
+  let body;
+  function record(outcome, statusCode, responseBytes) {
+    const rpcMethod = !body?.method ? 'unknown' : MCP_METHODS.has(body.method) ? body.method : 'other';
+    let target = '';
+    if (rpcMethod === 'tools/call') {
+      const name = body.params?.name;
+      target = TOOL_DEFINITIONS.some(t => t.name === name) ? name : 'other';
+    } else if (rpcMethod === 'resources/read') {
+      target = classifyMcpResourceTarget(body.params?.uri);
+    }
+    const version = requestProtocol(body, protocolHeader);
+    recordMcpAnalytics(env, request, {
+      rpcMethod, target, outcome, statusCode, responseBytes,
+      clientName: extractMcpClientLabel(request, body),
+      protocolVersion: version == null ? '' : typeof version === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(version) ? version : 'other',
+      durationMs: Date.now() - startedAt,
+    });
+  }
+  async function reject(outcome, response) {
+    record(outcome, response.status, (await response.clone().arrayBuffer()).byteLength);
+    return response;
+  }
+
   const originHeader = request.headers.get('Origin');
   if (!isAllowedMcpOrigin(originHeader)) {
-    return mcpJsonError(403, -32000, 'Forbidden: invalid Origin header', extraHeaders);
+    return reject('bad_origin', mcpJsonError(403, -32000, 'Forbidden: invalid Origin header', extraHeaders));
   }
 
   if (request.method === 'OPTIONS') {
@@ -614,7 +664,7 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
     const accept = (request.headers.get('Accept') || '').toLowerCase();
     // MCP Streamable HTTP: stateless server does not open GET SSE streams -> 405
     if (accept.includes('text/event-stream')) {
-      return new Response(
+      return reject('method_not_allowed', new Response(
         JSON.stringify({
           jsonrpc: '2.0',
           error: { code: -32000, message: 'Method Not Allowed: stateless MCP server supports POST JSON-RPC.' },
@@ -629,7 +679,7 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
             ...extraHeaders,
           },
         },
-      );
+      ));
     }
     if (accept.includes('text/html')) {
       return Response.redirect(`${url.origin}/about/#ai`, 302);
@@ -662,7 +712,7 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
   }
 
   if (request.method !== 'POST') {
-    return new Response('Method Not Allowed\n', {
+    return reject('method_not_allowed', new Response('Method Not Allowed\n', {
       status: 405,
       headers: {
         Allow: 'POST, GET, DELETE, OPTIONS',
@@ -670,117 +720,75 @@ async function handleMcpHttpRequest(request, env, url, isPrivateMode) {
         ...MCP_CORS_HEADERS,
         ...extraHeaders,
       },
-    });
+    }));
   }
 
-  // MCP Streamable HTTP 境界検証: Content-Type (厳密メディアタイプ) / MCP-Protocol-Version / Content-Length
+  // MCP Streamable HTTP 境界検証: Content-Type (厳密メディアタイプ) / Content-Length
   const mediaType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   if (mediaType !== 'application/json') {
-    return mcpJsonError(415, -32600, 'Unsupported Media Type: Content-Type must be application/json', extraHeaders);
-  }
-
-  const protocolHeader = request.headers.get('MCP-Protocol-Version');
-  if (protocolHeader && !SUPPORTED_PROTOCOLS.has(protocolHeader.trim())) {
-    return mcpJsonError(
-      400,
-      -32600,
-      `Unsupported MCP-Protocol-Version: ${protocolHeader.trim()} (supported: ${Array.from(SUPPORTED_PROTOCOLS).join(', ')})`,
-      extraHeaders,
-    );
+    return reject('unsupported_media_type', mcpJsonError(415, -32600, 'Unsupported Media Type: Content-Type must be application/json', extraHeaders));
   }
 
   const contentLengthHeader = request.headers.get('Content-Length');
   const contentLength = contentLengthHeader !== null ? Number(contentLengthHeader) : NaN;
   if (Number.isFinite(contentLength) && contentLength > MCP_MAX_BODY_BYTES) {
-    return mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders);
+    return reject('payload_too_large', mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders));
   }
 
   let rawText;
   try {
     const readRes = await readBodyTextWithLimit(request, MCP_MAX_BODY_BYTES);
     if (readRes.tooLarge) {
-      return mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders);
+      return reject('payload_too_large', mcpJsonError(413, -32600, `Payload Too Large: max ${MCP_MAX_BODY_BYTES} bytes`, extraHeaders));
     }
     rawText = readRes.text;
   } catch (err) {
-    return mcpJsonError(400, -32700, `Parse error: ${err?.message || 'unable to read request body'}`, extraHeaders);
+    return reject('parse_error', mcpJsonError(400, -32700, `Parse error: ${err?.message || 'unable to read request body'}`, extraHeaders));
   }
 
-  let body;
   try {
     body = JSON.parse(rawText);
   } catch (err) {
-    return mcpJsonError(400, -32700, `Parse error: ${err?.message || 'invalid JSON'}`, extraHeaders);
+    return reject('parse_error', mcpJsonError(400, -32700, `Parse error: ${err?.message || 'invalid JSON'}`, extraHeaders));
   }
 
   // 現行 MCP 仕様（2025-06-18以降）でバッチは非対応・処理増幅防止のため明示拒否
   if (Array.isArray(body)) {
-    return mcpJsonError(400, -32600, 'Invalid Request: JSON-RPC batching is not supported', extraHeaders);
+    return reject('batch_rejected', mcpJsonError(400, -32600, 'Invalid Request: JSON-RPC batching is not supported', extraHeaders));
   }
 
-  const startedAt = Date.now();
-  const engine = getAssetsEngine(env, url.origin);
-  const result = await handleMcpJsonRpc(body, engine);
-  const durationMs = Date.now() - startedAt;
-
-  const rpcMethod = typeof body?.method === 'string' && body.method ? body.method : 'unknown';
-  let target = '';
-  if (rpcMethod === 'tools/call' && typeof body?.params?.name === 'string') {
-    target = body.params.name;
-  } else if (rpcMethod === 'resources/read') {
-    target = classifyMcpResourceTarget(body?.params?.uri);
-  }
-  const clientName = extractMcpClientLabel(request, body);
-  const protocolVersion =
-    protocolHeader?.trim() ||
-    (rpcMethod === 'initialize' && typeof body?.params?.protocolVersion === 'string'
-      ? body.params.protocolVersion
-      : '');
+  const method = body?.method;
+  const metaVersion = body?.params?._meta?.['io.modelcontextprotocol/protocolVersion'];
+  const modern = method !== 'initialize' && requestProtocol(body, protocolHeader) === MODERN_PROTOCOL;
+  const versionMismatch = protocolHeader !== null && metaVersion != null && protocolHeader !== metaVersion;
+  const name = method === 'tools/call' ? body.params?.name : method === 'resources/read' ? body.params?.uri : undefined;
+  const mismatch = method !== 'initialize' && (versionMismatch || (modern && (
+    !headerMatches(request.headers.get('Mcp-Method'), method) ||
+    (name !== undefined && !headerMatches(request.headers.get('Mcp-Name'), name))
+  )));
+  const result = mismatch
+    ? { jsonrpc: '2.0', id: body?.id ?? null, error: { code: -32020, message: 'Header mismatch' } }
+    : await handleMcpJsonRpc(body, getAssetsEngine(env, url.origin), { protocolVersion: protocolHeader });
 
   if (result === null) {
-    recordMcpAnalytics(env, request, {
-      rpcMethod,
-      target,
-      outcome: 'notification',
-      clientName,
-      protocolVersion,
-      durationMs,
-      statusCode: 202,
-      responseBytes: 0,
-    });
+    record('notification', 202, 0);
     return new Response(null, { status: 202, headers: { ...MCP_CORS_HEADERS, ...extraHeaders } });
   }
   const serialized = JSON.stringify(result);
   const responseBytes = new TextEncoder().encode(serialized).byteLength;
   if (responseBytes > MCP_MAX_RESPONSE_BYTES) {
-    recordMcpAnalytics(env, request, {
-      rpcMethod,
-      target,
-      outcome: 'response_too_large',
-      clientName,
-      protocolVersion,
-      durationMs,
-      statusCode: 500,
-      responseBytes,
-    });
+    record('response_too_large', 500, responseBytes);
     return mcpJsonError(500, -32603, 'Response size limit exceeded', extraHeaders);
   }
-  const responseStatus = result.error && result.error.code === -32600 ? 400 : 200;
-  const outcome = result.error
-    ? 'rpc_error'
-    : result.result?.isError
-      ? 'tool_error'
-      : 'ok';
-  recordMcpAnalytics(env, request, {
-    rpcMethod,
-    target,
-    outcome,
-    clientName,
-    protocolVersion,
-    durationMs,
-    statusCode: responseStatus,
-    responseBytes,
-  });
+  const code = result.error?.code;
+  const badRequest = {
+    '-32600': 'invalid_request', '-32020': 'header_mismatch', '-32021': 'invalid_request',
+    '-32022': 'unsupported_protocol', '-32700': 'parse_error',
+  }[code];
+  const responseStatus = badRequest ? 400 : modern && code === -32601 ? 404 : 200;
+  const outcome = badRequest || (responseStatus === 404 ? 'method_not_found'
+    : result.error ? 'rpc_error' : result.result?.isError ? 'tool_error' : 'ok');
+  record(outcome, responseStatus, responseBytes);
   return new Response(serialized, {
     status: responseStatus,
     headers: {
@@ -931,7 +939,9 @@ function applyPublicHeaders(pathname, headers, status = 200) {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  if (pathname.startsWith('/_astro/') || pathname.startsWith('/fonts/')) {
+  if (status >= 400) {
+    headers.set('Cache-Control', 'no-store');
+  } else if (pathname.startsWith('/_astro/') || pathname.startsWith('/fonts/')) {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   } else if (isCorsDataEndpoint(pathname)) {
     headers.set('Access-Control-Allow-Origin', '*');
@@ -1007,7 +1017,7 @@ export default {
       if (pathname === '/console' || pathname === '/console/') {
         return Response.redirect(`${url.origin}/timeline/${url.search}`, 301);
       }
-      if (request.method === 'OPTIONS' && isCorsDataEndpoint(pathname)) {
+      if (request.method === 'OPTIONS' && (isCorsDataEndpoint(pathname) || resolveMarkdownAssetPath(pathname, false))) {
         return new Response(null, {
           status: 204,
           headers: {
@@ -1113,7 +1123,7 @@ export default {
     const headers = new Headers(assetRes.headers);
     ensureUtf8ContentType(pathname, headers, assetRes.status);
     headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    if (pathname.startsWith('/_astro/')) {
+    if (assetRes.status < 400 && pathname.startsWith('/_astro/')) {
       headers.set('Cache-Control', 'private, max-age=31536000, immutable');
     } else {
       headers.set('Cache-Control', 'private, no-store');

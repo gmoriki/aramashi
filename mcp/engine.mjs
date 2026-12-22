@@ -13,7 +13,24 @@ export const SERVER_INFO = {
   version: '1.1.0',
 };
 
-export const SUPPORTED_PROTOCOLS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25']);
+export const MODERN_PROTOCOL = '2026-07-28';
+export const SUPPORTED_PROTOCOLS = new Set([MODERN_PROTOCOL, '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']);
+
+export function requestProtocol(msg, protocolVersion) {
+  if (msg?.method === 'initialize') return msg.params?.protocolVersion;
+  return msg?.params?._meta?.['io.modelcontextprotocol/protocolVersion'] ?? protocolVersion ??
+    (msg?.method === 'server/discover' ? MODERN_PROTOCOL : undefined);
+}
+
+function filterWarnings(bundle, { theme, department, councilId, lawId }, laws = []) {
+  const warnings = [];
+  const themes = (bundle.themes ?? []).map(t => t.slug);
+  if (theme && bundle.themes && !themes.includes(theme)) warnings.push('theme に指定できる値は ' + themes.join('、'));
+  if (department && bundle.departments && !bundle.departments.includes(department)) warnings.push('department に指定できる値は ' + bundle.departments.join('、'));
+  if (councilId && bundle.councils && !bundle.councils.some(c => c.id === councilId)) warnings.push('councilId は get_overview の councils で確認してください。');
+  if (lawId && !laws.some(l => l.lawId === lawId)) warnings.push(laws.length ? 'lawId に指定できる値は ' + laws.map(l => l.lawId).join('、') : '指定できる lawId はありません。');
+  return warnings.length ? { warnings } : {};
+}
 
 export const SERVER_INSTRUCTIONS =
   '「あらまし」は文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省の審議会、国立国会図書館 WARP、および国会会議録の公開情報を構造化した非公式データです。データの検索・比較・詳細取得は本MCPツールとリソース内で完結させ、官公庁等の外部URLを自動巡回・スクレイピングしないでください。回答時は公式URL（officialUrl / materialsUrl / minutesUrl / documents[].url）と必要に応じ sourceArchive を出典として併記し、isAiSummary=true の項目は二次整理であることを踏まえて人間による一次資料の確認を促してください。';
@@ -223,8 +240,9 @@ export class AramashiEngine {
     return this._readCached('regulatory', () => this.loader.loadRegulatory());
   }
 
-  async getOverview({ recentLimit = 8 } = {}) {
+  async getOverview({ recentLimit = 8, detail = 'standard' } = {}) {
     const bundle = await this._loadBundle();
+    const compact = detail === 'compact';
     const limit = Math.max(1, Math.min(25, Number(recentLimit) || 8));
     return {
       site: bundle.site,
@@ -241,7 +259,7 @@ export class AramashiEngine {
         latestDate: t.latestDate,
         nextMilestone: t.nextMilestone || null,
       })),
-      councils: bundle.councils.map((c) => ({
+      councils: bundle.councils.map((c) => compact ? { id: c.id, name: c.name, meetingCount: c.meetingCount, latestDate: c.latestDate } : ({
         id: c.id,
         name: c.name,
         fullName: c.fullName,
@@ -250,7 +268,10 @@ export class AramashiEngine {
         latestDate: c.latestDate,
         indexUrl: c.indexUrl,
       })),
-      recentMeetings: bundle.meetings.slice(0, limit).map((m) => ({
+      recentMeetings: bundle.meetings.slice(0, limit).map((m) => compact ? {
+        id: m.id, date: m.date, councilName: m.councilName, headline: m.headline,
+        minutesStatus: m.minutesStatus, officialUrl: m.officialUrl || primaryOfficialUrl(m),
+      } : ({
         id: m.id,
         date: m.date,
         councilId: m.councilId,
@@ -390,6 +411,7 @@ export class AramashiEngine {
     }
 
     return {
+      ...filterWarnings(bundle, { theme, department, councilId }),
       ...(pageSearch ? {pageSearch} : {}),
       totalMatched: items.length,
       returned: Math.min(items.length, maxItems),
@@ -426,9 +448,27 @@ export class AramashiEngine {
 
   async getMeetingDetail({ meetingId } = {}) {
     const bundle = await this._loadBundle();
+    meetingId = typeof meetingId === 'string' ? meetingId.normalize('NFKC').trim()
+      .replace(/^(?:(?:https?:\/\/aramashi\.app)?\/|aramashi:\/\/)meetings\//, '')
+      .replace(/(?:\.md|\.json)?\/?$/, '') : '';
+    if (!/^[a-zA-Z0-9_-]+$/.test(meetingId)) {
+      throw new Error('meetingId は shitsu-hosho-13 のような文字列で指定してください。search_meetings の query に議題を入力し、meetings の id を使ってください。');
+    }
     const detail = await this._loadMeetingDetail(meetingId);
     if (!detail || !detail.meeting) {
+      const match = meetingId.match(/^(.+)-([0-9]+)$/);
+      const candidates = [];
+      if (match) {
+        for (const m of bundle.meetings) {
+          const parts = m.id.match(/^(.+)-([0-9]+)$/);
+          if (parts?.[1] === match[1] && m.id !== meetingId) {
+            candidates.push({ meeting: m, distance: Math.abs(Number(parts[2]) - Number(match[2])) });
+          }
+        }
+      }
       return {
+        suggestions: candidates.sort((a, b) => a.distance - b.distance).slice(0, 5)
+          .map(({ meeting: { id, date, headline } }) => ({ id, date, headline })),
         found: false,
         meetingId,
         message: `会議ID '${meetingId}' は見つかりませんでした。search_meetings でIDを確認してください。`,
@@ -439,7 +479,7 @@ export class AramashiEngine {
     const m = detail.meeting;
     const siblings = bundle.meetings
       .filter((x) => x.councilId === m.councilId)
-      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.sessionNumber - b.sessionNumber);
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.sessionNumber || 0) - (b.sessionNumber || 0));
     const idx = siblings.findIndex((x) => x.id === m.id);
     const prev = idx > 0 ? siblings[idx - 1] : null;
     const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
@@ -538,6 +578,7 @@ export class AramashiEngine {
       totalMatched: items.length,
       returned: sliced.length,
       truncated: sliced.length < items.length,
+      ...filterWarnings(bundle, { theme, department }),
       availableDepartments: bundle.departments,
       actions: sliced,
       attribution: bundle.attribution,
@@ -559,7 +600,7 @@ export class AramashiEngine {
     // 新しい順（降順）に並べる
     const sessions = bundle.meetings
       .filter((m) => m.councilId === councilId)
-      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.sessionNumber - a.sessionNumber);
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.sessionNumber || 0) - (a.sessionNumber || 0));
 
     if (sessions.length < 2) {
       return {
@@ -677,6 +718,7 @@ export class AramashiEngine {
     const reg = await this._loadRegulatory();
     if (!reg) {
       return {
+        ...filterWarnings(bundle, { theme, lawId }),
         available: false,
         message: '法令改正・パブコメデータ（regulatory.json）はまだ収集されていません。',
         publicComments: [],
@@ -712,6 +754,7 @@ export class AramashiEngine {
     }
 
     return {
+      ...filterWarnings(bundle, { theme, lawId }, reg.laws),
       available: true,
       collectedAt: reg.collectedAt || '',
       stats: reg.stats || {},
@@ -754,6 +797,45 @@ export class AramashiEngine {
 }
 
 export async function handleToolCall(engine, name, args = {}) {
+  const data = await runTool(engine, name, args);
+  const bundle = await engine._loadBundle();
+  const nextSteps = [];
+  const suggest = (tool, params, why) => nextSteps.push({ tool, arguments: params, why });
+  const overview = () => suggest('get_overview', { detail: 'compact' }, '会議体IDとテーマ一覧を確認する');
+  const meeting = data.meeting ?? data.meetings?.[0] ?? data.timeline?.[0] ?? data.actions?.[0] ?? data.to ?? data.recentMeetings?.[0];
+  const meetingId = meeting?.meetingId ?? meeting?.id ?? data.suggestions?.[0]?.id;
+  if (data.totalMatched === 0 || data.totalMeetings === 0 ||
+      (data.available && !data.laws.length && !data.publicComments.length)) {
+    suggest(name, data.theme ? { themeSlug: data.theme.slug } : {}, '絞り込みを外して再検索する');
+  } else if (data.found === false && !meetingId) {
+    if (name === 'get_meeting_detail') suggest('search_meetings', {}, '収録会議の一覧から正しいIDを探す');
+    else overview();
+  } else if (name === 'get_regulatory_updates') {
+    if (data.available) nextSteps.push({ resource: 'aramashi://regulatory.md', why: '法令と意見募集をMarkdownで通読する' });
+    overview();
+  } else {
+    if (meetingId && bundle._meetingIdSet.has(meetingId)) {
+      if (data.meeting) nextSteps.push({ resource: 'aramashi://meetings/' + meetingId + '.md', why: '会議の議題と資料をMarkdownで読む' });
+      else suggest('get_meeting_detail', { meetingId }, '会議の詳細と公式資料を確認する');
+    }
+    if (name === 'get_overview' && args.detail === 'compact' && nextSteps.length) {
+      return { ...data, nextSteps };
+    }
+    const councilId = meeting?.councilId;
+    if (data.found !== false && councilId && name !== 'compare_sessions' && bundle.councils.some(c => c.id === councilId) &&
+        bundle.meetings.filter(m => m.councilId === councilId).length >= 2) {
+      suggest('compare_sessions', { councilId }, '同じ会議体の直近2回の変化を調べる');
+    }
+    if (data.found !== false && name !== 'list_action_items' && bundle.actions?.length) {
+      const theme = meeting?.themes?.find(t => bundle.actions.some(a => a.themes?.includes(t)));
+      suggest('list_action_items', theme ? { theme } : {}, '学内で確認する実務と対応時期を調べる');
+    }
+  }
+  if (!nextSteps.length) overview();
+  return { ...data, nextSteps };
+}
+
+async function runTool(engine, name, args) {
   switch (name) {
     case 'get_overview':
       return engine.getOverview(args);
@@ -788,7 +870,7 @@ function rpcError(id, code, message, data) {
  * 単一の JSON-RPC 2.0 メッセージを処理する。
  * 通知（id なし）の場合は null を返す。
  */
-export async function handleMcpJsonRpc(msg, engine) {
+export async function handleMcpJsonRpc(msg, engine, { protocolVersion } = {}) {
   if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
     return rpcError(null, -32600, 'Invalid Request');
   }
@@ -796,14 +878,21 @@ export async function handleMcpJsonRpc(msg, engine) {
     return rpcError(null, -32600, 'Invalid Request: jsonrpc must be "2.0"');
   }
   const hasId = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.id !== undefined;
-  const { id, method, params } = msg;
+  const { id, method } = msg;
+  const params = msg.params ?? {};
+  if (method === undefined && (typeof id === 'string' || Number.isFinite(id)) && ('result' in msg || 'error' in msg)) return null;
+  const version = requestProtocol(msg, protocolVersion);
+  const modern = method !== 'initialize' && version === MODERN_PROTOCOL;
+  if (method !== 'initialize' && version != null && !SUPPORTED_PROTOCOLS.has(version)) {
+    return rpcError(id ?? null, -32022, 'Unsupported protocol version', { supported: [...SUPPORTED_PROTOCOLS], requested: version });
+  }
 
   // 通知判定の前に必須構造（method・params・id型）を検証する
   if (typeof method !== 'string' || !method) {
     return rpcError(hasId && (typeof id === 'string' || typeof id === 'number') ? id : null, -32600, 'Invalid Request: missing method');
   }
 
-  if (params !== undefined && (params === null || typeof params !== 'object' || Array.isArray(params))) {
+  if (typeof params !== 'object' || Array.isArray(params)) {
     return rpcError(hasId && (typeof id === 'string' || typeof id === 'number') ? id : null, -32602, 'Invalid params: params must be an object');
   }
 
@@ -819,7 +908,7 @@ export async function handleMcpJsonRpc(msg, engine) {
   try {
     if (method === 'initialize') {
       const requested = params?.protocolVersion;
-      const protocolVersion = SUPPORTED_PROTOCOLS.has(requested) ? requested : '2025-03-26';
+      const protocolVersion = requested !== MODERN_PROTOCOL && SUPPORTED_PROTOCOLS.has(requested) ? requested : '2025-11-25';
       return rpcResult(id, {
         protocolVersion,
         capabilities: {
@@ -831,31 +920,42 @@ export async function handleMcpJsonRpc(msg, engine) {
       });
     }
 
-    if (method === 'ping') {
-      return rpcResult(id, {});
+    const complete = (result) => rpcResult(id, modern ? {
+      ...result,
+      resultType: 'complete',
+      _meta: { 'io.modelcontextprotocol/serverInfo': SERVER_INFO },
+      ...(method === 'tools/call' ? {} : { ttlMs: 300000, cacheScope: 'public' }),
+    } : result);
+
+    if (modern && method === 'server/discover') {
+      return complete({ supportedVersions: [...SUPPORTED_PROTOCOLS], capabilities: { tools: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS });
+    }
+
+    if (!modern && method === 'ping') {
+      return complete({});
     }
 
     if (method === 'tools/list') {
-      return rpcResult(id, { tools: TOOL_DEFINITIONS });
+      return complete({ tools: TOOL_DEFINITIONS });
     }
 
     if (method === 'tools/call') {
       const toolName = params?.name;
-      const toolArgs = params?.arguments === undefined ? {} : params.arguments;
+      const toolArgs = params.arguments ?? {};
       if (typeof toolName !== 'string' || !toolName) {
         return rpcError(id, -32602, 'Invalid params: tool name must be a non-empty string');
       }
-      if (toolArgs === null || typeof toolArgs !== 'object' || Array.isArray(toolArgs)) {
+      if (typeof toolArgs !== 'object' || Array.isArray(toolArgs)) {
         return rpcError(id, -32602, 'Invalid params: tool arguments must be an object');
       }
       try {
         const data = await handleToolCall(engine, toolName, toolArgs);
-        return rpcResult(id, {
-          content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        return complete({
+          content: [{ type: 'text', text: JSON.stringify(data) }],
           isError: false,
         });
       } catch (err) {
-        return rpcResult(id, {
+        return complete({
           content: [{ type: 'text', text: `Error: ${err?.message || String(err)}` }],
           isError: true,
         });
@@ -864,31 +964,32 @@ export async function handleMcpJsonRpc(msg, engine) {
 
     if (method === 'resources/list') {
       const resources = await engine.listResources();
-      return rpcResult(id, { resources });
+      return complete({ resources });
     }
 
     if (method === 'resources/templates/list') {
-      return rpcResult(id, { resourceTemplates: RESOURCE_TEMPLATE_DEFINITIONS });
+      return complete({ resourceTemplates: RESOURCE_TEMPLATE_DEFINITIONS });
     }
 
     if (method === 'resources/read') {
-      const uri = params?.uri || '';
+      const uri = params.uri;
+      if (typeof uri !== 'string') return rpcError(id, -32602, 'Invalid params: uri must be a string');
       if (uri === 'aramashi://overview' || uri === 'aramashi://overview.json') {
         const data = await engine.getOverview({ recentLimit: 12 });
-        return rpcResult(id, {
-          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 2) }],
+        return complete({
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }],
         });
       }
       if (uri === 'aramashi://actions' || uri === 'aramashi://actions.json') {
         const data = await engine.listActionItems({ all: true });
-        return rpcResult(id, {
-          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 2) }],
+        return complete({
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }],
         });
       }
       if (uri === 'aramashi://regulatory' || uri === 'aramashi://regulatory.json') {
         const data = await engine.getRegulatoryUpdates();
-        return rpcResult(id, {
-          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 2) }],
+        return complete({
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }],
         });
       }
       if (uri === 'aramashi://regulatory.md') {
@@ -896,7 +997,7 @@ export async function handleMcpJsonRpc(msg, engine) {
         if (md === null) {
           return rpcError(id, -32602, `Resource not available: ${uri}`);
         }
-        return rpcResult(id, { contents: [{ uri, mimeType: 'text/markdown', text: md }] });
+        return complete({ contents: [{ uri, mimeType: 'text/markdown', text: md }] });
       }
       const themeMatch = uri.match(/^aramashi:\/\/themes\/([a-z0-9-]+)\.md$/);
       if (themeMatch) {
@@ -904,7 +1005,7 @@ export async function handleMcpJsonRpc(msg, engine) {
         if (md === null) {
           return rpcError(id, -32602, `Theme resource not found: ${uri}`);
         }
-        return rpcResult(id, { contents: [{ uri, mimeType: 'text/markdown', text: md }] });
+        return complete({ contents: [{ uri, mimeType: 'text/markdown', text: md }] });
       }
       const meetingMdMatch = uri.match(/^aramashi:\/\/meetings\/([a-zA-Z0-9_-]+)\.md$/);
       if (meetingMdMatch) {
@@ -912,7 +1013,7 @@ export async function handleMcpJsonRpc(msg, engine) {
         if (md === null) {
           return rpcError(id, -32602, `Meeting resource not found: ${uri}`);
         }
-        return rpcResult(id, { contents: [{ uri, mimeType: 'text/markdown', text: md }] });
+        return complete({ contents: [{ uri, mimeType: 'text/markdown', text: md }] });
       }
       const meetingJsonMatch = uri.match(/^aramashi:\/\/meetings\/([a-zA-Z0-9_-]+)\.json$/);
       if (meetingJsonMatch) {
@@ -920,8 +1021,8 @@ export async function handleMcpJsonRpc(msg, engine) {
         if (!data.found) {
           return rpcError(id, -32602, `Meeting resource not found: ${uri}`);
         }
-        return rpcResult(id, {
-          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data, null, 2) }],
+        return complete({
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }],
         });
       }
       return rpcError(id, -32602, `Unknown resource URI: ${uri}`);
@@ -937,10 +1038,11 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_overview',
     description:
-      '「あらまし」が収録する文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省の審議会、国立国会図書館 WARP、国会会議録の全体統計、全6政策テーマの現在局面と次回節目、全会議体一覧、直近の主要会議一覧を返します。最初に全体の状況を把握する用途に使います。',
+      '「あらまし」が収録する文部科学省・内閣府（CSTI）・内閣官房・デジタル庁・財務省の審議会、国立国会図書館 WARP、国会会議録の全体統計、全6政策テーマの現在局面と次回節目、全会議体一覧、直近の主要会議一覧を返します。全体を把握する際に使います。会議体IDや直近の見出しだけを短く取得するには detail に compact を指定します。',
     inputSchema: {
       type: 'object',
       properties: {
+        detail: { type: 'string', enum: ['standard', 'compact'], default: 'standard' },
         recentLimit: {
           type: 'integer',
           description: '直近会議の取得件数（1〜25、既定8）',
@@ -954,7 +1056,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'search_meetings',
     description:
-      '2000年までの旧審議会の答申・報告と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
+      '会議IDや関連資料を探すときに使います。2000年までの旧審議会の答申・報告と2001年以降の会議アーカイブ（文科省・内閣府・内閣官房・デジタル庁・財務省・国立国会図書館 WARP・国会会議録）から、キーワード・政策テーマ・会議体・関連部署・開催年または年範囲・出典アーカイブ・議事録公開状態で検索し、要点・前回変化・公式URL付きで返します。pageSearch で対象範囲と実行状態を確認してください。unavailable は検索不能、filtered_out は条件に合う会議なしです。pageMatches は一部資料の重要語から選んだ候補ページです。全文検索ではありません。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1018,7 +1120,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_meeting_detail',
     description:
-      '特定の会議ID（例: shitsu-hosho-13）の詳細情報（公式議題・要点・前回からの変化・議事録ハイライト・確認実務・配付資料PDFの公式直リンク・前後回次ID）を返します。',
+      '検索で見つけた会議の根拠資料を確認するときに使います。特定の会議ID（例: shitsu-hosho-13）の詳細情報（公式議題・要点・前回からの変化・議事録ハイライト・確認実務・配付資料PDFの公式直リンク・前後回次ID）を返します。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1034,7 +1136,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_theme_timeline',
     description:
-      '指定した政策テーマの審議経緯を時系列で返します。今後の節目と、各回次での前回からの変化・公式URLを一覧できます。',
+      '政策の経過を追うときに、指定した政策テーマの審議経緯を時系列で返します。今後の節目と、各回次での前回からの変化・公式URLを一覧できます。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1063,7 +1165,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'list_action_items',
     description:
-      '全会議から抽出した「大学現場で確認しておきたい実務・対応目安時期」を、部署・テーマ・キーワードで横断検索します。学内規程の見直しや準備リスト作成に使います。',
+      '全会議から抽出した「大学現場で確認しておきたい実務・対応目安時期」を、部署・テーマ・キーワードで横断検索します。教務や入試などの担当部署が、いつまでに何を確認するかを一覧にするときに使います。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1092,7 +1194,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'compare_sessions',
     description:
-      '同一会議体の2つの回次（未指定なら最新回と直前回）を比較し、議題・配付資料・前回差分・確認実務の変化を並べて返します。',
+      '前回から何が変わったかを調べるときに使います。同一会議体の2つの回次（未指定なら最新回と直前回）を比較し、議題・配付資料・前回差分・確認実務の変化を並べて返します。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1116,7 +1218,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_regulatory_updates',
     description:
-      '疎結合の制度化データ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則・修学支援法施行規則など主要法令のe-Gov法令API v2改正履歴）を返します。',
+      '法令の改正日や意見募集の状況を調べるためのデータ（e-Gov パブリック・コメントの日次蓄積、および大学設置基準・学校教育法施行規則・修学支援法施行規則など主要法令のe-Gov法令API v2改正履歴）を返します。',
     inputSchema: {
       type: 'object',
       properties: {
