@@ -1,9 +1,9 @@
 {
-  "headline": "生成AIガイドライン改定素案と新教科書・次期ICT環境を審議",
+  "headline": "生成AIガイドライン改定素案と教育特化AIの動向を審議",
   "summary": [
-    "初等中等教育での生成AIガイドライン改定素案や教育分野特化AIのヒアリング、デジタルを含む新たな教科書の動向、次期ICT環境整備WGの審議状況が議題となった。",
-    "高校卒業までのAI活用指針やデジタル教科書の導入動向は、今後の新入生のICT前提や教職課程での指導内容、大学のAI教育方針の検討に直結する参考情報となる。",
-    "本回は配付資料本文および議事録が未取得の段階であるため、ガイドライン改定素案やWG審議状況の具体的な内容は、今後の公式資料・議事録の公開後に確認が必要である。"
+    "初等中等教育向け生成AIガイドラインの改定素案（Ver.2.1）が提示され、教育分野特化AIの取組について事業者2社と東京都教育庁からヒアリングが行われた。",
+    "都立全256校での生成AI導入や教科書ナレッジ基盤の実証が進んでおり、大学の教職課程や情報教育では将来の入学生・教員像を見据えた対応が求められる。",
+    "改定素案ではAI時代の知識習得の意義やサービス提供者の留意点も整理されており、今後の確定版公表や次期ICT環境整備方針WGの審議状況が注目される。"
   ],
   "phase": "中間まとめ・素案",
   "departments": [
@@ -16,9 +16,60 @@
     "faculty-staff-sd"
   ],
   "diffFromPrevious": {
-    "hasDiff": false,
-    "previousRef": "",
-    "points": [],
+    "hasDiff": true,
+    "previousRef": "前回（第11回・2026-10-01）",
+    "points": [
+      "生成AIガイドライン改定について、前回の検討状況の報告から「改定素案（Ver.2.1）」の提示へ前進し、教育分野特化AIに関するヒアリングも実施された。",
+      "次期ICT環境整備方針等の在り方ワーキンググループは、前回の設置案の提示から、今回その審議状況の報告へと進んだ。",
+      "「デジタルな形態を含む新たな教科書」については、前回の制度改正の説明に続き、今回は導入に関する動向が議題として取り上げられた。"
+    ],
+    "evidence": [
+      {
+        "pointIndex": 0,
+        "previous": {
+          "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第11回)",
+          "url": "https://www.mext.go.jp/content/20260930-mxt_shuukyo01-000052309_1.pdf",
+          "pdfPage": 1,
+          "docDigest": "a9b22ce847646760"
+        },
+        "current": {
+          "title": "【資料1-2-1】初等中等教育段階における生成AIの利活用に関するガイドライン(改定素案)",
+          "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_005.pdf",
+          "pdfPage": 3,
+          "docDigest": "729c228a3f89df6e"
+        }
+      },
+      {
+        "pointIndex": 1,
+        "previous": {
+          "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第11回)",
+          "url": "https://www.mext.go.jp/content/20260930-mxt_shuukyo01-000052309_1.pdf",
+          "pdfPage": 1,
+          "docDigest": "a9b22ce847646760"
+        },
+        "current": {
+          "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第12回)",
+          "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_001.pdf",
+          "pdfPage": 1,
+          "docDigest": "60f87f129109d3c5"
+        }
+      },
+      {
+        "pointIndex": 2,
+        "previous": {
+          "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第11回)",
+          "url": "https://www.mext.go.jp/content/20260930-mxt_shuukyo01-000052309_1.pdf",
+          "pdfPage": 1,
+          "docDigest": "a9b22ce847646760"
+        },
+        "current": {
+          "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第12回)",
+          "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_001.pdf",
+          "pdfPage": 1,
+          "docDigest": "60f87f129109d3c5"
+        }
+      }
+    ],
     "previousMeetingId": "digital-kiban-11"
   },
   "targetInstitutions": [
@@ -34,25 +85,51 @@
   "actionItems": [
     {
       "dept": "情報・AI",
-      "action": "生成AIガイドライン改定素案の公開後、自大学の生成AI利用指針との整合を確認",
-      "deadline": "資料公開後"
+      "action": "改定素案の著作権・セキュリティ・事業者要件を確認し学内AI指針と比較する",
+      "deadline": "随時"
     },
     {
       "dept": "教務",
-      "action": "教職課程のシラバスで扱うAI活用や新たな教科書に関する最新動向の反映を検討",
+      "action": "教職課程の授業でガイドライン改定素案や都立AI等の現場事例を扱う準備をする",
       "deadline": "次年度準備"
     },
     {
       "dept": "FD・SD",
-      "action": "初等中等教育の生成AI・ICT環境動向を踏まえた教職員向け研修テーマを整理",
+      "action": "AI時代の知識習得の意義や評価工夫の論点を整理し学内FDの参考資料とする",
       "deadline": "随時"
     }
   ],
-  "documentNotes": [],
+  "documentNotes": [
+    {
+      "title": "【資料1-2-1】初等中等教育段階における生成AIの利活用に関するガイドライン(改定素案)",
+      "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_005.pdf",
+      "note": "Ver.2.1素案。AI時代の知識の意義や教職員・児童生徒・事業者の留意点を構成。"
+    },
+    {
+      "title": "【資料1-1-1】(Polaris.AI株式会社)教育分野に特化した生成AIはなぜ必要か",
+      "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_002.pdf",
+      "note": "医療・製造等の特化AI事例から、教育現場固有の課題に応じたAI設計の必要性を提示。"
+    },
+    {
+      "title": "【資料1-1-2】(東京書籍株式会社)教育AIを支える教科書ナレッジ活用基盤の構築",
+      "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_003.pdf",
+      "note": "教科書データを構造化しAPI連携する基盤の実証と、教員による教育的有効性評価を報告。"
+    },
+    {
+      "title": "【資料1-1-3】(東京都教育庁)「都立AI」の導入と授業・校務における活用",
+      "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_004.pdf",
+      "note": "全256校・約16万人への導入体制、再学習不可等の安全対策、授業・校務の活用事例。"
+    },
+    {
+      "title": "【議事次第】中央教育審議会初等中等教育分科会デジタル学習基盤特別委員会(第12回)",
+      "url": "https://www.mext.go.jp/content/20261223-mxt_shuukyo01-000054295_001.pdf",
+      "note": "会議全体の議題構成と配布資料一覧。デジタル教科書動向や次期ICT環境WGの報告も記載。"
+    }
+  ],
   "minutesHighlights": [],
   "id": "digital-kiban-12",
-  "contentHash": "a1003aa5e2c3",
-  "enrichedAt": "2026-12-19T02:46:20+09:00",
+  "contentHash": "44362ba23124",
+  "enrichedAt": "2026-12-24T02:42:38+09:00",
   "model": "gemini-4-neon",
   "backend": "gemini-api"
 }
