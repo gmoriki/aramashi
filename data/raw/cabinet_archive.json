@@ -1,9 +1,85 @@
 {
-  "collectedAt": "2026-12-24T02:39:44+09:00",
+  "collectedAt": "2026-12-25T02:44:26+09:00",
   "source": "cabinet-cao-cas-digital-mof",
-  "count": 134,
-  "span": "2019-04-18..2026-12-10",
+  "count": 135,
+  "span": "2019-04-18..2026-12-24",
   "meetings": [
+    {
+      "id": "nippon-seicho-12",
+      "councilId": "nippon-seicho",
+      "councilName": "内閣官房 日本成長戦略会議",
+      "councilFullName": "内閣官房 日本成長戦略会議（大学・人材育成関連回）",
+      "councilCategory": "内閣官房・成長戦略",
+      "sessionNumber": 12,
+      "heading": "日本成長戦略会議 第12回（2026-12-24）",
+      "date": "2026-12-24",
+      "agenda": [
+        "(1)令和9年度の経済見通し、日本成長戦略実行計画(案)、地域未来戦略実現フレーム(案)について"
+      ],
+      "documents": [
+        {
+          "title": "議事次第",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shidai.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "令和9年度の我が国経済(令和9年度政府経済見通しを踏まえた説明資料)(内閣府)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou1-1.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "令和9年度の経済見通しと経済財政運営の基本的態度(令和8年12月23日閣議了解)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou1-2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略実行計画(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou2.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "日本成長戦略実行計画(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou3.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "GDP拡大の下での好循環",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou4.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「危機管理投資・成長投資特別会計」について",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou5.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "「日本成長戦略実行計画」関係等の次期通常国会に法案提出を目指す事項",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou6.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "重点項目(16 項目)説明資料",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou7.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "地域未来戦略実現フレーム(案)",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou8.pdf",
+          "size": "PDF"
+        },
+        {
+          "title": "地域未来戦略実現フレーム(案)概要",
+          "url": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/shiryou9.pdf",
+          "size": "PDF"
+        }
+      ],
+      "sourceIndexUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.cas.go.jp/jp/seisaku/nipponseichosenryaku/kaigi/dai12/gijishidai.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
     {
       "id": "csti-plenary-87",
       "councilId": "csti-plenary",

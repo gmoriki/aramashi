@@ -1,23 +1,75 @@
 {
-  "headline": "第3回部会で2040年以降の社会像を引き続き検討予定",
+  "headline": "2040年社会像を多角検討、文理融合入試やAI時代の教育を議論",
   "summary": [
-    "中央教育審議会教育振興基本計画部会の第3回が2026年12月24日に開催予定です。前回に引き続き「2040年以降の社会像について」と「その他」が議題です。",
-    "第5期計画の検討に向けた議論の一環で、前回までAI時代の人材育成や学校制度の接続等が挙がっています。大学や高専の中長期計画の前提に関わる検討です。",
-    "今回の配付資料および議事録は現時点で未公開です。開催後に公開される資料や議事録で、2040年以降の社会像に関する具体的な議論の進展を確認する必要があります。"
+    "第5期教育振興基本計画に向け、2040年以降の社会像を議論。経団連、電通総研、NISTEP、貞広委員が産業・地域・科学技術・公教育の視点から発表した。",
+    "18歳人口急減を踏まえた高等教育の競争力強化や規模適正化、文系学部の数学出題状況を含む文理融合型の入試改革、全世代型教育やAI時代の学びが論点となった。",
+    "2030年代の汎用AIや研究自律AIの実現予測も示された。経団連は2027年2月にAI時代の学びに関する提言公表を予定し、次期計画への反映が注目される。"
   ],
   "phase": "論点整理・検討",
   "departments": [
     "法人・経営",
-    "教務",
-    "IR・評価"
+    "入試",
+    "情報・AI"
   ],
   "themes": [
-    "chi-no-sowa"
+    "chi-no-sowa",
+    "ax-generative-ai"
   ],
   "diffFromPrevious": {
-    "hasDiff": false,
-    "previousRef": "",
-    "points": [],
+    "hasDiff": true,
+    "previousRef": "第2回（2026-11-24）",
+    "points": [
+      "少子化や制度接続の課題提起が中心だった前回段階から、今回は経団連が18歳人口急減の推移や高等教育の競争力強化・規模適正化、文系学部の数学出題状況など具体データを提示した。",
+      "AIと人間・社会の関わりについて、前回の共生・倫理の理念的議論から進み、NISTEPの調査による2030年代の汎用AI・自律研究AIの実現時期予測や、電通総研によるつながり格差・AI依存の生活者像が示された。",
+      "教育の本質・公教育の役割について、貞広委員から認知的オフローディング・価値狭窄への防衛装置としての学校機能や、事前認証型の質保障から多様性・シームレスな保障への転換が新たに提起された。"
+    ],
+    "evidence": [
+      {
+        "pointIndex": 0,
+        "previous": {
+          "title": "(参考資料1)第1回教育振興基本計画部会における主な御意見",
+          "url": "https://www.mext.go.jp/content/20261124-mxt_soseisk01-000053466_3.pdf",
+          "pdfPage": 1,
+          "docDigest": "19d76b8bbbc00d8e"
+        },
+        "current": {
+          "title": "【資料1】一般社団法人日本経済団体連合会御発表資料",
+          "url": "https://www.mext.go.jp/content/20261224_mxt_soseisk01-000054313_1.pdf",
+          "pdfPage": 5,
+          "docDigest": "6d00b4d6a8761fd9"
+        }
+      },
+      {
+        "pointIndex": 1,
+        "previous": {
+          "title": "(資料1)鈴木寛氏御発表資料",
+          "url": "https://www.mext.go.jp/content/r20261124-mxt_soseisk01-000053466_1.pdf.pdf",
+          "pdfPage": 2,
+          "docDigest": "8c683ca3526d9882"
+        },
+        "current": {
+          "title": "【資料3】科学技術・学術政策研究所発表資料",
+          "url": "https://www.mext.go.jp/content/r20261224_mxt_soseisk01-000054313_3.pdf",
+          "pdfPage": 6,
+          "docDigest": "df1b27cb1bb31905"
+        }
+      },
+      {
+        "pointIndex": 2,
+        "previous": {
+          "title": "(参考資料1)第1回教育振興基本計画部会における主な御意見",
+          "url": "https://www.mext.go.jp/content/20261124-mxt_soseisk01-000053466_3.pdf",
+          "pdfPage": 1,
+          "docDigest": "19d76b8bbbc00d8e"
+        },
+        "current": {
+          "title": "【資料4】貞広委員御発表資料",
+          "url": "https://www.mext.go.jp/content/r20261224_mxt_soseisk01-000054313_4.pdf",
+          "pdfPage": 5,
+          "docDigest": "2e61941e7c85e2af"
+        }
+      }
+    ],
     "previousMeetingId": "chukyo-kihonkeikaku-2"
   },
   "targetInstitutions": [
@@ -27,29 +79,58 @@
     "短期大学",
     "高等専門学校"
   ],
-  "targetAttrs": [],
+  "targetAttrs": [
+    "教職課程あり",
+    "大学院あり"
+  ],
   "actionItems": [
     {
       "dept": "法人・経営",
-      "action": "第3回開催後に公開される配付資料を確認し、第5期計画の方向性を把握する",
-      "deadline": "開催後随時"
+      "action": "2035年以降の18歳人口急減を見据え、定員規模の適正化と社会人学び直し戦略を検討",
+      "deadline": "中長期計画見直し時"
     },
     {
-      "dept": "IR・評価",
-      "action": "前回までの議論を踏まえ、2040年以降の社会像と自大学の中長期計画の接点を整理する",
-      "deadline": "随時"
+      "dept": "入試",
+      "action": "文系学部での数学・情報評価や探究活動評価の導入に向け、高大接続と選抜方針を点検",
+      "deadline": "次期入試要項検討時"
     },
     {
-      "dept": "教務",
-      "action": "学校段階間の接続やAI時代の人材育成に関する今後の審議動向を注視する",
-      "deadline": "随時"
+      "dept": "情報・AI",
+      "action": "汎用AIやパーソナルAI普及を見据え、教育・研究でのAI活用方針と検証力育成を整理",
+      "deadline": "2027年2月提言後・随時"
     }
   ],
-  "documentNotes": [],
+  "documentNotes": [
+    {
+      "title": "【資料1】一般社団法人日本経済団体連合会御発表資料",
+      "url": "https://www.mext.go.jp/content/20261224_mxt_soseisk01-000054313_1.pdf",
+      "note": "18歳人口推移や高等教育の規模適正化、文系学部の数学出題状況など入試改革論点を提示。"
+    },
+    {
+      "title": "【資料2】株式会社電通総研御発表資料",
+      "url": "https://www.mext.go.jp/content/20261224_mxt_soseisk01-000054313_2.pdf",
+      "note": "2040年の単身世帯増加やZ世代の孤独感、AI普及による人間関係・つながり格差を分析。"
+    },
+    {
+      "title": "【資料3】科学技術・学術政策研究所発表資料",
+      "url": "https://www.mext.go.jp/content/r20261224_mxt_soseisk01-000054313_3.pdf",
+      "note": "第12回科学技術予測調査より2030年代の汎用AIや研究AIの実現時期予測を整理。"
+    },
+    {
+      "title": "【資料4】貞広委員御発表資料",
+      "url": "https://www.mext.go.jp/content/r20261224_mxt_soseisk01-000054313_4.pdf",
+      "note": "公教育のコアや質保障の仕組み、認知的オフローディングへの防衛装置としての学校を論述。"
+    },
+    {
+      "title": "【参考資料1】第2回教育振興基本計画部会(令和8年11月24日)鈴木寛教授・藻谷浩介氏の御発言概要",
+      "url": "https://www.mext.go.jp/content/20261224_mxt_soseisk01-000054313_5.pdf",
+      "note": "第2回発表要旨。大学の18歳中心主義見直しや文系入試の数学・情報導入などに言及。"
+    }
+  ],
   "minutesHighlights": [],
   "id": "chukyo-kihonkeikaku-3",
-  "contentHash": "fb5d91fa9d74",
-  "enrichedAt": "2026-12-18T02:43:40+09:00",
+  "contentHash": "622a5967804f",
+  "enrichedAt": "2026-12-25T02:47:25+09:00",
   "model": "gemini-4-neon",
   "backend": "gemini-api"
 }
