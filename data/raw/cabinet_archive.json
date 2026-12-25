@@ -1,9 +1,38 @@
 {
-  "collectedAt": "2026-12-25T02:44:26+09:00",
+  "collectedAt": "2026-12-26T02:35:26+09:00",
   "source": "cabinet-cao-cas-digital-mof",
-  "count": 135,
-  "span": "2019-04-18..2026-12-24",
+  "count": 136,
+  "span": "2019-04-18..2026-12-25",
   "meetings": [
+    {
+      "id": "chiiki-daigakuhou-20261225-6",
+      "councilId": "chiiki-daigakuhou",
+      "councilName": "内閣官房 地方大学・産業創生法有識者会議",
+      "councilFullName": "内閣官房 地域未来戦略本部事務局 地方大学・産業創生法の施行状況検討等に係る有識者会議",
+      "councilCategory": "内閣官房・地方創生",
+      "sessionNumber": 6,
+      "heading": "地方大学・産業創生法有識者会議 第6回（2026-12-25）",
+      "date": "2026-12-25",
+      "agenda": [],
+      "documents": [
+        {
+          "title": "「地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律」の施行状況の検討等に係る有識者会議報告書(案)",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai6/pdf/r08-12-25_shiryo1-1.pdf",
+          "size": "4,363KB"
+        },
+        {
+          "title": "「地域における大学の振興及び若者の雇用機会の創出による若者の修学及び就業の促進に関する法律」の施行状況の検討等に係る有識者会議報告書(案)概要",
+          "url": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai6/pdf/r08-12-25_shiryo1-2.pdf",
+          "size": "406KB"
+        }
+      ],
+      "sourceIndexUrl": "https://www.chisou.go.jp/sousei/meeting/index.html",
+      "noticeUrl": null,
+      "materialsUrl": "https://www.chisou.go.jp/sousei/meeting/chiiki_daigakuhou_yuushikishakaigi/dai6/r08-12-25.html",
+      "minutesUrl": null,
+      "minutesType": null,
+      "minutesStatus": "pending"
+    },
     {
       "id": "nippon-seicho-12",
       "councilId": "nippon-seicho",
@@ -380,9 +409,9 @@
       "sourceIndexUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/meeting.html",
       "noticeUrl": null,
       "materialsUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_agenda.html",
-      "minutesUrl": null,
-      "minutesType": null,
-      "minutesStatus": "pending"
+      "minutesUrl": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2611_06human/261204/human01_minutes.pdf",
+      "minutesType": "議事録",
+      "minutesStatus": "published"
     },
     {
       "id": "keizai-shimon-20261203",
