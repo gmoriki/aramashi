@@ -10738,7 +10738,7 @@ html[data-sidebar='open'] .app-topbar-divider {
 
 
 /* ==========================================================================
-   X/Twitter-Inspired Airy Chronological Feed (Desktop 660px + Mobile Full-Bleed)
+   X/Twitter-Inspired Airy Chronological Feed (Desktop 740px + Mobile Full-Bleed)
    Generous whitespace, crisp typographic hierarchy, quiet monochrome metadata
    ========================================================================== */
 
@@ -10747,7 +10747,7 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 
 .app-main .workspace-shell:has(#panel-feed:not(.hidden)) .ws-active-filters {
-  max-width: 660px;
+  max-width: 740px;
   margin-inline: auto;
   margin-top: 12px;
 }
@@ -10758,9 +10758,10 @@ html[data-sidebar='open'] .app-topbar-divider {
 
 .xfeed-root {
   width: 100%;
-  max-width: 660px;
+  max-width: 740px;
   margin-inline: auto;
-  border-inline: 1px solid var(--grid-hairline);
+  --edge: 24px;
+  --tab-pad: 14px;
   min-height: calc(100dvh - var(--masthead-h) - 24px);
   display: flex;
   flex-direction: column;
@@ -10775,16 +10776,6 @@ html[data-sidebar='open'] .app-topbar-divider {
   background: var(--bg);
   border-bottom: 1px solid var(--grid-hairline);
 }
-.xfeed-tabbar-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  background: linear-gradient(90deg, transparent, var(--bg));
-  pointer-events: none;
-}
 
 .xfeed-tabbar {
   display: flex;
@@ -10794,7 +10785,9 @@ html[data-sidebar='open'] .app-topbar-divider {
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 0 28px 0 8px;
+  padding: 0 28px 0 calc(var(--edge) - var(--tab-pad));
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
 }
 .xfeed-tabbar::-webkit-scrollbar {
   display: none;
@@ -10803,8 +10796,8 @@ html[data-sidebar='open'] .app-topbar-divider {
 .xfeed-tab {
   position: relative;
   flex-shrink: 0;
-  height: 46px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 var(--tab-pad);
   border: none;
   background: transparent;
   color: var(--ink-3);
@@ -10828,11 +10821,9 @@ html[data-sidebar='open'] .app-topbar-divider {
 .xfeed-tab[aria-selected='true']::after {
   content: '';
   position: absolute;
-  left: 14px;
-  right: 14px;
+  inset-inline: var(--tab-pad);
   bottom: 0;
-  height: 3px;
-  border-radius: 99px 99px 0 0;
+  height: 2px;
   background: var(--brand);
 }
 
@@ -10842,7 +10833,7 @@ html[data-sidebar='open'] .app-topbar-divider {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 12px var(--edge);
   border-bottom: 1px solid var(--grid-hairline);
   font-size: 0.84375rem;
 }
@@ -10862,7 +10853,7 @@ html[data-sidebar='open'] .app-topbar-divider {
 
 /* Quiet Theme Milestone Strip */
 .xfeed-milestone {
-  padding: 13px 20px;
+  padding: 13px var(--edge);
   border-bottom: 1px solid var(--grid-hairline);
   background: var(--future-bg);
   display: flex;
@@ -10903,7 +10894,7 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 
 .xfeed-year-sep {
-  padding: 10px 20px;
+  padding: 10px var(--edge);
   background: var(--surface);
   border-bottom: 1px solid var(--grid-hairline);
   font-size: 0.78rem;
@@ -10918,7 +10909,7 @@ html[data-sidebar='open'] .app-topbar-divider {
   border: none;
   border-bottom: 1px solid var(--grid-hairline);
   background: transparent;
-  padding: 18px 20px 16px;
+  padding: 28px var(--edge) 24px;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -10931,11 +10922,15 @@ html[data-sidebar='open'] .app-topbar-divider {
 }
 @media (hover: hover) {
   .xfeed-post:hover {
-    background: color-mix(in srgb, var(--surface) 64%, transparent);
+    background: var(--row-hover);
   }
 }
 .xfeed-post:active {
-  background: var(--surface);
+  background: var(--row-hover);
+}
+.xfeed-post:is(:hover, :active) .xfeed-headline {
+  text-decoration: underline color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: 4px;
 }
 .xfeed-post:focus-visible {
   outline: none;
@@ -11068,12 +11063,13 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
 }
 
 /* Natural Reading Weight Headline — Like Real X Body Copy */
+.xfeed-stale { margin-top: 8px; }
 .xfeed-headline {
-  margin-top: 5px;
+  margin-top: 8px;
   font-size: 0.96875rem;
   font-weight: 500;
   color: var(--ink-1);
-  line-height: 1.62;
+  line-height: 1.55;
   letter-spacing: 0.005em;
   word-break: break-word;
 }
@@ -11084,7 +11080,7 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
   font-size: 0.90625rem;
   font-weight: 400;
   color: var(--ink-2);
-  line-height: 1.68;
+  line-height: 1.7;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -11094,11 +11090,10 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
 
 /* Quote-Post Style Card for Previous-Session Diff */
 .xfeed-quote {
-  margin-top: 12px;
-  padding: 11px 14px;
-  border: 1px solid var(--grid-hairline);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 58%, var(--bg));
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -11122,7 +11117,7 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
 
 /* Quiet Monochrome Meta Row (No Boxy Pills) */
 .xfeed-meta-row {
-  margin-top: 13px;
+  margin-top: 16px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -11178,45 +11173,6 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
   display: flex;
   justify-content: center;
   padding: 20px 16px 28px;
-}
-
-@media (max-width: 767px) {
-  .xfeed-root {
-    max-width: none;
-    width: auto;
-    margin-inline: calc(var(--page-margin-mobile) * -1);
-    border-inline: none;
-  }
-
-  .xfeed-tabbar {
-    padding: 0 28px 0 4px;
-  }
-
-  .xfeed-post {
-    padding: 16px 16px 15px;
-    gap: 12px;
-  }
-
-  .xfeed-subbar,
-  .xfeed-milestone,
-  .xfeed-year-sep {
-    padding-inline: 16px;
-  }
-
-  .xfeed-headline {
-    font-size: 0.9375rem;
-    line-height: 1.58;
-  }
-
-  .xfeed-summary {
-    font-size: 0.875rem;
-    line-height: 1.64;
-  }
-
-  .xfeed-meta-row {
-    gap: 6px 16px;
-    font-size: 0.78125rem;
-  }
 }
 
 /* ==========================================================================
@@ -12146,19 +12102,26 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
   }
 
   /* 4. X-Style Feed (/timeline/ default mobile view) */
+  .xfeed-root {
+    --edge: var(--page-margin-mobile);
+    --tab-pad: 16px;
+    max-width: none;
+    width: auto;
+    margin-inline: calc(-1 * var(--edge));
+  }
+
   .xfeed-tab {
-    height: 50px;
-    padding: 0 16px;
+    min-height: 48px;
     font-size: 1rem;
   }
 
   .xfeed-subbar {
-    padding: 14px 16px;
+    padding: 14px var(--edge);
     font-size: 0.9375rem;
   }
 
   .xfeed-milestone {
-    padding: 15px 16px;
+    padding: 15px var(--edge);
     gap: 6px;
   }
 
@@ -12173,12 +12136,12 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
   }
 
   .xfeed-year-sep {
-    padding: 11px 16px;
+    padding: 11px var(--edge);
     font-size: 0.875rem;
   }
 
   .xfeed-post {
-    padding: 18px 16px 17px;
+    padding: 24px var(--edge) 20px;
     gap: 13px;
   }
 
@@ -12203,20 +12166,16 @@ html[data-theme='dark'] .xfeed-av-dot.is-pending {
   }
 
   .xfeed-headline {
-    margin-top: 6px;
     font-size: 1.0625rem;
-    line-height: 1.58;
+    line-height: 1.52;
   }
 
   .xfeed-summary {
-    margin-top: 10px;
     font-size: 1rem;
     line-height: 1.66;
   }
 
   .xfeed-quote {
-    margin-top: 13px;
-    padding: 13px 15px;
     gap: 5px;
   }
 
@@ -12745,7 +12704,20 @@ body {
 
 .xfeed-post {
   content-visibility: auto;
-  contain-intrinsic-size: auto 156px;
+  contain-intrinsic-size: auto 232px;
+}
+
+html[data-density='compact'] .xfeed-post {
+  padding: 20px var(--edge) 18px;
+  contain-intrinsic-size: auto 204px;
+}
+
+html[data-density='compact'] :is(.xfeed-headline, .xfeed-summary, .xfeed-stale) {
+  margin-top: 6px;
+}
+
+html[data-density='compact'] :is(.xfeed-quote, .xfeed-meta-row) {
+  margin-top: 12px;
 }
 
 .norm-table tbody tr {
@@ -12756,7 +12728,7 @@ body {
 .upd-cluster,
 .upd-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 96px;
+  contain-intrinsic-size: auto 152px;
 }
 
 .keyword-coverage {

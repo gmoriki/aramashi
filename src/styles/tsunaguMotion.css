@@ -1,0 +1,234 @@
+/* あらまし LP（建築製図×マイクロスクエア粒子）× つなぐさんモーションの共用スタイル。
+   図形は lib/tsunaguMotion.ts。--p / --m / --s の既定値が 1 なので、JS の前や動きの低減時でも完成図が見える。 */
+
+/* 製図ドット方眼（LP と同じ 20px ピッチ・ダークは LP の深緑墨地 #091510） */
+.kd-stage {
+  --p: 1;
+  --m: 1;
+  --s: 1;
+  --kd-glow: #35a578;
+  --kd-frame: color-mix(in srgb, var(--ink-1) 24%, transparent);
+  --kd-frame-brand: color-mix(in srgb, var(--brand) 52%, transparent);
+  --kd-frame-signal: color-mix(in srgb, var(--signal) 56%, transparent);
+  --kd-plate-fill: color-mix(in srgb, var(--bg) 82%, transparent);
+  --kd-rule: color-mix(in srgb, var(--ink-1) 14%, transparent);
+  background: radial-gradient(circle, rgba(22, 89, 64, 0.14) 1px, transparent 1.2px) 0 0 / 20px 20px var(--surface);
+}
+html[data-theme='dark'] .kd-stage {
+  --kd-glow: #99f6d0;
+  --kd-frame: rgba(231, 238, 234, 0.28);
+  --kd-frame-brand: rgba(92, 196, 152, 0.56);
+  --kd-frame-signal: rgba(245, 158, 11, 0.62);
+  --kd-plate-fill: rgba(9, 21, 16, 0.84);
+  --kd-rule: rgba(231, 238, 234, 0.14);
+  background: radial-gradient(circle, rgba(231, 238, 234, 0.085) 1px, transparent 1.2px) 0 0 / 20px 20px #091510;
+}
+.tn-for-dark, html[data-theme='dark'] .tn-for-light { display: none; }
+html[data-theme='dark'] .tn-for-dark { display: inline; }
+
+/* 文字（見出しは潔く、技術タグ・年号は等幅） */
+.kd-stage text {
+  fill: var(--ink-1);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.kd-stage .kd-brand { fill: var(--brand); }
+.kd-stage .kd-change { fill: var(--signal); }
+.kd-stage .kd-note { fill: var(--ink-2); font-weight: 500; }
+.kd-stage .kd-mono {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.kd-stage .kd-mono-brand {
+  fill: var(--brand);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.kd-stage .kd-mono-signal {
+  fill: var(--signal);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* 建築製図の線・面・マイクロスクエア（丸角ベタカードではなくシャープな設計図面） */
+.kd-paper {
+  fill: var(--kd-plate-fill);
+  stroke: var(--kd-frame);
+  stroke-width: 1.1;
+}
+.kd-paper-brand {
+  fill: var(--kd-plate-fill);
+  stroke: var(--kd-frame-brand);
+  stroke-width: 1.25;
+}
+.kd-paper-signal {
+  fill: var(--kd-plate-fill);
+  stroke: var(--kd-frame-signal);
+  stroke-width: 1.25;
+}
+.kd-rule {
+  stroke: var(--kd-rule);
+  stroke-width: 1;
+  fill: none;
+}
+.kd-corner { fill: var(--brand); opacity: 0.72; }
+.kd-corner-ink { fill: var(--ink-3); opacity: 0.55; }
+.kd-corner-signal { fill: var(--signal); opacity: 0.85; }
+
+/* LP 建築線画（時計台・並木道・地平線・背面線表） */
+.kd-arch {
+  fill: none;
+  stroke: var(--ink-1);
+  stroke-width: 1.3;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.kd-arch-soft {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-linecap: square;
+  opacity: 0.52;
+}
+.kd-arch-dash {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.95;
+  stroke-dasharray: 3 3;
+  opacity: 0.5;
+}
+.kd-arch-brand {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.35;
+  stroke-linecap: square;
+}
+.kd-arch-signal {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.45;
+  stroke-linecap: square;
+}
+
+/* マイクロスクエア粒子（LP の星屑・並木ドット・ビーコン） */
+.kd-sq-ink { fill: var(--ink-1); opacity: 0.72; }
+.kd-sq-brand { fill: var(--brand); }
+.kd-sq-signal { fill: var(--signal); }
+.kd-sq-wire { fill: none; stroke: var(--brand); stroke-width: 1; opacity: 0.7; }
+.kd-sq-wire-ink { fill: none; stroke: var(--ink-3); stroke-width: 0.95; opacity: 0.55; }
+
+.kd-disc { fill: var(--brand); }
+.kd-rail { fill: var(--rail-ribbon); }
+.kd-tickmark { fill: var(--brand); }
+.kd-beacon { fill: var(--signal); }
+.kd-strike { fill: var(--ink-3); opacity: 0.78; }
+.kd-mark { fill: var(--signal); }
+.kd-glyph {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.3;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.kd-glyph-ink {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.25;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* 直交ガイド線。極細の下地の上を線が描かれ、四角い光点が走って消える。 */
+.kd-way { fill: none; stroke: var(--brand); stroke-width: 1.35; stroke-linecap: square; stroke-linejoin: miter; }
+.kd-return { stroke: var(--signal); --kd-glow: var(--signal-border); }
+.kd-base { stroke: var(--ink-3); stroke-width: 0.65; stroke-dasharray: 2.5 3; opacity: 0.48; }
+.kd-road {
+  stroke-dasharray: 100 101;
+  stroke-dashoffset: calc(100px * (1 - var(--m)));
+}
+.kd-light {
+  stroke: var(--kd-glow);
+  stroke-width: 5.5;
+  stroke-linecap: square;
+  stroke-dasharray: 0.01 300;
+  stroke-dashoffset: calc(-100px * var(--m));
+  opacity: min(1, calc(24 * var(--m) * (1 - var(--m))));
+}
+
+/* 線画自体がスッと描かれるストローク */
+.kd-draw {
+  stroke-dasharray: 100 101;
+  stroke-dashoffset: calc(100px * (1 - var(--p)));
+  opacity: min(1, calc(12 * var(--p)));
+}
+
+/* マイクロスクエアのはじけ（LP 星屑の瞬き） */
+.kd-burst {
+  fill: var(--kd-glow);
+  opacity: min(1, calc(6 * var(--m) * (1 - var(--m))));
+  transform: translateX(calc(24px * var(--m)));
+}
+.kd-petal { fill: var(--signal-border); }
+
+/* 変わった1行に、左から琥珀の光が差す */
+.kd-sweep {
+  fill: color-mix(in srgb, var(--signal-border) 17%, transparent);
+  stroke: color-mix(in srgb, var(--signal) 48%, transparent);
+  stroke-width: 1;
+  transform: scaleX(var(--m));
+}
+.kd-beam {
+  fill: var(--signal-border);
+  opacity: min(0.85, calc(8 * var(--m) * (1 - var(--m))));
+  transform: translateX(calc(168px * var(--m)));
+}
+
+/* チェック印と四角い波紋（LP の正方形ビーコンに揃える） */
+.kd-tick {
+  fill: none;
+  stroke: var(--now-fg);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1px - var(--p) * 1px);
+  opacity: min(1, calc(9 * var(--p)));
+}
+.kd-ring {
+  fill: none;
+  stroke: var(--kd-glow);
+  stroke-width: 1.5;
+  opacity: calc(4 * var(--m) * (1 - var(--m)));
+  transform: scale(calc(1 + 1.15 * var(--m)));
+}
+.kd-ring-signal { stroke: var(--signal-border); }
+
+/* 動き方。--s はわずかにオーバーシュートし、--p は静かに収束する。 */
+.kd-pop, .kd-rise, .kd-ring, .kd-beat, .kd-sweep, .kd-write, .kd-converge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.kd-sweep, .kd-write { transform-origin: left center; }
+.kd-fade { opacity: var(--p); }
+.kd-write { transform: scaleX(var(--p)); }
+.kd-pop { transform: scale(var(--s)); opacity: min(1, calc(3 * var(--s))); }
+.kd-rise {
+  opacity: min(1, calc(2 * var(--s)));
+  transform: translate(calc((1 - var(--s)) * var(--dx, 0px)), calc((1 - var(--s)) * var(--dy, 12px))) rotate(calc((1 - var(--s)) * var(--turn, 0deg)));
+}
+/* LP の「散らばった粒が建築線図へ整列する」収束モーション */
+.kd-converge {
+  opacity: min(1, calc(0.35 + 0.65 * var(--p)));
+  transform: translate(calc((1 - var(--p)) * var(--dx, 0px)), calc((1 - var(--p)) * var(--dy, 0px))) rotate(calc((1 - var(--p)) * var(--turn, 0deg)));
+}
+.kd-beat { transform: scale(calc(1 + 0.28 * var(--m) * (1 - var(--m)))); }
+.kd-nod {
+  transform-origin: 15px 20px;
+  transform: rotate(calc(sin(var(--m) * 720deg) * 7deg)) translateY(calc((1 - cos(var(--m) * 720deg)) * 0.8px));
+}

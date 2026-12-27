@@ -1,4 +1,6 @@
 ---
+import { aboutScene } from '../lib/tsunaguMotion';
+import '../styles/tsunaguMotion.css';
 import { withBase } from '../lib/data';
 
 const consoleHref = withBase('/timeline/');
@@ -69,7 +71,7 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
     </div>
   </div>
 
-  <div class="af-plate">
+  <div class="af-plate kd-stage">
     <div
       class="af-stage"
       id="afStage"
@@ -77,14 +79,18 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
       tabindex="0"
       aria-label="図解をクリックして「人が使う」と「AI が使う」を切り替え"
     >
-      <canvas
-        id="afCanvas"
-        class="af-canvas"
-        width="860"
-        height="272"
-        role="img"
-        aria-label="国の公開資料からあらましを経て大学関係者やAIへ届き、公式一次資料の原本へ戻る情報の流れを示す図解"
-      ></canvas>
+      {['human', 'ai'].map(mode => [false, true].map(mobile => (
+        <svg
+          class:list={['af-figure', mobile ? 'af-mobile' : 'af-desktop']}
+          data-for={mode}
+          viewBox={mobile ? '0 0 360 540' : '0 0 860 284'}
+          role="img"
+          aria-label={mode === 'ai'
+            ? '国の公開資料をあらまし経由で職場のAIに照会し、出典URLで公式原本を確認する流れ'
+            : '大学教職員があらましで国の公開資料の要点や変化を読み、公式PDFの原本へ戻る流れ'}
+          set:html={aboutScene(mode === 'ai', mobile)}
+        />
+      )))}
     </div>
   </div>
 
@@ -232,24 +238,15 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
   }
 
   .af-plate {
-    background-color: var(--surface);
-    background-image: radial-gradient(rgba(22, 89, 64, 0.11) 1px, transparent 1px);
-    background-size: 20px 20px;
+    container: about-flow / inline-size;
     border: 1px solid var(--line);
     border-radius: 3px;
     overflow: hidden;
   }
 
-  :global(html[data-theme='dark']) .af-plate {
-    background-color: #091510;
-    background-image: radial-gradient(rgba(231, 238, 234, 0.085) 1px, transparent 1px);
-    border-color: rgba(231, 238, 234, 0.16);
-  }
-
   .af-stage {
     position: relative;
     width: 100%;
-    aspect-ratio: 860 / 272;
     cursor: pointer;
   }
 
@@ -258,10 +255,30 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
     box-shadow: inset 0 0 0 2px var(--brand);
   }
 
-  .af-canvas {
-    display: block;
+  .af-figure {
+    display: none;
     width: 100%;
-    height: 100%;
+    height: auto;
+  }
+
+  /* 横長と縦長は、画面ではなく図の置き場の幅で選ぶ。サイドバーを開いた 1000px 前後では
+     本文が 600px 台まで狭まり、横長のままだと図の文字が 12px を割る。 */
+  @container about-flow (min-width: 680px) {
+    [data-mode="human"] .af-desktop[data-for="human"],
+    [data-mode="ai"] .af-desktop[data-for="ai"] { display: block; }
+  }
+
+  @container about-flow (max-width: 679.9px) {
+    [data-mode="human"] .af-mobile[data-for="human"],
+    [data-mode="ai"] .af-mobile[data-for="ai"] {
+      display: block;
+      max-width: 420px;
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .af-header-ctrl { display: none; }
   }
 
   .af-readout {
@@ -316,6 +333,11 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
     color: var(--ink-1);
   }
 
+  @media (max-width: 380px) {
+    .af-header .af-heading { font-size: 1rem; }
+    .af-header .af-play-btn { padding-inline: 6px; font-size: 0.8125rem; }
+  }
+
   @media (max-width: 767px) {
     .af-header {
       display: grid;
@@ -354,10 +376,6 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
       font-size: 0.96875rem;
     }
 
-    .af-stage {
-      aspect-ratio: 360 / 436;
-    }
-
     .af-readout {
       grid-template-columns: 1fr;
       gap: 8px;
@@ -381,32 +399,10 @@ const githubHref = 'https://github.com/gmoriki/aramashi';
 </style>
 
 <script>
+  import { initAboutFlowDiagram } from '../lib/aboutFlowDiagram';
+
   const afRoot = document.getElementById('about-flow');
   if (afRoot) {
-    let booted = false;
-    const boot = () => {
-      if (booted) return;
-      booted = true;
-      import('../lib/aboutFlowDiagram').then(({ initAboutFlowDiagram }) => {
-        initAboutFlowDiagram(
-          afRoot.getAttribute('data-console-href') || '/timeline/',
-          afRoot.getAttribute('data-github-href') || 'https://github.com/gmoriki/aramashi',
-        );
-      });
-    };
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            boot();
-          }
-        },
-        { rootMargin: '200px' },
-      );
-      io.observe(afRoot);
-    } else {
-      boot();
-    }
+    initAboutFlowDiagram(afRoot.dataset.consoleHref!, afRoot.dataset.githubHref!);
   }
 </script>

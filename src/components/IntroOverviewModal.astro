@@ -1,4 +1,7 @@
 ---
+import { introScenes } from '../lib/tsunaguMotion';
+import '../styles/tsunaguMotion.css';
+import '../styles/introModal.css';
 import { dataset, withBase } from '../lib/data';
 
 interface Props {
@@ -12,6 +15,14 @@ const meetingCount = dataset.stats.meetingCount.toLocaleString('ja-JP');
 const pendingCount = dataset.stats.pendingMinutesCount.toLocaleString('ja-JP');
 const themeCount = dataset.themes.length;
 const aboutHref = withBase('/about/');
+const captions = [
+  ['散らばる国の公開資料を、ひとつの線表へ並べる',
+    `文部科学省や内閣府、国会などの${councilCount}会議体・${meetingCount}回を${themeCount}つのテーマと時系列で整理しています。`],
+  ['前回から何が変わったかを、1行で読む',
+    `議事録より先に配付資料が公開された会議（${pendingCount}回）も、担当部署や公式PDFを確認できます。`],
+  ['画面で探しても、職場のAIからでも、公式資料へたどれる',
+    '年表やフィードで会議を探せます。職場のAIと連携すると、回答の出典から公式資料を開けます。'],
+];
 ---
 
 <div
@@ -29,6 +40,7 @@ const aboutHref = withBase('/about/');
     class="intro-dialog"
     id="intro-dialog"
     data-playing="true"
+    tabindex="-1"
     role="dialog"
     aria-modal="true"
     aria-labelledby="intro-modal-title"
@@ -48,32 +60,30 @@ const aboutHref = withBase('/about/');
       </button>
     </header>
 
-    <!-- Line-Art Blueprint Motion Viewport (adapts to Light Paper & Dark Pine Sumi) -->
     <div class="intro-body">
       <p class="intro-lead">
         高等教育政策の専門家でなくても、全体の潮流や大まかな意図（あらまし）を知りたい人のためにつくりました。
       </p>
-      <div class="intro-stage" id="intro-stage" title="クリックで一時停止 / 再生">
-        <canvas
-          id="intro-vbm-canvas"
-          class="intro-canvas"
-          width="560"
-          height="264"
-          role="img"
-          aria-label="散らばる光の粒が大学の線図・線表・詳細シート・操作バーへと順に組み替わる図解"
-        ></canvas>
+      <button type="button" class="intro-stage kd-stage" id="intro-stage" aria-label="一時停止">
+        <span class="intro-track">
+          {introScenes().map(scene => (
+            <svg viewBox="0 0 360 200" aria-hidden="true" set:html={scene} />
+          ))}
+        </span>
         <span class="intro-pause-pill" aria-hidden="true">一時停止中</span>
-      </div>
+      </button>
+      <small class="intro-example">図の中の会議名・日付・議題は例です。</small>
 
-      <!-- Concise 1-line Heading + 1-line Subtitle -->
-      <div class="intro-caption" aria-live="polite">
-        <div class="intro-cap-top">
-          <span class="intro-cap-step tabular" id="intro-cap-step">01</span>
-          <h3 class="intro-cap-title" id="intro-cap-title">散らばる国の公開資料をひとつの線表へ</h3>
-        </div>
-        <p class="intro-cap-sub" id="intro-cap-sub">
-          文部科学省や内閣府、国会などの{councilCount}会議体・{meetingCount}回を{themeCount}つのテーマと時系列で整理しています。
-        </p>
+      <div class="intro-captions" aria-live="polite">
+        {captions.map(([title, sub], i) => (
+          <div class="intro-caption" aria-hidden={i !== 0 ? 'true' : 'false'}>
+            <div class="intro-cap-top">
+              <span id={i === 0 ? 'intro-cap-step' : undefined} class="intro-cap-step tabular">0{i + 1}</span>
+              <h3 id={i === 0 ? 'intro-cap-title' : undefined} class="intro-cap-title">{title}</h3>
+            </div>
+            <p id={i === 0 ? 'intro-cap-sub' : undefined} class="intro-cap-sub">{sub}</p>
+          </div>
+        ))}
       </div>
 
       <!-- Minimal 3-Chapter Progress Switcher -->
@@ -83,7 +93,7 @@ const aboutHref = withBase('/about/');
           <span class="intro-chap-bar"><span class="intro-chap-fill" data-intro-fill="0"></span></span>
         </button>
         <button type="button" class="intro-chap-btn" data-intro-scene="1" aria-current="false">
-          <span class="intro-chap-meta"><span class="intro-chap-num tabular">02</span><span>要点を開く</span></span>
+          <span class="intro-chap-meta"><span class="intro-chap-num tabular">02</span><span>変化を読む</span></span>
           <span class="intro-chap-bar"><span class="intro-chap-fill" data-intro-fill="1"></span></span>
         </button>
         <button type="button" class="intro-chap-btn" data-intro-scene="2" aria-current="false">
@@ -137,12 +147,7 @@ const aboutHref = withBase('/about/');
     function loadAndOpen() {
       if (!loading) {
         loading = import('../lib/introModal').then(({ mountIntroModal }) =>
-          mountIntroModal({
-            councilCount: Number(backdrop.getAttribute('data-council-count') || '0'),
-            meetingCount: backdrop.getAttribute('data-meeting-count') || '',
-            pendingCount: backdrop.getAttribute('data-pending-count') || '',
-            themeCount: Number(backdrop.getAttribute('data-theme-count') || '0'),
-          })
+          mountIntroModal()
         );
       }
       loading.then((ctrl) => ctrl.openModal());

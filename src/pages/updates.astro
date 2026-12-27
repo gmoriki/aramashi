@@ -493,7 +493,9 @@ const pageDescription =
   .upd-tabs {
     max-width: var(--max-w-reading);
     margin: 0 auto;
-    padding: 0 var(--page-margin);
+    padding: 0 max(24px, var(--page-margin)) 0 calc(var(--page-margin) - 11px);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
     display: flex;
     align-items: center;
     gap: 2px;
@@ -518,7 +520,8 @@ const pageDescription =
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 13px 11px;
+    min-height: 44px;
+    padding: 0 11px;
     background: transparent;
     border: none;
     color: var(--ink-3);
@@ -549,8 +552,7 @@ const pageDescription =
     left: 8px;
     right: 8px;
     bottom: 0;
-    height: 2.5px;
-    border-radius: 2px 2px 0 0;
+    height: 2px;
     background: transparent;
   }
 
@@ -591,8 +593,8 @@ const pageDescription =
     padding: var(--space-6) var(--page-margin) var(--space-16);
   }
 
-  .upd-day-section {
-    margin-bottom: var(--space-8);
+  .upd-day-section:not(.hidden) ~ .upd-day-section {
+    margin-top: 48px;
   }
 
   .upd-day-section.hidden {
@@ -605,8 +607,7 @@ const pageDescription =
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
-    padding: 0 2px 10px;
-    margin-bottom: 12px;
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--line);
   }
 
@@ -680,7 +681,10 @@ const pageDescription =
   .upd-day-clusters {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+  }
+
+  .upd-day-clusters > .is-curated {
+    margin-block: 16px;
   }
 
   /* Gutter icon — raw distinct silhouettes (no uniform square boxes) */
@@ -726,11 +730,11 @@ const pageDescription =
      4. Bundled Cluster (Twitter-style grouped notification)
      ========================================================================== */
   .upd-cluster.is-curated {
-    padding: 14px 16px 12px;
+    padding: 20px;
   }
 
   .upd-cluster.is-official {
-    padding: 12px 4px 14px;
+    padding: 24px 0 22px;
   }
 
   .upd-cluster-head {
@@ -802,7 +806,7 @@ const pageDescription =
 
   .upd-subrow-link {
     display: block;
-    padding: 9px 8px;
+    padding: 14px 8px;
     margin: 0 -8px;
     border-radius: var(--r-xs);
     text-decoration: none;
@@ -830,7 +834,7 @@ const pageDescription =
     gap: 4px 8px;
     font-size: 0.78rem;
     line-height: 1.4;
-    margin-bottom: 2px;
+    margin-bottom: 6px;
   }
 
   .upd-subrow-right {
@@ -846,7 +850,7 @@ const pageDescription =
     font-size: 0.915rem;
     font-weight: 500;
     color: var(--ink-1);
-    line-height: 1.5;
+    line-height: 1.55;
     word-break: break-word;
   }
 
@@ -860,6 +864,7 @@ const pageDescription =
   }
 
   .upd-expand-btn {
+    min-height: 44px;
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -908,7 +913,7 @@ const pageDescription =
   }
 
   .upd-single.is-curated .upd-single-link {
-    padding: 14px 16px;
+    padding: 20px;
   }
 
   .upd-single.is-curated .upd-single-link:hover {
@@ -916,7 +921,7 @@ const pageDescription =
   }
 
   .upd-single.is-official .upd-single-link {
-    padding: 12px 6px 14px;
+    padding: 24px 0 22px;
     border-radius: var(--r-xs);
   }
 
@@ -977,7 +982,7 @@ const pageDescription =
     font-size: var(--text-body);
     font-weight: 600;
     color: var(--ink-1);
-    line-height: 1.5;
+    line-height: 1.55;
     word-break: break-word;
   }
 
@@ -1081,11 +1086,12 @@ const pageDescription =
     }
 
     .upd-tabs {
-      padding: 0 var(--page-margin-mobile);
+      padding: 0 24px 0 calc(var(--page-margin-mobile) - 12px);
     }
 
     .upd-tab {
-      padding: 14px 12px;
+      min-height: 48px;
+      padding: 0 12px;
       font-size: 0.96875rem;
     }
 
@@ -1093,8 +1099,9 @@ const pageDescription =
       padding: var(--space-5) var(--page-margin-mobile) var(--space-12);
     }
 
-    .upd-cluster.is-curated {
-      padding: 15px 14px 13px;
+    .upd-cluster.is-official,
+    .upd-single.is-official .upd-single-link {
+      padding: 22px 0 20px;
     }
 
     .upd-cluster-head,
@@ -1125,7 +1132,7 @@ const pageDescription =
     .upd-subrow-headline,
     .upd-single-headline {
       font-size: 1.0625rem;
-      line-height: 1.54;
+      line-height: 1.55;
     }
 
     .upd-expand-btn {

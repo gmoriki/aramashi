@@ -1254,7 +1254,7 @@ function councilAvatarInfo(councilId: string, councilName: string, groupId?: str
 }
 
 /**
- * Shared X/Twitter-inspired Airy Chronological Feed (Desktop 660px column + Mobile full-bleed):
+ * Shared X/Twitter-inspired Airy Chronological Feed (Desktop 740px column + Mobile full-bleed):
  * - Generous whitespace & open left avatar gutter (40px round monogram)
  * - Natural reading rhythm: author + handle·time -> unwrapped headline -> paragraph break -> 2-3 line summary
  * - Quote-post style card for diffFromPrevious; quiet monochrome icon meta row
@@ -1418,7 +1418,7 @@ export function renderFeedMarkup(opts: FeedRenderOptions): string {
 
             <span class="xfeed-headline">${escHtml(m.headline)}</span>
 
-            ${m.summaryStale ? '<span class="xfeed-meta-item is-pending">要約：要再確認（資料更新）</span>' : ''}
+            ${m.summaryStale ? '<span class="xfeed-meta-item xfeed-stale is-pending">要約：要再確認（資料更新）</span>' : ''}
             ${summaryText ? `<span class="xfeed-summary">${escHtml(summaryText)}</span>` : ''}
 
             ${
