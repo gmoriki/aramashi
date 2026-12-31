@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-31T05:14:30+09:00",
+  "collectedAt": "2027-01-01T02:36:04+09:00",
   "source": "cabinet-cao-cas-digital-mof",
   "count": 136,
   "span": "2019-04-18..2026-12-25",
@@ -6873,6 +6873,16 @@
       "source": "warp",
       "error": "HTTP Error 403: Forbidden",
       "auxiliary": true
+    },
+    {
+      "councilId": "keizai-shimon",
+      "source": "https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2027/index.html",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "councilId": "csti-yusikisha",
+      "source": "https://www8.cao.go.jp/cstp/gaiyo/yusikisha/index2027.html",
+      "error": "HTTP Error 404: Not Found"
     }
   ]
 }
